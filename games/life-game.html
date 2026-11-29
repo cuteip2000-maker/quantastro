@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>康威生命遊戲</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: petri dish lab. Drawing left, controls under it, notes rail right; stacks on phones. Single dark look. */
+:root{
+  --bg:#081410;--sky:#0a1914;--panel:#0f211b;--panel2:#163028;--rule:#2a4f44;--ink:#ecfaf5;--dim:#8fb3a7;--accent:#7ef0d0;--ok:#7ee08f;--bad:#ff7b85;--gold:#ffd166;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+.stage{overflow-y:auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-block:12px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs button{background:var(--panel);border:1px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;padding:7px 15px;color:var(--dim);font-weight:700;font-size:14px}
+.tabs button small{display:block;font-weight:500;font-size:11px}
+.tabs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+.tabs .st{color:var(--gold);margin-left:4px;}
+.cv{position:relative;flex:1;min-height:320px;background:var(--sky);border-top:1px solid var(--rule);}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:700;background:rgba(7,20,28,.75);border:1px solid var(--rule);border-radius:6px;padding:2px 8px;pointer-events:none}
+.msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;line-height:1.5;max-width:min(560px,calc(100% - 24px));width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;background:var(--ink);color:#081410;z-index:4}
+.msg.on{opacity:1}
+.msg.ok{background:var(--ok)}
+.msg.bad{background:var(--bad);color:#2a0508}
+.dock{background:var(--panel);border-top:1px solid var(--rule);padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:5px 11px;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.sel{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.sl i{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.sl input{width:170px;accent-color:var(--accent)}
+.sl b{font-family:var(--f-num);min-width:6ch;color:var(--ink)}
+.stat{font-family:var(--f-num);font-size:13.5px;color:var(--dim)}
+.stat b{color:var(--ink)}
+.tasks{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.tasks div::before{content:"○ ";color:var(--dim)}
+.tasks div.done{color:var(--ok)}
+.tasks div.done::before{content:"● "}
+.q{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
+.q .qt{font-weight:700;margin-bottom:6px}
+.q .btns{flex-direction:column;align-items:flex-start}
+.q .btn{text-align:left}
+.note{font-size:12.5px;color:var(--dim)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding-block:18px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rail h1{font-size:24px;font-weight:900;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+.rail .lede{color:var(--dim);margin:0 0 14px;font-size:14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card.key{background:#143a30;border-color:#2f7a66}
+.card h2{font-size:16px;margin:0 0 6px;font-weight:900}
+.card p{margin:0 0 8px;font-size:14px}
+.card p:last-child{margin-bottom:0}
+.fx{font-family:var(--f-num);background:var(--sky);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:13px;margin:6px 0;text-align:center}
+.codes{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:0}
+.codes dt{font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.codes dd{margin:0}
+@media (max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 290px}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;height:auto}
+  .cv{flex:none;height:min(100vw,56vh);min-height:300px}
+  .rail{border-left:0;border-top:1px solid var(--rule)}
+  .sl input{width:130px}
+}
+@media (prefers-reduced-motion:reduce){.msg{transition:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl .sl input{width:auto;flex:1;min-width:0}
+.pl .sl{font-size:13px;gap:6px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.row .btns{flex-direction:row}
+</style>
+
+<div class="app">
+  <section class="stage">
+    <nav class="tabs" aria-label="模式">
+      <button data-tab="A" aria-pressed="true">① 生死規則<span class="st" id="stA"></span><small>數鄰居，判生死</small></button>
+      <button data-tab="B" aria-pressed="false">② 細胞培養皿<span class="st" id="stB"></span><small>畫出各種生命</small></button>
+      <button data-tab="C" aria-pressed="false">③ 長壽種子<span class="st" id="stC"></span><small>6 個細胞能活多久</small></button>
+    </nav>
+    <div class="cv" id="cv"><canvas id="c" aria-label="生命遊戲格子"></canvas><div class="msg" id="msg"></div></div>
+
+    <div class="dock" id="dockA">
+      <div class="row" id="a1"><span class="stat" id="qn"></span><span class="btns"><button class="btn" data-lv="1">活</button><button class="btn" data-lv="0">死</button></span></div>
+      <div class="row" id="a2" hidden><span class="note">左邊是現在。在右邊點出下一代活著的格子。</span><button class="btn" id="ckA">檢查</button><button class="btn" id="pkA">看參考解答（這題不算過關）</button><button class="btn" id="nwA">換一題</button><span class="note" id="pkN" hidden>已看解答，這題不算過關。左圖的數字是鄰居數。按「換一題」再挑戰。</span></div>
+      <div class="row"><button class="btn sel" data-va="1">判斷中央細胞</button><button class="btn" data-va="2">預測下一代</button></div>
+      <div class="tasks" id="tasksA"></div><div class="q" id="qA" hidden></div>
+    </div>
+
+    <div class="dock" id="dockB" hidden>
+      <div class="row" id="ctl"><button class="btn" id="play">▶ 開始</button><button class="btn" id="step">走一步</button><button class="btn" id="undo">回到起點</button><button class="btn" id="clear">清空</button>
+        <label class="sl">視野<input id="cols" type="range" min="16" max="120" step="2" value="36" style="width:100px"></label><span class="stat" id="gen"></span></div>
+      <div id="bOnly">
+        <div class="row"><button class="btn" id="idn">鑑定這個圖形</button><span class="stat" id="idr" aria-live="polite"></span></div>
+        <div class="row" style="margin-top:6px"><span class="note">放入範本</span><span class="btns" id="stamps"></span></div>
+        <div class="tasks" id="tasksB" style="margin-top:6px"></div><div class="q" id="qB" hidden></div>
+      </div>
+      <div id="cOnly" hidden>
+        <div class="row"><button class="btn" id="meas">量壽命</button><button class="btn" id="rnd">電腦隨機試 60 個</button><span class="stat" id="mer" aria-live="polite"></span></div>
+        <div class="tasks" id="tasksC" style="margin-top:6px"></div><div class="q" id="qC" hidden></div>
+      </div>
+    </div>
+  </section>
+  <aside class="rail">
+    <h1>康威生命遊戲</h1>
+    <p class="lede">沒有玩家、沒有輸贏。只要四條規則，格子裡就會長出會動、會繁殖、甚至會計算的「生命」。</p>
+    <div class="card key" id="modeCard"></div>
+    <div class="card"><h2>規則</h2><p>每格有 8 個鄰居（上下左右和斜角），所有格子同時更新：</p><p>• 活細胞，鄰居少於 2：孤單而死<br>• 活細胞，鄰居 2 或 3：活下去<br>• 活細胞，鄰居超過 3：擁擠而死<br>• 空格，鄰居剛好 3：誕生</p></div>
+    <div class="card"><h2>格子裡的物種</h2><p><b>靜物</b>：永遠不變，例如 2×2 的方塊。<br><b>振盪器</b>：幾代一個循環，例如閃光燈（3 格一排）。<br><b>太空船</b>：一邊循環一邊移動，例如滑翔機。<br><b>長壽種子</b>：很小，卻要很久才穩定下來。</p></div>
+    <div class="card"><h2>50 美元的賭注</h2><p>1970 年，葛登能在《科學人》專欄介紹這個遊戲。數學家康威懸賞 50 美元，問有沒有圖形能無限增長。同年，高斯帕的團隊造出「滑翔機槍」，每 30 代射出一架滑翔機，拿走了獎金。</p></div>
+    <div class="card"><h2>它能當電腦</h2><p>用滑翔機當訊號，可以做出邏輯閘，再組成完整的電腦。所以生命遊戲是「圖靈完備」的。也因此，沒有任何一個通用方法能預先判斷所有圖形最後的命運，很多時候只能一代一代算下去。</p></div>
+    <div class="card"><h2>約翰・康威（1937－2020）</h2><p>英國數學家，研究群論、結理論和數論。生命遊戲太有名，他一度很煩大家只記得這個。他因新冠肺炎過世。</p></div>
+  </aside>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const stars=store.get('life-stars',{A:{},B:{},C:{}}),TOT={A:3,B:6,C:4};
+function saveStars(){store.set('life-stars',stars);for(const m in TOT){const n=Object.keys(stars[m]).length;$('#st'+m).textContent=n?(n>=TOT[m]?'★':'')+n+'/'+TOT[m]:''}}
+let mt;function msg(s,k='',ms=5200){const m=$('#msg');m.textContent=s;m.className='msg on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg',ms)}
+function award(m,k,t){if(stars[m][k])return;stars[m][k]=1;saveStars();msg(t,'ok')}
+function tasks(m,list){$('#tasks'+m).innerHTML=list.map((t,k)=>`<div class="${stars[m][k]?'done':''}">任務 ${k+1}：${t}</div>`).join('');if(list.every((_,k)=>stars[m][k])&&$('#q'+m).hidden){$('#q'+m).hidden=false;renderQ()}}
+const AC='#7ef0d0',INK='#ecfaf5',DIM='#8fb3a7',RULE='#1f3d35',NEW='#ffe08a';
+const cv=$('#cv'),c=$('#c'),ctx=c.getContext('2d');let W=0,H=0,mode='A';
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(cv);
+const KEY={A:'<h2>① 生死規則</h2><p>看中央那格（框起來的），數它周圍 8 格有幾個活的，判斷它下一代是活還是死。熟練後再預測整張圖。</p>',
+B:'<h2>② 細胞培養皿</h2><p>在格子上點或拖曳畫細胞，按「鑑定」看它屬於哪一種生命。任務要自己畫，範本可以拿來觀察。</p>',
+C:'<h2>③ 長壽種子</h2><p>最多放 6 個細胞，看它要幾代才會「穩定」，也就是只剩靜物、振盪器和飛走的太空船。用細胞總數是否開始循環來判斷。</p>'};
+function setMode(m){mode=m;stop();$$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===m));$('#dockA').hidden=m!=='A';$('#dockB').hidden=m==='A';$('#bOnly').hidden=m!=='B';$('#cOnly').hidden=m!=='C';$('#modeCard').innerHTML=KEY[m];c.style.touchAction=m==='A'?'auto':'none';if(m!=='A'){$('#cols').value=innerWidth<500?20:36;cells=new Set();start=new Set();gen=0;byHand=true;$('#idr').textContent='';$('#mer').textContent='';info()}resize()}
+$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.tab));
+function T(s,x,y,o={}){ctx.fillStyle=o.c||INK;ctx.font=`700 ${o.s||13}px "Noto Sans TC",sans-serif`;ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+
+/* sparse engine on a (practically) unbounded plane */
+const O=2048,S=4096,key=(x,y)=>(x+O)*S+(y+O),kx=k=>Math.floor(k/S)-O,ky=k=>k%S-O;
+function next(s){const n=new Map();for(const k of s)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(a||b){const q=k+a*S+b;n.set(q,(n.get(q)||0)+1)}
+  const r=new Set();for(const[k,v]of n)if(v===3||(v===2&&s.has(k))){const x=kx(k),y=ky(k);if(x>-1900&&x<1900&&y>-1900&&y<1900)r.add(k)}return r}
+function norm(s){let x0=1e9,y0=1e9;for(const k of s){x0=Math.min(x0,kx(k));y0=Math.min(y0,ky(k))}return{x0,y0,h:[...s].map(k=>(kx(k)-x0)*S+ky(k)-y0).sort((a,b)=>a-b).join()}}
+function classify(s){const seen=new Map();let cur=s;for(let t=0;t<=400;t++){if(!cur.size)return{k:'dead',t};const n=norm(cur);if(seen.has(n.h)){const p=seen.get(n.h),P=t-p.t,dx=n.x0-p.x0,dy=n.y0-p.y0;return dx||dy?{k:'ship',P,dx,dy,pre:p.t}:P===1?{k:'still',pre:p.t}:{k:'osc',P,pre:p.t}}seen.set(n.h,{t,x0:n.x0,y0:n.y0});cur=next(cur);if(cur.size>600)break}return{k:'?'}}
+/* lifetime: first generation after which the population repeats with lag 60 */
+function life(s,max=1500){const pop=[s.size];let cur=s;for(let t=1;t<=max;t++){cur=next(cur);pop.push(cur.size);if(!cur.size)return{t,n:0};
+    if(t%60===0&&t>=180){let ok=true;for(let i=t-120;i<=t;i++)if(pop[i]!==pop[i-60]){ok=false;break}if(ok){let q=t;while(q>=60&&pop[q]===pop[q-60])q--;return{t:Math.max(0,q-59),n:pop[t]}}}}return{t:Infinity,n:cur.size}}
+
+/* A */
+let va=1,nb=[],run=0,g0=[],g1=new Set(),peek=false;
+function ask(){nb=[];const want=[1,2,2,3,3,4,5][Math.floor(Math.random()*7)];const ix=[0,1,2,3,5,6,7,8].sort(()=>Math.random()-.5).slice(0,want);for(let i=0;i<9;i++)nb[i]=ix.includes(i);nb[4]=Math.random()<.5;$('#qn').innerHTML=`中央細胞下一代會？（連對 <b>${run}</b>/6）`;draw()}
+$$('[data-lv]').forEach(b=>b.onclick=()=>{const n=nb.filter((v,i)=>v&&i!==4).length,ans=n===3||(nb[4]&&n===2),t=`${n} 個鄰居：`+(nb[4]?(n<2?'孤單而死':n>3?'擁擠而死':'活下去'):(n===3?'誕生':'保持空格'));if((b.dataset.lv==='1')===ans){run++;msg('對！'+t,'ok',2500);if(run>=6)award('A',0,'連對 6 題，規則記住了！')}else{run=0;msg(t,'bad',4000)}ask();taskA()});
+function newG(){do{g0=[];for(let i=0;i<25;i++)g0[i]=false;[6,7,8,11,12,13,16,17,18].forEach(i=>g0[i]=Math.random()<.45)}while(solve().size<3||g0.filter(Boolean).length<4);g1=new Set();setPeek(false);draw()}
+function setPeek(v){peek=v;$('#pkA').hidden=v;$('#pkN').hidden=!v}
+function solve(){const s=new Set();g0.forEach((v,i)=>{if(v)s.add(key(i%5,Math.floor(i/5)))});const r=next(s),o=new Set();for(const k of r)o.add(ky(k)*5+kx(k));return o}
+$('#ckA').onclick=()=>{const a=solve();let w=0;for(let i=0;i<25;i++)if(a.has(i)!==g1.has(i))w++;if(peek){msg(w?`和解答比，有 ${w} 格不同`:'和解答一樣，但看過解答，這題不算過關。換一題試試！','',4000);return}if(!w){award('A',1,'整張都對！');msg('整張都對！再來一張','ok',2500);newG()}else msg(`有 ${w} 格不對，再數一次鄰居`,'bad',3000);taskA()};
+$('#pkA').onclick=()=>{setPeek(true);draw()};$('#nwA').onclick=()=>newG();
+$$('[data-va]').forEach(b=>b.onclick=()=>{va=+b.dataset.va;$$('[data-va]').forEach(x=>x.classList.toggle('sel',x===b));$('#a1').hidden=va!==1;$('#a2').hidden=va!==2;draw()});
+function taskA(){tasks('A',['連續判斷對 6 個細胞的生死','把一張 5×5 圖的下一代完全預測正確（看過解答的不算）'])}
+const cell=(x,y,s,on,col=AC)=>{ctx.fillStyle=on?col:'#12261f';ctx.fillRect(x+1,y+1,s-2,s-2)};
+const gA=()=>{const n=peek?3:2,s=Math.min((W-20*(n+1))/(5*n),(H-60)/5),w=s*5*n+20*(n-1),xl=(W-w)/2;return{s,xl,xr:xl+s*5+20,x3:xl+s*10+40,y:(H-s*5)/2+10}};
+function drawA(){if(va===1){const s=Math.min(W,H)/4.2,x=W/2-s*1.5,y=H/2-s*1.5;nb.forEach((v,i)=>cell(x+i%3*s,y+Math.floor(i/3)*s,s,v));ctx.strokeStyle=NEW;ctx.lineWidth=4;ctx.strokeRect(x+s+1,y+s+1,s-2,s-2)}
+  else{const g=gA();T('現在',g.xl,g.y-8,{c:DIM});T(peek?'你的答案':'下一代（點選）',g.xr,g.y-8,{c:DIM});for(let i=0;i<25;i++){cell(g.xl+i%5*g.s,g.y+Math.floor(i/5)*g.s,g.s,g0[i]);cell(g.xr+i%5*g.s,g.y+Math.floor(i/5)*g.s,g.s,g1.has(i),NEW)}if(peek){const a=solve();T('參考解答',g.x3,g.y-8,{c:'#ff9fb0'});for(let i=0;i<25;i++){const x=i%5,y=Math.floor(i/5);cell(g.x3+x*g.s,g.y+y*g.s,g.s,a.has(i),'#ff9fb0');let n=0;g0.forEach((v,k)=>{if(v&&k!==i&&Math.abs(k%5-x)<2&&Math.abs(Math.floor(k/5)-y)<2)n++});T(n,g.xl+(x+.5)*g.s,g.y+(y+.5)*g.s+5,{a:'center',s:Math.min(15,g.s*.5),c:g0[i]?'#08211a':DIM})}}}}
+
+/* board shared by B and C */
+let cells=new Set(),start=new Set(),gen=0,timer=0,byHand=true,paint=null;
+const geo=()=>{const n=+$('#cols').value,s=W/n;return{s,ox:W/2-s/2,oy:H/2-s/2}};
+function info(){$('#gen').innerHTML=`第 <b>${gen}</b> 代，<b>${cells.size}</b> 個細胞`}
+function stop(){clearInterval(timer);timer=0;$('#play').textContent='▶ 開始'}
+function fwd(){if(gen===0)start=new Set(cells);cells=next(cells);gen++;if(!cells.size)stop();info();draw()}
+$('#play').onclick=()=>{if(timer)return stop();$('#play').textContent='⏸ 暫停';timer=setInterval(fwd,80)};
+$('#step').onclick=()=>{stop();fwd()};$('#undo').onclick=()=>{stop();if(gen){cells=new Set(start);gen=0}info();draw()};
+$('#clear').onclick=()=>{stop();cells=new Set();gen=0;byHand=true;$('#idr').textContent='';info();draw()};$('#cols').oninput=()=>draw();
+const at=e=>{const r=c.getBoundingClientRect(),g=geo();return[Math.floor((e.clientX-r.left-g.ox)/g.s),Math.floor((e.clientY-r.top-g.oy)/g.s)]};
+function setCell(k,on){if(on){if(mode==='C'&&!cells.has(k)&&cells.size>=6){msg('最多 6 個細胞','',1800);return}cells.add(k)}else cells.delete(k);if(!cells.size)byHand=true;info();draw()}
+c.addEventListener('pointerdown',e=>{if(mode==='A'){if(va!==2)return;const r=c.getBoundingClientRect(),g=gA(),i=Math.floor((e.clientX-r.left-g.xr)/g.s),j=Math.floor((e.clientY-r.top-g.y)/g.s);if(i<0||j<0||i>4||j>4)return;const k=j*5+i;g1.has(k)?g1.delete(k):g1.add(k);draw();return}
+  stop();if(mode==='C'&&gen>0){cells=new Set(start);gen=0}else if(gen>0){gen=0;byHand=false}const[x,y]=at(e),k=key(x,y);paint=!cells.has(k);setCell(k,paint);try{c.setPointerCapture(e.pointerId)}catch(_){}});
+c.addEventListener('pointermove',e=>{if(paint===null||mode==='A')return;const[x,y]=at(e),k=key(x,y);if(cells.has(k)!==paint)setCell(k,paint)});
+for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>paint=null);
+function drawBoard(){const g=geo(),n=Math.ceil(W/g.s/2)+1,m=Math.ceil(H/g.s/2)+1;if(g.s>=6){ctx.strokeStyle=RULE;ctx.lineWidth=1;ctx.beginPath();for(let i=-n;i<=n+1;i++){ctx.moveTo(g.ox+i*g.s,0);ctx.lineTo(g.ox+i*g.s,H)}for(let j=-m;j<=m+1;j++){ctx.moveTo(0,g.oy+j*g.s);ctx.lineTo(W,g.oy+j*g.s)}ctx.stroke()}
+  ctx.fillStyle=AC;const p=g.s>=6?1:0;for(const k of cells){const x=g.ox+kx(k)*g.s,y=g.oy+ky(k)*g.s;if(x>-g.s&&x<W&&y>-g.s&&y<H)ctx.fillRect(x+p,y+p,Math.max(1,g.s-2*p),Math.max(1,g.s-2*p))}}
+
+/* B */
+const ST={'方塊':['OO','OO'],'閃光燈':['OOO'],'滑翔機':['.O.','..O','OOO'],'輕型太空船':['.O..O','O....','O...O','OOOO.'],'脈衝星':['..OOO...OOO..','.............','O....O.O....O','O....O.O....O','O....O.O....O','..OOO...OOO..','.............','..OOO...OOO..','O....O.O....O','O....O.O....O','O....O.O....O','.............','..OOO...OOO..'],
+'滑翔機槍':['........................O...........','......................O.O...........','............OO......OO............OO','...........O...O....OO............OO','OO........O.....O...OO..............','OO........O...O.OO....O.O...........','..........O.....O.......O...........','...........O...O....................','............OO......................']};
+$('#stamps').innerHTML=Object.keys(ST).map(k=>`<button class="btn" data-s="${k}">${k}</button>`).join('');
+$$('[data-s]').forEach(b=>b.onclick=()=>{stop();const p=ST[b.dataset.s];cells=new Set();gen=0;byHand=false;const w=p[0].length,h=p.length;p.forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='O')cells.add(key(i-Math.floor(w/2),j-Math.floor(h/2)))}));if(+$('#cols').value<w+6)$('#cols').value=w+24;$('#idr').textContent='';info();draw()});
+$('#idn').onclick=()=>{if(!cells.size)return msg('先畫幾個細胞','',2000);if(cells.size>400)return msg('圖形太大了，先清空','',2500);const r=classify(cells),pre=r.pre?`${r.pre} 代後變成`:'';
+  $('#idr').innerHTML='<b>'+({dead:`${r.t} 代後全部死光`,still:pre+'靜物',osc:pre+`振盪器，週期 ${r.P}`,ship:pre+`太空船：每 ${r.P} 代移動（${Math.abs(r.dx)}, ${Math.abs(r.dy)}）格`,'?':'400 代內沒有重複，可能還在變、在增長，或有東西分頭飛走'})[r.k]+'</b>';
+  if(byHand){if(r.k==='still'&&!r.pre)award('B',0,'靜物！每個活細胞都有 2 或 3 個鄰居，旁邊也沒有空格剛好有 3 個。');
+    if(r.k==='osc'&&!r.pre)award('B',1,'振盪器！它會一直循環下去。');
+    if(r.k==='ship'&&!r.pre)award('B',2,'太空船！它一邊變形一邊往前走。');
+    if(r.k==='dead'&&r.t>=3)award('B',3,'它撐了至少 3 代才滅絕。')}
+  if(!byHand&&r.k==='?'&&cells.size===36)award('B',4,'滑翔機槍不會重複：它每 30 代射出一架滑翔機，細胞數無限增長。');taskB()};
+function taskB(){tasks('B',['自己畫一個靜物（一開始就不會變）','自己畫一個振盪器','自己畫一艘太空船','自己畫一個至少撐 3 代才死光的圖形','放入滑翔機槍，鑑定它'])}
+
+/* C */
+const said=r=>r.t===Infinity?'1500 代還沒穩定':r.n?`第 ${r.t} 代起穩定，剩 ${r.n} 個細胞`:`第 ${r.t} 代全部死光`;
+$('#meas').onclick=()=>{stop();if(gen){cells=new Set(start);gen=0;info();draw()}if(!cells.size)return msg('先放幾個細胞','',2000);const r=life(cells);$('#mer').innerHTML='<b>'+said(r)+'</b>';
+  if(r.t>=10)award('C',0,'超過 10 代！');if(r.t>=100)award('C',1,'超過 100 代！');if(r.t>=1000)award('C',2,'超過 1000 代！小小種子，驚人的一生。按「開始」看它長大。');taskC()};
+$('#rnd').onclick=()=>{stop();let b={t:-1},bs=null;for(let i=0;i<60;i++){const s=new Set();while(s.size<6)s.add(key(Math.floor(Math.random()*4)-2,Math.floor(Math.random()*3)-1));const r=life(s,400);if(r.t!==Infinity&&r.t>b.t){b=r;bs=s}}cells=bs;gen=0;info();draw();$('#mer').innerHTML=`60 個裡最久的：<b>${said(b)}</b>`;};
+function taskC(){tasks('C',['找到要 10 代以上才穩定的種子','找到要 100 代以上才穩定的種子','找到要 1000 代以上才穩定的種子（提示：有一個只要 5 格，擠在 3×3 裡，樣子像字母 R）'])}
+
+const QS={A:{t:'為什麼「所有格子要同時更新」很重要？',ch:['這樣算比較快','如果一格一格改，後面的格子會數到已經改過的鄰居，結果就錯了','這樣圖案比較漂亮'],ans:1,ok:'對！下一代只看「這一代」的樣子，所以電腦要準備兩張格子。',key:2},
+B:{t:'滑翔機槍為什麼證明了「圖形可以無限增長」？',ch:['因為它很大','因為它會一直變大自己的身體','因為它每 30 代多射出一架滑翔機，細胞總數永遠增加'],ans:2,ok:'對！槍本身循環不變，但射出去的滑翔機越來越多。',key:5},
+C:{t:'規則這麼簡單，為什麼很難預測小種子的命運？',ch:['因為有隨機','規則完全確定，但沒有通用的捷徑，往往只能一代一代算','因為電腦太慢'],ans:1,ok:'對！沒有任何隨機，卻無法用一個通用方法預知所有圖形的未來。',key:3}};
+function renderQ(){for(const m in QS){const el=$('#q'+m);if(el.hidden||el.innerHTML)continue;const q=QS[m];el.innerHTML=`<div class="qt">${q.t}</div><div class="btns">${q.ch.map((s,k)=>`<button class="btn" data-ans="${k}">${s}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{if(+b.dataset.ans===q.ans){b.classList.add('ok');stars[m][q.key]=1;saveStars();msg(q.ok,'ok',6500)}else{b.classList.add('no');msg('再想想','bad',2500)}})}}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);mode==='A'?drawA():drawBoard()}
+window.__life={key,next,classify,life,solve,nb:()=>nb,ST};
+saveStars();newG();ask();taskA();taskB();taskC();info();setMode('A');
+})();
+</script>
+
+<script src="../qa.js" defer></script>

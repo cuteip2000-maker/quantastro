@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "康威生命遊戲",
+    "desc": "四條規則長出會動的生命，自己畫太空船，找出活超過 1000 代的種子",
+    "url": "games/life-game.html",
+    "isNew": true
+   },
+   {
     "title": "找不到的反例",
     "desc": "驗算到一萬兆都對的猜想其實是錯的，反例存在，卻沒人知道在哪",
     "url": "games/mertens-hidden.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "√7 藏不進立方體",
