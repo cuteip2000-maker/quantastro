@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "找不到的反例",
+    "desc": "驗算到一萬兆都對的猜想其實是錯的，反例存在，卻沒人知道在哪",
+    "url": "games/mertens-hidden.html",
+    "isNew": true
+   },
+   {
     "title": "√7 藏不進立方體",
     "desc": "積木頂點的距離有 √1 到 √6，為什麼獨缺 √7？用餘數證明它",
     "url": "games/root7-cube.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "辛普森悖論",
