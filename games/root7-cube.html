@@ -1,0 +1,227 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>√7 藏不進立方體</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: blueprint cube lab. Drawing left, controls under it, notes rail right; stacks on phones. Single dark look. */
+:root{
+  --bg:#0d1230;--sky:#111838;--panel:#161e46;--panel2:#1e2858;--rule:#39437a;--ink:#eef1ff;--dim:#a3abd6;--accent:#ffc65c;--ok:#7ee08f;--bad:#ff7b85;--gold:#ffd166;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+.stage{overflow-y:auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-block:12px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs button{background:var(--panel);border:1px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;padding:7px 15px;color:var(--dim);font-weight:700;font-size:14px}
+.tabs button small{display:block;font-weight:500;font-size:11px}
+.tabs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+.tabs .st{color:var(--gold);margin-left:4px;}
+.cv{position:relative;flex:1;min-height:320px;background:var(--sky);border-top:1px solid var(--rule);}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:700;background:rgba(7,20,28,.75);border:1px solid var(--rule);border-radius:6px;padding:2px 8px;pointer-events:none}
+.msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;line-height:1.5;max-width:min(560px,calc(100% - 24px));width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;background:var(--ink);color:#0d1230;z-index:4}
+.msg.on{opacity:1}
+.msg.ok{background:var(--ok)}
+.msg.bad{background:var(--bad);color:#2a0508}
+.dock{background:var(--panel);border-top:1px solid var(--rule);padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:5px 11px;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.sel{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.sl i{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.sl input{width:170px;accent-color:var(--accent)}
+.sl b{font-family:var(--f-num);min-width:6ch;color:var(--ink)}
+.stat{font-family:var(--f-num);font-size:13.5px;color:var(--dim)}
+.stat b{color:var(--ink)}
+.tasks{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.tasks div::before{content:"○ ";color:var(--dim)}
+.tasks div.done{color:var(--ok)}
+.tasks div.done::before{content:"● "}
+.q{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
+.q .qt{font-weight:700;margin-bottom:6px}
+.q .btns{flex-direction:column;align-items:flex-start}
+.q .btn{text-align:left}
+.note{font-size:12.5px;color:var(--dim)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding-block:18px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rail h1{font-size:24px;font-weight:900;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+.rail .lede{color:var(--dim);margin:0 0 14px;font-size:14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card.key{background:#3a2f14;border-color:#8a6c2a}
+.card h2{font-size:16px;margin:0 0 6px;font-weight:900}
+.card p{margin:0 0 8px;font-size:14px}
+.card p:last-child{margin-bottom:0}
+.fx{font-family:var(--f-num);background:var(--sky);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:13px;margin:6px 0;text-align:center}
+.codes{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:0}
+.codes dt{font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.codes dd{margin:0}
+@media (max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 290px}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;height:auto}
+  .cv{flex:none;height:min(100vw,56vh);min-height:300px}
+  .rail{border-left:0;border-top:1px solid var(--rule)}
+  .sl input{width:130px}
+}
+@media (prefers-reduced-motion:reduce){.msg{transition:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl .sl input{width:auto;flex:1;min-width:0}
+.pl .sl{font-size:13px;gap:6px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.row .btns{flex-direction:row}
+</style>
+
+<div class="app">
+  <section class="stage">
+    <nav class="tabs" aria-label="模式">
+      <button data-tab="A" aria-pressed="true">① 立方體尋寶<span class="st" id="stA"></span><small>收集每一種根號</small></button>
+      <button data-tab="B" aria-pressed="false">② 除以 8 的秘密<span class="st" id="stB"></span><small>證明它不可能</small></button>
+      <button data-tab="C" aria-pressed="false">③ 幫 √7 找家<span class="st" id="stC"></span><small>第四維與直角三角形</small></button>
+    </nav>
+    <div class="cv" id="cv"><canvas id="c" aria-label="立方體格子圖"></canvas><div class="msg" id="msg"></div></div>
+
+    <div class="dock" id="dockA">
+      <div class="row" id="slA"></div>
+      <div class="stat" id="statA" aria-live="polite"></div>
+      <div class="row"><span class="note">把每格再切成</span><span id="kbt" class="btns"></span><span class="note" id="kout" aria-live="polite"></span></div>
+      <div class="tasks" id="tasksA"></div><div class="q" id="qA" hidden></div>
+    </div>
+
+    <div class="dock" id="dockB" hidden>
+      <div class="row"><span class="note">三個平方數除以 8 的餘數（點一下切換）</span><span id="wh" class="btns"></span><span class="stat" id="statB" aria-live="polite"></span></div>
+      <div class="note">在上面的數字板點選「寫不成三個平方數相加」的數（1～64），全部選好再檢查。0² 也可以用。</div>
+      <div class="row"><button class="btn" id="chk">檢查</button><button class="btn" id="clr">清除</button></div>
+      <div class="tasks" id="tasksB"></div><div class="q" id="qB" hidden></div>
+    </div>
+
+    <div class="dock" id="dockC" hidden>
+      <div class="row"><button class="btn sel" data-vc="4">四個方向</button><button class="btn" data-vc="t">直角三角形</button></div>
+      <div class="row" id="slC"></div>
+      <div class="row" id="slT" hidden></div>
+      <div class="stat" id="statC" aria-live="polite"></div>
+      <div class="tasks" id="tasksC"></div><div class="q" id="qC" hidden></div>
+    </div>
+  </section>
+  <aside class="rail">
+    <h1>√7 藏不進立方體</h1>
+    <p class="lede">用一樣大的小立方體堆積木，任選兩個頂點量距離。√1 到 √6 都找得到，唯獨 √7，積木堆得再大也找不到。</p>
+    <div class="card key" id="modeCard"></div>
+    <div class="card"><h2>立方體裡的畢氏定理</h2><p>兩個頂點往右差 a 格、往後差 b 格、往上差 c 格，用兩次畢氏定理：</p><div class="fx">距離 ＝ √(a² ＋ b² ＋ c²)</div><p>a、b、c 都是整數，所以問題變成：7 能不能寫成三個平方數相加？</p></div>
+    <div class="card"><h2>只有三種餘數</h2><p>任何整數的平方除以 8，餘數只會是 0、1、4。三個相加可以湊出餘數 0 到 6，就是湊不出 7。所以 7、15、23、31……全都不行。</p></div>
+    <div class="card"><h2>勒讓德三平方和定理</h2><p>寫不成三個平方數相加的數，恰好就是這種形狀：</p><div class="fx">4ᵃ × (8b ＋ 7)</div><p>例如 28 ＝ 4 × 7、60 ＝ 4 × 15。完整證明很難，1798 年由勒讓德提出。</p></div>
+    <div class="card"><h2>再加一個方向就行</h2><p>1770 年拉格朗日證明：每個正整數都能寫成四個平方數相加。所以到了四維的格子裡，√7 就有家了。</p></div>
+    <div class="card"><h2>別誤會：√7 這個長度存在</h2><p>藏不進去的是「兩端都在格子頂點上」的 √7。如果端點可以放在任何位置，一條長 √7 的線段當然放得進夠大的立方體。</p></div>
+  </aside>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const stars=store.get('root7-stars',{A:{},B:{},C:{}}),TOT={A:4,B:3,C:4};
+function saveStars(){store.set('root7-stars',stars);for(const m in TOT){const n=Object.keys(stars[m]).length;$('#st'+m).textContent=n?(n>=TOT[m]?'★':'')+n+'/'+TOT[m]:''}}
+let mt;function msg(s,k='',ms=5200){const m=$('#msg');m.textContent=s;m.className='msg on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg',ms)}
+function award(m,k,t){if(stars[m][k])return;stars[m][k]=1;saveStars();msg(t,'ok')}
+function tasks(m,list){$('#tasks'+m).innerHTML=list.map((t,k)=>`<div class="${stars[m][k]?'done':''}">任務 ${k+1}：${t}</div>`).join('');if(list.every((_,k)=>stars[m][k])&&$('#q'+m).hidden){$('#q'+m).hidden=false;renderQ()}}
+const AC='#ffc65c',INK='#eef1ff',DIM='#a3abd6',RULE='#39437a',X='#5ad1e6',Y='#f58fb0',Z='#9be37c',BAD='#ff7b85';
+const cv=$('#cv'),c=$('#c'),ctx=c.getContext('2d');let W=0,H=0,mode='A';
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(cv);
+const KEY={A:'<h2>① 立方體尋寶</h2><p>調三個方向的格數，看對角線多長。把能找到的根號都收集起來，找找看 √7 在不在。拖曳可以轉動。</p>',
+B:'<h2>② 除以 8 的秘密</h2><p>試遍所有組合是試不完的，數學家用餘數一次證明。湊湊看餘數，再找出 1 到 64 裡所有不可能的數。</p>',
+C:'<h2>③ 幫 √7 找家</h2><p>立方體裡找不到，那就換個辦法：多一個方向，或畫一個直角三角形。</p>'};
+function setMode(m){mode=m;$$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===m));for(const k in TOT)$('#dock'+k).hidden=k!==m;$('#modeCard').innerHTML=KEY[m];c.style.touchAction=m==='A'?'none':'auto';resize()}
+$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.tab));
+function T(s,x,y,o={}){ctx.fillStyle=o.c||INK;ctx.font=`${o.w||700} ${o.s||13}px "Noto Sans TC",sans-serif`;ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+function line(p,q,col,w=1){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}
+const sliders=(el,list,f)=>{$(el).innerHTML=list.map(([id,l,mn,mx,v,col])=>`<label class="sl"><span style="color:${col}">${l}</span><input id="${id}" type="range" min="${mn}" max="${mx}" step="1" value="${v}"><b id="${id}V">${v}</b></label>`).join('');list.forEach(([id])=>$('#'+id).oninput=()=>{f(1)})};
+const val=id=>{const v=+$('#'+id).value;$('#'+id+'V').textContent=v;return v};
+
+/* A */
+let got=new Set(),ks=new Set(),yaw=.55,pit=.42,drag=null,v3=[1,0,0];
+sliders('#slA',[['sx','往右',0,3,1,X],['sy','往後',0,3,0,Y],['sz','往上',0,3,0,Z]],u=>updA(u));
+const WANT=[1,2,3,4,5,6,8,9,10,11,12,13,14];
+$('#kbt').innerHTML=[1,2,3,4,5,6].map(k=>`<button class="btn" data-k="${k}">${k} 份</button>`).join('');
+function search(k){const t=7*k*k,m=Math.floor(Math.sqrt(t))+1;let n=0,hit=0,best=1e9,bv=0;for(let a=0;a<=m;a++)for(let b=0;b<=a;b++)for(let d=0;d<=b;d++){n++;const s=a*a+b*b+d*d;if(s===t)hit++;if(Math.abs(s-t)<best){best=Math.abs(s-t);bv=s}}return{t,n,hit,bv}}
+$$('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,r=search(k);ks.add(k);$$('[data-k]').forEach(x=>x.classList.toggle('sel',x===b));$('#kout').textContent=`需要 a²＋b²＋c² ＝ ${r.t}，試了 ${r.n} 組，成功 ${r.hit} 組（最接近 ${r.bv}）`;if(ks.size===6)award('A',2,'切得再細也找不到！7 乘上任何平方數，都還是寫不成三個平方數相加。');taskA()});
+function taskA(){tasks('A',['收集 √1 到 √6','收集 3×3×3 積木裡的其他根號（到 √14）',`把每格切細，六種切法都讓電腦找 √7（${ks.size}/6）`])}
+function updA(u){v3=['sx','sy','sz'].map(val);const s=v3.reduce((t,x)=>t+x*x,0);
+  if(s>0)got.add(s);
+  $('#statA').innerHTML=`√(${v3.map(x=>x+'²').join(' ＋ ')}) ＝ <b>√${s}</b>${[1,4,9].includes(s)?' ＝ '+Math.sqrt(s):''}`;
+  if([1,2,3,4,5,6].every(x=>got.has(x)))award('A',0,'√1 到 √6 全找到了。下一個應該是 √7……嗎？');
+  if(WANT.every(x=>got.has(x)))award('A',1,'能找的都找到了，1 到 14 裡獨缺 √7！');taskA();draw()}
+c.addEventListener('pointerdown',e=>{if(mode==='A'){drag=[e.clientX,e.clientY,yaw,pit];try{c.setPointerCapture(e.pointerId)}catch(_){}}else if(mode==='B')tapB(e)});
+c.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag[2]+(e.clientX-drag[0])*.01;pit=Math.max(-1.3,Math.min(1.3,drag[3]+(e.clientY-drag[1])*.01));draw()});
+for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>drag=null);
+function drawA(){const s=Math.min(W,H-70)/5.6,cx=W/2,cy=(H-58)/2+4;
+  const pr=p=>{const x=p[0]-1.5,y=p[1]-1.5,z=p[2]-1.5,a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);return[cx+a*s,cy-(z*Math.cos(pit)+b*Math.sin(pit))*s]};
+  for(let i=0;i<=3;i++)for(let j=0;j<=3;j++){line(pr([i,j,0]),pr([i,j,3]),RULE);line(pr([i,0,j]),pr([i,3,j]),RULE);line(pr([0,i,j]),pr([3,i,j]),RULE)}
+  const[a,b,d]=v3,P=(x,y,z)=>pr([x,y,z]);
+  for(const x of[0,a])for(const y of[0,b])line(P(x,y,0),P(x,y,d),'#7d88c9',1.5);for(const x of[0,a])for(const z of[0,d])line(P(x,0,z),P(x,b,z),'#7d88c9',1.5);for(const y of[0,b])for(const z of[0,d])line(P(0,y,z),P(a,y,z),'#7d88c9',1.5);
+  line(P(0,0,0),P(a,0,0),X,4);line(P(a,0,0),P(a,b,0),Y,4);line(P(a,b,0),P(a,b,d),Z,4);line(P(0,0,0),P(a,b,d),AC,4);
+  for(const p of[P(0,0,0),P(a,b,d)]){ctx.fillStyle=AC;ctx.beginPath();ctx.arc(p[0],p[1],6,0,7);ctx.fill()}
+  const w=Math.min(46,(W-16)/14),x0=W/2-w*7,y0=H-46;for(let n=1;n<=14;n++){const x=x0+(n-1)*w,g=got.has(n);ctx.fillStyle=g?AC:'#1b2350';ctx.fillRect(x+1,y0,w-2,28);if(n===7){ctx.strokeStyle=BAD;ctx.lineWidth=2;ctx.strokeRect(x+2,y0+1,w-4,26)}T('√'+n,x+w/2,y0+19,{a:'center',s:w<30?10:13,c:g?'#1b1402':n===7?BAD:DIM})}}
+
+/* B */
+const R=[0,1,4],wv=[0,0,0],rs=new Set(),mark=new Set();
+const can=n=>{for(let a=0;a*a<=n;a++)for(let b=0;a*a+b*b<=n;b++){const d=Math.round(Math.sqrt(n-a*a-b*b));if(a*a+b*b+d*d===n)return true}return false};
+const BADN=[];for(let n=1;n<=64;n++)if(!can(n))BADN.push(n);
+$('#wh').innerHTML=[0,1,2].map(i=>`<button class="btn" data-w="${i}">餘 0</button>`).join('');
+$$('[data-w]').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;wv[i]=(wv[i]+1)%3;b.textContent='餘 '+R[wv[i]];updB(1)});
+function updB(u){const v=wv.map(i=>R[i]),s=v[0]+v[1]+v[2],r=s%8;rs.add(r);$('#statB').innerHTML=`${v.join('＋')} ＝ ${s}，除以 8 餘 <b>${r}</b>　湊過：<b>${[...rs].sort().join(' ')||'還沒有'}</b>`;
+  if([0,1,2,3,4,5,6].every(x=>rs.has(x)))award('B',0,'餘數 0 到 6 都湊得出來，全部組合裡就是沒有餘 7。');
+  tasks('B',['用三個餘數，湊出 0 到 6 每一種總餘數','找出 1～64 裡所有寫不成三個平方數相加的數']);draw()}
+const gB=()=>{const s=Math.min((W-20)/8,(H-16)/8),w=Math.min((W-20)/8,s*1.7);return{s,w,x:(W-w*8)/2,y:(H-s*8)/2}};
+function tapB(e){const r=c.getBoundingClientRect(),g=gB(),i=Math.floor((e.clientX-r.left-g.x)/g.w),j=Math.floor((e.clientY-r.top-g.y)/g.s);if(i<0||i>7||j<0||j>7)return;const n=j*8+i+1;mark.has(n)?mark.delete(n):mark.add(n);draw()}
+$('#clr').onclick=()=>{mark.clear();draw()};
+$('#chk').onclick=()=>{const wrong=[...mark].filter(n=>can(n)),miss=BADN.filter(n=>!mark.has(n)).length;
+  if(!wrong.length&&!miss)award('B',1,'十個全對！八個除以 8 餘 7，再加上 4 倍的 28 和 60。');else if(wrong.length){const n=wrong[0];let t='';o:for(let a=0;a*a<=n;a++)for(let b=0;b*b<=n;b++)for(let d=0;d*d<=n;d++)if(a*a+b*b+d*d===n){t=`${a}²＋${b}²＋${d}²`;break o}msg(`${n} 可以：${n} ＝ ${t}`,'bad')}else msg(`選的都對，還少 ${miss} 個。${miss<=2?'提示：看看已經找到的數乘以 4。':''}`);updB()};
+function drawB(){const g=gB();for(let n=1;n<=64;n++){const i=(n-1)%8,j=Math.floor((n-1)/8),x=g.x+i*g.w,y=g.y+j*g.s,m=mark.has(n);ctx.fillStyle=m?BAD:'#1b2350';ctx.fillRect(x+2,y+2,g.w-4,g.s-4);T(n,x+g.w/2,y+g.s/2+5,{a:'center',s:Math.min(16,g.s*.5),c:m?'#2a0508':INK})}}
+
+/* C */
+let vc='4';const COL=[X,Y,Z,'#c9a2ff'],made=new Set();
+sliders('#slC',[['ca','方向一',0,5,2,X],['cb','方向二',0,5,1,Y],['cd','方向三',0,5,1,Z],['ce','方向四',0,5,0,COL[3]]],u=>updC(u));
+sliders('#slT',[['th','斜邊',2,8,5,AC],['tl','一股',1,7,3,X]],u=>updC(u));
+$$('[data-vc]').forEach(b=>b.onclick=()=>{vc=b.dataset.vc;updC()});
+let v4=[2,1,1,0],tri=[5,3];
+function updC(u){$$('[data-vc]').forEach(b=>b.classList.toggle('sel',b.dataset.vc===vc));$('#slC').hidden=vc!=='4';$('#slT').hidden=vc!=='t';v4=['ca','cb','cd','ce'].map(val);tri=['th','tl'].map(val);
+  if(vc==='4'){const s=v4.reduce((t,x)=>t+x*x,0);$('#statC').innerHTML=`√(${v4.map(x=>x+'²').join(' ＋ ')}) ＝ <b>√${s}</b>`;
+    if(u&&s===7)award('C',0,'7 ＝ 2² ＋ 1² ＋ 1² ＋ 1²。四維格子裡，√7 有家了！');
+    if(u&&[15,23,28].includes(s)){made.add(s);if(made.size===3)award('C',1,'三維裡不可能的數，四維全都做得到。')}}
+  else{const[h,l]=tri,s=h*h-l*l;$('#statC').innerHTML=s>0?`另一股 ＝ √(${h}² － ${l}²) ＝ <b>√${s}</b>`:'斜邊要比股長';if(u&&s===7)award('C',2,'16 － 9 ＝ 7！斜邊 4、一股 3，另一股就是 √7。')}
+  tasks('C',['四個方向：做出 √7',`四個方向：做出 √15、√23、√28（${made.size}/3）`,'直角三角形：讓另一股剛好是 √7']);draw()}
+function drawC(){
+  if(vc==='t'){const[h,l]=tri,b2=h*h-l*l;if(b2<=0){T('斜邊要比股長',W/2,H/2,{a:'center',s:16});return}const b=Math.sqrt(b2),s=Math.min((W-120)/b,(H-90)/l,70),x=W/2-b*s/2,y=H/2+l*s/2;line([x,y],[x+b*s,y],Z,4);line([x,y],[x,y-l*s],X,4);line([x,y-l*s],[x+b*s,y],AC,4);ctx.strokeStyle=INK;ctx.lineWidth=1;ctx.strokeRect(x,y-12,12,12);T(l,x-10,y-l*s/2+5,{a:'right',s:16,c:X});T('√'+b2,x+b*s/2,y+24,{a:'center',s:18,c:Z});T(h,x+b*s/2+8,y-l*s/2-10,{s:16,c:AC});return}
+  // chain of right triangles: each new direction is perpendicular to the running diagonal
+  const pts=[];let r=0,ang=0;const segs=[];v4.forEach((v,i)=>{if(!v)return;if(!r){r=v;segs.push({i,p:[0,0],q:[r,0],s:r*r});return}const p=[r*Math.cos(ang),r*Math.sin(ang)],q=[p[0]-v*Math.sin(ang),p[1]+v*Math.cos(ang)];r=Math.hypot(r,v);ang=Math.atan2(q[1],q[0]);segs.push({i,p,q,s:Math.round(r*r)})});
+  T('每加一個方向，就接一個直角三角形',12,22,{s:12,c:DIM});if(!segs.length){T('全部是 0',W/2,H/2,{a:'center'});return}
+  const xs=[0,...segs.map(s=>s.q[0])],ys=[0,...segs.map(s=>s.q[1])],x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min((W-120)/Math.max(1,x1-x0),(H-100)/Math.max(1,y1-y0),90),ox=W/2-(x0+x1)/2*s,oy=H/2+14+(y0+y1)/2*s,P=p=>[ox+p[0]*s,oy-p[1]*s];
+  segs.forEach((g,k)=>{const last=k===segs.length-1;if(k){const m=P([g.q[0]/2,g.q[1]/2]);line(P([0,0]),P(g.q),last?AC:'#7d88c9',last?4:1.5)}});
+  segs.forEach((g,k)=>{line(P(g.p),P(g.q),COL[g.i],4);const q=P(g.q);T('√'+g.s,q[0]+8,q[1]-6,{s:k===segs.length-1?20:14,c:k===segs.length-1?AC:INK})})}
+
+const QS={A:{t:'為什麼「兩個頂點的距離」和平方數有關？',ch:['因為立方體有六個面','因為用兩次畢氏定理，距離的平方等於三個方向格數的平方和','因為對角線都是整數'],ans:1,ok:'對！先算底面對角線，再往上用一次，就是 a²＋b²＋c²。',key:3},
+B:{t:'1007 除以 8 餘 7。它能寫成三個平方數相加嗎？',ch:['不能，三個平方數的和除以 8 不會餘 7','能，只要數字夠大就行','要試完所有組合才知道'],ans:0,ok:'對！不用試任何一組，餘數就證明了它不可能。這就是證明的威力。',key:2},
+C:{t:'「√7 藏不進立方體」的正確意思是？',ch:['√7 這個長度不存在','√7 太長，放不進任何立方體','在立方體格子裡，找不到兩個頂點剛好相距 √7'],ans:2,ok:'對！長度 √7 存在，也畫得出來，只是兩端不可能同時落在格子頂點上。',key:3}};
+function renderQ(){for(const m in QS){const el=$('#q'+m);if(el.hidden||el.innerHTML)continue;const q=QS[m];el.innerHTML=`<div class="qt">${q.t}</div><div class="btns">${q.ch.map((s,k)=>`<button class="btn" data-ans="${k}">${s}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{if(+b.dataset.ans===q.ans){b.classList.add('ok');stars[m][q.key]=1;saveStars();msg(q.ok,'ok',6500)}else{b.classList.add('no');msg('再想想','bad',2500)}})}}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);mode==='A'?drawA():mode==='B'?drawB():drawC()}
+window.__r7={BADN};saveStars();updA();updB();updC();setMode('A');
+})();
+</script>
+
+<script src="../qa.js" defer></script>

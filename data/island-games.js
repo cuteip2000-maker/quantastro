@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "√7 藏不進立方體",
+    "desc": "積木頂點的距離有 √1 到 √6，為什麼獨缺 √7？用餘數證明它",
+    "url": "games/root7-cube.html",
+    "isNew": true
+   },
+   {
     "title": "辛普森悖論",
     "desc": "每一組都贏，加起來卻輸？用真實數據學會看穿統計陷阱",
     "url": "games/simpson-paradox.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "貝殼的三個密碼",
