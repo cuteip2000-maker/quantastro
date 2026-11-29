@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "辛普森悖論",
+    "desc": "每一組都贏，加起來卻輸？用真實數據學會看穿統計陷阱",
+    "url": "games/simpson-paradox.html",
+    "isNew": true
+   },
+   {
     "title": "貝殼的三個密碼",
     "desc": "只改 W、D、T 三個數字，捏出鸚鵡螺、蝸牛、錐螺和蛤蜊",
     "url": "games/seashell-codes.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "傅立葉畫畢氏樹",
