@@ -1,0 +1,215 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>斐波那契螺旋齒輪</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: brass gear workshop. Drawing left, controls under it, notes rail right; stacks on phones. Single dark look. */
+:root{
+  --bg:#17120b;--sky:#1e1810;--panel:#241c12;--panel2:#30261a;--rule:#4d4030;--ink:#f7efe2;--dim:#b8a88f;--accent:#f0b95c;--ok:#7ee08f;--bad:#ff7b85;--gold:#ffd166;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+.stage{overflow-y:auto;display:flex;flex-direction:column;min-width:0;min-height:0}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;padding-block:12px 0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs button{background:var(--panel);border:1px solid var(--rule);border-bottom:0;border-radius:10px 10px 0 0;padding:7px 15px;color:var(--dim);font-weight:700;font-size:14px}
+.tabs button small{display:block;font-weight:500;font-size:11px}
+.tabs button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+.tabs .st{color:var(--gold);margin-left:4px;}
+.cv{position:relative;flex:1;min-height:320px;background:var(--sky);border-top:1px solid var(--rule);}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;top:10px;font-size:13px;font-weight:700;background:rgba(7,20,28,.75);border:1px solid var(--rule);border-radius:6px;padding:2px 8px;pointer-events:none}
+.msg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;line-height:1.5;max-width:min(560px,calc(100% - 24px));width:max-content;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;background:var(--ink);color:#17120b;z-index:4}
+.msg.on{opacity:1}
+.msg.ok{background:var(--ok)}
+.msg.bad{background:var(--bad);color:#2a0508}
+.dock{background:var(--panel);border-top:1px solid var(--rule);padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{background:var(--panel2);border:1px solid var(--rule);border-radius:8px;padding:5px 11px;font-size:14px}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.btn.sel{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.btn.no{border-color:var(--bad);color:var(--bad)}
+.sl{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.sl i{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.sl input{width:170px;accent-color:var(--accent)}
+.sl b{font-family:var(--f-num);min-width:6ch;color:var(--ink)}
+.stat{font-family:var(--f-num);font-size:13.5px;color:var(--dim)}
+.stat b{color:var(--ink)}
+.tasks{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.tasks div::before{content:"○ ";color:var(--dim)}
+.tasks div.done{color:var(--ok)}
+.tasks div.done::before{content:"● "}
+.q{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:9px 12px}
+.q .qt{font-weight:700;margin-bottom:6px}
+.q .btns{flex-direction:column;align-items:flex-start}
+.q .btn{text-align:left}
+.note{font-size:12.5px;color:var(--dim)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding-block:18px 30px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.rail h1{font-size:24px;font-weight:900;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+.rail .lede{color:var(--dim);margin:0 0 14px;font-size:14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card.key{background:#46311a;border-color:#9a6f33}
+.card h2{font-size:16px;margin:0 0 6px;font-weight:900}
+.card p{margin:0 0 8px;font-size:14px}
+.card p:last-child{margin-bottom:0}
+.fx{font-family:var(--f-num);background:var(--sky);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;font-size:13px;margin:6px 0;text-align:center}
+.codes{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;margin:0}
+.codes dt{font-family:var(--f-num);font-weight:700;color:var(--accent)}
+.codes dd{margin:0}
+@media (max-width:1000px){.app{grid-template-columns:minmax(0,1fr) 290px}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr;height:auto}
+  .cv{flex:none;height:min(100vw,56vh);min-height:300px}
+  .rail{border-left:0;border-top:1px solid var(--rule)}
+  .sl input{width:130px}
+}
+@media (prefers-reduced-motion:reduce){.msg{transition:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl .sl input{width:auto;flex:1;min-width:0}
+.pl .sl{font-size:13px;gap:6px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.row .btns{flex-direction:row}
+</style>
+
+<div class="app">
+  <section class="stage">
+    <nav class="tabs" aria-label="模式">
+      <button data-tab="A" aria-pressed="true">① 螺旋齒輪<span class="st" id="stA"></span><small>忽快忽慢的轉動</small></button>
+      <button data-tab="B" aria-pressed="false">② 誰不會卡住<span class="st" id="stB"></span><small>四種形狀比一比</small></button>
+      <button data-tab="C" aria-pressed="false">③ 斐波那契齒數<span class="st" id="stC"></span><small>逼近黃金比例</small></button>
+    </nav>
+    <div class="cv" id="cv"><canvas id="c" aria-label="齒輪動畫"></canvas><div class="msg" id="msg"></div></div>
+
+    <div class="dock" id="dockA">
+      <div class="row"><label class="sl">每圈放大<input id="ka" type="range" min="120" max="800" step="1" value="200"><b id="kaV"></b></label>
+        <label class="sl">轉動<input id="ra" type="range" min="0" max="360" step="1" value="0"><b id="raV"></b></label><button class="btn" id="plA">▶ 自動轉</button></div>
+      <div class="stat" id="statA" aria-live="polite"></div><div class="tasks" id="tasksA"></div><div class="q" id="qA" hidden></div>
+    </div>
+    <div class="dock" id="dockB" hidden>
+      <div class="row"><span class="btns" id="shB"></span><label class="sl">轉動<input id="rb" type="range" min="0" max="360" step="1" value="0"><b id="rbV"></b></label><button class="btn" id="tsB">轉一圈量縫隙</button></div>
+      <div class="stat" id="statB" aria-live="polite"></div><div class="tasks" id="tasksB"></div><div class="q" id="qB" hidden></div>
+    </div>
+    <div class="dock" id="dockC" hidden>
+      <div class="row"><label class="sl">主動輪齒數<input id="na" type="range" min="5" max="89" step="1" value="12"><b id="naV"></b></label>
+        <label class="sl">從動輪齒數<input id="nb" type="range" min="5" max="89" step="1" value="18"><b id="nbV"></b></label><button class="btn" id="plC">▶ 自動轉</button></div>
+      <div class="stat" id="statC" aria-live="polite"></div><div class="tasks" id="tasksC"></div><div class="q" id="qC" hidden></div>
+    </div>
+  </section>
+  <aside class="rail">
+    <h1>斐波那契螺旋齒輪</h1>
+    <p class="lede">齒輪一定要圓的嗎？把齒輪做成螺旋形，兩個輪子照樣能緊緊貼著轉，而且一圈之內會忽快忽慢。</p>
+    <div class="card key" id="modeCard"></div>
+    <div class="card"><h2>為什麼對數螺線剛好能咬合？</h2><p>對數螺線上，曲線和半徑的夾角處處相同。所以走同樣長的弧，半徑的改變量也一定相同。</p><p>左輪半徑變大多少，右輪就剛好變小多少，兩個半徑相加永遠等於軸的距離：</p><div class="fx">r₁ ＋ r₂ ＝ 固定值</div></div>
+    <div class="card"><h2>瞬間轉速比</h2><p>接觸點兩邊走得一樣快，所以半徑大的輪子轉得慢：</p><div class="fx">右輪轉速 ÷ 左輪轉速 ＝ r₁ ÷ r₂</div><p>轉一整圈，兩個輪子都剛好各轉一圈，但中途有快有慢。這類「非圓齒輪」會用在需要變速的機械裡。</p></div>
+    <div class="card"><h2>黃金螺線</h2><p>每轉 1/4 圈放大 φ 倍（φ ≈ 1.618），一圈就放大 φ⁴ ≈ 6.854 倍。</p></div>
+    <div class="card"><h2>斐波那契螺線是近似</h2><p>常見的「斐波那契螺線」，是在邊長 1、1、2、3、5、8… 的正方形裡畫四分之一圓接起來的。它很像黃金螺線，但每一段其實是圓弧，不是真正的對數螺線。</p></div>
+    <div class="card"><h2>互質的齒數</h2><p>相鄰的兩個斐波那契數一定互質。齒數互質時，每個齒會輪流碰到對方的每一個齒，磨損比較平均，工程師叫它「追逐齒」設計。</p></div>
+  </aside>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const stars=store.get('spgear-stars',{A:{},B:{},C:{}}),TOT={A:4,B:3,C:4};
+function saveStars(){store.set('spgear-stars',stars);for(const m in TOT){const n=Object.keys(stars[m]).length;$('#st'+m).textContent=n?(n>=TOT[m]?'★':'')+n+'/'+TOT[m]:''}}
+let mt;function msg(s,k='',ms=5200){const m=$('#msg');m.textContent=s;m.className='msg on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg',ms)}
+function award(m,k,t){if(stars[m][k])return;stars[m][k]=1;saveStars();msg(t,'ok')}
+function tasks(m,list){$('#tasks'+m).innerHTML=list.map((t,k)=>`<div class="${stars[m][k]?'done':''}">任務 ${k+1}：${t}</div>`).join('');if(list.every((_,k)=>stars[m][k])&&$('#q'+m).hidden){$('#q'+m).hidden=false;renderQ()}}
+const G1='#e3a94f',G2='#8fb8c9',INK='#f7efe2',DIM='#b8a88f',RULE='#4d4030',BAD='#ff7b6b',PI2=Math.PI*2,PHI=(1+Math.sqrt(5))/2,G4=PHI**4;
+const cv=$('#cv'),c=$('#c'),ctx=c.getContext('2d');let W=0,H=0,mode='A';
+function resize(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}
+new ResizeObserver(resize).observe(cv);
+const KEY={A:'<h2>① 螺旋齒輪</h2><p>兩個一模一樣的對數螺線齒輪。左輪等速轉，看右輪怎麼轉。調整「每圈放大」幾倍，再慢慢轉動觀察。</p>',
+B:'<h2>② 誰不會卡住</h2><p>四種形狀的齒輪，都是每圈放大 φ⁴ 倍（偏心圓除外）。讓它們滾動不打滑，量量兩輪之間會不會出現縫隙或互相卡進去。</p>',
+C:'<h2>③ 斐波那契齒數</h2><p>普通的圓齒輪，齒數只能是整數，所以做不出剛好的 φ。試試哪兩個齒數最接近。</p>'};
+function setMode(m){mode=m;stop();$$('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===m));for(const k in TOT)$('#dock'+k).hidden=k!==m;$('#modeCard').innerHTML=KEY[m];resize()}
+$$('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.tab));
+function T(s,x,y,o={}){ctx.fillStyle=o.c||INK;ctx.font=`700 ${o.s||13}px "Noto Sans TC",sans-serif`;ctx.textAlign=o.a||'left';ctx.fillText(s,x,y)}
+let timer=0;function stop(){clearInterval(timer);timer=0;$('#plA').textContent=$('#plC').textContent='▶ 自動轉'}
+function run(btn,f){if(timer)return stop();stop();btn.textContent='⏸ 停';timer=setInterval(f,40)}
+
+/* A: log-spiral pair. left radius m*k^(th1/2pi), right = D - left */
+function pose(k,th){const m=1,D=1+k,r1=Math.pow(k,th/PI2),r2=D-r1,t2=Math.log(k/r2)/Math.log(k)*PI2;return{r1,r2,t2,D}}
+/* gear outline with teeth at equal arc length; s measured from the contact start */
+function outline(k,left,teeth,h){const b=Math.log(k)/PI2,q=Math.sqrt(1+1/b/b),pts=[],n=teeth*12,Lt=(k-1)*q;
+  for(let i=0;i<=n;i++){const s=Lt*i/n,r=left?1+s/q:k-s/q,psi=left?Math.log(r)/b:Math.log(k/r)/b,u=(i/12)%1,w=Math.max(-1,Math.min(1,Math.sin(u*PI2)*1.8))*(left?1:-1)*h*(i<4||i>n-4?0:1);
+    pts.push([r+w,psi])}return pts}
+function ka(){return+$('#ka').value/100}
+function updA(u){const k=ka(),th=+$('#ra').value/360*PI2,p=pose(k,th),v=p.r1/p.r2;$('#kaV').textContent='×'+k.toFixed(2);$('#raV').textContent=$('#ra').value+'°';
+  $('#statA').innerHTML=`左輪轉 <b>${$('#ra').value}°</b>，右輪轉 <b>${(p.t2*360/PI2).toFixed(0)}°</b>　半徑和 ${p.r1.toFixed(2)} ＋ ${p.r2.toFixed(2)} ＝ <b>${p.D.toFixed(2)}</b>　右輪轉速是左輪的 <b>${v.toFixed(2)}</b> 倍`;
+  if(u&&!timer){if(Math.abs(k-G4)<.06)award('A',0,'黃金螺線齒輪！每 1/4 圈放大約 1.618 倍。');if(k>=3&&Math.abs(v-1)<.03)award('A',1,'兩邊半徑相等的瞬間，轉速相同！這時左輪已經轉超過半圈。');if(v>=6)award('A',2,'右輪比左輪快 6 倍以上！半徑差越大，變速越猛。')}
+  tasks('A',['把每圈放大倍數調成黃金螺線（約 6.85 倍）','放大至少 3 倍，停在兩輪轉速剛好相同的瞬間','停在右輪比左輪快 6 倍以上的瞬間']);draw()}
+$('#ka').oninput=$('#ra').oninput=()=>{stop();updA(1)};
+$('#plA').onclick=()=>run($('#plA'),()=>{const e=$('#ra');e.value=(+e.value+3)%361;updA()});
+function poly(pts,fx,fy,fill,hole){ctx.beginPath();pts.forEach(p=>ctx.lineTo(fx(p),fy(p)));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle='#00000055';ctx.lineWidth=1;ctx.stroke()}
+function drawA(){const k=ka(),th=+$('#ra').value/360*PI2,p=pose(k,th),gh=62,s=Math.min((W-30)/(p.D+2*k),(H-gh-20)/(2*k*1.02)),cx1=W/2-p.D*s/2,cx2=W/2+p.D*s/2,cy=(H-gh)/2+2,h=Math.min(.055*k,.3),N=Math.max(12,Math.round(8+k*4));
+  const a=outline(k,true,N,h),b=outline(k,false,N,h);
+  poly(a,q=>cx1+q[0]*s*Math.cos(q[1]-th),q=>cy-q[0]*s*Math.sin(q[1]-th),G1);
+  poly(b,q=>cx2+q[0]*s*Math.cos(Math.PI-q[1]+p.t2),q=>cy-q[0]*s*Math.sin(Math.PI-q[1]+p.t2),G2);
+  const xc=cx1+p.r1*s;ctx.lineWidth=3;ctx.strokeStyle='#5a3606';ctx.beginPath();ctx.moveTo(cx1,cy);ctx.lineTo(xc,cy);ctx.stroke();ctx.strokeStyle='#1d3f4d';ctx.beginPath();ctx.moveTo(xc,cy);ctx.lineTo(cx2,cy);ctx.stroke();
+  for(const x of[cx1,cx2]){ctx.fillStyle='#17120b';ctx.beginPath();ctx.arc(x,cy,5,0,7);ctx.fill()}ctx.fillStyle=BAD;ctx.beginPath();ctx.arc(xc,cy,5,0,7);ctx.fill();
+  const L=64,w=W-L-16,y0=H-12,hh=gh-22;ctx.strokeStyle=RULE;ctx.lineWidth=1;ctx.strokeRect(L,y0-hh,w,hh);ctx.strokeStyle=G2;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=100;i++){const q=pose(k,PI2*i/100);ctx.lineTo(L+w*i/100,y0-hh*(q.r1/q.r2)/k)}ctx.stroke();ctx.fillStyle=BAD;ctx.beginPath();ctx.arc(L+w*th/PI2,y0-hh*(p.r1/p.r2)/k,4,0,7);ctx.fill();T('右輪轉速',6,y0-hh/2+4,{s:12,c:DIM})}
+
+/* B: do two copies of a shape roll on fixed axes? r(psi) increasing over one turn */
+const px=1.1708203932,py=0.2763932023;
+/* quarter-circle golden spiral seen from its pole: similarity centre of the squares */
+function arcR(psi){/* psi from outermost point inward, clockwise */const q=Math.floor(psi/(Math.PI/2)+1e-12),f=psi-q*Math.PI/2,a0=Math.atan2(-py,-px),a=a0-f,dx=Math.cos(a),dy=Math.sin(a),ex=px-1,ey=py,B=dx*ex+dy*ey,C=ex*ex+ey*ey-1;return(-B+Math.sqrt(B*B-C))/Math.pow(PHI,q)}
+const R0=arcR(0);
+const SH=[{n:'對數螺線',f:x=>Math.pow(G4,x)},{n:'等距螺線',f:x=>1+(G4-1)*x},{n:'斐波那契圓弧螺線',f:x=>x>=1?G4:arcR((1-x)*PI2)/R0*G4},{n:'偏心圓',f:x=>{const e=.45,t=x*PI2;return 4*(-e*Math.cos(t)+Math.sqrt(1-e*e*Math.sin(t)**2))}}];
+let sh=0;const cache={};
+function roll(i){if(cache[i])return cache[i];const f=SH[i].f,N=2880,g=[],lo=f(0),ex=i===3,far=ex?x=>f((.5+x)%1):x=>f(Math.max(0,1-x)),D=lo+far(0);let x2=0,mx=0,mn=0;
+  for(let n=0;n<=N;n++){const x=n/N,r1=f(x),r2=far(x2),gap=D-r1-r2;g.push([x,x2,gap,r1,r2]);mx=Math.max(mx,gap);mn=Math.min(mn,gap);if(n<N){const k1=f(x)/far(x2),k2=f(x+.5/N)/far(Math.min(x2+.5/N*k1,ex?9:1));x2+=k2/N;if(!ex&&x2>1)x2=1}}
+  return cache[i]={g,D,far,mx,mn}}
+const tested=new Set();
+$('#shB').innerHTML=SH.map((s,i)=>`<button class="btn" data-sh="${i}">${s.n}</button>`).join('');$$('[data-sh]').forEach(b=>b.onclick=()=>{sh=+b.dataset.sh;updB()});$('#rb').oninput=()=>updB();
+const verdict=i=>{const r=roll(i),w=Math.max(r.mx,-r.mn)/r.D*100;return{w,t:w<.05?'全程緊貼，沒有縫隙':`縫隙最大 ${(r.mx/r.D*100).toFixed(1)}%、最多卡進去 ${(-r.mn/r.D*100).toFixed(1)}%（占軸距）`}};
+$('#tsB').onclick=()=>{tested.add(sh);const v=verdict(sh);msg(SH[sh].n+'：'+v.t,v.w<.05?'ok':'bad',4500);if(tested.size===4)award('B',0,'四種都測完了，只有對數螺線能完美貼合！');updB()};
+function updB(){$$('[data-sh]').forEach(b=>b.classList.toggle('sel',+b.dataset.sh===sh));const r=roll(sh),d=+$('#rb').value,g=r.g[Math.round(d*8)];$('#rbV').textContent=d+'°';const p=g[2]/r.D*100;
+  $('#statB').innerHTML=`這一刻：<b>${Math.abs(p)<.05?'剛好貼合':p>0?'縫隙 '+p.toFixed(1)+'%':'卡進去 '+(-p).toFixed(1)+'%'}</b>`+(tested.has(sh)?`　一圈：<b>${verdict(sh).t}</b>`:'');
+  if(sh===2&&tested.has(2)&&Math.abs(p)>=.3)award('B',1,'斐波那契圓弧螺線很接近，但仔細量就有誤差：它是圓弧拼的。');
+  tasks('B',[`四種形狀都轉一圈量縫隙（${tested.size}/4）`,'測過斐波那契圓弧螺線後，轉到一個誤差至少 0.3% 的位置']);draw()}
+function drawB(){const r=roll(sh),g=r.g[+$('#rb').value*8],f=SH[sh].f,ex=sh===3;let m=0;for(let i=0;i<=100;i++)m=Math.max(m,f(i/100));const s=Math.min((W-20)/(r.D+2*m),(H-50)/(2*m)),c1=W/2-r.D*s/2,c2=W/2+r.D*s/2,cy=H/2+8,A=[],B=[];for(let i=0;i<=360;i++){const x=i/360;A.push([f(x),x*PI2]);B.push([r.far(x),x*PI2])}
+  ctx.globalAlpha=.85;poly(A,q=>c1+q[0]*s*Math.cos(q[1]-g[0]*PI2),q=>cy-q[0]*s*Math.sin(q[1]-g[0]*PI2),G1);poly(B,q=>c2+q[0]*s*Math.cos(Math.PI-q[1]+g[1]*PI2),q=>cy-q[0]*s*Math.sin(Math.PI-q[1]+g[1]*PI2),G2);ctx.globalAlpha=1;
+  const a=c1+g[3]*s,b=c2-g[4]*s;ctx.strokeStyle=BAD;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a,cy);ctx.lineTo(b,cy);ctx.stroke();for(const x of[c1,c2]){ctx.fillStyle='#17120b';ctx.beginPath();ctx.arc(x,cy,5,0,7);ctx.fill()}T('紅線＝兩輪之間的縫隙或重疊',12,20,{s:12,c:DIM})}
+
+/* C */
+let ang=0;const gcd=(a,b)=>b?gcd(b,a%b):a,nn=()=>[+$('#na').value,+$('#nb').value];
+const FIB=[5,8,13,21,34,55,89];
+function updC(u){const[a,b]=nn(),r=b/a,e=Math.abs(r-PHI)/PHI*100,g=gcd(a,b);$('#naV').textContent=a;$('#nbV').textContent=b;
+  $('#statC').innerHTML=`齒數比 ${b} ÷ ${a} ＝ <b>${r.toFixed(5)}</b>，和 φ 差 <b>${e.toFixed(e<.1?4:2)}%</b>　每個齒會碰到對方 ${g===1?'<b>全部的齒</b>（互質）':`<b>${b/g}</b> 個齒（共 ${b} 個）`}${FIB.includes(a)&&FIB.includes(b)?'　斐波那契數！':''}`;
+  if(u){if(e<.5)award('C',0,'誤差不到 0.5%！');if(e<.01)award('C',1,'誤差不到萬分之一！89 ÷ 55 是這個範圍裡最接近 φ 的組合。');if(g>=5&&a!==b&&r>1&&b%a!==0)award('C',2,'公因數越大，每個齒越常碰到同樣幾個齒，磨損越不平均。')}
+  tasks('C',['齒數比和 φ 的誤差小於 0.5%','誤差小於 0.01%','做一組「挑食」的齒輪：從動輪較大、不是主動輪的整數倍，且最大公因數至少 5']);draw()}
+$('#na').oninput=$('#nb').oninput=()=>updC(1);$('#plC').onclick=()=>run($('#plC'),()=>{ang+=.6/nn()[0]*2;draw()});
+function drawC(){const[a,b]=nn(),s=Math.min((W-40)/(2*(a+b)+4),(H-40)/(2*Math.max(a,b)+4)),x1=W/2-(a+b)*s+a*s,x2=x1+(a+b)*s,cy=H/2,h=.9*s;
+  const gear=(x,n,rot,col,mk)=>{ctx.beginPath();for(let i=0;i<n;i++)for(const[f,o]of[[-.32,-1],[-.14,1],[.14,1],[.32,-1]]){const t=rot+(i+f)/n*PI2,r=n*s+o*h;ctx.lineTo(x+r*Math.cos(t),cy-r*Math.sin(t))}ctx.closePath();ctx.fillStyle=col;ctx.fill();for(const[t,c]of[[rot,mk]]){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x+(n*s-2*h)*Math.cos(t),cy-(n*s-2*h)*Math.sin(t),Math.max(3,h*.5),0,7);ctx.fill()}ctx.fillStyle='#17120b';ctx.beginPath();ctx.arc(x,cy,Math.max(3,n*s*.1),0,7);ctx.fill()};
+  gear(x1,a,-ang,G1,BAD);gear(x2,b,Math.PI+Math.PI/b+ang*a/b,G2,BAD);T(a+' 齒',x1,cy-a*s*.3,{a:'center',c:'#17120b'});T(b+' 齒',x2,cy-b*s*.3,{a:'center',c:'#17120b'})}
+
+const QS={A:{t:'左輪等速轉一整圈，右輪會怎樣？',ch:['也剛好轉一圈，但途中忽快忽慢','轉得一直比左輪快','轉 6.85 圈'],ans:0,ok:'對！兩個輪子一樣大，一圈對一圈，只是中途速度一直變。',key:3},
+B:{t:'為什麼對數螺線能全程緊貼？',ch:['因為它長得漂亮','因為它每圈放大的倍數是整數','因為曲線和半徑的夾角固定，一邊半徑增加多少，另一邊就減少多少'],ans:2,ok:'對！所以任何放大倍數的對數螺線都可以，不一定要黃金螺線。',key:2},
+C:{t:'為什麼相鄰的斐波那契數適合當齒數？',ch:['因為都是質數','因為它們互質，每個齒會輪流碰到對方所有的齒，比值又接近 φ','因為都是偶數'],ans:1,ok:'對！8 和 21 都不是質數，但相鄰兩個斐波那契數一定互質。',key:3}};
+function renderQ(){for(const m in QS){const el=$('#q'+m);if(el.hidden||el.innerHTML)continue;const q=QS[m];el.innerHTML=`<div class="qt">${q.t}</div><div class="btns">${q.ch.map((s,k)=>`<button class="btn" data-ans="${k}">${s}</button>`).join('')}</div>`;
+  el.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>{if(+b.dataset.ans===q.ans){b.classList.add('ok');stars[m][q.key]=1;saveStars();msg(q.ok,'ok',6500)}else{b.classList.add('no');msg('再想想','bad',2500)}})}}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);mode==='A'?drawA():mode==='B'?drawB():drawC()}
+window.__sg={pose,verdict,roll,SH};
+saveStars();updA();updB();updC();setMode('A');
+})();
+</script>
+
+<script src="../qa.js" defer></script>

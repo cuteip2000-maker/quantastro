@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "斐波那契螺旋齒輪",
+    "desc": "齒輪不一定是圓的！螺旋齒輪為什麼能緊貼著轉，還忽快忽慢",
+    "url": "games/spiral-gears.html",
+    "isNew": true
+   },
+   {
     "title": "康威生命遊戲",
     "desc": "四條規則長出會動的生命，自己畫太空船，找出活超過 1000 代的種子",
     "url": "games/life-game.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "找不到的反例",
