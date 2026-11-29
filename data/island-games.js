@@ -149,6 +149,12 @@ window.ISLAND_ZONES=[
   "z": -1.6,
   "games": [
    {
+    "title": "節拍器同步",
+    "desc": "各打各的節拍器，放上滾動板就整齊擺動，動手玩耦合效應",
+    "url": "games/metronome-sync.html",
+    "isNew": true
+   },
+   {
     "title": "魯珀特之淚",
     "desc": "錘子敲不破、夾斷尾巴就爆炸的玻璃淚，和強化玻璃的祕密",
     "url": "games/ruperts-drop.html",
@@ -302,7 +308,7 @@ window.ISLAND_ZONES=[
     "title": "斐波那契螺旋齒輪",
     "desc": "齒輪不一定是圓的！螺旋齒輪為什麼能緊貼著轉，還忽快忽慢",
     "url": "games/spiral-gears.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "康威生命遊戲",
