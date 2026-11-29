@@ -299,10 +299,16 @@ window.ISLAND_ZONES=[
   "z": 3.4,
   "games": [
    {
+    "title": "貝殼的三個密碼",
+    "desc": "只改 W、D、T 三個數字，捏出鸚鵡螺、蝸牛、錐螺和蛤蜊",
+    "url": "games/seashell-codes.html",
+    "isNew": true
+   },
+   {
     "title": "傅立葉畫畢氏樹",
     "desc": "用上千個旋轉的圓圈，重建一棵畢達哥拉斯碎形樹",
     "url": "games/fourier-tree.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "螞蟻爬盒子",
