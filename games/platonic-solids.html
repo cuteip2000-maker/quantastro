@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <title>只有五種正多面體</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -230,7 +231,7 @@ $('#minis').innerHTML=VALID.map((v,i)=>{const w=Math.max(...v.c.map(p=>p[0]))+1,
 function deal(){C.deck=shuffle([...shuffle([...VALID]).slice(0,6),...shuffle([...BAD]).slice(0,6)]);C.i=0;}
 function nextC(){if(C.i>=C.deck.length)deal();C.cur=C.deck[C.i++];C.fd=cellFold(C.cur.c);C.t=0;C.target=0;C.ans=false;C.q=[1,0,0,0];$('#cYes').disabled=$('#cNo').disabled=false;$('#cNext').disabled=$('#cAgain').disabled=true;$('#tC').innerHTML='這張圖能摺成正方體嗎？在腦中摺摺看，再選答案。';dirty=true;}
 function drawC(){const f=fit($('#cvC'));if(!f||!C.fd)return;const fd=C.fd,t=C.t,keys=t>.98?faceKeys(fd):null,count={};if(keys)keys.forEach(k=>count[k]=(count[k]||0)+1);const polys=fd.P.map((_,i)=>({p:foldPts(fd,i,t),c:keys&&count[keys[i]]>1?'#ff6f7d':i===fd.par.indexOf(-1)?'#ffd166':'#8ec9ff',a:.9})),all=polys.flatMap(x=>x.p),c=avg(all),ext=Math.max(...all.map(v=>len(sub(v,c))));render(f,polys,qLerp(C.q,qMul(C.q,qTilt),clamp(t*1.3,0,1)),{center:c,scale:.43/Math.max(1,ext),backDark:true});}
-function answer(y){if(C.ans)return;C.ans=true;C.asked++;const ok=y===C.cur.ok;if(ok)C.right++;$('#cScore').textContent=`${C.right} / ${C.asked}`;$('#cYes').disabled=$('#cNo').disabled=true;$('#cNext').disabled=$('#cAgain').disabled=false;C.target=1;if(reduce)C.t=1;if(C.cur.ok){const i=VALID.indexOf(C.cur);C.found.add(i);$$(`#mini${i} rect`).forEach(r=>r.setAttribute('fill','#ffd166'));$('#cFound').textContent=C.found.size;}const keys=faceKeys(C.fd),miss=6-new Set(keys).size;$('#tC').innerHTML=`${ok?'<b>答對了。</b>':'不是喔。'}${C.cur.ok?'六個面剛好各佔一面，摺成正方體。':has22(C.cur.c)?'圖裡有 2×2 的方塊，四格圍著一個點，角度和已經 360°，那個角鼓不起來。':`紅色的面疊在一起，正方體少了 ${miss} 面。`}${C.found.size===11?' 11 種全部收集完成！':''}`;dirty=true;}
+function answer(y){if(C.ans)return;C.ans=true;C.asked++;const ok=y===C.cur.ok;if(ok)C.right++;$('#cScore').textContent=`${C.right} / ${C.asked}`;$('#cYes').disabled=$('#cNo').disabled=true;$('#cNext').disabled=$('#cAgain').disabled=false;C.target=1;if(reduce)C.t=1;if(C.cur.ok){const i=VALID.indexOf(C.cur);C.found.add(i);window.QA&&QA.achieve('platonic-solids','nets',C.found.size+'/11');$$(`#mini${i} rect`).forEach(r=>r.setAttribute('fill','#ffd166'));$('#cFound').textContent=C.found.size;}const keys=faceKeys(C.fd),miss=6-new Set(keys).size;$('#tC').innerHTML=`${ok?'<b>答對了。</b>':'不是喔。'}${C.cur.ok?'六個面剛好各佔一面，摺成正方體。':has22(C.cur.c)?'圖裡有 2×2 的方塊，四格圍著一個點，角度和已經 360°，那個角鼓不起來。':`紅色的面疊在一起，正方體少了 ${miss} 面。`}${C.found.size===11?' 11 種全部收集完成！':''}`;dirty=true;}
 $('#cYes').onclick=()=>answer(true);$('#cNo').onclick=()=>answer(false);$('#cNext').onclick=nextC;$('#cAgain').onclick=()=>{C.t=0;C.target=1;if(reduce)C.t=1;dirty=true;};
 orbit($('#cvC'),()=>C.q,q=>{C.q=q;});
 
@@ -246,5 +247,3 @@ let lastT=0;function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05
 new ResizeObserver(()=>dirty=true).observe($('main'));
 setA(5,3);setB('cube');syncB();nextC();requestAnimationFrame(loop);
 </script>
-
-<script src="../qa.js" defer></script>

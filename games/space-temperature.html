@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>太空到底冷不冷</title>
@@ -354,7 +355,7 @@ function buildLadder(){
   html+='</div><div class="quiz"><h3>猜猜看：哪個比較熱？</h3>'+QZ.map((q,i)=>`<div class="qrow" data-q="${i}"><button data-c="0">${q.a}</button><span class="vs">VS</span><button data-c="1">${q.b}</button></div><div class="qa" id="qa${i}"></div>`).join('')+'</div>';
   $('#lad').innerHTML=html;
   document.querySelectorAll('.qrow').forEach(r=>r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const q=QZ[+r.dataset.q];if(r.dataset.done)return;r.dataset.done=1;
-    const ok=+b.dataset.c===q.hot;b.classList.add(ok?'right':'wrong');r.querySelectorAll('button')[q.hot].classList.add('right');$('#qa'+r.dataset.q).textContent=(ok?'答對！':'答錯了！')+q.why;}));
+    const ok=+b.dataset.c===q.hot;b.classList.add(ok?'right':'wrong');r.querySelectorAll('button')[q.hot].classList.add('right');if(ok&&window.QA)QA.achieve('space-temperature','quiz'+(+r.dataset.q+1),1);$('#qa'+r.dataset.q).textContent=(ok?'答對！':'答錯了！')+q.why;}));
   $('#roL').innerHTML='<div class="big">宇宙溫度計：從最冷到最熱</div><div>長條長度用「乘幾倍」的比例畫，不然最冷和最熱差太多放不進來。</div>';
 }
 
@@ -367,5 +368,3 @@ buildGPre();syncGas();buildSun();buildLadder();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

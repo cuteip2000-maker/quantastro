@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>μ 子大逃亡</title>
@@ -236,7 +237,7 @@ function updateRain(dt){
   const M = R.missions; let changed = false;
   if (!R.rel && R.launched >= 25 && R.reached === 0 && !M.off){ M.off = true; changed = true; toast('一顆都到不了！只活 2.2 微秒，最多飛 660 公尺左右'); }
   if (R.rel && R.reached >= 1 && !M.on){ M.on = true; changed = true; toast('有 μ 子抵達地面了！它的時間變慢，活得更久'); }
-  if (R.rel && R.sinceChange >= 40 && R.reachedSince/R.sinceChange >= .5 && !M.half){ M.half = true; changed = true; toast(`成功！速度 ${fmtB(R.beta)} 倍光速時，時間變慢 ${gammaOf(R.beta).toFixed(0)} 倍`); }
+  if (R.rel && R.sinceChange >= 40 && R.reachedSince/R.sinceChange >= .5 && !M.half){ M.half = true; window.QA&&QA.achieve('muon','half',1); changed = true; toast(`成功！速度 ${fmtB(R.beta)} 倍光速時，時間變慢 ${gammaOf(R.beta).toFixed(0)} 倍`); }
   if (changed) syncRain();
   const pct = R.launched ? R.reached/Math.max(1, R.reached + R.decayed)*100 : 0;
   const L = R.lead, lead = L ? `<div class="sub">追蹤一顆 μ 子：地球時鐘 ${L.t.toFixed(1)} 微秒 · μ 子手錶 ${(L.rel ? L.t/gammaOf(L.beta) : L.t).toFixed(2)} 微秒</div>` : '';
@@ -414,5 +415,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

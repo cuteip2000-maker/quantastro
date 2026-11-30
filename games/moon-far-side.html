@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>月球背面的白天</title>
@@ -366,7 +367,7 @@ function drawLock(orbitA,spinA,facing){
     const pos=((i+18)%72); a.fillRect(sx0+pos*cw,sy,cw-1,16);}
   const pct=LK.seen.reduce((s,v)=>s+v,0)/72*100;
   const locked=Math.abs(LK.spin-SID)<0.25;
-  if(locked&&LK.t>SID&&!LK.ok){LK.ok=1;toast('#tL','成功！自轉一圈 ≈ 繞地球一圈，地球上永遠只看到藍色正面。這就是潮汐鎖定！',4500);}
+  if(locked&&LK.t>SID&&!LK.ok){LK.ok=1;window.QA&&QA.achieve('moon-far-side','lock',1);toast('#tL','成功！自轉一圈 ≈ 繞地球一圈，地球上永遠只看到藍色正面。這就是潮汐鎖定！',4500);}
   $('#roL').innerHTML=`<div class="big">潮汐鎖定挑戰</div><div>月亮自轉一圈 <b>${LK.spin.toFixed(1)}</b> 天，繞地球一圈 <b>27.3</b> 天</div><div>已經過了 <b>${LK.t.toFixed(0)}</b> 天，地球上看過 <b>${pct.toFixed(0)}%</b> 的月面</div>`+
     (locked?'<div style="color:#5fd38d;font-weight:700">鎖定了！永遠同一面朝向地球。</div>':`<div style="color:var(--dim)">${LK.spin<SID?'自轉太快了，背面會轉到地球這邊來。':'自轉太慢了，月亮繞著走時背面會露出來。'}</div>`);
 }
@@ -380,5 +381,3 @@ buildSites();$('#spin').oninput();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

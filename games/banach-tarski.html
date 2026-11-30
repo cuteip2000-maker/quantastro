@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一顆球變兩顆</title>
@@ -344,7 +345,7 @@ function drawTree(now){
 }
 function treeMsg(){
   $('#s1').disabled=TS.stage!==0;$('#s2').disabled=TS.stage!==1;$('#s3').disabled=TS.stage!==2;
-  if(TS.stage===3)toast('#tT','完成！5 塊拼成 2 棵完整的樹（畫面只畫 7 層，真正的樹有無限多層）。',4600);
+  if(TS.stage===3)window.QA&&QA.achieve('banach-tarski','build',1);if(TS.stage===3)toast('#tT','完成！5 塊拼成 2 棵完整的樹（畫面只畫 7 層，真正的樹有無限多層）。',4600);
 }
 $('#s1').onclick=()=>treeGo(1);$('#s2').onclick=()=>treeGo(2);$('#s3').onclick=()=>treeGo(3);
 $('#sReset').onclick=()=>{TS.anim=null;TS.stage=0;treeMsg();};
@@ -401,5 +402,3 @@ hReset();treeMsg();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

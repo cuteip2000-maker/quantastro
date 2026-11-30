@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>夜空為什麼是黑的</title>
@@ -419,7 +420,7 @@ const QS = [
 let qi = 0, qs = 0, qAns = false;
 function renderQuiz(){
   const box = $('#quiz');
-  if (qi >= QS.length){
+  if (qi >= QS.length){window.QA&&QA.achieve('olbers','quiz',qs+'/'+QS.length);
     box.innerHTML = `<div class="qcard"><div class="prog">完成！</div><h3>你答對了 ${qs} / ${QS.length} 題</h3>
       <div class="exp">${qs === QS.length ? '滿分！你已經比 1823 年的天文學家更懂夜空了。' : qs >= 4 ? '很棒！回到「打造你的宇宙」再實驗看看。' : '再讀一次右邊的說明，然後挑戰一次。'}</div>
       <button class="next" id="qAgain">再做一次</button></div>`;
@@ -456,5 +457,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

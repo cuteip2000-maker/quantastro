@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>歐拉恆等式</title>
@@ -301,8 +302,8 @@ function roC(){const t=Cs.th,c=Math.cos(t),s=Math.sin(t),near=Math.abs(t-PI)<.01
   $('#roC').innerHTML=h;}
 function serPath(t,N){const p=[[0,0]];let x=1,y=0,sx=0,sy=0;for(let k=0;k<N;k++){sx+=x;sy+=y;p.push([sx,sy]);const nx=-y*t/(k+1),ny=x*t/(k+1);x=nx;y=ny;}return p;}
 function nextGoal(){const pool=[1,2,3,4,5,7,8,9,10,11];let k;do k=pool[Math.floor(Math.random()*pool.length)];while(k===Cs.goal);Cs.goal=k;roC();}
-function checkGoal(){if(Cs.goal==null)return;const tgt=Cs.goal*PI/6,de=Math.abs(Cs.th-tgt)*180/PI;if(de<=5){Cs.score++;Cs.round++;if(Cs.round>=5){toast('#tC',`打靶結束，5 題答對 ${Cs.score} 題！`,5000);Cs.goal=null;$('#cGame').textContent='再打一次';roC();return;}toast('#tC',`命中！${FR(Cs.goal)} = ${Cs.goal*30}°`,2200);nextGoal();}
-  else{Cs.round++;toast('#tC',`差了 ${de.toFixed(0)}°，${FR(Cs.goal)} 是 ${Cs.goal*30}°`,3000);if(Cs.round>=5){toast('#tC',`打靶結束，5 題答對 ${Cs.score} 題！`,5000);Cs.goal=null;$('#cGame').textContent='再打一次';roC();return;}nextGoal();}}
+function checkGoal(){if(Cs.goal==null)return;const tgt=Cs.goal*PI/6,de=Math.abs(Cs.th-tgt)*180/PI;if(de<=5){Cs.score++;Cs.round++;if(Cs.round>=5){window.QA&&QA.achieve('euler-identity','target',Cs.score+'/5');toast('#tC',`打靶結束，5 題答對 ${Cs.score} 題！`,5000);Cs.goal=null;$('#cGame').textContent='再打一次';roC();return;}toast('#tC',`命中！${FR(Cs.goal)} = ${Cs.goal*30}°`,2200);nextGoal();}
+  else{Cs.round++;toast('#tC',`差了 ${de.toFixed(0)}°，${FR(Cs.goal)} 是 ${Cs.goal*30}°`,3000);if(Cs.round>=5){window.QA&&QA.achieve('euler-identity','target',Cs.score+'/5');toast('#tC',`打靶結束，5 題答對 ${Cs.score} 題！`,5000);Cs.goal=null;$('#cGame').textContent='再打一次';roC();return;}nextGoal();}}
 $('#th').oninput=e=>{Cs.anim=null;setTh(+e.target.value);};$('#th').onchange=checkGoal;
 $$('[data-go]').forEach(b=>b.onclick=()=>{Cs.anim={from:Cs.th,to:+b.dataset.go*PI,t0:performance.now()};});
 $('#cGame').onclick=()=>{Cs.score=0;Cs.round=0;Cs.goal=null;if($('#ser').checked){$('#ser').checked=false;Cs.ser=false;}nextGoal();toast('#tC','每格是 π/6，也就是 30°。誤差 5° 以內算命中。',3600);};
@@ -336,5 +337,3 @@ $$('.tabs button').forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;$$('.tabs button'
 function loop(now){requestAnimationFrame(loop);const cv=$('#c'+TAB),{w,h,d}=fit(cv);if(w<10||h<10)return;const a=cv.getContext('2d');a.setTransform(d,0,0,d,0,0);if(TAB==='A')drawA(a,w,h,now);else if(TAB==='B')drawB(a,w,h,now);else drawC(a,w,h,now);}
 $('#serV').textContent='8 支';loadA(0);setN(6,false);setTh(2.1);requestAnimationFrame(loop);})();
 </script>
-
-<script src="../qa.js" defer></script>

@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>謝爾賓斯基三角形</title>
@@ -504,7 +505,7 @@ cp.addEventListener('click',e=>{
 $('#pCheck').onclick=()=>{
   const T=modTri(8,2);PS.wrong.clear();let miss=0,extra=0;
   for(let i=0;i<8;i++)for(let k=0;k<=i;k++){const key=i+','+k,odd=T[i][k]===1,on=PS.marks.has(key);if(odd!==on){PS.wrong.add(key);odd?miss++:extra++;}}
-  if(!PS.wrong.size){PS.solved=true;toast('#toastP','全對！看到三角形裡的倒三角洞了嗎？試試 16、32、64 列！');}
+  if(!PS.wrong.size){PS.solved=true;window.QA&&QA.achieve('sierpinski','solved',1);toast('#toastP','全對！看到三角形裡的倒三角洞了嗎？試試 16、32、64 列！');}
   else toast('#toastP',`還有 ${PS.wrong.size} 個不對（紅圈）：${miss?`漏塗 ${miss} 個奇數`:''}${miss&&extra?'、':''}${extra?`多塗 ${extra} 個偶數`:''}`);
   drawPascal();
 };
@@ -532,5 +533,3 @@ buildPresets();syncRatio();chaosLayout();syncDig();buildPascalBtns();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

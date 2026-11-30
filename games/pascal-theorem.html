@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>帕斯卡定理</title>
@@ -284,7 +285,7 @@ function roC(){let s=`<span class="big">這五個點決定一條曲線，它會�
   if(!Cs.scored)s+=`<span class="st">在黑板上點 3 個位置，猜曲線通過的地方（已點 <b>${Cs.guess.length}</b> / 3）</span><span class="st">累計得分 <b>${Cs.total}</b> / ${Cs.rounds*9}</span>`;
   else s+=`<span class="st">這是一條<b>${Cs.kind}</b>，本題得 <b>${Cs.last}</b> / 9 分</span><span class="st">累計 <b>${Cs.total}</b> / ${Cs.rounds*9}　轉動直尺，看第六點怎麼跑</span>`;
   $('#roC').innerHTML=s;}
-function revealC(){if(Cs.scored)return;if(Cs.guess.length<3){toast('#tC','先點滿 3 個猜測的位置。',2600);return;}Cs.scores=Cs.guess.map(g=>{const d=distCurve(g);return d<.14?3:d<.32?2:d<.62?1:0;});Cs.last=Cs.scores.reduce((x,y)=>x+y,0);Cs.total+=Cs.last;Cs.rounds++;Cs.scored=true;Cs.rv=performance.now();$('#cReveal').disabled=true;roC();}
+function revealC(){if(Cs.scored)return;if(Cs.guess.length<3){toast('#tC','先點滿 3 個猜測的位置。',2600);return;}Cs.scores=Cs.guess.map(g=>{const d=distCurve(g);return d<.14?3:d<.32?2:d<.62?1:0;});Cs.last=Cs.scores.reduce((x,y)=>x+y,0);Cs.total+=Cs.last;Cs.rounds++;Cs.scored=true;window.QA&&QA.achieve('pascal-theorem','guess',Cs.total+'/'+Cs.rounds*9);Cs.rv=performance.now();$('#cReveal').disabled=true;roC();}
 $('#cReveal').onclick=revealC;$('#cUndo').onclick=()=>{if(Cs.scored)return;Cs.guess.pop();roC();};$('#cNext').onclick=newC;
 $('#rot').oninput=e=>{if(!Cs.done)return;Cs.phi=+e.target.value;$('#rotV').textContent=Math.round(Cs.phi*180/PI)+'°';};
 $('#cC').addEventListener('pointerdown',e=>{const V=Cs.V;if(!V||Cs.scored)return;const[x,y]=posOf($('#cC'),e),g=[V.ix(x),V.iy(y)],i=Cs.guess.findIndex(q=>Math.hypot(V.X(q[0])-x,V.Y(q[1])-y)<16);if(i>=0){Cs.guess.splice(i,1);roC();return;}if(Cs.guess.length>=3)return;Cs.guess.push(g);roC();});
@@ -305,5 +306,3 @@ function loop(now){requestAnimationFrame(loop);const cv=$('#c'+TAB),{w,h,d}=fit(
 As.u=goodU('circle');As.base=[...As.u];newB();completeB(ORD.find(onBoard)||ORD[0]);Bs.seen.clear();Bs.seen.set(keyOf(Bs.ord),Bs.cur.line);roB();newC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>凱斯勒效應</title>
@@ -340,7 +341,7 @@ function simTick(dt){
     }
   }
 }
-function gameOver(win){SIM.over=true;SIM.run=false;syncPlay();const c=counts();const ov=$('#over');ov.hidden=false;
+function gameOver(win){if(win)window.QA&&QA.achieve('kessler','year',1);SIM.over=true;SIM.run=false;syncPlay();const c=counts();const ov=$('#over');ov.hidden=false;
   ov.innerHTML=win?`<div class="box"><h3>🎉 撐過 100 年！</h3><p>軌道上還有 ${c.s} 顆運作中的衛星、${c.b} 塊碎片，累計碰撞 ${SIM.coll} 次。</p><button class="btn pri" id="again">再玩一次</button></div>`:
   `<div class="box"><h3>💥 凱斯勒連鎖崩潰</h3><p>第 ${SIM.year.toFixed(1)} 年，碎片超過 ${COLLAPSE} 塊。碰撞產生碎片、碎片又引發碰撞，這些軌道在很多年內都很危險。</p><p style="color:var(--dim);font-size:13.5px">試試：降低發射數量、打開「任務結束主動離軌」、少用反衛星飛彈、多派清道夫。</p><button class="btn pri" id="again">再試一次</button></div>`;
   $('#again').onclick=()=>reset();}
@@ -433,5 +434,3 @@ buildSpeeds();reset('now');syncChain();buildSizes();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

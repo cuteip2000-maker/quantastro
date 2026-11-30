@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>通古斯大爆炸</title>
@@ -423,7 +424,7 @@ $('#cB').addEventListener('click',e=>{if(B.revealed)return;const g=drawB.g;if(!g
   if(hit){hit.line=!hit.line;}else{B.guess={x,y};$('#bGo').disabled=false;}roB();});
 $('#bAll').onclick=()=>{B.all=!B.all;};
 $('#bGo').onclick=()=>{if(!B.guess)return;B.revealed=true;B.scores[B.round]=Math.hypot(B.guess.x-B.c.x,B.guess.y-B.c.y);$('#bGo').disabled=true;B.all=true;
-  if(B.round<2){$('#bNext').hidden=false;}else toast('#tB','三回合完成！資料越少、測量誤差越大，越難找準。真正的調查隊量了上萬棵樹，才畫出通古斯的「蝴蝶形」倒樹區。',8000);roB();};
+  if(B.round<2){$('#bNext').hidden=false;}else window.QA&&QA.achieve('tunguska','search',(B.scores.reduce((a,b)=>a+b,0)/3).toFixed(1)+' km');if(B.round>=2)toast('#tB','三回合完成！資料越少、測量誤差越大，越難找準。真正的調查隊量了上萬棵樹，才畫出通古斯的「蝴蝶形」倒樹區。',8000);roB();};
 $('#bNext').onclick=()=>{B.round++;newRound();toast('#tB',B.round===1?'第 2 回合：這次找不到站著的焦樹了，只能靠倒下的樹。':'最後一回合：調查點更少、誤差更大，要多畫幾條延長線來比較。',5000);};
 $('#bReset').onclick=()=>{B.round=0;B.scores=[];newRound();};
 
@@ -482,5 +483,3 @@ function loop(now){const cv=$('#c'+TAB),{w,h,d}=fit(cv),a=cv.getContext('2d');a.
 syncA();roA();newRound();syncC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

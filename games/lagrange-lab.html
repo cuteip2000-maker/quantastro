@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拉格朗日點實驗室</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -620,7 +621,7 @@ function startChallenge(k){
   ];
   $('#chTip').textContent = tips[k];
 }
-function endChallenge(win, msg){
+function endChallenge(win, msg){ if (win && window.QA) QA.achieve('lagrange-lab', 'orbit', 1);
   ch.done = true;
   const fuel = Math.round(ch.fuel*100);
   $('#bnT').textContent = win ? '站位成功' : '任務失敗';
@@ -879,5 +880,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

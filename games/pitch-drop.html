@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>瀝青滴落實驗</title>
@@ -346,7 +347,7 @@ function gameTick(now){
     G.nextPop=now+3500+Math.random()*4000;
   }
 }
-function gameOver(){const G=TM.game;G.over=true;$('#pop').hidden=true;
+function gameOver(){const G=TM.game;G.over=true;window.QA&&QA.achieve('pitch-drop','found',G.seen+'/9');$('#pop').hidden=true;
   toast('#tT',`守候結束：你親眼看到 <b>${G.seen}</b> / 9 滴。梅恩斯通守了 52 年，一滴都沒看到！`,6000);$('#tPlay').textContent='↺ 再挑戰一次';}
 
 /* ======================= 2. VISCOSITY RACE ======================= */
@@ -475,5 +476,3 @@ buildSpeeds();buildFluids();buildMats();syncWait();$('#tYear').max=NOW.toFixed(2
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

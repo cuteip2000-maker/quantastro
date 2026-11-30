@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>梅森素數獵人</title>
@@ -267,7 +268,7 @@ function renderA(){
     ${why}${story}
     <div class="box"><h3>梅森素數收集冊（${got.length} / 12）</h3><div class="album">${album}</div><div class="tried">${tried}</div><p class="note" style="margin-top:6px">綠色＝梅森素數，紅色＝試過但不是。</p></div>`;
   $$('#wA [data-go]').forEach(b=>b.onclick=()=>setN(+b.dataset.go));
-  if(first&&prime&&n>2){toast('#tA',got.length===12?'🏆 12 個全部收集到了！n ≤ 127 的梅森素數就只有這些。':`收集到第 ${got.length} 個梅森素數：2<sup>${n}</sup>−1！`);}
+  if(first&&prime&&n>2){window.QA&&QA.achieve('mersenne','found',got.length+'/12');toast('#tA',got.length===12?'🏆 12 個全部收集到了！n ≤ 127 的梅森素數就只有這些。':`收集到第 ${got.length} 個梅森素數：2<sup>${n}</sup>−1！`);}
 }
 
 /* ================= B: Lucas–Lehmer ================= */
@@ -341,5 +342,3 @@ function loop(){if(TAB==='C')drawC();requestAnimationFrame(loop);}
 renderA();buildPs();renderB();roC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

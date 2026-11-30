@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>不會重複的拼圖</title>
@@ -262,7 +263,7 @@ function buildLv(){const box=$('#lvls');box.innerHTML='';LV.forEach((n,i)=>{cons
 function occupied(){const m=new Map();B.placed.forEach((p,i)=>hatKites(p).forEach(k=>m.set(k,i)));return m;}
 function roB(){const occ=occupied(),inside=[...occ.keys()].filter(k=>TGT.has(k)).length,out=occ.size-inside;
   $('#roB').innerHTML=`<span class="big">第 ${B.lv+1} 關：用 ${LV[B.lv]} 頂帽子填滿剪影</span><span class="st">已放 <b>${B.placed.length}</b> 塊・填滿 <b>${Math.round(inside/TGT.size*100)}%</b>${out?`・<span style="color:var(--bad)">有 ${out/8|0} 塊超出去了</span>`:''}</span><span class="st">手上這塊：${B.f?'<span style="color:var(--flip)">翻面</span>':'正面'}，轉了 ${B.r*60}°</span>`;
-  if(occ.size===TGT.size&&inside===TGT.size&&!B.won[B.lv]){B.won[B.lv]=true;buildLv();
+  if(occ.size===TGT.size&&inside===TGT.size&&!B.won[B.lv]){B.won[B.lv]=true;window.QA&&QA.achieve('einstein-tile','level'+(B.lv+1),1);buildLv();
     toast('#tB',B.lv<LV.length-1?`🎉 第 ${B.lv+1} 關完成！${PATCH.slice(0,LV[B.lv]).some(p=>p[1])?'你有發現嗎？標準答案裡有一塊是翻面的。':''}`:'🏆 全部過關！你親手拼出了一片「不會重複」的拼圖。',false,6000);}}
 const V={s:30,cx:0,cy:0,ox:0,oy:0};
 function viewB(w,h){const top=$('#roB').offsetHeight+16;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
@@ -371,5 +372,3 @@ function loop(now){const cv=$('#c'+TAB),{w,h,d}=fit(cv),a=cv.getContext('2d');a.
 syncA();buildLv();roB();roC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

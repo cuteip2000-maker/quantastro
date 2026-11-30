@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>被偷走的星空</title>
@@ -346,7 +347,7 @@ function drawQuizSky(){drawSky($('#cQ'),{bortle:QZ.b,nelm:quizNelm(),lines:false
 function buildCharts(){const box=$('#charts');box.innerHTML='';
   for(let m=1;m<=7;m++){const bt=document.createElement('button');bt.innerHTML=`<canvas></canvas><span>${m} 等</span>`;box.appendChild(bt);
     requestAnimationFrame(()=>{drawSky(bt.querySelector('canvas'),{bortle:1,nelm:m+0.25,lines:false,names:false,moon:false,horizon:false,crop:true});});
-    bt.onclick=()=>{if(QZ.done)return;QZ.done=true;const truth=quizNelm(),ok=Math.abs(m+0.25-truth)<0.8;if(ok)QZ.score++;
+    bt.onclick=()=>{if(QZ.done)return;QZ.done=true;const truth=quizNelm(),ok=Math.abs(m+0.25-truth)<0.8;if(ok)QZ.score++;window.QA&&QA.achieve('light-pollution','quiz',QZ.score+'/'+QZ.n);
       bt.classList.add(ok?'right':'wrong');const best=Math.max(1,Math.min(7,Math.round(truth-0.25)));box.children[best-1].classList.add('right');
       toast('#tQ',`${ok?'答對了！':'差一點！'}這裡最暗看得到 ${truth.toFixed(1)} 等星，大約是光害第 ${QZ.b.toFixed(0)} 級（${bortleName(QZ.b)}）。`,3800);
       $('#qScore').textContent=`得分 ${QZ.score} / ${QZ.n}`;};}
@@ -420,5 +421,3 @@ syncSky();
 
 })();
 </script>
-
-<script src="../qa.js" defer></script>

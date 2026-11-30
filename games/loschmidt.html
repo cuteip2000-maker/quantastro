@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>時光倒轉實驗室</title>
@@ -321,7 +322,7 @@ function syncFilm(){ const n = $('#fNext'); if (!n) return; n.hidden = !F2.answe
 function answerFilm(a){
   if (F2.answered) return; F2.answered = true;
   const few = F2.N <= 3, right = few ? a === 0 : a === F2.dir;
-  if (right) F2.score++;
+  if (right) F2.score++; if (F2.round + 1 >= F2.total && window.QA) QA.achieve('loschmidt', 'quiz', F2.score + '/' + F2.total);
   const truth = F2.dir > 0 ? '正著播' : '倒著播';
   toast(few ? (right ? `答對！只有 ${F2.N} 顆粒子時，正播倒播看起來一樣合理。（這段其實是${truth}）` : `其實分不出來！只有 ${F2.N} 顆粒子，倒過來播也完全合理。（這段是${truth}）`)
             : (right ? `答對！這段是${truth}。很多粒子自己聚在一起，看起來就是「倒帶」。` : `這段是${truth}。${F2.dir < 0 ? '粒子自己聚到角落，現實中幾乎不可能發生。' : '粒子從角落散開，這是正常的方向。'}`), 6000);
@@ -434,5 +435,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

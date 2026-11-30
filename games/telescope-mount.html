@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>架起一台望遠鏡</title>
@@ -302,7 +303,7 @@ function place(id,el){
   if(id==='tripod'){A.stage='level';}
   if(id==='head'){A.stage='aim';}
   toast('#tA',OKMSG[id]);
-  if(ORDER.every(k=>A.have[k])){A.done=true;setTimeout(()=>toast('#tA',`🎉 組裝完成！${A.mist?`過程中犯錯 ${A.mist} 次。`:'一次都沒錯！'}下一步：到「② 平衡」把兩根軸調平衡。`,false,7000),1600);}
+  if(ORDER.every(k=>A.have[k])){A.done=true;window.QA&&QA.achieve('telescope-mount','build',1);setTimeout(()=>toast('#tA',`🎉 組裝完成！${A.mist?`過程中犯錯 ${A.mist} 次。`:'一次都沒錯！'}下一步：到「② 平衡」把兩根軸調平衡。`,false,7000),1600);}
   syncA();}
 function syncA(){
   $$('#tray .part').forEach(b=>b.disabled=!!A.have[b.dataset.p]||A.stage!=='pick');
@@ -461,7 +462,7 @@ $$('[data-rear]').forEach(b=>b.onclick=()=>{if(B.rear===b.dataset.rear)return;B.
   B.ra.still=B.de.still=0;B.ra.hit=B.de.hit=false;toast('#tB',`換上${REAR[B.rear].n}：後端重量變了，鏡筒的重心也跟著移動，兩根軸都要重新平衡！`);syncB();});
 function syncB(){$('#xcwV').textContent=(B.xcw*100).toFixed(1)+' cm';$('#sldV').textContent=(B.s>=0?'往前 ':'往後 ')+Math.abs(B.s*100).toFixed(1)+' cm';}
 function roB(){const st=(ok,cur,t)=>`<span class="st ${ok?'done':cur?'cur':''}">${ok?'✅':'⬜'} ${t}</span>`;
-  const m1=B.ok.ralight,m2=B.ok.delight,m3=B.ok.racam&&B.ok.decam;
+  const m1=B.ok.ralight,m2=B.ok.delight,m3=B.ok.racam&&B.ok.decam;if(m1&&m2&&m3)window.QA&&QA.achieve('telescope-mount','balance',1);
   $('#roB').innerHTML=`<span class="big">平衡任務</span>`+st(m1,!m1,'① 赤經軸平衡（輕目鏡）')+st(m2,m1&&!m2,'② 赤緯軸平衡（輕目鏡）')+st(m3,m1&&m2&&!m3,'③ 換上相機，兩軸都重新平衡')
    +(m1&&m2&&m3?'<span class="ok">全部完成！平衡好的望遠鏡，馬達追星最輕鬆。</span>':'');}
 function torqueMeter(a,x,y,wd,tau,lt,rt){
@@ -656,7 +657,7 @@ function checkC(){
     if(m&&C.step>prev)toast('#tC',m,false,6500);else if(C.step<prev&&prev<4)toast('#tC','主鏡已經離開紅燈了，要重新對準再鎖緊。',true);}
   roC();}
 function roC(){const S=['用主鏡（25mm）找到山頂電視塔的<b>紅燈</b>，放到視野中央','換 10mm 高倍目鏡，把紅燈對到最中央','按「🔒 鎖緊」固定鏡筒','只調尋星鏡螺絲，讓十字線對準紅燈','驗證：只用尋星鏡瞄準水塔避雷針'];
-  $('#roC').innerHTML=`<span class="big">同軸校正 ${Math.min(C.step,5)} / 5</span>`+(C.step>=5?'<span class="ok"> ✅ 全部完成！</span>':`<span class="st cur">第 ${C.step+1} 步：${S[C.step]}</span>`);}
+  if(C.step>=5)window.QA&&QA.achieve('telescope-mount','align',1);$('#roC').innerHTML=`<span class="big">同軸校正 ${Math.min(C.step,5)} / 5</span>`+(C.step>=5?'<span class="ok"> ✅ 全部完成！</span>':`<span class="st cur">第 ${C.step+1} 步：${S[C.step]}</span>`);}
 function moveScope(dx,dy){if(C.lock){toast('#tC','已經鎖緊了，要先按「鬆開」才能轉鏡筒。',true);return;}const st=$('#fine').checked?0.04:0.4;
   C.az=clamp(C.az+dx*st,-15,15);C.alt=clamp(C.alt+dy*st,-1,7);checkC();}
 $$('[data-mv]').forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.mv.split(',').map(Number);moveScope(x,y);});
@@ -687,5 +688,3 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
 buildTray();syncB();roC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

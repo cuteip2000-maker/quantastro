@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <title>6174 數字黑洞</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -206,7 +207,7 @@ async function step(){if(A.busy||rep(A.cur))return;const id=A.run,s=pad(A.cur),d
   await wait(reduce?40:A.auto?360:330);if(id!==A.run)return;A.cur=+r;setRow($('#rCur'),r);A.busy=false;
   if(A.cur===6174){$('#rR').classList.add('hit');if(was){A.done=true;$('#tA').innerHTML='<b>7641 − 1467 = 6174</b>。算出來還是自己，所以再也出不去。';}else finish();}
   else $('#tA').innerHTML=`第 ${A.n} 步得到 <b>${r}</b>，繼續。${r[0]==='0'?'開頭的 0 要留著，它還是四位數。':''}`;btns();}
-function finish(){A.done=true;A.auto=false;let m=`<b>${pad(A.start)}</b> 用 <b>${A.n}</b> 步掉進 6174。`;if(A.g!==null){A.plays++;if(A.g===A.n){A.score++;m+=' 你猜對了！';}else m+=` 你猜 ${A.g} 步，差了 ${Math.abs(A.g-A.n)} 步。`;m+=` 目前猜中 ${A.score} / ${A.plays}。`;}$('#tA').innerHTML=m;}
+function finish(){A.done=true;A.auto=false;let m=`<b>${pad(A.start)}</b> 用 <b>${A.n}</b> 步掉進 6174。`;if(A.g!==null){A.plays++;if(A.g===A.n){A.score++;window.QA&&QA.achieve('kaprekar-6174','guess',A.score+'/'+A.plays);m+=' 你猜對了！';}else m+=` 你猜 ${A.g} 步，差了 ${Math.abs(A.g-A.n)} 步。`;m+=` 目前猜中 ${A.score} / ${A.plays}。`;}$('#tA').innerHTML=m;}
 async function auto(){if(A.auto){A.auto=false;btns();return;}A.auto=true;const id=A.run;btns();while(A.auto&&id===A.run&&A.cur!==6174){if(A.busy)await wait(60);else await step();}if(id===A.run){A.auto=false;btns();}}
 for(let i=1;i<=7;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',`猜 ${i} 步`);b.onclick=()=>{A.g=i;document.querySelectorAll('#guess button').forEach(x=>x.classList.toggle('on',x===b));$('#tA').innerHTML=`你猜 <b>${i}</b> 步。按「算下一步」驗證。`;};$('#guess').append(b);}
 $('#guess').insertAdjacentHTML('beforeend','<span style="margin-left:3px">步</span>');
@@ -260,5 +261,3 @@ $('#cHint').onclick=()=>{if(C.done)return;const b=cellOf(C.cur);b.classList.add(
 
 setStart(3524);newC();drawMap();
 </script>
-
-<script src="../qa.js" defer></script>

@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>太陽真正的顏色</title>
@@ -366,7 +367,7 @@ const QS = [
 let qi = 0, qs = 0, qAns = false;
 function renderQuiz(){
   const box = $('#quiz');
-  if (qi >= QS.length){
+  if (qi >= QS.length){window.QA&&QA.achieve('rayleigh','quiz',qs+'/'+QS.length);
     box.innerHTML = `<div class="qcard"><div class="prog">完成！</div><h3>你答對了 ${qs} / ${QS.length} 題</h3><div class="exp">${qs === QS.length ? '滿分！下次看到夕陽，你可以跟朋友解釋為什麼它是紅的了。' : '回到「天空調色盤」，把太陽拉到地平線附近，再實驗看看。'}</div><button class="next" id="qAgain">再做一次</button></div>`;
     $('#qAgain').onclick = () => { qi = 0; qs = 0; renderQuiz(); }; return;
   }
@@ -401,5 +402,3 @@ function frame(now){
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

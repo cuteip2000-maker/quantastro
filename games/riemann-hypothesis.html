@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <title>黎曼猜想</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -219,12 +220,10 @@ function drawC(){$('#bv').textContent=C.b.toFixed(3);const f=fit($('#err'));if(!
   const cols=Math.round(w-l-r),per=M/cols;for(let c=0;c<cols;c++){let a=1e12,z=-1e12,out=false;for(let i=Math.floor(c*per);i<Math.floor((c+1)*per)&&i<M;i++){const v=E(C.b,i);a=Math.min(a,v);z=Math.max(z,v);if(Math.abs(v)>BAND[i])out=true;}g.strokeStyle=out?COL.red:COL.peach;g.beginPath();g.moveTo(l+c+.5,py(a));g.lineTo(l+c+.5,Math.min(py(a)-1,py(z)));g.stroke();}
   const bx=w-r-86,by=t+5,bw=78,bh=48;g.fillStyle='#2a2343';g.fillRect(bx,by,bw,bh);g.strokeStyle=COL.axis;g.strokeRect(bx,by,bw,bh);g.strokeStyle=COL.ice;g.setLineDash([3,3]);g.beginPath();g.moveTo(bx+bw/2,by);g.lineTo(bx+bw/2,by+bh);g.stroke();g.setLineDash([]);g.fillStyle=COL.gold;for(const q of[C.b,1-C.b]){g.beginPath();g.arc(bx+q*bw,by+bh/2,4,0,7);g.fill();}g.fillStyle=COL.axis;g.textAlign='left';g.font='11px "Noto Sans TC",sans-serif';g.fillText('實部 0 → 1',bx+11,by+bh-5);}
 $('#beta').oninput=e=>{C.b=+e.target.value;drawC();const o=firstOut(C.b);$('#tC').innerHTML=o===null?`β = ${C.b.toFixed(3)}：到 10<sup>30</sup> 為止都還在安全帶內。`:`β = ${C.b.toFixed(3)}：誤差在 x ≈ 10<sup>${o.toFixed(1)}</sup> 衝出安全帶。`;};
-$('#cCheck').onclick=()=>{const o=firstOut(C.b),lim=LV[C.lv];if(o===null||o>lim){$('#tC').innerHTML=`還不夠。${o===null?'到 10<sup>30</sup> 都沒衝出':`要到 10<sup>${o.toFixed(1)}</sup> 才衝出`}，把 β 再推遠一點。`;return;}const d=C.b-MINB[C.lv],st=d<=.0101?3:d<=.0301?2:1;C.stars[C.lv]=Math.max(C.stars[C.lv],st);$('#cNext').disabled=C.lv>=2;lvUI();$('#tC').innerHTML=`${'★'.repeat(st)} 在 10<sup>${o.toFixed(1)}</sup> 衝出。這一關最少只要 β = <b>${MINB[C.lv].toFixed(3)}</b>。${C.lv===2?' 要越早破壞質數的秩序，零點就得離中線越遠。':''}`;};
+$('#cCheck').onclick=()=>{const o=firstOut(C.b),lim=LV[C.lv];if(o===null||o>lim){$('#tC').innerHTML=`還不夠。${o===null?'到 10<sup>30</sup> 都沒衝出':`要到 10<sup>${o.toFixed(1)}</sup> 才衝出`}，把 β 再推遠一點。`;return;}const d=C.b-MINB[C.lv],st=d<=.0101?3:d<=.0301?2:1;C.stars[C.lv]=Math.max(C.stars[C.lv],st);window.QA&&QA.achieve('riemann-hypothesis','level'+(C.lv+1),C.stars[C.lv]+'★');$('#cNext').disabled=C.lv>=2;lvUI();$('#tC').innerHTML=`${'★'.repeat(st)} 在 10<sup>${o.toFixed(1)}</sup> 衝出。這一關最少只要 β = <b>${MINB[C.lv].toFixed(3)}</b>。${C.lv===2?' 要越早破壞質數的秩序，零點就得離中線越遠。':''}`;};
 $('#cNext').onclick=()=>{C.lv=Math.min(2,C.lv+1);C.b=.5;$('#beta').value=.5;$('#cNext').disabled=true;lvUI();drawC();intro();};
 
 lvUI();intro();setB(.5,10);$('#tB').innerHTML='|ζ| 還很大。第一個黑洞在 t = 14 附近，把圓圈拖過去。';drawAll();
 new ResizeObserver(drawAll).observe(document.querySelector('main'));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
 </script>
-
-<script src="../qa.js" defer></script>

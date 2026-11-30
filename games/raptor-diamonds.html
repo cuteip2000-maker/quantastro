@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <title>猛禽引擎的鑽石</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -170,7 +171,7 @@ function drawB(){const q=P.list[B.i],f=fitC($('#cvB'));if(!f)return;const{g,w,h}
 function infoB(){const q=P.list[B.i],c=cls(q.pa);$('#tB').innerHTML=`${ALT[B.i]}：外界 <b>${q.pa} bar</b>，噴口約 0.89 bar。${c===0?'外面壓力較高，噴流被擠窄，鑽石比較短。':c===1?'內外壓力接近，火焰幾乎筆直。':q.pa<=.1?'外面壓力很低，噴流猛然張開，中心形成很強的馬赫盤。':'外面壓力較低，噴流向外撐開，鑽石被拉長。'}`;}
 $('#pr').oninput=e=>{if(B.quiz!==null){e.target.value=B.i;return;}B.i=+e.target.value;drawB();infoB();};
 const setV2=k=>{B.field=k;$('#vT2').classList.toggle('on',k==='T');$('#vM2').classList.toggle('on',k==='M');drawB();};$('#vT2').onclick=()=>setV2('T');$('#vM2').onclick=()=>setV2('M');
-function ask(){const left=B.bag;if(!left.length){B.quiz=null;$('#ans').hidden=true;$('#qStart').textContent='再挑戰一次';$('#tB').innerHTML=`挑戰結束，答對 <b>${B.score} / 6</b>。滑動上面的氣壓，再比較一次。`;drawB();return;}B.i=left.pop();B.quiz=cls(P.list[B.i].pa);$('#ans').hidden=false;$$('#ans button').forEach(b=>b.disabled=false);$('#tB').innerHTML=`第 ${7-left.length-1} / 6 題：看火焰寬度，判斷外界壓力。`;drawB();}
+function ask(){const left=B.bag;if(!left.length){B.quiz=null;window.QA&&QA.achieve('raptor-diamonds','quiz',B.score+'/6');$('#ans').hidden=true;$('#qStart').textContent='再挑戰一次';$('#tB').innerHTML=`挑戰結束，答對 <b>${B.score} / 6</b>。滑動上面的氣壓，再比較一次。`;drawB();return;}B.i=left.pop();B.quiz=cls(P.list[B.i].pa);$('#ans').hidden=false;$$('#ans button').forEach(b=>b.disabled=false);$('#tB').innerHTML=`第 ${7-left.length-1} / 6 題：看火焰寬度，判斷外界壓力。`;drawB();}
 $('#qStart').onclick=()=>{B.bag=[0,1,2,3,4,5];for(let i=5;i>0;i--){const j=Math.floor(Math.random()*(i+1));[B.bag[i],B.bag[j]]=[B.bag[j],B.bag[i]];}B.score=0;$('#qStart').textContent='重新出題';ask();};
 $$('#ans button').forEach(b=>b.onclick=()=>{if(B.quiz===null)return;const a=+b.dataset.a,ok=a===B.quiz,q=P.list[B.i];if(ok)B.score++;const real=B.quiz;B.quiz=null;$$('#ans button').forEach(x=>x.disabled=true);drawB();$('#tB').innerHTML=`${ok?'<b>答對了。</b>':'不是這個。'}這張是 <b>${q.pa} bar</b>，${CN[real]}。`;setTimeout(()=>{if(B.bag)ask();},reduce?500:1500);});
 
@@ -191,5 +192,3 @@ async function boot(){buildOrder();paintOrder();$('#tA').innerHTML='點選上面
 new ResizeObserver(drawAll).observe($('main'));
 boot();
 </script>
-
-<script src="../qa.js" defer></script>

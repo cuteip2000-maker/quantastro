@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>白矮星的最後一爆</title>
@@ -353,7 +354,7 @@ function roC(){const g=GALS[C.g],ly=lyOf(C.lg),mc=mOf(ly),dm=mc-g.m;
   $('#distV').textContent=distText(ly);
   const ok=Math.abs(dm)<0.15;
   if(ok&&!C.solved[C.g]){C.solved[C.g]=true;buildGals();
-    toast('#tC',`📏 ${g.n} 距離約 <b>${distText(ly)}</b>！這道光出發的時候，${pastText(ly)}`,false,8000);}
+    window.QA&&QA.achieve('supernova-ia','distance',1);toast('#tC',`📏 ${g.n} 距離約 <b>${distText(ly)}</b>！這道光出發的時候，${pastText(ly)}`,false,8000);}
   $('#roC').innerHTML=`<span class="big">${g.n}</span><span class="st">${g.sn} 最亮時：<b>${g.m.toFixed(1)}</b> 等</span>`
    +`<span class="st">標準燭光放在 ${distText(ly)}：看起來 <b>${mc.toFixed(1)}</b> 等</span>`
    +`<span class="st">${ok?'<span class="ok">亮度一樣！量出距離了 ✅</span>':dm>0?'燭光太暗了 → 拉近一點':'燭光太亮了 → 推遠一點'}</span>`;}
@@ -383,5 +384,3 @@ function loop(now){const cv=$('#c'+TAB),{w,h,d}=fit(cv),a=cv.getContext('2d');a.
 syncA();roB();buildGals();roC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

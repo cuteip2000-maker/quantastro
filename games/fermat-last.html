@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>費馬最後定理</title>
@@ -227,7 +228,7 @@ function roA(){const{a,b}=A,c2=a*a+b*b,c=Math.round(Math.sqrt(c2)),ok=c*c===c2;
   if(ok){const g=gcd(gcd(a,b),c),key=[Math.min(a,b),Math.max(a,b),c].join(',');
     msg+=`<span class="st ok">＝ <span style="color:var(--c)">${c}²</span>！斜邊剛好是整數 ✓</span>`;
     if(g>1)msg+=`<span class="st">不過它是 (${a/g}, ${b/g}, ${c/g}) 放大 ${g} 倍，不算新的「最簡」三元數</span>`;
-    else if(c<=100&&!A.found.has(key)){A.found.add(key);toast('#tA',A.found.size===PRIM.length?'🏆 16 組全部找到了！':`找到第 ${A.found.size} 組：(${key.replace(/,/g,', ')})`);}}
+    else if(c<=100&&!A.found.has(key)){A.found.add(key);window.QA&&QA.achieve('fermat-last','found',A.found.size+'/'+PRIM.length);toast('#tA',A.found.size===PRIM.length?'🏆 16 組全部找到了！':`找到第 ${A.found.size} 組：(${key.replace(/,/g,', ')})`);}}
   else msg+=`<span class="st">斜邊 ＝ √${fmt(c2)} ≈ ${Math.sqrt(c2).toFixed(3)}，不是整數</span>`;
   msg+=`<span class="st">最簡畢氏三元數：已找到 <b>${A.found.size}</b> / ${PRIM.length}</span>`;
   $('#roA').innerHTML=msg;}
@@ -345,5 +346,3 @@ function loop(now){if(TAB!=='B'){const cv=$('#c'+TAB),{w,h,d}=fit(cv),a=cv.getCo
 roA();renderB();roC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

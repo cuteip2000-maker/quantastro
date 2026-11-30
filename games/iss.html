@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>國際太空站</title>
@@ -284,7 +285,7 @@ function stepB(dt){if(B.pause||B.over)return;let left=dt*B.sp;
     if(B.h<370&&!B.warned){B.warned=true;toast('#tB','⚠️ 高度低於 370 公里！空氣越來越濃，掉得會越來越快，快點火升軌！',true,5000);}
     if(B.h>=375)B.warned=false;
     if(B.h<300){B.over=true;toast('#tB','💥 太低了，太空站被大氣層拖下來了。按「重新開始」再試一次。',true,8000);break;}
-    if(day>=365&&!B.won){B.won=true;B.pause=true;$('#bPause').textContent='▶ 繼續';toast('#tB',B.lowest>=370?`🏆 撐過一整年，而且一直保持在安全高度（最低 ${fmt(B.lowest,0)} 公里）！真實的太空站每年也要升軌好幾次。`:`撐過一整年了，但最低掉到 ${fmt(B.lowest,0)} 公里，低於 370 公里的安全範圍。再挑戰一次，早一點點火！`,B.lowest<370,8000);}
+    if(day>=365&&!B.won){B.won=true;if(B.lowest>=370)window.QA&&QA.achieve('iss','year',1);B.pause=true;$('#bPause').textContent='▶ 繼續';toast('#tB',B.lowest>=370?`🏆 撐過一整年，而且一直保持在安全高度（最低 ${fmt(B.lowest,0)} 公里）！真實的太空站每年也要升軌好幾次。`:`撐過一整年了，但最低掉到 ${fmt(B.lowest,0)} 公里，低於 370 公里的安全範圍。再挑戰一次，早一點點火！`,B.lowest<370,8000);}
   }}
 function roB(){const P=periodS(B.h)/60,day=B.t/86400;
   $('#roB').innerHTML=`<span class="big">第 ${fmt(day,day<10?2:0)} 天</span>`
@@ -397,5 +398,3 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;const cv=$('#
 syncA();roA();syncC();requestAnimationFrame(loop);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

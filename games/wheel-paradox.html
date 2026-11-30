@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>車輪悖論之謎</title>
@@ -374,7 +375,7 @@ function coinQuiz(){
   if(!opts.includes(right)){opts.pop();opts.push(right);opts.sort((a,b)=>a-b);}
   q.innerHTML=`<h3>先猜猜看</h3><p>小硬幣${CO.side==='out'?'繞著外面':'沿著裡面'}滾一整圈（不打滑），它自己會轉幾圈？</p><div class="opts">${opts.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div>`;
   CO.answered=false;
-  q.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(CO.answered)return;CO.answered=true;const v=+b.dataset.v;
+  q.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(CO.answered)return;CO.answered=true;const v=+b.dataset.v;if(v===right)window.QA&&QA.achieve('wheel-paradox','guess',1);
     b.classList.add(v===right?'right':'wrong');q.querySelector(`[data-v="${right}"]`).classList.add('right');
     q.insertAdjacentHTML('beforeend',`<p style="margin:8px 0 0">${v===right?'答對了！':'答案是 '+right+' 圈。'}按「繞一圈」驗證，數數箭頭轉了幾次。</p>`);});
 }
@@ -442,5 +443,3 @@ rollReset();polyReset();coinQuiz();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

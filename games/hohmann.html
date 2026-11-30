@@ -1,4 +1,5 @@
 <!doctype html>
+<script src="../qa.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>霍曼轉移軌道</title>
@@ -319,7 +320,7 @@ function pCheck(){
   else if(Math.abs(E.rp-L.r1)/L.r1<0.03&&Math.abs(E.ra-L.r1)/L.r1<0.03){finishP(true);return;}
   if(PL.used>=PL.fuel-1e-9&&PL.state==='fly'&&!PL.warned){PL.warned=true;toast('#tP','燃料用完了！只能滑行了…',2500);}
 }
-function finishP(ok,msg){PL.state=ok?'win':'lose';const o=$('#overP');o.hidden=false;
+function finishP(ok,msg){PL.state=ok?'win':'lose';if(ok&&window.QA)QA.achieve('hohmann','level'+(PL.lv+1),1);const o=$('#overP');o.hidden=false;
   if(ok){const ratio=PL.used/PL.ideal,stars=ratio<=1.06?'⭐⭐⭐':ratio<=1.3?'⭐⭐':'⭐';
     o.innerHTML=`<h3>任務成功！</h3><div class="stars">${stars}</div><p>你用了 <b>${(PL.used*100).toFixed(0)}</b> 單位燃料，點火 ${PL.burns} 次。<br>最省的霍曼轉移只要 <b>${(PL.ideal*100).toFixed(0)}</b> 單位、點火 2 次。</p><button class="btn pri" id="pNext">${PL.lv<LV.length-1?'下一個任務 →':'再玩一次'}</button>`;
     $('#pNext').onclick=()=>{PL.lv=(PL.lv+1)%LV.length;pReset();};}
@@ -424,5 +425,3 @@ buildMSpd();syncM();buildPSpd();$('#imp').oninput();pReset();buildPl();
 requestAnimationFrame(frame);
 })();
 </script>
-
-<script src="../qa.js" defer></script>

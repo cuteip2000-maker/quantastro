@@ -85,8 +85,8 @@ async function showMe(u){
     .map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   $('zones').innerHTML=ZONES.map(z=>{const n=z.games.filter(g=>played.has(g.url.replace(/^games\/|\.html$/g,''))).length;
     return `<div class="zone" style="--c:${esc(z.color)}"><div class="zh"><b>${esc(z.name)}</b><span class="num">${n} / ${z.games.length}</span></div><div class="bar"><i style="width:${(100*n/z.games.length).toFixed(1)}%"></i></div></div>`;}).join('');
-  $('played').innerHTML=rows.length?`<div class="tablebox"><table><thead><tr><th>遊戲</th><th>第一次</th><th>最近一次</th><th>次數</th></tr></thead><tbody>${rows.map(p=>{const g=GAMES[p.game];
-    return `<tr><td><span class="dot" style="--c:${esc(g.zone.color)}"></span><a href="../${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td class="num">${fmt(p.first_at)}</td><td class="num">${fmt(p.last_at)}</td><td class="num">${p.visits}</td></tr>`;}).join('')}</tbody></table></div>`
+  $('played').innerHTML=rows.length?`<div class="tablebox"><table><thead><tr><th>遊戲</th><th>第一次</th><th>最近一次</th><th>次數</th><th>成就</th></tr></thead><tbody>${rows.map(p=>{const g=GAMES[p.game];
+    return `<tr><td><span class="dot" style="--c:${esc(g.zone.color)}"></span><a href="../${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td class="num">${fmt(p.first_at)}</td><td class="num">${fmt(p.last_at)}</td><td class="num">${p.visits}</td><td>${esc(QA.achText(d.achievements.filter(a=>a.game===p.game)))||'—'}</td></tr>`;}).join('')}</tbody></table></div>`
     :'<div class="empty">還沒有紀錄。去好奇島挑一個遊戲開始吧！</div>';
   const todo=Object.entries(GAMES).filter(([k])=>!played.has(k));
   $('todoSum').textContent=todo.length?`還沒玩過的遊戲（${todo.length} 個）`:'全部的遊戲都玩過了，太厲害了！';
