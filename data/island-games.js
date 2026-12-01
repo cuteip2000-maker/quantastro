@@ -528,6 +528,12 @@ window.ISLAND_ZONES=[
     "title": "七下2 直角坐標與方程式圖形",
     "desc": "坐標尋寶，把方程式畫成一條直線",
     "url": "games/math-7b2.html",
+    "isNew": false
+   },
+   {
+    "title": "七下3 比例",
+    "desc": "用影子測高度、用槓桿學反比",
+    "url": "games/math-7b3.html",
     "isNew": true
    }
   ]
