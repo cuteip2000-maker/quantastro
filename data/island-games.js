@@ -73,6 +73,12 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
+    "title": "目視雙星",
+    "desc": "用望遠鏡拆開雙星、測量軌道，再幫星星秤重",
+    "url": "games/visual-binary.html",
+    "isNew": true
+   },
+   {
     "title": "月球的同一面",
     "desc": "月球會自轉！繞一圈轉一圈、潮汐煞車，還能偷看 59% 的月面",
     "url": "games/tidal-locking.html",
@@ -152,7 +158,7 @@ window.ISLAND_ZONES=[
     "title": "節拍器同步",
     "desc": "各打各的節拍器，放上滾動板就整齊擺動，動手玩耦合效應",
     "url": "games/metronome-sync.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "魯珀特之淚",
