@@ -558,6 +558,12 @@ window.ISLAND_ZONES=[
     "title": "八上1 乘法公式與多項式",
     "desc": "拼圖看出乘法公式，學會多項式的加減乘除",
     "url": "games/math-8a1.html",
+    "isNew": false
+   },
+   {
+    "title": "八上2 平方根與畢氏定理",
+    "desc": "十分逼近、根式化簡，用三個正方形看懂畢氏定理",
+    "url": "games/math-8a2.html",
     "isNew": true
    }
   ]
