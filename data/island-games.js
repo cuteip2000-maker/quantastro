@@ -564,6 +564,12 @@ window.ISLAND_ZONES=[
     "title": "八上2 平方根與畢氏定理",
     "desc": "十分逼近、根式化簡，用三個正方形看懂畢氏定理",
     "url": "games/math-8a2.html",
+    "isNew": false
+   },
+   {
+    "title": "八上3 因式分解",
+    "desc": "提公因式、公式偵探、十字交乘機，把式子拆開來",
+    "url": "games/math-8a3.html",
     "isNew": true
    }
   ]
