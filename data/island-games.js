@@ -546,6 +546,12 @@ window.ISLAND_ZONES=[
     "title": "七下5 統計圖表與統計數據",
     "desc": "當圖表偵探，看穿會騙人的統計圖",
     "url": "games/math-7b5.html",
+    "isNew": false
+   },
+   {
+    "title": "七下6 線對稱與三視圖",
+    "desc": "當對稱畫家，照三視圖蓋積木",
+    "url": "games/math-7b6.html",
     "isNew": true
    }
   ]
