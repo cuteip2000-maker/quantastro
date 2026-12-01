@@ -73,10 +73,16 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
+    "title": "變星觀測",
+    "desc": "估光度、認光變曲線、量距離，附臺灣全年變星清單與星圖",
+    "url": "games/variable-stars.html",
+    "isNew": true
+   },
+   {
     "title": "目視雙星",
     "desc": "用望遠鏡拆開雙星、測量軌道，再幫星星秤重",
     "url": "games/visual-binary.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "月球的同一面",
