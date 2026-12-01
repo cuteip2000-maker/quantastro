@@ -510,6 +510,12 @@ window.ISLAND_ZONES=[
     "title": "七上2 分數的運算",
     "desc": "質數篩、短除法、分數四則與指數律：16 題例題，無限練習題",
     "url": "games/math-7a2.html",
+    "isNew": false
+   },
+   {
+    "title": "七上3 一元一次方程式",
+    "desc": "代數磚、天平解謎、把中文翻譯成方程式：12 題例題，無限練習題",
+    "url": "games/math-7a3.html",
     "isNew": true
    }
   ]
