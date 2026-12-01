@@ -534,6 +534,12 @@ window.ISLAND_ZONES=[
     "title": "七下3 比例",
     "desc": "用影子測高度、用槓桿學反比",
     "url": "games/math-7b3.html",
+    "isNew": false
+   },
+   {
+    "title": "七下4 一元一次不等式",
+    "desc": "不等號什麼時候會翻轉？最多、至少怎麼算",
+    "url": "games/math-7b4.html",
     "isNew": true
    }
   ]
