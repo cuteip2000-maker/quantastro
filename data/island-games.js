@@ -76,7 +76,7 @@ window.ISLAND_ZONES=[
     "title": "變星觀測",
     "desc": "估光度、認光變曲線、量距離，附臺灣全年變星清單與星圖",
     "url": "games/variable-stars.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "目視雙星",
@@ -489,6 +489,22 @@ window.ISLAND_ZONES=[
     "desc": "鴿子比籠子多，一定有籠子擠兩隻",
     "url": "games/pigeonhole.html",
     "isNew": false
+   }
+  ]
+ },
+ {
+  "id": "math",
+  "name": "國中數學島",
+  "tag": "依課綱章節・七到九年級",
+  "color": "#ffc9a3",
+  "x": -5.6,
+  "z": -5.2,
+  "games": [
+   {
+    "title": "七上1 整數的運算",
+    "desc": "數線、正負數四則、次方與科學記號：16 題例題，無限練習題",
+    "url": "games/math-7a1.html",
+    "isNew": true
    }
   ]
  }

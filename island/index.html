@@ -65,6 +65,7 @@ h1 .sugar{color:var(--star)}
 .game.seen .go{background:#fff}
 .game.seen .go::before{content:"✔ ";color:#2e9d57}
 .soonbox{border:2px dashed var(--dim);border-radius:16px;padding:10px 12px;color:var(--dim);font-size:13.5px}
+.bk{margin:8px 0 -2px;font-size:16px}
 .foot{margin-top:14px;font-size:13px;color:#1f4b5e}
 @media (max-width:900px){
   .grid{grid-template-columns:1fr}
@@ -77,7 +78,7 @@ h1 .sugar{color:var(--star)}
   <header>
     <div>
       <a href="../" style="display:inline-block;margin-bottom:6px;font:700 13px/1.4 Lexend,sans-serif;color:#2f4a6d;text-decoration:none">← 回 Quantastro</a><h1>星星糖<span class="sugar">好奇島</span></h1>
-      <p class="sub">六個小地區，還有一座施工中的小島。拖曳可以轉動小島，點建築或招牌就能出發。</p>
+      <p class="sub">六個小地區、一座國中數學島，還有一座施工中的小島。拖曳可以轉動小島，點建築或招牌就能出發。</p>
     </div>
     <div class="pass" aria-live="polite">🍬 探索護照 <span><b id="seenN">0</b> / <span id="allN">0</span></span></div>
   </header>
@@ -95,7 +96,7 @@ h1 .sugar{color:var(--star)}
   <p class="foot">「探索護照」只記在這台裝置的瀏覽器裡，點過的遊戲會打勾。每個遊戲是獨立的頁面，要給學生玩，記得每一頁也要從 Share 分享出去。</p>
 </div>
 
-<script>const GAME_FILES={"L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html"};</script>
+<script>const GAME_FILES={"L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html","4DhGfJR77BTN6dw2Y3wG99":"math-7a1.html"};</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -119,7 +120,7 @@ const ZONES=[
  {id:'stars',name:'觀星山丘',tag:'天文觀測',color:'#c9b8ff',x:0.4,z:-4.6,
   intro:'山頂的天文台，晚上最熱鬧（按右上角「晚上」看看）。看行星相會、找被光害偷走的星星，想想夜空為什麼是黑的。',
   games:[
-   {t:'變星觀測',u:'RPojy1fLKGC4Q5Ye5ppgMW',d:'估光度、認光變曲線、量距離，附臺灣全年變星清單與星圖',isNew:true},
+   {t:'變星觀測',u:'RPojy1fLKGC4Q5Ye5ppgMW',d:'估光度、認光變曲線、量距離，附臺灣全年變星清單與星圖'},
    {t:'目視雙星',u:'4BEedKyLW8imWv5S2ukSJe',d:'用望遠鏡拆開雙星、測量軌道，再幫星星秤重'},
    {t:'月球的同一面',u:'52no11H6asvsRt4KKpU659',d:'月球會自轉！繞一圈轉一圈、潮汐煞車，還能偷看 59% 的月面'},
    {t:'白矮星的最後一爆',u:'SJrLT5sg781h84QhuSvoYP',d:'Ia 超新星 SN 2026ahvu：吸積、光變曲線、標準燭光'},
@@ -199,6 +200,12 @@ const ZONES=[
    {t:'一顆球變兩顆',u:'YSohaTTZYqVvs1UEsNg8H2',d:'巴拿赫-塔斯基悖論：切開再拼，變成兩顆'},
    {t:'鴿巢原理遊樂場',u:'8MEvRvcRyCFsH8eLTRV3rr',d:'鴿子比籠子多，一定有籠子擠兩隻'},
   ]},
+ {id:'math',name:'國中數學島',tag:'依課綱章節・七到九年級',color:'#ffc9a3',x:-7.4,z:9.8,mx:-5.6,mz:-5.2,
+  intro:'跟著課本一章一章玩。每一節先動手操作，再看例題一步步的解法，最後練習隨機出的題目。一章做完，來闖綜合關。',
+  plan:[['七年級上冊','七上',['整數的運算','分數的運算','一元一次方程式']],['七年級下冊','七下',['二元一次聯立方程式','直角坐標與方程式圖形','比例','一元一次不等式','統計圖表與統計數據','線對稱與三視圖']],['八年級上冊','八上',['乘法公式與多項式','平方根與畢氏定理','因式分解','一元二次方程式','統計資料處理']],['八年級下冊','八下',['數列與級數','線型函數','三角形的基本性質','平行與四邊形']],['九年級上冊','九上',['相似形與三角比','圓','推理證明與三角形的心']],['九年級下冊','九下',['二次函數','統計與機率','立體圖形']]],
+  games:[
+   {t:'七上1 整數的運算',u:'4DhGfJR77BTN6dw2Y3wG99',d:'數線、正負數四則、次方與科學記號：16 題例題，無限練習題',isNew:true},
+  ]},
 ];
 const SOON={x:12.5,z:7.5};
 
@@ -215,6 +222,11 @@ function updPass(){
 /* ============ 導覽面板 ============ */
 const guide=document.getElementById('guide');
 let onZone=()=>{};
+const card=g=>`
+      <a class="game${seen.has(g.u)?' seen':''}" href="../games/${GAME_FILES[g.u]}" target="_blank" rel="noopener" data-u="${g.u}">
+        <span class="t">${g.t}${g.isNew?'<span class="new">NEW</span>':''}</span>
+        <span class="go">${seen.has(g.u)?'玩過':'出發 →'}</span>
+        <span class="d">${g.d}</span></a>`;
 function show(id,opts={}){
   const z=ZONES.find(z=>z.id===id)||ZONES[0];
   document.querySelectorAll('.lbl[data-z]').forEach(g=>g.classList.toggle('on',g.dataset.z===z.id));
@@ -224,12 +236,7 @@ function show(id,opts={}){
     <span class="tag">${z.tag}</span>
     <h2>${z.name}</h2>
     <p class="intro">${z.intro}</p>
-    <div class="list">${z.games.map(g=>`
-      <a class="game${seen.has(g.u)?' seen':''}" href="../games/${GAME_FILES[g.u]}" target="_blank" rel="noopener" data-u="${g.u}">
-        <span class="t">${g.t}${g.isNew?'<span class="new">NEW</span>':''}</span>
-        <span class="go">${seen.has(g.u)?'玩過':'出發 →'}</span>
-        <span class="d">${g.d}</span></a>`).join('')}
-      <div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div></div>`;
+    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} 章　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
   guide.querySelectorAll('.chip').forEach(b=>b.onclick=()=>show(b.dataset.z,{fly:true}));
   guide.querySelectorAll('.game').forEach(a=>a.addEventListener('click',()=>{seen.add(a.dataset.u);saveSeen();updPass();
     a.classList.add('seen');a.querySelector('.go').textContent='玩過';}));
@@ -254,7 +261,7 @@ function build3D(){
   const NIGHT={bg:new T.Color('#141a3a'),fog:new T.Color('#1d2550'),sun:new T.Color('#9fb2ff'),hemiS:new T.Color('#3b4a8a'),hemiG:new T.Color('#1b2a3a'),sea:new T.Color('#1d4f7a')};
   scene.background=DAY.bg.clone();scene.fog=new T.Fog(DAY.fog.clone(),38,80);
   const camera=new T.PerspectiveCamera(40,1,0.1,200);
-  const HOME={pos:new T.Vector3(0,14,19),tgt:new T.Vector3(0,0.5,0.8)};
+  const HOME={pos:new T.Vector3(0,18,25),tgt:new T.Vector3(0,0.5,2.2)};
   camera.position.copy(HOME.pos);
   const controls=new T.OrbitControls(camera,renderer.domElement);
   controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.dampingFactor=.08;
@@ -290,7 +297,7 @@ function build3D(){
 
   /* stepping-stone paths */
   const stoneG=new T.CylinderGeometry(.28,.32,.12,7),stoneM=M('#f4e6c4');
-  ZONES.forEach(z=>{const n=Math.floor(Math.hypot(z.x,z.z)/0.9);for(let i=1;i<n-1;i++){const f=i/n;mesh(stoneG,stoneM,z.x*f+Math.sin(i*1.7)*.12,G+.02,z.z*f);}});
+  ZONES.forEach(z=>{if(z.plan)return;const n=Math.floor(Math.hypot(z.x,z.z)/0.9);for(let i=1;i<n-1;i++){const f=i/n;mesh(stoneG,stoneM,z.x*f+Math.sin(i*1.7)*.12,G+.02,z.z*f);}});
 
   /* helpers */
   function tree(p,x,z,s=1,top='#5fae4e'){const g=new T.Group();g.position.set(x,G,z);g.scale.setScalar(s);p.add(g);
@@ -387,6 +394,19 @@ function build3D(){
       anim.push(t=>{const k=g.userData.hot?1:0;q.position.y=G+1.5+k*.5+(reduce?0:Math.sin(t*1.8)*.15);
         q.rotation.y=reduce?0:Math.sin(t*.4)*.5;q.rotation.z=reduce?0:Math.sin(t*1.1)*.06;props.forEach((p,i)=>p.rotation.y=t*(20+k*15)*(i%2?1:-1));});
       return 2.9;
+    },
+    math(g){
+      g.rotation.y=-.55; // its own islet with a giant abacus, set square and pencil
+      const b=mesh(new T.SphereGeometry(3,16,10),M('#f6dfa4'),0,-1.4,0,g);b.scale.set(1.25,.72,1.1);
+      const top=mesh(new T.CylinderGeometry(2.5,2.9,.3,18),M('#a9dc84'),0,G-.15,0,g);
+      const wood=M('#b9773f'),Y=G;
+      [[-1.5,1.1,.2,2.2],[1.5,1.1,.2,2.2],[0,2.2,3.2,.2],[0,.1,3.2,.2]].forEach(([x,y,w,h])=>mesh(new T.BoxGeometry(w,h,.3),wood,x,Y+y,0,g));
+      ['#ff8fb1','#ffcf4d','#8fd8ea','#9fd877'].forEach((c,r)=>{const y=Y+.5+r*.45;const rod=mesh(new T.CylinderGeometry(.03,.03,2.9,6),INK,0,y,0,g);rod.rotation.z=Math.PI/2;const mt=M(c,{emissive:'#000000'});glow.push([mt,c]);for(let i=0;i<6;i++){const bead=mesh(new T.SphereGeometry(.2,10,8),mt,-1.15+i*.42,y,0,g);if(i>3)anim.push(t=>{bead.position.x=-1.15+i*.42+(reduce?0:(Math.sin(t*.8+r)>0?.1:0));});}});
+      const tri=new T.Shape();tri.moveTo(0,0);tri.lineTo(1.5,0);tri.lineTo(0,1.1);tri.lineTo(0,0);
+      const ss=mesh(new T.ExtrudeGeometry(tri,{depth:.1,bevelEnabled:false}),M('#8fd8ea',{transparent:true,opacity:.85}),-2,Y,1.1,g);ss.rotation.y=.5;
+      const pen=new T.Group();pen.position.set(1.9,Y,.9);pen.rotation.z=-.25;g.add(pen);
+      mesh(new T.CylinderGeometry(.16,.16,1.5,6),M('#ffcf4d'),0,1,0,pen);mesh(new T.ConeGeometry(.16,.4,6),M('#f4e6c4'),0,.06,0,pen).rotation.x=Math.PI;mesh(new T.CylinderGeometry(.16,.16,.2,6),M('#ff8fb1'),0,1.85,0,pen);
+      return 3.6;
     },
     maze(g){
       mesh(new T.BoxGeometry(4,.15,3.2),M('#eadbb5'),0,G+.07,0,g);
