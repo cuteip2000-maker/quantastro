@@ -570,6 +570,12 @@ window.ISLAND_ZONES=[
     "title": "八上3 因式分解",
     "desc": "提公因式、公式偵探、十字交乘機，把式子拆開來",
     "url": "games/math-8a3.html",
+    "isNew": false
+   },
+   {
+    "title": "八上4 一元二次方程式",
+    "desc": "補上缺的那一角，學會因式分解法、配方法和公式解",
+    "url": "games/math-8a4.html",
     "isNew": true
    }
   ]
