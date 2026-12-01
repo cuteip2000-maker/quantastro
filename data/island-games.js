@@ -516,6 +516,12 @@ window.ISLAND_ZONES=[
     "title": "七上3 一元一次方程式",
     "desc": "代數磚、天平解謎、把中文翻譯成方程式：12 題例題，無限練習題",
     "url": "games/math-7a3.html",
+    "isNew": false
+   },
+   {
+    "title": "七下1 二元一次聯立方程式",
+    "desc": "讓一個未知數消失，解開兩千年前的牛羊題",
+    "url": "games/math-7b1.html",
     "isNew": true
    }
   ]
