@@ -552,6 +552,12 @@ window.ISLAND_ZONES=[
     "title": "七下6 線對稱與三視圖",
     "desc": "當對稱畫家，照三視圖蓋積木",
     "url": "games/math-7b6.html",
+    "isNew": false
+   },
+   {
+    "title": "八上1 乘法公式與多項式",
+    "desc": "拼圖看出乘法公式，學會多項式的加減乘除",
+    "url": "games/math-8a1.html",
     "isNew": true
    }
   ]
