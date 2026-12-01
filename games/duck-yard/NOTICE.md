@@ -3,6 +3,8 @@
 
 ## 來源與授權
 
+本頁供教學與科普使用，非商業用途，免費開放。
+
 - 鴨子外型（`data/duck.bin`、`data/yard*.mjb` 內的碰撞網格）：© Pollen Robotics，
   改作自 [microduck_rl](https://github.com/pollen-robotics/microduck_rl) commit `0daab160` 的 STL。
   **已修改**：三角面簡化並合併、碰撞網格改為簡化凸包、部分鴨子換色。

@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:b
 #eye div{width:200px;height:150px;border-radius:8px}
 #eye span{position:absolute;left:10px;bottom:7px;color:#fff;font-size:12px;text-shadow:0 0 3px #000}
 #eyeCv{position:absolute;inset:3px;width:200px;height:150px;border-radius:8px}
-#ctl{bottom:calc(34px + var(--low));left:50%;translate:-50%;display:grid;gap:6px;width:max-content;max-width:calc(100vw - 2*var(--gut))}
+#ctl{bottom:calc(52px + var(--low));left:50%;translate:-50%;display:grid;gap:6px;width:max-content;max-width:calc(100vw - 2*var(--gut))}
 .row{display:flex;gap:6px;justify-content:center}
 button{font:inherit;color:inherit;border:0;border-radius:9px;background:#e6ebf6;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 @media(hover:hover){button:hover{background:#d7dff0}}
@@ -38,14 +38,14 @@ button[aria-pressed=true]{background:#ffd166}
 #credit a{color:inherit;padding-block:6px}
 .tag{position:fixed;left:0;top:0;background:#fff;border-radius:9px;padding:1px 9px;font-size:14px;white-space:nowrap;pointer-events:none}
 #load,#msg{left:50%;top:50%;translate:-50% -50%;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
-#msg{top:auto;bottom:calc(156px + var(--low));translate:-50% 0;pointer-events:none}
+#msg{top:auto;bottom:calc(174px + var(--low));translate:-50% 0;pointer-events:none}
 @media(max-width:560px){
   button{padding:0 11px;font-size:15px}
   #top{width:176px;font-size:13px}#key,#perf{font-size:11px}#key{gap:6px}
   #eye div,#eyeCv{width:136px;height:102px}
 }
 @media(max-height:520px){
-  #ctl{grid-auto-flow:column}#msg{bottom:calc(100px + var(--low))}
+  #ctl{grid-auto-flow:column}#msg{bottom:calc(118px + var(--low))}
   #top .bars,#key{display:none}#eye div,#eyeCv{width:136px;height:102px}
 }
 </style>
@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:#ffd166}
   </div>
 </div>
 <div id="msg" class="card" role="status" hidden></div>
-<div id="credit">鴨子外型 © <a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA</a>，已簡化）<a href="license.html">授權</a></div>
+<div id="credit">鴨子外型 © <a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>）<br>外型已簡化　教學用，非商業用途　<a href="license.html">授權</a></div>
 <div id="load" class="card" role="status">載入中…</div>
 <script type="module" src="app.js"></script>
 </body>
