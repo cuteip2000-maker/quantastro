@@ -305,6 +305,13 @@ window.ISLAND_ZONES=[
     "desc": "推力平衡、慣性煞車，再到 3D 場地穿環射門",
     "url": "games/drone-soccer.html",
     "isNew": false
+   },
+   {
+    "title": "鴨子院子",
+    "desc": "三隻機器鴨自己找飼料、踢球、睡覺，還能看鴨子眼中的世界",
+    "url": "games/duck-yard.html",
+    "isNew": true,
+    "image": "images/duck-yard.jpg"
    }
   ]
  },

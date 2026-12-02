@@ -10,7 +10,7 @@ const NAMES = ['鴨媽媽', '小黃', '小藍'], DYE = [null, 0xffd940, 0x73b3ff
 // ---------- 載入 ----------
 let got = 0;
 async function get(url) {
-  const r = await fetch(url);
+  const r = await fetch(new URL(url, import.meta.url));   // 相對於這個程式檔，頁面放在哪裡都能用
   if (!r.ok) throw new Error(`${url} 讀取失敗（${r.status}）`);
   const parts = [], rd = r.body.getReader();
   for (;;) {
@@ -144,7 +144,7 @@ function run(yard, meta, shape) {
       }
       const reach = Math.max(36, .16 * innerHeight / (2 * Math.tan(cam.fov * Math.PI / 360) * cam.position.distanceTo(v.set(best.x, best.y, .1))));
       if (far > reach) return say('點在鴨子身上才摸得到');
-      best.pet();
+      best.pet(); done.pet++;
       return say(`摸摸${NAMES[best.i]}`);
     }
     const p = pick(e);
@@ -155,6 +155,7 @@ function run(yard, meta, shape) {
     } else if (tool === 'ball') { if (!yard.dropBall(p)) say('這裡不能丟球'); }
     else {
       yard.knock(p);
+      if (yard.ducks.some(d => d.fear === 1)) done.scare++;
       say(yard.ducks.some(d => d.fear === 1) ? '咚！嚇到鴨子了' : '咚！太遠了，沒嚇到');
     }
   };
@@ -217,6 +218,7 @@ function run(yard, meta, shape) {
   const raw = new Uint8Array(200 * 150 * 4), img = new ImageData(200, 150);
   $('eyeBtn').onclick = () => {
     eyeOn = !eyeOn;
+    if (eyeOn) done.eye = 1;
     $('eye').hidden = !eyeOn;
     $('eyeBtn').setAttribute('aria-pressed', eyeOn);
   };
@@ -249,8 +251,34 @@ function run(yard, meta, shape) {
   // ---------- 主迴圈 ----------
   let last = performance.now(), acc = 0, stat = { t: last, frames: 0, cost: 0, draw: 0, steps: 0 };
   const one = new THREE.Matrix4();
-  const perf = window.perf = { yard, cam };
-  let slow = 0, level = 0, skip = true;
+  const sync = () => {                                   // 把物理世界的位置搬到畫面上
+    for (const [id, o] of links) {
+      o.position.set(yard.xpos[id * 3], yard.xpos[id * 3 + 1], yard.xpos[id * 3 + 2]);
+      const q = yard.xquat, k = id * 4;
+      o.quaternion.set(q[k + 1], q[k + 2], q[k + 3], q[k]);
+    }
+    feed.count = yard.food.length;
+    yard.food.forEach((f, k) => feed.setMatrixAt(k, one.makeTranslation(f[0], f[1], .008)));
+    feed.instanceMatrix.needsUpdate = true;
+  };
+  // 學習歷程：登入的學生才會記錄（qa.js 由網站載入；沒有登入或在本機時安靜略過）
+  const done = { pet: 0, scare: 0, eye: 0 };
+  const record = () => {
+    if (!window.QA) return;
+    const sum = f => yard.ducks.reduce((n, d) => n + f(d), 0);
+    const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), ...done };
+    for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
+  };
+  const perf = window.perf = { yard, cam, record,
+    shot: (w, h) => {                                    // 封面圖：用目前的鏡頭拍一張
+      gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+      sync(); gl.render(scene, cam);
+      const url = gl.domElement.toDataURL('image/jpeg', .86);
+      size();
+      return url;
+    } };
+  let slow = 0, level = 0, skip = true, beat = 0;
+  addEventListener('pagehide', record);
   document.addEventListener('visibilitychange', () => { skip = true; });
   function frame() {
     requestAnimationFrame(frame);
@@ -263,14 +291,7 @@ function run(yard, meta, shape) {
     }
     const t1 = performance.now();
     stat.cost += t1 - now; stat.frames++;
-    for (const [id, o] of links) {
-      o.position.set(yard.xpos[id * 3], yard.xpos[id * 3 + 1], yard.xpos[id * 3 + 2]);
-      const q = yard.xquat, k = id * 4;
-      o.quaternion.set(q[k + 1], q[k + 2], q[k + 3], q[k]);
-    }
-    feed.count = yard.food.length;
-    yard.food.forEach((f, k) => feed.setMatrixAt(k, one.makeTranslation(f[0], f[1], .008)));
-    feed.instanceMatrix.needsUpdate = true;
+    sync();
     if (follow >= 0) {
       off.set(yard.ducks[follow].x, yard.ducks[follow].y, .1).sub(orbit.target).multiplyScalar(Math.min(1, dt * 5));
       orbit.target.add(off); cam.position.add(off);
@@ -309,6 +330,7 @@ function run(yard, meta, shape) {
           $('cams').append(b);
         }
       }
+      if (++beat % 10 === 0) record();                    // 每 5 秒送一次，數字沒變就不送
       stat = { t: now, frames: 0, cost: 0, draw: 0, steps: 0 };
     }
   }
