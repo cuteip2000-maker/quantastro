@@ -315,7 +315,7 @@ window.ISLAND_ZONES=[
    },
    {
     "title": "鴨子溜冰賽",
-    "desc": "三隻穿直排輪的機器鴨比賽溜冰：調速度、選內外線，猜誰會贏；森林跑道和城市街道",
+    "desc": "三隻穿直排輪的機器鴨比賽溜冰：彎道、上下坡、過河的橋，調速度選跑法猜冠軍；森林和城市兩種場地",
     "url": "games/duck-race.html",
     "isNew": true,
     "image": "images/duck-race.jpg"

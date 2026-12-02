@@ -8,32 +8,32 @@ const DELAY = 4, VIN = 7.4, VIN_DROP = 0.1, VIN_MIN = 6.0, SCALE = 0.8;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
 
-// ---------- 跑道：兩段直線＋兩個半圓，逆時針跑 ----------
+// ---------- 跑道：中線每 1 公分一個點（Python 版 track_design.py 匯出） ----------
 export class Track {
   constructor(M) {
-    Object.assign(this, { S: M.straight, R: M.radius, W: M.width });
-    this.lap = 2 * this.S + 2 * Math.PI * this.R;
+    const T = M.track;
+    this.x = T.x; this.y = T.y; this.z = T.z; this.curv = T.curv; this.n = T.x.length;
+    this.step = M.step; this.lap = M.length; this.W = M.width;
+    this.head = this.x.map((_, k) => {
+      const a = (k + 1) % this.n, b = (k - 1 + this.n) % this.n;
+      return Math.atan2(this.y[a] - this.y[b], this.x[a] - this.x[b]);
+    });
   }
-  // 弧長 s、偏移 off（正的是外側）→ [x, y, 前進方向, 曲率]
+  // 弧長 s、偏移 off（正的是右邊）→ [x, y, 方向, 曲率, 高度]
   at(s, off = 0) {
-    const { S, R } = this, h = S / 2;
-    s = ((s % this.lap) + this.lap) % this.lap;
-    const a1 = h, a2 = a1 + Math.PI * R, a3 = a2 + S, a4 = a3 + Math.PI * R, r = R + off;
-    if (s < a1) return [s, -R - off, 0, 0];
-    if (s < a2) { const t = (s - a1) / R - Math.PI / 2; return [h + r * Math.cos(t), r * Math.sin(t), t + Math.PI / 2, 1 / R]; }
-    if (s < a3) return [h - (s - a2), R + off, Math.PI, 0];
-    if (s < a4) { const t = (s - a3) / R + Math.PI / 2; return [-h + r * Math.cos(t), r * Math.sin(t), t + Math.PI / 2, 1 / R]; }
-    return [-h + (s - a4), -R - off, 0, 0];
+    const u = (((s % this.lap) + this.lap) % this.lap) / this.step, k = Math.floor(u) % this.n, f = u - Math.floor(u), k2 = (k + 1) % this.n;
+    const x = this.x[k] * (1 - f) + this.x[k2] * f, y = this.y[k] * (1 - f) + this.y[k2] * f;
+    const h = this.head[k] + wrap(this.head[k2] - this.head[k]) * f, z = this.z[k] * (1 - f) + this.z[k2] * f;
+    return [x + off * Math.sin(h), y - off * Math.cos(h), h, this.curv[k], z];
   }
-  // 點 → [最近的弧長, 偏離中線多少]
-  locate(x, y) {
-    const { S, R } = this, h = S / 2;
-    if (x >= -h && x <= h) return y < 0 ? [((x % this.lap) + this.lap) % this.lap, -y - R] : [h + Math.PI * R + (h - x), y - R];
-    const cx = x > h ? h : -h, r = Math.hypot(x - cx, y);
-    let t = Math.atan2(y, x - cx);
-    if (cx > 0) return [h + (t + Math.PI / 2) * R, r - R];
-    t = ((t % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-    return [h + Math.PI * R + S + (t - Math.PI / 2) * R, r - R];
+  // 點 → [最近的弧長, 偏離中線多少（正的是右邊）]；hint：上次的位置，先在附近找
+  locate(x, y, hint) {
+    let best = -1, bd = Infinity;
+    const scan = (a, b) => { for (let i = a; i < b; i++) { const k = ((i % this.n) + this.n) % this.n, dx = this.x[k] - x, dy = this.y[k] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = k; } } };
+    if (hint !== undefined) { const c = Math.round(hint / this.step); scan(c - 80, c + 80); }
+    if (best < 0 || bd > .09) scan(0, this.n);
+    const h = this.head[best], dx = x - this.x[best], dy = y - this.y[best];
+    return [best * this.step + dx * Math.cos(h) + dy * Math.sin(h), dx * Math.sin(h) - dy * Math.cos(h)];
   }
 }
 
@@ -49,10 +49,12 @@ class Skater {
   get y() { return this.race.qpos[this.info.fq + 1]; }
   get yaw() { const r = this.race.xmat, o = this.info.trunk * 9; return Math.atan2(r[o + 3], r[o]); }
   upright() { return this.race.xmat[this.info.trunk * 9 + 8] > .7; }
-  get where() { return this.race.track.locate(this.x, this.y); }
+  get where() {                                        // 每個控制週期算一次
+    if (this.whereId !== this.race.stepId) { this.whereId = this.race.stepId; this.whereV = this.race.track.locate(this.x, this.y, this.whereV?.[0]); }
+    return this.whereV;
+  }
   resetState() {
     const { pose } = this.race.meta, { fq, fv, q, v } = this.info, Y = this.race;
-    Y.qpos[fq + 2] = Y.meta.z0;
     for (let k = 0; k < 6; k++) Y.qvel[fv + k] = 0;
     q.forEach((a, k) => { Y.qpos[a] = pose[k]; Y.qvel[v[k]] = 0; });
     this.hist = Array(DELAY + 1).fill(pose);
@@ -61,9 +63,9 @@ class Skater {
   }
   spawn(s, off) {
     this.resetState();
-    const [x, y, a] = this.race.track.at(s, off), o = this.info.fq;
-    this.race.qpos.set([x, y, this.race.meta.z0, Math.cos(a / 2), 0, 0, Math.sin(a / 2)], o);
-    this.lane = off;
+    const [x, y, a, , z] = this.race.track.at(s, off), o = this.info.fq;
+    this.race.qpos.set([x, y, z + this.race.meta.z0, Math.cos(a / 2), 0, 0, Math.sin(a / 2)], o);
+    this.lane = off; this.whereId = -1; this.whereV = undefined;
   }
   steer(go) {
     const T = this.race.track, [s] = this.where, L = this.race.meta.lines;
@@ -84,7 +86,7 @@ class Skater {
     this.lane += clamp(goal - this.lane, -.15 * CTRL_DT, .15 * CTRL_DT);
     const [tx, ty] = T.at(s + this.look, this.lane);
     const err = wrap(Math.atan2(ty - this.y, tx - this.x) - this.yaw);
-    const bend = Math.max(...[0, .2, .4].map(d => T.at(s + d)[3]));   // 前面有沒有彎
+    const bend = Math.max(...[0, .2, .4].map(d => Math.abs(T.at(s + d)[3]))) > 1 / 1.2;   // 前面有沒有彎
     this.want = [bend ? this.corner : this.fast, 0, clamp(2.5 * err, -1, 1)];
   }
   think() {
@@ -133,7 +135,7 @@ export class Race {
     this.views();
     this.fric = new Float64Array(this.model.nv);
     this.ducks = meta.ducks.map((_, i) => new Skater(this, i));
-    this.laps = 2; this.sub = 0;
+    this.laps = 1; this.sub = 0; this.stepId = 0;
     this.reset();
   }
   views() {
@@ -170,13 +172,14 @@ export class Race {
   }
   substep() {
     if (this.sub === 0) {
-      this.t += CTRL_DT; this.go = this.t >= 0;
+      this.t += CTRL_DT; this.go = this.t >= 0; this.stepId++;
       for (const k of this.ducks) { k.steer(this.go && k.done === null && !this.finished); k.think(); }
     }
     this.physics();
     if (++this.sub < DECIMATION) return;
     this.sub = 0;
     const T = this.track;
+    this.stepId++;
     for (const k of this.ducks) {
       const [s, off] = k.where, ds = wrap((s - k.lastS) / T.lap * 2 * Math.PI) / (2 * Math.PI) * T.lap;
       k.lastS = s;
@@ -205,7 +208,7 @@ export class Race {
   // 全部到終點，或第一名到了 30 秒後（沒到的算沒完成）
   get over() {
     const t = this.ducks.filter(k => k.done !== null).map(k => k.done), first = t.length ? Math.min(...t) : null;
-    return t.length === this.ducks.length || (first !== null && this.t > first + 30) || this.t > this.laps * this.track.lap / .08;
+    return t.length === this.ducks.length || (first !== null && this.t > first + 30) || this.t > this.laps * this.track.lap / .06;
   }
   rank() {
     return [...this.ducks].sort((a, b) => (a.done === null) - (b.done === null) || (a.done !== null ? a.done - b.done : b.dist - a.dist));
