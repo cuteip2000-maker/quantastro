@@ -638,6 +638,12 @@ window.ISLAND_ZONES=[
     "title": "九上3 推理證明與三角形的心",
     "desc": "證明拼圖、外心跑到哪裡、找到重心平衡點",
     "url": "games/math-9a3.html",
+    "isNew": false
+   },
+   {
+    "title": "九下1 二次函數",
+    "desc": "調出一條拋物線、配方找頂點、圍出最大的花圃",
+    "url": "games/math-9b1.html",
     "isNew": true
    }
   ]
