@@ -371,7 +371,7 @@ function run(race, meta, shape, terrBuf) {
     return crease(v, p.nf);
   });
   const rgb = c => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
-  const links = [];
+  const links = [], eyes = [];
   race.ducks.forEach((d, i) => {
     const groups = {};
     meta.parts.forEach((p, k) => {
@@ -381,7 +381,34 @@ function run(race, meta, shape, terrBuf) {
       g.add(m);
     });
     for (const [id, g] of Object.entries(groups)) { scene.add(g); links.push([+id, g]); }
+    const eye = new THREE.PerspectiveCamera(75, 4 / 3, .005, 40);     // 臉前的鏡頭（同院子的鴨眼）
+    eye.position.set(.0155, -.0001, -.1033);
+    eye.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1)));
+    groups[d.info.bodies.jaw_soft].add(eye);
+    eyes.push(eye);
   });
+  // ---------- 三隻鴨眼：每格輪流畫一隻，每隻每 3 格更新一次 ----------
+  const EW = 192, EH = 144, eyeGL = new THREE.WebGLRenderTarget(EW, EH, { samples: 4 });
+  eyeGL.texture.colorSpace = THREE.SRGBColorSpace;
+  const raw = new Uint8Array(EW * EH * 4), img = new ImageData(EW, EH);
+  const eyeViews = race.ducks.map((_, i) => {
+    const box = document.createElement('div'), c = document.createElement('canvas'), t = document.createElement('span');
+    c.width = EW; c.height = EH; t.innerHTML = `<span class="dot" style="background:${DOT[i]}"></span>${NAMES[i]}看到的`;
+    box.append(c, t); $('eyes').append(box);
+    return c.getContext('2d');
+  });
+  let eyeOn = false, eyeTurn = 0;
+  $('eyeBtn').onclick = () => { eyeOn = !eyeOn; $('eyes').hidden = !eyeOn; $('eyeBtn').setAttribute('aria-pressed', eyeOn); if (eyeOn) done.eye = 1; };
+  const drawEye = () => {
+    const i = eyeTurn++ % eyes.length;
+    gl.shadowMap.autoUpdate = false;
+    gl.setRenderTarget(eyeGL); gl.render(scene, eyes[i]);
+    gl.readRenderTargetPixels(eyeGL, 0, 0, EW, EH, raw);
+    gl.setRenderTarget(null);
+    gl.shadowMap.autoUpdate = true;
+    for (let y = 0; y < EH; y++) img.data.set(raw.subarray((EH - 1 - y) * EW * 4, (EH - y) * EW * 4), y * EW * 4);
+    eyeViews[i].putImageData(img, 0, 0);
+  };
   const tags = race.ducks.map((_, i) => {
     const t = document.createElement('div');
     t.className = 'tag'; t.textContent = NAMES[i];
@@ -508,12 +535,13 @@ function run(race, meta, shape, terrBuf) {
   const start = () => {
     if (guess === null) return say('先猜一隻冠軍');
     race.reset(); follow = -1; press($('cams'), $('cams').firstChild); view();
-    $('setup').hidden = true; $('live').hidden = false; $('board').hidden = false; $('result').hidden = true;
+    $('setup').hidden = true; $('live').hidden = false; $('board').hidden = false; $('result').hidden = true; $('eyes').hidden = !eyeOn;
     phase.now = 'race'; phase.count = null; reported = false;
   };
   $('start').onclick = start;
   $('again').onclick = () => {
     phase.now = 'setup'; race.reset();
+    $('eyes').hidden = true;
     $('setup').hidden = false; $('live').hidden = true; $('result').hidden = true; $('count').hidden = true; $('board').hidden = true;
   };
   $('retry').onclick = () => $('again').onclick();
@@ -577,7 +605,7 @@ function run(race, meta, shape, terrBuf) {
     }
     if (voice.live) race.ducks.forEach((d, i) => setTimeout(() => voice.quack(d.cheer === 'win' ? 'excited' : d.cheer === 'sad' ? 'sad' : 'yes', i, head(d)), i * 350));
   };
-  const done = { race: 0, winner: 0, speed: 0 };
+  const done = { race: 0, winner: 0, speed: 0, eye: 0 };
 
   $('load').hidden = true; $('ctl').hidden = false;
   window.perf = { race, cam, setTheme,
@@ -628,6 +656,7 @@ function run(race, meta, shape, terrBuf) {
     }
     world.traverse(o => { if (o.userData.flow) o.userData.flow.offset.x -= dt * .15; });   // 河水流動
     gl.render(scene, cam);
+    if (eyeOn) drawEye();
     race.ducks.forEach((d, i) => {
       const p = d.info.trunk * 3;
       v.set(race.xpos[p], race.xpos[p + 1], race.xpos[p + 2] + .17).project(cam);
