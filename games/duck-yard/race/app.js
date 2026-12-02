@@ -517,8 +517,17 @@ function run(race, meta, shape, terrBuf) {
     $('cams').append(b);
   });
   // 鴨子 d 在某個視角下，鏡頭要放哪裡、看哪裡
+  // 鏡頭方向用「跑道方向」再平滑，不用鴨子身體的角度（溜冰時身體會左右扭，鏡頭會跟著晃）
+  const camHead = (d, dt, jump) => {
+    const h = T.at(d.where[0])[2];
+    if (jump || d.camH === undefined) d.camH = h;
+    else d.camH += Math.atan2(Math.sin(h - d.camH), Math.cos(h - d.camH)) * Math.min(1, dt * 1.5);
+    const z = race.qpos[d.info.fq + 2] - meta.z0;
+    d.camZ = jump || d.camZ === undefined ? z : d.camZ + (z - d.camZ) * Math.min(1, dt * 2);
+    return d.camH;
+  };
   const pose = (d, m, aspect, pos, look) => {
-    const a = d.yaw, c = Math.cos(a), sn = Math.sin(a), z = race.qpos[d.info.fq + 2] - meta.z0;
+    const a = d.camH, c = Math.cos(a), sn = Math.sin(a), z = d.camZ;
     if (m === 'chase') {
       const back = aspect < 1 ? 1.05 : .75;
       pos.set(d.x - back * c, d.y - back * sn, z + (aspect < 1 ? .45 : .38)); look.set(d.x + .2 * c, d.y + .2 * sn, z + .1);
@@ -699,9 +708,11 @@ function run(race, meta, shape, terrBuf) {
       if (Math.abs(fov - cam.fov) > .2) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
       label = `轉播 ${tvCam + 1} 號機`;
     } else if (mode !== 'split') {
+      camHead(d, dt, snap);
       pose(d, mode, cam.aspect, off, v);
-      cam.position.lerp(off, k1); lookPt.lerp(v, k2);
-      if (mode === 'top') cam.up.set(Math.cos(d.yaw), Math.sin(d.yaw), 0); else cam.up.set(0, 0, 1);
+      const slow = mode === 'top' ? .5 : 1;
+      cam.position.lerp(off, snap ? 1 : Math.min(1, dt * 3 * slow)); lookPt.lerp(v, snap ? 1 : Math.min(1, dt * 5 * slow));
+      if (mode === 'top') cam.up.set(Math.cos(d.camH), Math.sin(d.camH), 0); else cam.up.set(0, 0, 1);
       cam.lookAt(lookPt);
     }
     snap = false;
@@ -725,6 +736,7 @@ function run(race, meta, shape, terrBuf) {
       race.ducks.forEach((k, i) => {
         const c = splitCams[i], w = tall ? W : W / 3, h = tall ? top / 3 : H, x = tall ? 0 : i * w, y = tall ? H - (i + 1) * h : 0;
         if (Math.abs(c.aspect - w / h) > 1e-3) { c.aspect = w / h; c.updateProjectionMatrix(); }
+        camHead(k, dt, !c.userData.on);
         pose(k, 'chase', 1.4, off, v);
         c.position.lerp(off, c.userData.on ? Math.min(1, dt * 3) : 1); c.userData.look.lerp(v, c.userData.on ? Math.min(1, dt * 5) : 1); c.userData.on = true;
         c.lookAt(c.userData.look);
