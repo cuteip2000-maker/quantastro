@@ -626,6 +626,12 @@ window.ISLAND_ZONES=[
     "title": "九上1 相似形與三角比",
     "desc": "縮放機、用影子算高度、轉一轉角度看三角比",
     "url": "games/math-9a1.html",
+    "isNew": false
+   },
+   {
+    "title": "九上2 圓",
+    "desc": "直線靠近圓、繞著圓走的 P 點、切一塊扇形",
+    "url": "games/math-9a2.html",
     "isNew": true
    }
   ]
