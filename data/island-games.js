@@ -312,6 +312,13 @@ window.ISLAND_ZONES=[
     "url": "games/duck-yard.html",
     "isNew": true,
     "image": "images/duck-yard.jpg"
+   },
+   {
+    "title": "鴨子溜冰賽",
+    "desc": "三隻穿直排輪的機器鴨比賽溜冰：調速度、選內外線，猜誰會贏；森林跑道和城市街道",
+    "url": "games/duck-race.html",
+    "isNew": true,
+    "image": "images/duck-race.jpg"
    }
   ]
  },

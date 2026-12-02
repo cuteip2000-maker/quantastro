@@ -255,7 +255,8 @@
       var N = { quiz: '測驗', found: '收集', year: '達成任務', orbit: '站位成功', build: '組裝完成', align: '校正完成', balance: '平衡完成', tail: '甩出潮汐尾', thief: '星星小偷', calm: '毫髮無傷', wall: '水爬滿牆壁', drink: '用吸管喝光', search: '平均誤差',
         guess: '猜測', nets: '展開圖', lock: '潮汐鎖定', half: '過半抵達', solved: '全對', distance: '量出距離', target: '打靶',
         wobble: '讓水球晃動', split: '拆成小水珠', merge: '合而為一', juice: '柳橙汁水球',
-        eat: '鴨子吃掉飼料', kick: '看鴨子踢球', sleep: '看鴨子睡覺', pet: '摸鴨子', scare: '嚇到鴨子', eye: '用鴨眼看世界', fetch: '鴨子叼木樁回窩', emote: '看到鴨子的表情（種）' };
+        eat: '鴨子吃掉飼料', kick: '看鴨子踢球', sleep: '看鴨子睡覺', pet: '摸鴨子', scare: '嚇到鴨子', eye: '用鴨眼看世界', fetch: '鴨子叼木樁回窩', emote: '看到鴨子的表情（種）',
+        race: '完成溜冰比賽', winner: '猜中溜冰賽冠軍', speed: '溜冰最快平均速度（公分/秒）' };
       return list.slice().sort(function (a, b) { return a.key < b.key ? -1 : 1; }).map(function (a) {
         var m = a.key.match(/^([a-z_-]+?)(\d*)$/), v = a.value && a.value !== '1' ? ' ' + a.value : '';
         if (!m) return a.key + v;
