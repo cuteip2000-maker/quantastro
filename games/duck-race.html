@@ -55,6 +55,13 @@ button.go{background:#2f8f5b;color:#fff;font-weight:700}
 #eyes div>span{position:absolute;left:7px;bottom:4px;color:#fff;font-size:12px;text-shadow:0 0 3px #000,0 0 3px #000}
 @media(max-width:560px){#eyes div{width:112px;height:84px}#eyes div>span{font-size:11px;left:5px;bottom:2px}#eyes .dot{width:8px;height:8px;margin-right:3px}}
 @media(max-height:560px){#eyes{grid-template-columns:repeat(3,auto)}#eyes div{width:128px;height:96px}}
+.lbl{font-size:13px;color:var(--sub);align-self:center;margin-right:2px}
+#views,#cams{flex-wrap:wrap;justify-content:center}
+#live .lines button{min-height:40px;padding:0 10px}
+#camtag{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;translate:-50%;z-index:2;background:#16203fcc;color:#fff;font-size:13px;padding:3px 10px;border-radius:8px;pointer-events:none;white-space:nowrap}
+.tag.split{background:#16203fcc;color:#fff;font-size:14px;padding:2px 9px;border-bottom:0}
+@media(max-width:560px){#camtag{top:auto;bottom:calc(200px + var(--low))}#live .lines button{min-height:38px;padding:0 8px;font-size:14px}.lbl{display:none}}
+body.split #board .st,body.split #board .row3>.num:last-of-type{display:none}body.split #board{width:auto;padding:4px 10px}
 #msg{left:50%;bottom:calc(200px + var(--low));translate:-50% 0;text-align:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
 #credit{position:fixed;bottom:calc(6px + var(--low));inset-inline:var(--gut);text-align:center;font-size:12px;line-height:1.3;z-index:2;white-space:nowrap}
 #credit a{color:inherit;padding-block:6px}
@@ -83,17 +90,19 @@ button.go{background:#2f8f5b;color:#fff;font-weight:700}
     <div class="bar startbar"><button id="start" class="go">開始比賽</button><button id="sound2" aria-pressed="false">聲音</button></div>
   </div>
   <div id="live" hidden>
-    <div class="bar" id="cams" role="group" aria-label="鏡頭"></div>
+    <div class="bar"><span class="lbl">視角</span><span id="views" class="lines" role="group" aria-label="視角"></span></div>
+    <div class="bar" style="margin-top:4px"><span class="lbl">跟拍</span><span id="cams" class="lines" role="group" aria-label="跟拍對象"></span></div>
     <div class="bar" style="margin-top:6px"><button id="eyeBtn" aria-pressed="false">鴨眼</button><button id="speed">1 倍速</button><button id="again">重新設定</button><button id="sound" aria-pressed="false">聲音</button></div>
   </div>
 </div>
 <div id="eyes" class="card" hidden aria-label="三隻鴨子眼睛看到的畫面"></div>
+<div id="camtag" hidden></div>
 <div id="count" class="card" hidden aria-live="assertive"></div>
 <div id="result" class="card" role="dialog" aria-labelledby="rt" hidden><h2 id="rt">比賽結果</h2><ol id="ranks"></ol><div id="why"></div>
   <div class="bar" style="margin-top:10px"><button id="retry" class="go">再比一場</button><button id="close">看看跑道</button></div></div>
 <div id="msg" class="card" role="status" hidden></div>
 <div id="credit">鴨子外型和溜冰 AI © <a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>）<br>外型已簡化　教學用，非商業用途　<a href="duck-yard/license.html">授權</a></div>
 <div id="load" class="card" role="status">載入中…</div>
-<script type="module" src="duck-yard/race/app.js?v=race3"></script>
+<script type="module" src="duck-yard/race/app.js?v=race4"></script>
 </body>
 </html>

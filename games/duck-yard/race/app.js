@@ -72,6 +72,12 @@ function run(race, meta, shape, terrBuf) {
   const RV = meta.river, RW = meta.riverW, WATER = -meta.riverDepth * .4;
   const riverDist = (x, y) => { let d = Infinity; for (let k = 0; k < RV.length; k += 2) d = Math.min(d, Math.hypot(RV[k][0] - x, RV[k][1] - y)); return d; };
   const trackOff = (x, y) => Math.abs(T.locate(x, y)[1]);
+  const tvSpots = [];                                    // 轉播機位：跑道外側 8 台（城市的大樓會避開）
+  for (let k = 0; k < 8; k++) {
+    let s = (k + .5) / 8 * T.lap, p = T.at(s, W2 + .8);
+    for (let t = 0; t < 20 && (riverDist(p[0], p[1]) < RW / 2 + .15 || trackOff(p[0], p[1]) < W2 + .6); t++) { s += .1; p = T.at(s, W2 + .8); }
+    tvSpots.push(new THREE.Vector3(p[0], p[1], p[4] + .65));
+  }
   // 地形網格：顏色由場地決定
   const ground = paint => {
     const nx = TR.nx, ny = TR.ny, pos = new Float32Array(nx * ny * 3), col = new Float32Array(nx * ny * 3), idx = [], c = new THREE.Color();
@@ -195,7 +201,7 @@ function run(race, meta, shape, terrBuf) {
       g.add(water(0x5fa8d8, .85));
       g.add(bridges(0x8a6a48, 0x6b4a2b, 0x6b4a2b));
       // 樹：山上比較多，避開跑道和河
-      const trees = scatter(170, 5000, (x, y) => trackOff(x, y) > W2 + .3 && riverDist(x, y) > RW / 2 + .15 && !inView(x, y) && (height(x, y) > .06 || rnd() < .45));
+      const trees = scatter(170, 5000, (x, y) => trackOff(x, y) > W2 + .3 && riverDist(x, y) > RW / 2 + .15 && !inView(x, y) && tvSpots.every(p => Math.hypot(p.x - x, p.y - y) > .6) && (height(x, y) > .06 || rnd() < .45));
       const tm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.025, .035, 1, 7).rotateX(Math.PI / 2), lam(0x7a5636), trees.length);
       const cm = new THREE.InstancedMesh(new THREE.ConeGeometry(.2, .55, 9).rotateX(Math.PI / 2), lam(0xffffff), trees.length * 2);
       const greens = [0x3f8a46, 0x2f7a40, 0x4f9a4c, 0x5a9f3e].map(c => new THREE.Color(c));
@@ -291,7 +297,7 @@ function run(race, meta, shape, terrBuf) {
         for (let y = 6; y < h; y += 16) for (let x = 5; x < w; x += 15) { c.fillStyle = rnd() < .25 ? '#ffe9a8' : '#8fb4d6'; c.fillRect(x, y, 9, 10); }
       });
       const cols = [0xe9d8c4, 0xc9d6e3, 0xf0c9a8, 0xd2d8c2, 0xbfc6d4, 0xe8b8b0], box = new THREE.BoxGeometry(1, 1, 1);
-      const spots = scatter(60, 6000, (x, y) => trackOff(x, y) > W2 + .75 && riverDist(x, y) > RW / 2 + .5 && height(x, y) < .02 && !inView(x, y) && Math.hypot(x, y) > 1.2);
+      const spots = scatter(60, 6000, (x, y) => trackOff(x, y) > W2 + .75 && riverDist(x, y) > RW / 2 + .5 && height(x, y) < .02 && !inView(x, y) && Math.hypot(x, y) > 1.2 && tvSpots.every(p => Math.hypot(p.x - x, p.y - y) > .9));
       const placed = [];
       for (const [x, y] of spots) {
         const bw = .4 + rnd() * .45, bd = .4 + rnd() * .45, h = .5 + rnd() * 2.2;
@@ -425,7 +431,7 @@ function run(race, meta, shape, terrBuf) {
   };
 
   // ---------- 比賽前的設定 ----------
-  let guess = null, follow = -1, speed = 1, msgT;
+  let guess = null, speed = 1, msgT;
   const say = t => { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgT); msgT = setTimeout(() => { $('msg').hidden = true; }, 2600); };
   const press = (wrap, b) => wrap.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
   const SAFE = meta.safe;
@@ -476,12 +482,52 @@ function run(race, meta, shape, terrBuf) {
     b.setAttribute('aria-pressed', k === themeName);
     $('theme').append(b);
   }
-  ['全場', ...NAMES].forEach((t, i) => {
+  // ---------- 鏡頭：像賽車轉播一樣的多種視角 ----------
+  const VIEWS = [['overview', '全場'], ['chase', '追尾'], ['eye', '鴨眼'], ['side', '側拍'], ['top', '空拍'], ['tv', '轉播'], ['split', '三分割']];
+  let mode = 'overview', target = -1, snap = true, tvCam = 0;     // target -1：自動跟拍第一名
+  const lookPt = new THREE.Vector3(), SCL = new THREE.Vector3();
+  const splitCams = race.ducks.map(() => Object.assign(new THREE.PerspectiveCamera(50, 1, .02, 60), { up: new THREE.Vector3(0, 0, 1) }));
+  splitCams.forEach(c => { c.userData.look = new THREE.Vector3(); });
+  const splitTags = race.ducks.map((_, i) => {
+    const t = document.createElement('div'); t.className = 'tag split';
+    t.innerHTML = `<span class="dot" style="background:${DOT[i]}"></span>${NAMES[i]}`;
+    t.hidden = true; document.body.append(t);
+    return t;
+  });
+  const who = () => target >= 0 ? target : race.rank()[0].i;
+  const setMode = m => {
+    mode = m; snap = true; document.body.classList.toggle('split', m === 'split');
+    orbit.enabled = m === 'overview';
+    cam.up.set(0, 0, 1); cam.fov = m === 'eye' ? 75 : 42; cam.updateProjectionMatrix();
+    if (m === 'overview') view();
+    press($('views'), [...$('views').children][VIEWS.findIndex(v => v[0] === m)]);
+    $('cams').style.opacity = m === 'overview' || m === 'split' ? .45 : 1;
+  };
+  VIEWS.forEach(([k, t]) => {
     const b = document.createElement('button'); b.textContent = t;
-    b.onclick = () => { aim(i - 1); press($('cams'), b); };
+    b.onclick = () => setMode(k);
+    b.setAttribute('aria-pressed', k === mode);
+    $('views').append(b);
+  });
+  ['自動', ...NAMES].forEach((t, i) => {
+    const b = document.createElement('button'); b.textContent = i ? t : '第一名';
+    b.title = i ? `跟拍${t}` : '自動跟拍目前第一名';
+    b.onclick = () => { target = i - 1; snap = true; press($('cams'), b); if (mode === 'overview') setMode('chase'); };
     b.setAttribute('aria-pressed', i === 0);
     $('cams').append(b);
   });
+  // 鴨子 d 在某個視角下，鏡頭要放哪裡、看哪裡
+  const pose = (d, m, aspect, pos, look) => {
+    const a = d.yaw, c = Math.cos(a), sn = Math.sin(a), z = race.qpos[d.info.fq + 2] - meta.z0;
+    if (m === 'chase') {
+      const back = aspect < 1 ? 1.05 : .75;
+      pos.set(d.x - back * c, d.y - back * sn, z + (aspect < 1 ? .45 : .38)); look.set(d.x + .2 * c, d.y + .2 * sn, z + .1);
+    } else if (m === 'side') {                           // 在鴨子左邊，一起往前移動
+      pos.set(d.x - .6 * sn + .12 * c, d.y + .6 * c + .12 * sn, z + .15); look.set(d.x + .08 * c, d.y + .08 * sn, z + .1);
+    } else {                                             // 空拍：正上方往下看，前進方向朝畫面上方
+      pos.set(d.x - .02 * c, d.y - .02 * sn, z + 2.1); look.set(d.x, d.y, z);
+    }
+  };
 
   // ---------- 鏡頭 ----------
   const view = () => {
@@ -489,12 +535,11 @@ function run(race, meta, shape, terrBuf) {
     orbit.target.set(.3, .3, 0);
     cam.position.set(.3 + 1.6 * far, .3 - 3.6 * far, 2.9 * far);
   };
-  const aim = k => { follow = k; if (k < 0) view(); };
   let shown = '';
   const size = () => {
     const w = innerWidth || 1024, h = innerHeight || 768, now = innerWidth ? (w > h ? '橫' : '直') : '';
     gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    if (now !== shown && follow < 0) view();
+    if (now !== shown && mode === 'overview') view();
     shown = now;
   };
   addEventListener('resize', size);
@@ -534,7 +579,7 @@ function run(race, meta, shape, terrBuf) {
   const phase = { now: 'setup', count: null };
   const start = () => {
     if (guess === null) return say('先猜一隻冠軍');
-    race.reset(); follow = -1; press($('cams'), $('cams').firstChild); view();
+    race.reset(); setMode(mode);
     $('setup').hidden = true; $('live').hidden = false; $('board').hidden = false; $('result').hidden = true; $('eyes').hidden = !eyeOn;
     phase.now = 'race'; phase.count = null; reported = false;
   };
@@ -636,15 +681,32 @@ function run(race, meta, shape, terrBuf) {
       board();
     }
     sync();
-    if (follow >= 0) {                                   // 跟拍：在鴨子後上方
-      const d = race.ducks[follow], a = d.yaw;
-      const back = cam.aspect < 1 ? 1.05 : .75;
-      const dz = race.qpos[d.info.fq + 2] - meta.z0;
-      off.set(d.x - back * Math.cos(a), d.y - back * Math.sin(a), dz + (cam.aspect < 1 ? .45 : .38));
-      cam.position.lerp(off, Math.min(1, dt * 3));
-      orbit.target.lerp(v.set(d.x + .2 * Math.cos(a), d.y + .2 * Math.sin(a), dz + .1), Math.min(1, dt * 5));
+    const d = race.ducks[who()], k1 = snap ? 1 : Math.min(1, dt * 3), k2 = snap ? 1 : Math.min(1, dt * 5);
+    let label = '';
+    if (mode === 'overview') orbit.update();
+    else if (mode === 'eye') {                           // 鴨眼：用鴨子臉前的鏡頭當主畫面
+      scene.updateMatrixWorld();
+      eyes[d.i].matrixWorld.decompose(cam.position, cam.quaternion, SCL);
+      label = `鴨眼：${NAMES[d.i]}看到的`;
+    } else if (mode === 'tv') {                          // 轉播：跑道邊固定機位，鴨子跑到哪就切到最近的一台，用變焦拉近
+      v.set(d.x, d.y, race.qpos[d.info.fq + 2] - meta.z0 + .1);
+      const dist = tvSpots.map(p => p.distanceTo(v)), best = dist.indexOf(Math.min(...dist));
+      if (snap || dist[best] < dist[tvCam] * .7 || dist[tvCam] > 2.4) { tvCam = best; snap = true; }
+      cam.position.copy(tvSpots[tvCam]);
+      lookPt.lerp(v, snap ? 1 : Math.min(1, dt * 6));
+      cam.up.set(0, 0, 1); cam.lookAt(lookPt);
+      const fov = Math.min(55, Math.max(12, 2 * Math.atan(.5 / dist[tvCam]) * 180 / Math.PI));   // 畫面高度大約 1 公尺
+      if (Math.abs(fov - cam.fov) > .2) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
+      label = `轉播 ${tvCam + 1} 號機`;
+    } else if (mode !== 'split') {
+      pose(d, mode, cam.aspect, off, v);
+      cam.position.lerp(off, k1); lookPt.lerp(v, k2);
+      if (mode === 'top') cam.up.set(Math.cos(d.yaw), Math.sin(d.yaw), 0); else cam.up.set(0, 0, 1);
+      cam.lookAt(lookPt);
     }
-    orbit.update();
+    snap = false;
+    if (mode !== 'overview' && mode !== 'split') label = (label ? label + '　' : '') + (target < 0 ? `跟拍第一名：${NAMES[d.i]}` : `跟拍${NAMES[d.i]}`);
+    $('camtag').hidden = !label || phase.now !== 'race'; $('camtag').textContent = label;
     if (voice.live) {
       voice.ear(cam);
       if (rolls) race.ducks.forEach((d, i) => {
@@ -655,12 +717,31 @@ function run(race, meta, shape, terrBuf) {
       });
     }
     world.traverse(o => { if (o.userData.flow) o.userData.flow.offset.x -= dt * .15; });   // 河水流動
-    gl.render(scene, cam);
+    const split = mode === 'split', W = innerWidth, H = innerHeight, tall = H > W;
+    if (split) {                                         // 三分割：三隻鴨子的追尾畫面（直的螢幕上下排，橫的左右排）
+      const top = tall ? Math.min(H, $('ctl').getBoundingClientRect().top - 6) : H;   // 直的螢幕：三格都放在控制面板上方
+      gl.clear();
+      gl.setScissorTest(true);
+      race.ducks.forEach((k, i) => {
+        const c = splitCams[i], w = tall ? W : W / 3, h = tall ? top / 3 : H, x = tall ? 0 : i * w, y = tall ? H - (i + 1) * h : 0;
+        if (Math.abs(c.aspect - w / h) > 1e-3) { c.aspect = w / h; c.updateProjectionMatrix(); }
+        pose(k, 'chase', 1.4, off, v);
+        c.position.lerp(off, c.userData.on ? Math.min(1, dt * 3) : 1); c.userData.look.lerp(v, c.userData.on ? Math.min(1, dt * 5) : 1); c.userData.on = true;
+        c.lookAt(c.userData.look);
+        gl.setViewport(x, y, w, h); gl.setScissor(x, y, w, h); gl.render(scene, c);
+        splitTags[i].hidden = false;
+        splitTags[i].style.transform = `translate(${x + w - 10}px,${H - y - h + (tall ? 8 : 52)}px) translate(-100%,0)`;   // 每格右上角（避開排名欄和鏡頭標籤）
+      });
+      gl.setScissorTest(false); gl.setViewport(0, 0, W, H);
+    } else {
+      splitCams.forEach((c, i) => { c.userData.on = false; splitTags[i].hidden = true; });
+      gl.render(scene, cam);
+    }
     if (eyeOn) drawEye();
     race.ducks.forEach((d, i) => {
       const p = d.info.trunk * 3;
       v.set(race.xpos[p], race.xpos[p + 1], race.xpos[p + 2] + .17).project(cam);
-      tags[i].hidden = v.z > 1;
+      tags[i].hidden = v.z > 1 || split || mode === 'eye';
       tags[i].style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`;
     });
   }
