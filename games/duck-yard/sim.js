@@ -172,7 +172,7 @@ class Duck {
         px += k * ax; py += k * ay;
       }
     }
-    const Y = this.yard;                                 // 木樁就在正前方時輕輕側身（腳不會碰到木樁，只是看起來別穿過去）
+    const Y = this.yard;                                 // 木樁就在正前方時輕輕側身，少踢倒一點
     Y.info.toys.forEach((t, k) => {
       if ((k === this.toy && this.plan === 'fetch') || k === this.carry || Y.qpos[t.q + 2] > .02) return;
       const [tx, ty] = Y.toyXY(k), ax = this.x - tx, ay = this.y - ty, dd = Math.hypot(ax, ay) + 1e-9;
