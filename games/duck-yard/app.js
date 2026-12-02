@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import load from './vendor/mujoco.js';
-import { Yard, Mlp, DT, POLICIES } from './sim.js?v=snd';
+import { Yard, Mlp, DT, POLICIES } from './sim.js?v=emo';
 import { Voice } from './voice.js';
 
 const $ = id => document.getElementById(id);
@@ -286,7 +286,7 @@ function run(yard, meta, shape) {
   const record = () => {
     if (!window.QA) return;
     const sum = f => yard.ducks.reduce((n, d) => n + f(d), 0);
-    const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), ...done };
+    const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), emote: new Set(yard.ducks.flatMap(d => Object.keys(d.felt))).size, ...done };
     for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
   };
   const perf = window.perf = { yard, cam, record, voice,

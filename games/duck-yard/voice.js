@@ -1,6 +1,6 @@
 // 鴨子的聲音：全部用 Web Audio 即時合成，不用錄音檔
 // 嘎嘎聲 = 鋸齒波（聲帶）＋兩個帶通濾波（鼻腔共鳴），音高往下滑
-import { VOICE } from './sim.js?v=snd';
+import { VOICE } from './sim.js?v=emo';
 
 const PITCH = [330, 430, 520];                           // 鴨媽媽低一點，小黃、小藍高一點
 
@@ -45,11 +45,11 @@ export class Voice {
     if (!this.live) return;
     const c = this.ctx, out = this.spot(p), t0 = c.currentTime + .01, f0 = PITCH[who] * (.96 + Math.random() * .08);
     const muffled = kind === 'grip';                     // 嘴裡叼著東西：悶悶的
-    for (const [a, d, m] of VOICE[kind]) {
+    for (const [a, d, m, slide] of VOICE[kind]) {
       const t = t0 + a / rate, dur = d / rate, f = f0 * m;
       const o = c.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f * 1.18, t);
-      o.frequency.exponentialRampToValueAtTime(f * .82, t + dur);
+      o.frequency.setValueAtTime(slide ? f : f * 1.18, t);
+      o.frequency.exponentialRampToValueAtTime(slide ? f * slide : f * .82, t + dur);
       const g = c.createGain();
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(muffled ? .3 : .32, t + .012);

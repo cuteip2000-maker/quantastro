@@ -17,7 +17,26 @@ export const VOICE = {
   eat: [[0, .15, 1]], kick: [[0, .12, 1.05]], answer: [[0, .15, 1.04]], fall: [[0, .32, .85]],
   pet: [[0, .13, 1.1], [.2, .17, 1.2]], home: [[0, .12, 1.12], [.17, .14, 1.22]], call: [[0, .15, 1], [.21, .15, .94]],
   scare: [[0, .09, 1.3], [.12, .09, 1.36], [.24, .13, 1.42]], grip: [[0, .2, .9]],
+  // 表情動作的聲音（第 4 個數字：音高從頭到尾的變化，大於 1 是往上揚）
+  yes: [[.12, .14, 1.1], [.55, .14, 1.15], [.98, .14, 1.2]], no: [[.1, .22, .85, .8], [.55, .22, .8, .75]],
+  excited: [[0, .09, 1.3], [.13, .09, 1.42], [.26, .09, 1.35], [.39, .13, 1.52]], curious: [[.25, .26, .95, 1.5]],
+  sad: [[.25, .45, .9, .6], [.85, .55, .78, .55]], angry: [[0, .12, .78, .95], [.16, .12, .78, .95], [.32, .22, .82, .7]],
+  laugh: [[0, .08, 1.22], [.14, .08, 1.28], [.28, .08, 1.22], [.42, .08, 1.16], [.56, .11, 1.05]],
+  impatient: [[.25, .14, 1], [.95, .14, 1], [1.65, .16, 1.06]],
 };
+// 表情動作：參考真機內建的 13 種挑 8 種。頭的指令 [脖子俯仰, 頭俯仰, 頭左右, 頭側傾]（正的俯仰是低頭），u 從 0 到 1
+const S = Math.sin, PI = Math.PI, env = u => Math.min(1, u * 6, (1 - u) * 6);
+export const EMOTE = {
+  yes: { T: 1.35, name: '點頭', head: u => [-.05, .42 * Math.abs(S(3 * PI * u)) - .05, 0, 0] },
+  no: { T: 1.4, name: '搖頭', head: u => [0, .1, .6 * S(5 * PI * u) * env(u), 0] },
+  excited: { T: 1.6, name: '興奮', head: u => [-.25, -.2, .3 * S(8 * PI * u), .25 * S(6 * PI * u)], want: u => [0, 0, 1.6 * S(4 * PI * u)] },
+  curious: { T: 1.9, name: '好奇', head: (u, e) => [-.1, .12, e.look * env(u), .31 * env(u)] },
+  sad: { T: 2.4, name: '難過', head: u => [.55 * env(u), .45 * env(u), .15 * S(PI * u), 0] },
+  angry: { T: 1.5, name: '生氣', head: u => [.3 * env(u), -.15, .25 * S(10 * PI * u), 0], want: u => [u < .3 ? .25 : 0, 0, 0] },
+  laugh: { T: 1.6, name: '大笑', head: u => [-.3 * env(u), -.3 * env(u) + .12 * S(12 * PI * u), 0, .15 * S(6 * PI * u)] },
+  impatient: { T: 2.2, name: '不耐煩', head: u => [0, .12 * Math.abs(S(6 * PI * u)), .8 * S(2 * PI * u), 0] },
+};
+const HEAD_LIMIT = [1.1, 1.1, 1.4, .31];                 // 官方訓練時的頭部指令範圍
 
 // 官方策略：正規化 → 512 → 256 → 128 → 14（ELU）
 export class Mlp {
@@ -78,7 +97,7 @@ class Duck {
     this.place([-.4, -.75, -.75][this.i], [0, .25, -.25][this.i], rand(-.6, .6));
     Object.assign(this, { hunger: rand(.2, .5), energy: rand(.6, 1), curious: rand(.2, .6), fear: 0, danger: null, joy: 0, kicks: 0, sleeps: 0, rolls: 0, plan: 'idle', goal: null, food: null, clock: 1, tries: 0,
       back: 0, backW: 0, turning: false, mark: null, markT: 0, eaten: 0, fallenT: 0, lostT: 0, falls: 0, down: false,
-      phase: rand(0, 6), acted: false, toy: null, carry: null, carryT: 0, dest: null, mouthGoal: CLOSED, brought: 0, hold: null, grips: 0, voice: [], honk: null, reply: 0 });
+      phase: rand(0, 6), acted: false, toy: null, carry: null, carryT: 0, dest: null, mouthGoal: CLOSED, brought: 0, hold: null, grips: 0, voice: [], honk: null, reply: 0, emote: null, emoteCd: 0, felt: {}, wantNod: 0, wantSad: 0 });
   }
 
   // ---------- 身體 ----------
@@ -235,7 +254,11 @@ class Duck {
     this.toy = best;
     return best !== null;
   }
-  scare(p) { if (this.dist(p) < 1) { if (this.fear < .5) this.say('scare', true); this.fear = 1; this.danger = [p[0], p[1]]; } }
+  scare(p) {
+    const d = this.dist(p);
+    if (d < 1) { if (this.fear < .5) this.say('scare', true); this.emote = null; this.fear = 1; this.danger = [p[0], p[1]]; }
+    else if (d < 1.8) this.feel('curious', '什麼聲音？', this.bearing(p));   // 遠遠的聲音：歪頭聽
+  }
   // 出聲（真機頭裡有喇叭）：記下來給畫面那邊播放，嘴巴同時跟著節奏開合
   say(kind, wake) {
     if ((this.plan === 'sleep' && !wake) || (this.honk && this.honk.t < this.honk.end)) return;
@@ -245,8 +268,19 @@ class Duck {
     if (this.voice.length > 8) this.voice.shift();
     if (kind === 'call') for (const o of this.mates) if (o.dist(this.pos) < 1.2 && Math.random() < .6) o.reply = rand(.45, .9);   // 旁邊的鴨子回一聲
   }
+  // 表情動作：頭、身體、嘴巴一起動，再配上聲音（和真機一樣）
+  feel(kind, why = '', look = 0) {
+    if (this.emote || this.emoteCd > 0 || this.down || this.state !== 'walk' || this.queue || this.carry !== null
+      || ['sleep', 'flee', 'drop'].includes(this.plan)) return false;
+    this.emote = { kind, why, t: 0, look: clamp(look, -1.2, 1.2) };
+    this.emoteCd = 3; this.felt[kind] = (this.felt[kind] || 0) + 1;
+    if (this.honk && this.honk.t < this.honk.end) this.honk = null;   // 換成表情的聲音
+    this.say(kind);
+    return true;
+  }
   pet() {
-    this.joy = 1; this.fear = 0; this.say('pet');
+    this.joy = 1; this.fear = 0;
+    if (!this.feel('yes', '被摸好舒服')) this.say('pet');
     if (!['sleep', 'nest', 'eat'].includes(this.plan) && this.state === 'walk') this.start('happy', 3);
   }
   brain() {
@@ -267,10 +301,14 @@ class Duck {
     if (this.down && this.carry !== null) this.release();
     if (this.carry !== null) {
       this.carryT += dt;
-      if (!this.yard.held(this.carry, this)) { this.release(); if (this.plan === 'carry') this.start('look', 2); }   // 掉了
+      if (!this.yard.held(this.carry, this)) { this.release(); if (this.plan === 'carry') { this.start('look', 2); this.wantSad = .6; } }   // 掉了
     }
     if (this.honk) this.honk.t += dt;
     if (this.reply > 0 && (this.reply -= dt) <= 0) this.say('answer');
+    this.emoteCd -= dt;
+    if (this.wantSad > 0 && (this.wantSad -= dt) <= 0) this.feel('sad', '木樁掉了');
+    if (this.wantNod > 0 && (this.wantNod -= dt) <= 0) this.feel('yes', '好吃');
+    if (this.hunger > .85 && !this.yard.food.length && ['idle', 'look', 'wander'].includes(this.plan) && Math.random() < dt / 10) this.feel('impatient', '好餓，飼料呢？');
     if (!this.down && this.state === 'walk' && this.carry === null && Math.random() < dt / (this.plan === 'happy' ? .7 : 45)) this.say(this.plan === 'happy' ? 'pet' : 'call');
     this.mouthGoal = this.mouthTarget();
     if (this.down || this.queue || (this.state !== 'walk' && this.state !== 'sit')) {
@@ -288,6 +326,16 @@ class Duck {
       this.back -= dt; this.want = [-.45, 0, this.backW]; this.mark = null;
       this.head = this.head.map(h => h * .9);
       return;
+    }
+    if (this.emote) {                                    // 做表情的時候先停下來
+      const e = this.emote, E = EMOTE[e.kind], u = (e.t += dt) / E.T;
+      if (u >= 1 || this.state !== 'walk' || this.carry !== null) this.emote = null;
+      else {
+        const h = E.head(u, e);
+        this.want = E.want ? E.want(u) : [0, 0, 0]; this.mark = null;
+        this.head = this.head.map((x, k) => clamp(x + clamp(h[k] - x, -.1, .1), -HEAD_LIMIT[k], HEAD_LIMIT[k]));
+        return;
+      }
     }
     let head = [0, 0, 0, 0];
     const p = this.plan, wob = Math.sin(this.phase * 1.1), ptr = this.yard.pointer, mom = this.yard.ducks[0];
@@ -337,6 +385,7 @@ class Duck {
       }
     } else if (p === 'roll') {
       if (!this.acted && this.room()) { this.acted = this.trigger('roulade'); if (this.acted) this.rolls++; }
+      else if (this.acted && this.state === 'walk' && this.clock < 1) this.feel('laugh', '好好玩');
       else if (!this.acted) this.clock = 0;
     }
     if (p !== 'sleep' && this.state === 'walk' && !this.queue)      // 撞到同伴：後面編號的先退開
@@ -404,7 +453,7 @@ class Duck {
       this.acted = false;
       if (this.carry !== null && Y.held(this.carry, this)) return this.start('carry', 40);
       this.release();
-      if (++this.tries > 4) { this.clock = 0; return; }
+      if (++this.tries > 4) { this.clock = 0; this.feel('sad', '叼不起來'); return; }
     }
     if (!Y.toyUp(k) || this.mates.some(o => o.carry === k)) { this.clock = 0; return; }
     const p = Y.toyXY(k), dd = this.dist(p), b = this.bearing(p);
@@ -417,7 +466,11 @@ class Duck {
   }
   goEat() {
     const f = this.food;
-    if (!this.yard.food.includes(f)) { this.clock = 0; return; }   // 被吃掉了
+    if (!this.yard.food.includes(f)) {                  // 被吃掉了
+      this.clock = 0;
+      if (this.dist(f) < .5 && this.hunger > .4 && this.mates.some(o => o.dist(f) < .15)) this.feel('angry', '被搶走了！', this.bearing(f));
+      return;
+    }
     if (this.acted) { this.acted = false; if (++this.tries > 5) { this.clock = 0; return; } }
     const dd = this.dist(f), b = this.bearing(f);
     if (dd > .22) this.steer(f, this.hunger > .8);
@@ -430,7 +483,8 @@ class Duck {
     const s = this.yard.data.site_xpos, o = this.info.mouth * 3, f = this.food, i = this.yard.food.indexOf(f);
     if (i >= 0 && s[o + 2] < .06 && Math.hypot(s[o] - f[0], s[o + 1] - f[1]) < .06) {
       this.yard.food.splice(i, 1);
-      this.hunger = Math.max(0, this.hunger - .35); this.joy = .8; this.eaten++; this.say('eat');
+      const was = this.hunger; this.hunger = Math.max(0, this.hunger - .35); this.joy = .8; this.eaten++; this.say('eat');
+      if (was > .7) this.wantNod = .9;               // 很餓時吃到：嚼完點點頭
     }
   }
   goBall(head) {
@@ -442,8 +496,10 @@ class Duck {
       return this.start('look', 3);
     }
     if (this.acted) {                                    // 踢完了
-      this.kicks++; this.say('kick'); this.curious = Math.max(0, this.curious - .5); this.joy = .7;
-      return this.start('look', 2);
+      this.kicks++; this.curious = Math.max(0, this.curious - .5); this.joy = .7;
+      this.start('look', 2);
+      if (!(this.yard.ballSpeed() > .25 && this.feel('laugh', '踢好遠！'))) this.say('kick');
+      return;
     }
     if (dd > .25) return this.steer(bp);
     const x = dd * Math.cos(b), y = dd * Math.sin(b);
@@ -455,6 +511,7 @@ class Duck {
   }
   mood() {
     if (this.down) return '跌倒了！';
+    if (this.emote) { const e = this.emote; return EMOTE[e.kind].name + (e.why ? '：' + e.why : ''); }
     const act = { rise: '起來囉', pick: '啄啄啄', roulade: '滾～', kick_left: '踢！', kick_right: '踢！' }[this.state];
     if (act) return act;
     if (this.plan === 'sleep') return 'Zzz…';
@@ -526,6 +583,7 @@ export class Yard {
       const q = [p[0] + rand(-spread, spread), p[1] + rand(-spread, spread)];
       if (this.clear(q, .2)) { this.food.push(q); added++; }
     }
+    if (added) for (const k of this.ducks) if (k.dist(p) < .9 && k.hunger < .2) k.feel('no', '吃飽了', k.bearing(p));   // 吃飽了：搖頭
     return added;
   }
   rescue(k) {
@@ -549,6 +607,7 @@ export class Yard {
     for (const k of this.ducks) {                        // 大家都會注意到球
       k.curious = Math.max(k.curious, .8);
       if (['idle', 'look', 'wander', 'follow'].includes(k.plan) && k.hunger < .7) k.start('ball', 35);
+      if (k.dist(p) < 1.3 && k.hunger < .7) k.feel('excited', '有球！');
     }
     return true;
   }
