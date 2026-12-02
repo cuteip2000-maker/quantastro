@@ -595,6 +595,12 @@ window.ISLAND_ZONES=[
     "title": "八下1 數列與級數",
     "desc": "火柴棒規律、高斯倒過來加、紙對摺到 101 那麼高",
     "url": "games/math-8b1.html",
+    "isNew": false
+   },
+   {
+    "title": "八下2 線型函數",
+    "desc": "破解函數機器、調出一條線、算出蠟燭何時燒完",
+    "url": "games/math-8b2.html",
     "isNew": true
    }
   ]
