@@ -613,6 +613,12 @@ window.ISLAND_ZONES=[
     "title": "八下4 平行與四邊形",
     "desc": "點出同位角、推一推平行四邊形、量出梯形中線",
     "url": "games/math-8b4.html",
+    "isNew": false
+   },
+   {
+    "title": "九上1 相似形與三角比",
+    "desc": "縮放機、用影子算高度、轉一轉角度看三角比",
+    "url": "games/math-9a1.html",
     "isNew": true
    }
   ]
