@@ -484,7 +484,7 @@ function run(race, meta, shape, terrBuf) {
   }
   // ---------- 鏡頭：像賽車轉播一樣的多種視角 ----------
   const VIEWS = [['overview', '全場'], ['chase', '追尾'], ['eye', '鴨眼'], ['side', '側拍'], ['top', '空拍'], ['tv', '轉播'], ['split', '三分割']];
-  let mode = 'overview', target = -1, snap = true, tvCam = 0;     // target -1：自動跟拍第一名
+  let mode = 'overview', target = -1, snap = true, tvCam = 0, topS = 0, topV = 0;     // target -1：自動跟拍第一名
   const lookPt = new THREE.Vector3(), SCL = new THREE.Vector3();
   const splitCams = race.ducks.map(() => Object.assign(new THREE.PerspectiveCamera(50, 1, .02, 60), { up: new THREE.Vector3(0, 0, 1) }));
   splitCams.forEach(c => { c.userData.look = new THREE.Vector3(); });
@@ -494,7 +494,18 @@ function run(race, meta, shape, terrBuf) {
     t.hidden = true; document.body.append(t);
     return t;
   });
-  const who = () => target >= 0 ? target : race.rank()[0].i;
+  // 自動跟拍第一名：兩隻差不多時名次會一直換，鏡頭會在兩隻之間跳來跳去；所以要領先 15 公分、維持 1 秒才換人
+  let leader = 0, leadT = 0, lastT = 0;
+  const who = () => {
+    if (target >= 0) return target;
+    const top = race.rank()[0], cur = race.ducks[leader], dt = Math.max(0, race.t - lastT);
+    lastT = race.t;
+    if (top.i === leader || race.t < 0) { leadT = 0; if (race.t < 0) leader = top.i; return leader; }
+    const clear = top.done !== null || cur.downT > 0 || top.dist - cur.dist > .15;
+    leadT = clear ? leadT + dt : 0;
+    if (leadT > 1) { leader = top.i; leadT = 0; }
+    return leader;
+  };
   const setMode = m => {
     mode = m; snap = true; document.body.classList.toggle('split', m === 'split');
     orbit.enabled = m === 'overview';
@@ -707,12 +718,17 @@ function run(race, meta, shape, terrBuf) {
       const fov = Math.min(55, Math.max(12, 2 * Math.atan(.5 / dist[tvCam]) * 180 / Math.PI));   // 畫面高度大約 1 公尺
       if (Math.abs(fov - cam.fov) > .2) { cam.fov += (fov - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); }
       label = `轉播 ${tvCam + 1} 號機`;
+    } else if (mode === 'top') {                         // 空拍：鏡頭沿跑道中線滑行，只跟著「跑到哪裡」這一個數（彈簧平滑），不管鴨子身體怎麼扭
+      if (snap) { topS = d.dist; topV = 0; }
+      const w = 2.2, h = Math.min(dt, .05);
+      topV += (w * w * (d.dist - topS) - 2 * w * topV) * h; topS += topV * h;
+      const [x, y, a, , z] = T.at(topS);
+      cam.position.set(x, y, z + 2.1); cam.up.set(Math.cos(a), Math.sin(a), 0); cam.lookAt(x, y, z);
     } else if (mode !== 'split') {
       camHead(d, dt, snap);
       pose(d, mode, cam.aspect, off, v);
-      const slow = mode === 'top' ? .5 : 1;
-      cam.position.lerp(off, snap ? 1 : Math.min(1, dt * 3 * slow)); lookPt.lerp(v, snap ? 1 : Math.min(1, dt * 5 * slow));
-      if (mode === 'top') cam.up.set(Math.cos(d.camH), Math.sin(d.camH), 0); else cam.up.set(0, 0, 1);
+      cam.position.lerp(off, snap ? 1 : Math.min(1, dt * 3)); lookPt.lerp(v, snap ? 1 : Math.min(1, dt * 5));
+      cam.up.set(0, 0, 1);
       cam.lookAt(lookPt);
     }
     snap = false;
