@@ -589,6 +589,12 @@ window.ISLAND_ZONES=[
     "title": "八上5 統計資料處理",
     "desc": "公平比一比、累積次數，看圖知道自己贏過多少人",
     "url": "games/math-8a5.html",
+    "isNew": false
+   },
+   {
+    "title": "八下1 數列與級數",
+    "desc": "火柴棒規律、高斯倒過來加、紙對摺到 101 那麼高",
+    "url": "games/math-8b1.html",
     "isNew": true
    }
   ]
