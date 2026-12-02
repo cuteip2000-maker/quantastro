@@ -601,6 +601,12 @@ window.ISLAND_ZONES=[
     "title": "八下2 線型函數",
     "desc": "破解函數機器、調出一條線、算出蠟燭何時燒完",
     "url": "games/math-8b2.html",
+    "isNew": false
+   },
+   {
+    "title": "八下3 三角形的基本性質",
+    "desc": "三個角拼成一直線、全等偵探、三根棒子拼三角形",
+    "url": "games/math-8b3.html",
     "isNew": true
    }
   ]

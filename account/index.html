@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>我的學習歷程 · Quantastro</title>
+<title>我的存檔 · Quantastro</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0d1430">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1430'/%3E%3Cpath d='M16 4l2.6 9.4L28 16l-9.4 2.6L16 28l-2.6-9.4L4 16l9.4-2.6z' fill='%23ffd166'/%3E%3C/svg%3E">
@@ -11,6 +11,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="../assets/app.css">
+<style>
+.av{width:56px;height:56px;flex:none;display:block}.av svg{width:100%;height:100%;display:block}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.avs button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 2px 4px;cursor:pointer;font-size:13px;color:var(--muted)}
+.avs button svg{width:100%;max-width:58px;height:auto;display:block;margin:0 auto 2px}
+.avs button img{width:100%;max-width:58px;aspect-ratio:1;border-radius:50%;display:block;margin:0 auto 2px;object-fit:cover}
+.av img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover}
+.avs button[aria-pressed=true]{border-color:var(--accent);color:var(--text);background:var(--panel2)}
+.grades{display:flex;flex-wrap:wrap;gap:6px}
+.grades button{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.grades button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.codebox{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.code-big{font:700 clamp(32px,9vw,44px)/1.1 var(--latin);letter-spacing:.12em;background:var(--bg);border:2px dashed var(--accent);border-radius:12px;padding:10px 16px;color:var(--accent)}
+.qr{background:#fff;padding:8px;border-radius:10px;width:148px;height:148px}.qr img,.qr canvas{width:132px!important;height:132px!important;display:block}
+.who-row{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.who-row h1{margin:0}
+.note-box{background:var(--panel2);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--muted);margin-top:12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.avs{grid-template-columns:repeat(3,1fr)}}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -19,10 +39,38 @@
 </div></header>
 
 <main>
-  <div class="wrap narrow" id="loginView" hidden>
-    <h1>學生登入</h1>
-    <p class="lead">登入後，你玩過的遊戲會記在帳號裡，換電腦或用手機都看得到。</p>
-    <form class="card" id="loginForm" novalidate>
+  <!-- 沒登入：開始冒險／接續碼／班級登入 -->
+  <div class="wrap narrow" id="startView" hidden>
+    <h1>開始你的冒險</h1>
+    <p class="lead">取一個暱稱、選角色和年級，玩過的遊戲和星星都會幫你存起來。</p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="new">開始新的冒險</button>
+      <button class="tab" role="tab" data-tab="resume">我有接續碼</button>
+      <button class="tab" role="tab" data-tab="class">班級登入</button>
+    </div>
+
+    <form class="card" id="newForm" novalidate>
+      <label class="f"><span>暱稱</span><input class="i" id="nick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名。暱稱只有你自己看得到。</small></label>
+      <div class="f" style="font-weight:700;font-size:15px;margin-bottom:6px">選一個角色</div>
+      <div class="avs" id="avs" role="group" aria-label="角色"></div>
+      <div class="f" style="font-weight:700;font-size:15px;margin:16px 0 6px">你現在幾年級？</div>
+      <div class="grades" id="grades" role="group" aria-label="年級"></div>
+      <button class="btn main wide" id="newBtn" style="margin-top:18px">出發冒險！</button>
+      <p class="msg" id="newMsg" role="alert"></p>
+    </form>
+
+    <form class="card" id="resumeForm" novalidate hidden>
+      <label class="f"><span>接續碼</span><input class="i code" id="rcode" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7P-4QM"><small>在原本的裝置打開「我的存檔」就看得到</small></label>
+      <div id="preview" hidden>
+        <div class="who-row" style="margin:4px 0 12px"><span class="av" id="pvAv"></span><div><b style="font-size:20px" id="pvName"></b><div class="muted small" id="pvGrade"></div></div></div>
+        <p style="margin:0 0 12px">是你嗎？</p>
+      </div>
+      <button class="btn main wide" id="resumeBtn">找出我的存檔</button>
+      <p class="msg" id="resumeMsg" role="alert"></p>
+    </form>
+
+    <form class="card" id="loginForm" novalidate hidden>
+      <p class="small muted" style="margin-top:0">老師建立班級後，會發登入卡給全班。</p>
       <label class="f"><span>班級代碼</span><input class="i code" id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234" required><small>老師發的登入卡上的 6 碼</small></label>
       <div class="row">
         <label class="f"><span>座號</span><input class="i num" id="seat" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="12" required></label>
@@ -31,37 +79,77 @@
       <button class="btn main wide" id="loginBtn">登入</button>
       <p class="msg" id="loginMsg" role="alert"></p>
     </form>
-    <p class="small muted" style="margin-top:18px">忘記密碼請找老師重設。不想登入也可以直接<a href="../island/">去好奇島玩</a>，進度只會存在這台裝置。</p>
+    <p class="small muted" style="margin-top:18px">不想建立存檔也可以直接<a href="../island/">去好奇島玩</a>，進度只會存在這台裝置。</p>
     <p class="small muted">老師請由 <a href="../teacher/">老師後台</a> 登入。</p>
+  </div>
+
+  <!-- 剛建立好：給接續碼 -->
+  <div class="wrap narrow" id="codeView" hidden>
+    <h1>存檔建立好了！</h1>
+    <p class="lead">這是你的<b>接續碼</b>，換手機或電腦時輸入它，就能接回你的進度。</p>
+    <div class="card">
+      <div class="codebox"><span class="code-big" id="newCode"></span><div class="qr" id="newQr" aria-label="接續碼 QR Code"></div></div>
+      <div class="note-box">請<b>抄下來</b>或<b>拍照</b>保存。弄丟了又換了裝置，就找不回來囉。<br>不要給別人：拿到接續碼的人，就能用你的存檔。</div>
+      <p class="small muted" id="impNote" hidden></p>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" type="button" data-copy="newCode">複製接續碼</button><a class="btn main" href="../island/">我記好了，去好奇島</a></div>
+    </div>
   </div>
 
   <div class="wrap" id="teacherView" hidden>
     <h1>你已用老師帳號登入</h1>
-    <p class="lead">學習歷程頁是給學生看的。</p>
+    <p class="lead">我的存檔頁是給學生和訪客看的。</p>
     <a class="btn main" href="../teacher/">前往老師後台</a>
   </div>
 
+  <!-- 登入後：學生或訪客 -->
   <div class="wrap" id="meView" hidden>
-    <h1 id="meTitle"></h1>
-    <p class="lead">這裡是你在 Quantastro 的學習歷程。從好奇島或首頁打開遊戲，就會自動記錄。</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 22px">
+    <div class="who-row"><span class="av" id="meAv" hidden></span><div><h1 id="meTitle"></h1><div class="muted" id="meSub"></div></div></div>
+    <div class="btnrow" style="margin:0 0 22px">
       <a class="btn main" href="../island/">去好奇島</a><button class="btn" id="logoutBtn">登出</button>
     </div>
-    <div class="stats" id="stats"></div>
-    <section class="card block"><h2>各地區探索進度</h2><div class="zones" id="zones"></div></section>
-    <section class="block" style="margin-top:22px">
-      <h2>玩過的遊戲</h2>
-      <div id="played"></div>
+
+    <section class="card block" id="guestBox" hidden>
+      <h2>我的接續碼</h2>
+      <div class="codebox" id="gCodeWrap"><span class="code-big" id="gCode"></span><div class="qr" id="gQr" aria-label="接續碼 QR Code"></div></div>
+      <p class="small muted" id="gNoCode" hidden>這台裝置沒有記下接續碼。按「換一組新碼」就會產生新的接續碼，舊碼會失效。</p>
+      <div class="btnrow" style="margin-top:12px"><button class="btn" type="button" data-copy="gCode" id="gCopy">複製</button><button class="btn" type="button" id="gNew">換一組新碼</button><button class="btn" type="button" id="gEdit">修改暱稱、角色、年級</button></div>
+      <div class="note-box">換裝置時，在「我有接續碼」輸入它，或用手機掃 QR Code。接續碼像鑰匙，不要給別人。一年沒有使用的存檔會自動刪除。</div>
+      <form id="editForm" hidden novalidate style="margin-top:16px">
+        <label class="f"><span>暱稱</span><input class="i" id="eNick" maxlength="16" autocomplete="off"></label>
+        <div class="avs" id="eAvs" role="group" aria-label="角色"></div>
+        <div class="grades" id="eGrades" role="group" aria-label="年級" style="margin-top:12px"></div>
+        <div class="btnrow" style="margin-top:14px"><button class="btn main" id="eSave">儲存</button><button class="btn" type="button" id="eCancel">取消</button></div>
+      </form>
+      <p class="msg" id="gMsg" role="alert"></p>
     </section>
+
+    <section class="card block" id="mergeBox" hidden>
+      <h2>併入訪客存檔</h2>
+      <p class="small muted" style="margin-top:0">以前用訪客玩過？輸入那時的接續碼，進度和星星會併進班級帳號，訪客存檔隨後刪除。</p>
+      <form id="mergeForm" novalidate>
+        <input class="i code" id="mcode" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7P-4QM" style="max-width:260px">
+        <div id="mPreview" hidden style="margin-top:12px"><div class="who-row" style="margin:0 0 8px"><span class="av" id="mAv"></span><b id="mName"></b></div><p style="margin:0">要把這個訪客存檔併進來嗎？</p></div>
+        <div class="btnrow" style="margin-top:12px"><button class="btn main" id="mBtn">查詢</button></div>
+        <p class="msg" id="mMsg" role="alert"></p>
+      </form>
+    </section>
+
+    <div class="stats" id="stats" style="margin-top:22px"></div>
+    <section class="card block"><h2>各地區探索進度</h2><div class="zones" id="zones"></div></section>
+    <section class="block" style="margin-top:22px"><h2>玩過的遊戲</h2><div id="played"></div></section>
     <section class="card block" style="margin-top:22px">
       <details id="todoBox"><summary id="todoSum"></summary><div class="chipset" id="todo" style="margin-top:10px"></div></details>
+    </section>
+    <section class="block" id="dangerBox" hidden style="margin-top:22px">
+      <details><summary>刪除我的存檔</summary><p class="small muted">刪除後，暱稱、進度和星星都會從伺服器移除，接續碼也會失效，無法復原。</p><button class="btn danger" type="button" id="gDelete">確定刪除我的存檔</button></details>
     </section>
     <p class="msg" id="meMsg" role="alert"></p>
   </div>
 </main>
-<footer><div class="wrap">共用電腦用完請記得登出。</div></footer>
+<footer><div class="wrap">共用電腦用完請記得登出。我們不收集姓名、Email 或電話。</div></footer>
 
 <script src="../qa.js"></script>
+<script src="../assets/avatars.js"></script>
 <script src="../data/island-games.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -71,12 +159,89 @@ const GAMES={};ZONES.forEach(z=>z.games.forEach(g=>{GAMES[g.url.replace(/^games\
 const TOTAL=Object.keys(GAMES).length;
 const fmt=t=>new Date(t*1000).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 const next=new URLSearchParams(location.search).get('next');
+const showCode=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
+const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
-function view(v){['loginView','meView','teacherView'].forEach(x=>$(x).hidden=x!==v);}
+function view(v){['startView','codeView','meView','teacherView'].forEach(x=>$(x).hidden=x!==v);scrollTo(0,0);}
+function tab(t){document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('newForm').hidden=t!=='new';$('resumeForm').hidden=t!=='resume';$('loginForm').hidden=t!=='class';}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 
+/* 角色與年級選擇器 */
+function picker(avEl,grEl,st){
+  const draw=()=>{avEl.innerHTML=QAV.avatars.map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${st.avatar===a.id}">${a.svg}${a.name}</button>`).join('');
+    grEl.innerHTML=QAV.grades.map(g=>`<button type="button" data-g="${g}" aria-pressed="${st.grade===g}">${g}</button>`).join('');
+    avEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.avatar=b.dataset.a;draw();});
+    grEl.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.grade=b.dataset.g;draw();});};
+  draw();return st;
+}
+const NEW=picker($('avs'),$('grades'),{avatar:'',grade:''});
+
+/* QR Code：網址的 # 後面不會送到伺服器 */
+let qrLib=null;
+function qr(el,code){
+  el.innerHTML='';
+  const go=()=>{try{new QRCode(el,{text:location.origin+location.pathname+'#resume='+code,width:132,height:132,correctLevel:QRCode.CorrectLevel.M});}catch(e){el.hidden=true;}};
+  if(window.QRCode)return go();
+  qrLib=qrLib||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  qrLib.then(go,()=>{el.hidden=true;});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$(b.dataset.copy).textContent;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='已複製！';setTimeout(()=>b.textContent=b.id==='gCopy'?'複製':'複製接續碼',1500);},()=>{});});
+
+/* 開始新的冒險 */
+$('newForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('newMsg');m.textContent='';
+  const nickname=$('nick').value.trim(),bad=QAV.checkNick(nickname);
+  if(bad){m.textContent=bad;return;}if(!NEW.avatar){m.textContent='請選一個角色';return;}if(!NEW.grade){m.textContent='請選年級';return;}
+  $('newBtn').disabled=true;
+  try{const r=await QA.startGuest({nickname,avatar:NEW.avatar,grade:NEW.grade});
+    $('newCode').textContent=showCode(r.code);qr($('newQr'),r.code);
+    $('impNote').hidden=!r.imported;$('impNote').textContent=`這台裝置原本玩過的 ${r.imported} 個遊戲的星星，已經一起存進來了。`;
+    $('who').textContent=r.user.nickname;view('codeView');}
+  catch(err){m.textContent=err.message;}
+  finally{$('newBtn').disabled=false;}
+});
+
+/* 我有接續碼：先預覽「是你嗎？」，再確認 */
+let pv=null;
+$('rcode').addEventListener('input',e=>{const c=normCode(e.target.value).slice(0,6);e.target.value=c.length>3?c.slice(0,3)+'-'+c.slice(3):c;pv=null;$('preview').hidden=true;$('resumeBtn').textContent='找出我的存檔';});
+$('resumeForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('resumeMsg');m.textContent='';const code=normCode($('rcode').value);
+  if(code.length!==6){m.textContent='接續碼是 6 個英文字母或數字';return;}
+  $('resumeBtn').disabled=true;
+  try{
+    if(!pv){pv=await QA.resumeGuest(code,false);$('pvAv').innerHTML=QAV.svg(pv.avatar);$('pvName').textContent=pv.nickname;$('pvGrade').textContent=pv.grade;$('preview').hidden=false;$('resumeBtn').textContent='是我，接回存檔';}
+    else{const u=await QA.resumeGuest(code,true);history.replaceState(null,'',location.pathname+location.search);
+      if(next==='island'){location.href='../island/';return;}await showMe(u);}
+  }catch(err){m.textContent=err.message;pv=null;$('preview').hidden=true;$('resumeBtn').textContent='找出我的存檔';}
+  finally{$('resumeBtn').disabled=false;}
+});
+
+/* 班級登入（原本的做法不變） */
+$('code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+['seat','pin'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');}));
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginMsg').textContent='';
+  const code=$('code').value,seat=$('seat').value,pin=$('pin').value;
+  if(code.length!==6||!seat||pin.length!==4){$('loginMsg').textContent='請填班級代碼（6 碼）、座號和 4 位數密碼';return;}
+  $('loginBtn').disabled=true;$('loginBtn').textContent='登入中…';
+  try{const u=await QA.loginStudent(code,seat,pin);$('pin').value='';
+    if(next==='island'){location.href='../island/';return;}
+    await showMe(u);}
+  catch(err){$('loginMsg').textContent=err.message;}
+  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='登入';}
+});
+
+/* 登入後 */
+let ME=null,EDIT=null;
 async function showMe(u){
-  view('meView');$('who').textContent=`${u.className} · ${u.seat} 號`;
-  $('meTitle').textContent=`${u.className} ${u.seat} 號的學習歷程`;
+  ME=u;view('meView');const g=u.kind==='guest';
+  $('who').textContent=g?u.nickname:`${u.className} · ${u.seat} 號`;
+  $('meTitle').textContent=g?`${u.nickname} 的存檔`:`${u.className} ${u.seat} 號的學習歷程`;
+  $('meSub').textContent=g?`${QAV.name(u.avatar)}・${u.grade}`:'';
+  $('meAv').hidden=!g;if(g)$('meAv').innerHTML=QAV.svg(u.avatar);
+  $('guestBox').hidden=!g;$('dangerBox').hidden=!g;$('mergeBox').hidden=g;
+  if(g){const c=QA.guestCode();$('gCodeWrap').hidden=!c;$('gCopy').hidden=!c;$('gNoCode').hidden=!!c;if(c){$('gCode').textContent=showCode(c);qr($('gQr'),c);}}
   let d;try{d=await QA.progress();}catch(e){$('meMsg').textContent=e.message;return;}
   const rows=d.progress.filter(p=>GAMES[p.game]);
   const played=new Set(rows.map(p=>p.game));
@@ -92,23 +257,40 @@ async function showMe(u){
   $('todoSum').textContent=todo.length?`還沒玩過的遊戲（${todo.length} 個）`:'全部的遊戲都玩過了，太厲害了！';
   $('todo').innerHTML=todo.map(([,g])=>`<a class="gchip" style="--c:${esc(g.zone.color)}" href="../${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a>`).join('');
 }
+$('logoutBtn').onclick=async()=>{await QA.logout();ME=null;$('who').textContent='';view('startView');tab('new');};
 
-$('code').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
-['seat','pin'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');}));
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();$('loginMsg').textContent='';
-  const code=$('code').value,seat=$('seat').value,pin=$('pin').value;
-  if(code.length!==6||!seat||pin.length!==4){$('loginMsg').textContent='請填班級代碼（6 碼）、座號和 4 位數密碼';return;}
-  $('loginBtn').disabled=true;$('loginBtn').textContent='登入中…';
-  try{const u=await QA.loginStudent(code,seat,pin);$('pin').value='';
-    if(next==='island'){location.href='../island/';return;}
-    await showMe(u);}
-  catch(err){$('loginMsg').textContent=err.message;}
-  finally{$('loginBtn').disabled=false;$('loginBtn').textContent='登入';}
+/* 訪客：換新碼、修改、刪除 */
+$('gNew').onclick=async()=>{if(!confirm('換一組新碼後，舊的接續碼就不能用了，其他裝置也要用新碼重新接回。確定要換嗎？'))return;
+  $('gMsg').className='msg';$('gMsg').textContent='';
+  try{const c=await QA.newCode();$('gCodeWrap').hidden=false;$('gCopy').hidden=false;$('gNoCode').hidden=true;$('gCode').textContent=showCode(c);qr($('gQr'),c);$('gMsg').className='msg ok';$('gMsg').textContent='已經換好新碼，請重新抄下來。';}
+  catch(e){$('gMsg').textContent=e.message;}};
+$('gEdit').onclick=()=>{EDIT=picker($('eAvs'),$('eGrades'),{avatar:ME.avatar,grade:ME.grade});$('eNick').value=ME.nickname;$('editForm').hidden=false;$('gEdit').hidden=true;};
+$('eCancel').onclick=()=>{$('editForm').hidden=true;$('gEdit').hidden=false;};
+$('editForm').addEventListener('submit',async e=>{e.preventDefault();$('gMsg').className='msg';
+  const nickname=$('eNick').value.trim(),bad=QAV.checkNick(nickname);if(bad){$('gMsg').textContent=bad;return;}
+  try{const u=await QA.updateGuest({nickname,avatar:EDIT.avatar,grade:EDIT.grade});$('editForm').hidden=true;$('gEdit').hidden=false;await showMe(u);$('gMsg').className='msg ok';$('gMsg').textContent='已經更新。';}
+  catch(err){$('gMsg').textContent=err.message;}});
+$('gDelete').onclick=async()=>{if(!confirm('確定要刪除你的存檔嗎？刪除後無法復原。'))return;
+  try{await QA.deleteGuest();ME=null;$('who').textContent='';view('startView');tab('new');}catch(e){$('meMsg').textContent=e.message;}};
+
+/* 學生：併入訪客存檔 */
+let mpv=null;
+$('mcode').addEventListener('input',e=>{const c=normCode(e.target.value).slice(0,6);e.target.value=c.length>3?c.slice(0,3)+'-'+c.slice(3):c;mpv=null;$('mPreview').hidden=true;$('mBtn').textContent='查詢';});
+$('mergeForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('mMsg');m.className='msg';m.textContent='';const code=normCode($('mcode').value);
+  if(code.length!==6){m.textContent='接續碼是 6 個英文字母或數字';return;}
+  $('mBtn').disabled=true;
+  try{if(!mpv){mpv=await QA.mergeGuest(code,false);$('mAv').innerHTML=QAV.svg(mpv.avatar);$('mName').textContent=`${mpv.nickname}（${mpv.grade}）`;$('mPreview').hidden=false;$('mBtn').textContent='確定併入';}
+    else{await QA.mergeGuest(code,true);$('mcode').value='';mpv=null;$('mPreview').hidden=true;$('mBtn').textContent='查詢';await showMe(ME);m.className='msg ok';m.textContent='已經併入，訪客存檔已刪除。';}}
+  catch(err){m.textContent=err.message;mpv=null;$('mPreview').hidden=true;$('mBtn').textContent='查詢';}
+  finally{$('mBtn').disabled=false;}});
+
+/* 進入頁面：網址 #resume=接續碼（掃 QR Code 來的）會先帶到「我有接續碼」 */
+const hashCode=normCode((location.hash.match(/resume=([A-Za-z0-9-]+)/)||[])[1]);
+QA.me().then(u=>{
+  if(!u){view('startView');if(hashCode){tab('resume');$('rcode').value=hashCode.slice(0,3)+'-'+hashCode.slice(3);}else tab(new URLSearchParams(location.search).get('tab')||'new');return;}
+  if(u.kind==='teacher'){view('teacherView');$('who').textContent='老師 '+u.username;return;}
+  showMe(u);
 });
-$('logoutBtn').onclick=async()=>{await QA.logout();$('who').textContent='';view('loginView');$('code').focus();};
-
-QA.me().then(u=>{if(!u)view('loginView');else if(u.kind==='teacher'){view('teacherView');$('who').textContent='老師 '+u.username;}else showMe(u);});
 </script>
 </body>
 </html>
