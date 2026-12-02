@@ -576,6 +576,12 @@ window.ISLAND_ZONES=[
     "title": "八上4 一元二次方程式",
     "desc": "補上缺的那一角，學會因式分解法、配方法和公式解",
     "url": "games/math-8a4.html",
+    "isNew": false
+   },
+   {
+    "title": "八上5 統計資料處理",
+    "desc": "公平比一比、累積次數，看圖知道自己贏過多少人",
+    "url": "games/math-8a5.html",
     "isNew": true
    }
   ]
