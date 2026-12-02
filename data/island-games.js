@@ -632,6 +632,12 @@ window.ISLAND_ZONES=[
     "title": "九上2 圓",
     "desc": "直線靠近圓、繞著圓走的 P 點、切一塊扇形",
     "url": "games/math-9a2.html",
+    "isNew": false
+   },
+   {
+    "title": "九上3 推理證明與三角形的心",
+    "desc": "證明拼圖、外心跑到哪裡、找到重心平衡點",
+    "url": "games/math-9a3.html",
     "isNew": true
    }
   ]
