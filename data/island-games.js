@@ -308,7 +308,7 @@ window.ISLAND_ZONES=[
    },
    {
     "title": "鴨子院子",
-    "desc": "三隻機器鴨自己找飼料、踢球、睡覺，還能看鴨子眼中的世界",
+    "desc": "三隻機器鴨自己找飼料、踢球、睡覺，會張嘴把木樁叼回窩，還能看鴨子眼中的世界",
     "url": "games/duck-yard.html",
     "isNew": true,
     "image": "images/duck-yard.jpg"
