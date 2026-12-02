@@ -103,6 +103,17 @@ function run(yard, meta, shape) {
     groups[d.info.bodies.jaw_soft].add(eye);
     eyes.push(eye);
   });
+  const T = meta.toy;                                    // 可以叼的小木樁：圓座＋柱子
+  yard.info.toys.forEach((toy, k) => {
+    const g = new THREE.Group(), c = T.colors[k % T.colors.length];
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(T.base, T.base, .006, 28).rotateX(Math.PI / 2), lam(rgb(c)));
+    base.position.z = .003;
+    const stem = new THREE.Mesh(new THREE.CapsuleGeometry(T.r, T.h - .006, 4, 12).rotateX(Math.PI / 2), lam(0x9e6e40));
+    stem.position.z = (.006 + T.h) / 2;
+    for (const m of [base, stem]) { m.castShadow = true; g.add(m); }
+    scene.add(g);
+    links.push([toy.body, g]);
+  });
   const ball = new THREE.Mesh(new THREE.SphereGeometry(.035, 24, 16), lam(0xff5933));
   ball.castShadow = true;
   scene.add(ball);
@@ -266,7 +277,7 @@ function run(yard, meta, shape) {
   const record = () => {
     if (!window.QA) return;
     const sum = f => yard.ducks.reduce((n, d) => n + f(d), 0);
-    const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), ...done };
+    const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), ...done };
     for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
   };
   const perf = window.perf = { yard, cam, record,
