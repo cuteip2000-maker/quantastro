@@ -19,6 +19,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p{margin-top:.3em}a{colo
 <h2>機器人描述與控制流程</h2>
 <p><a href="https://github.com/pollen-robotics/microduck_rl">microduck_rl</a>，Apache 2.0，已修改並以 JavaScript 改寫。院子場景與鴨子的性格規則是本網頁另外製作的。</p>
 <p><strong>嘴巴：</strong>官方模擬檔把下嘴固定在頭上；真機的下嘴由第 15 顆馬達帶動，但不在任何 AI 裡。本網頁把下嘴拆成可轉動的零件，轉軸位置由零件上的舵盤孔量得，開合範圍 −5°～+30° 取自 <a href="https://github.com/pollen-robotics/microduck">pollen-robotics/microduck</a>。叼木樁時，兩片嘴唇軟墊都碰到木樁才算夾住；夾住之後改用軟性固定帶著走，這一段是簡化的，因為模擬抓不準真機軟墊的摩擦力。</p>
+<p><strong>聲音：</strong>真機頭裡有一顆小喇叭。本網頁的叫聲全部用瀏覽器的 Web Audio 即時合成（鋸齒波加濾波），沒有使用任何錄音檔；叫的時候下嘴跟著音節開合。預設靜音，按「聲音」才會出聲。</p>
 <h2>AI 策略</h2>
 <p><a href="https://huggingface.co/pollen-robotics/microduck-policies">microduck-policies</a>（revision 236d1835），Apache 2.0，由 ONNX 轉存為純數值，內容未變。</p>
 <h2>馬達模型</h2>

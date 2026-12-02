@@ -12,6 +12,12 @@ export const POLICIES = ['velstand', 'alpha_sitstand', ...Object.values(ONESHOT)
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return (a < 0 ? a + 2 * Math.PI : a) - Math.PI; };
 const rand = (a, b) => a + Math.random() * (b - a);
+// 叫聲：每個音節 [開始秒, 長度秒, 音高倍數]。嘴巴照這個節奏開合，app.js 照這個節奏發聲
+export const VOICE = {
+  eat: [[0, .15, 1]], kick: [[0, .12, 1.05]], answer: [[0, .15, 1.04]], fall: [[0, .32, .85]],
+  pet: [[0, .13, 1.1], [.2, .17, 1.2]], home: [[0, .12, 1.12], [.17, .14, 1.22]], call: [[0, .15, 1], [.21, .15, .94]],
+  scare: [[0, .09, 1.3], [.12, .09, 1.36], [.24, .13, 1.42]], grip: [[0, .2, .9]],
+};
 
 // 官方策略：正規化 → 512 → 256 → 128 → 14（ELU）
 export class Mlp {
@@ -72,7 +78,7 @@ class Duck {
     this.place([-.4, -.75, -.75][this.i], [0, .25, -.25][this.i], rand(-.6, .6));
     Object.assign(this, { hunger: rand(.2, .5), energy: rand(.6, 1), curious: rand(.2, .6), fear: 0, danger: null, joy: 0, kicks: 0, sleeps: 0, rolls: 0, plan: 'idle', goal: null, food: null, clock: 1, tries: 0,
       back: 0, backW: 0, turning: false, mark: null, markT: 0, eaten: 0, fallenT: 0, lostT: 0, falls: 0, down: false,
-      phase: rand(0, 6), acted: false, toy: null, carry: null, carryT: 0, dest: null, mouthGoal: CLOSED, brought: 0, hold: null, grips: 0 });
+      phase: rand(0, 6), acted: false, toy: null, carry: null, carryT: 0, dest: null, mouthGoal: CLOSED, brought: 0, hold: null, grips: 0, voice: [], honk: null, reply: 0 });
   }
 
   // ---------- 身體 ----------
@@ -229,9 +235,18 @@ class Duck {
     this.toy = best;
     return best !== null;
   }
-  scare(p) { if (this.dist(p) < 1) { this.fear = 1; this.danger = [p[0], p[1]]; } }
+  scare(p) { if (this.dist(p) < 1) { if (this.fear < .5) this.say('scare', true); this.fear = 1; this.danger = [p[0], p[1]]; } }
+  // 出聲（真機頭裡有喇叭）：記下來給畫面那邊播放，嘴巴同時跟著節奏開合
+  say(kind, wake) {
+    if ((this.plan === 'sleep' && !wake) || (this.honk && this.honk.t < this.honk.end)) return;
+    const pat = VOICE[kind], end = Math.max(...pat.map(([a, d]) => a + d));
+    this.honk = { kind, pat, end, t: 0 };
+    this.voice.push(kind);
+    if (this.voice.length > 8) this.voice.shift();
+    if (kind === 'call') for (const o of this.mates) if (o.dist(this.pos) < 1.2 && Math.random() < .6) o.reply = rand(.45, .9);   // 旁邊的鴨子回一聲
+  }
   pet() {
-    this.joy = 1; this.fear = 0;
+    this.joy = 1; this.fear = 0; this.say('pet');
     if (!['sleep', 'nest', 'eat'].includes(this.plan) && this.state === 'walk') this.start('happy', 3);
   }
   brain() {
@@ -243,7 +258,7 @@ class Duck {
     this.clock -= dt; this.phase += dt; this.want = [0, 0, 0];
     const wasDown = this.down;
     this.down = !this.upright() && this.state === 'walk';
-    if (this.down && !wasDown && this.prev !== 'roulade') this.falls++;
+    if (this.down && !wasDown && this.prev !== 'roulade') { this.falls++; this.say('fall', true); }
     this.prev = this.state;
     this.fallenT = this.down ? this.fallenT + dt : 0;
     const wet = Math.hypot(this.x - M.pond[0], this.y - M.pond[1]) < M.pond[2] - .05;
@@ -254,6 +269,9 @@ class Duck {
       this.carryT += dt;
       if (!this.yard.held(this.carry, this)) { this.release(); if (this.plan === 'carry') this.start('look', 2); }   // 掉了
     }
+    if (this.honk) this.honk.t += dt;
+    if (this.reply > 0 && (this.reply -= dt) <= 0) this.say('answer');
+    if (!this.down && this.state === 'walk' && this.carry === null && Math.random() < dt / (this.plan === 'happy' ? .7 : 45)) this.say(this.plan === 'happy' ? 'pet' : 'call');
     this.mouthGoal = this.mouthTarget();
     if (this.down || this.queue || (this.state !== 'walk' && this.state !== 'sit')) {
       this.mark = null;
@@ -315,6 +333,7 @@ class Duck {
         const k = this.carry;
         this.release();
         this.brought += this.yard.inNest(k); this.joy = .8;
+        if (this.yard.inNest(k)) this.say('home');
       }
     } else if (p === 'roll') {
       if (!this.acted && this.room()) { this.acted = this.trigger('roulade'); if (this.acted) this.rolls++; }
@@ -345,7 +364,11 @@ class Duck {
       return Math.max(CLOSED, OPEN - (this.t - 1.3) * 2);  // 慢慢閉，約 0.3 秒
     }
     if (this.state === 'pick' || this.queue === 'pick') return this.state !== 'pick' || this.t < 1 ? OPEN : CLOSED;
-    if (this.plan === 'happy' || (this.joy > .5 && this.state === 'walk')) return Math.sin(this.phase * 9) > .3 ? OPEN * .4 : CLOSED;   // 開心地嘎嘎叫
+    const h = this.honk;                                 // 叫的時候：每個音節張一次嘴
+    if (h && h.t < h.end && this.state !== 'pick') {
+      const s = h.pat.find(([a, d]) => h.t >= a && h.t < a + d);
+      return s ? CLOSED + (OPEN * .7 - CLOSED) * Math.sin(Math.PI * (h.t - s[0]) / s[1]) : CLOSED;
+    }
     return CLOSED;
   }
   lipsTouch(k) {                                         // 上下兩片軟墊是不是都碰到這根木樁（真的物理接觸）
@@ -369,7 +392,7 @@ class Duck {
     ed.set([0, 0, 0, ...rel, ...qr], o);
     Y.data.eq_active[e] = 1;
     Object.assign(this, { carry: k, carryT: 0, dest: null, hold: Y.qpos[this.info.jawq] });
-    this.grips++;
+    this.grips++; this.say('grip');
   }
   release() {
     if (this.carry !== null) this.yard.data.eq_active[this.info.grip[this.carry]] = 0;
@@ -407,7 +430,7 @@ class Duck {
     const s = this.yard.data.site_xpos, o = this.info.mouth * 3, f = this.food, i = this.yard.food.indexOf(f);
     if (i >= 0 && s[o + 2] < .06 && Math.hypot(s[o] - f[0], s[o + 1] - f[1]) < .06) {
       this.yard.food.splice(i, 1);
-      this.hunger = Math.max(0, this.hunger - .35); this.joy = .8; this.eaten++;
+      this.hunger = Math.max(0, this.hunger - .35); this.joy = .8; this.eaten++; this.say('eat');
     }
   }
   goBall(head) {
@@ -419,7 +442,7 @@ class Duck {
       return this.start('look', 3);
     }
     if (this.acted) {                                    // 踢完了
-      this.kicks++; this.curious = Math.max(0, this.curious - .5); this.joy = .7;
+      this.kicks++; this.say('kick'); this.curious = Math.max(0, this.curious - .5); this.joy = .7;
       return this.start('look', 2);
     }
     if (dd > .25) return this.steer(bp);

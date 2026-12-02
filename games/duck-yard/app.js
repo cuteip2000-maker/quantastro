@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import load from './vendor/mujoco.js';
-import { Yard, Mlp, DT, POLICIES } from './sim.js';
+import { Yard, Mlp, DT, POLICIES } from './sim.js?v=snd';
+import { Voice } from './voice.js';
 
 const $ = id => document.getElementById(id);
 const N = new URLSearchParams(location.search).get('n') === '1' ? 1 : 3;   // ?n=1：給慢的裝置，只養一隻
@@ -247,6 +248,14 @@ function run(yard, meta, shape) {
   $('speed').onclick = () => { speed = speed === 4 ? 1 : speed * 2; $('speed').textContent = `${speed} 倍速`; };
   $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? '繼續' : '暫停'; };
   $('reset').onclick = () => yard.reset();
+  const voice = new Voice(), snoreT = [1, 1, 1];          // 預設靜音：教室裡很多台一起響會很吵
+  $('sound').onclick = () => {
+    const on = !voice.on;
+    if (!voice.enable(on)) return say('這個瀏覽器不能播放聲音');
+    $('sound').setAttribute('aria-pressed', on);
+    say(on ? '聲音開了（手機請關掉靜音模式）' : '已靜音');
+  };
+  const headAt = d => { const p = d.info.trunk * 3; return [yard.xpos[p], yard.xpos[p + 1], yard.xpos[p + 2] + .08]; };
   let shown = '';
   const size = () => {                                   // 直橫轉換才重設視角，手機網址列伸縮時不動
     const w = innerWidth || 1024, h = innerHeight || 768, now = innerWidth ? (w > h ? '橫' : '直') : '';
@@ -280,7 +289,7 @@ function run(yard, meta, shape) {
     const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), ...done };
     for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
   };
-  const perf = window.perf = { yard, cam, record,
+  const perf = window.perf = { yard, cam, record, voice,
     shot: (w, h) => {                                    // 封面圖：用目前的鏡頭拍一張
       gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       sync(); gl.render(scene, cam);
@@ -308,6 +317,12 @@ function run(yard, meta, shape) {
       orbit.target.add(off); cam.position.add(off);
     }
     orbit.update();
+    voice.ear(cam);
+    yard.ducks.forEach((d, i) => {                       // 鴨子剛剛叫了什麼，就播什麼
+      while (d.voice.length) voice.quack(d.voice.shift(), i, headAt(d), speed);
+      if (d.plan === 'sleep' && !paused) { if ((snoreT[i] -= dt * speed) <= 0) { snoreT[i] = 3.4; voice.snore(i, headAt(d)); } }
+      else snoreT[i] = 1 + i * .7;
+    });
     gl.render(scene, cam);
     if (eyeOn && stat.frames % 3 === 0) drawEye();
     stat.draw += performance.now() - t1;
