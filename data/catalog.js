@@ -30,6 +30,7 @@ window.SITE_ITEMS = [
   },
 
   /* ↓ 新內容加在這一行下面 ↓ */
+  { type:'game', title:'鴨子院子', desc:'三隻機器鴨在院子裡自己生活：餓了找飼料、好奇就踢球、累了回窩睡。走路和踢球是真正的機器人 AI 加物理模擬，可以撒飼料、丟球、摸頭。第一次載入約 9 MB。', url:'games/duck-yard/', topic:'機器人', isNew:true, date:'2026-12-02' },
   { type:'resource', title:'無人機足球學習單', desc:'搭配「無人機足球訓練場」遊戲：推力與重力、傾斜飛行、慣性煞車、比賽規則，共 16 題加反思，可直接列印。', url:'resources/drone-soccer-worksheet.html', topic:'物理', isNew:true, date:'2026-11-26' },
   { type:'resource', title:'無人機編程學習單', desc:'搭配「無人機程式飛行」遊戲：指令順序、迴圈與轉角、感測器規則，共 16 題加反思，可直接列印。', url:'resources/drone-coding-worksheet.html', topic:'程式設計', date:'2026-11-26' },
   { type:'video', title:'等不到的約定：哈雷彗星', desc:'哈雷算出一顆彗星每 76 年回來一次，預言它 1758 年再現。他沒能等到那一天，但彗星準時赴約。4 分 53 秒。', youtube:'2WljIF89jNs', series:'科學家故事', topic:'天文', isNew:true, date:'2026-11-25' },
