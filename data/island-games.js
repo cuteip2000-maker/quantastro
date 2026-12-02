@@ -650,6 +650,12 @@ window.ISLAND_ZONES=[
     "title": "九下2 統計與機率",
     "desc": "畫出盒狀圖、擲骰子一千次、畫樹狀圖數一數",
     "url": "games/math-9b2.html",
+    "isNew": false
+   },
+   {
+    "title": "九下3 立體圖形",
+    "desc": "正方體的平行、垂直與歪斜，柱體、錐體的展開圖、表面積與體積，從柏拉圖、阿基米德到歐拉。",
+    "url": "games/math-9b3.html",
     "isNew": true
    }
   ]
