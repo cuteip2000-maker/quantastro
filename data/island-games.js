@@ -644,6 +644,12 @@ window.ISLAND_ZONES=[
     "title": "九下1 二次函數",
     "desc": "調出一條拋物線、配方找頂點、圍出最大的花圃",
     "url": "games/math-9b1.html",
+    "isNew": false
+   },
+   {
+    "title": "九下2 統計與機率",
+    "desc": "畫出盒狀圖、擲骰子一千次、畫樹狀圖數一數",
+    "url": "games/math-9b2.html",
     "isNew": true
    }
   ]
