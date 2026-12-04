@@ -1,0 +1,393 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>潛艇浮沉挑戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: one underwater 3D view with HUD + touch pad on the left, force/density panel and missions on the right; stacks on phones. Single dark look. */
+:root{
+  --bg:#06141d;--panel:#0d2230;--panel2:#13303f;--rule:#24506a;
+  --ink:#eef7fb;--dim:#9cc0cf;--sun:#ffd34d;--up:#5cc8ff;--down:#ff6b6b;--net:#9be37a;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.view{position:relative;min-width:0;min-height:0;overflow:hidden;background:#04101a}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;left:12px;top:10px;background:rgba(4,16,26,.82);border:1px solid var(--rule);border-radius:12px;padding:8px 12px;font-size:13px;pointer-events:none;min-width:190px}
+.hud b{font-family:var(--f-num);font-size:16px;color:var(--sun)}
+.hud .r{display:flex;justify-content:space-between;gap:12px}
+.tank{height:10px;border-radius:5px;background:#1b3a4c;margin-top:4px;overflow:hidden}
+.tank i{display:block;height:100%;background:linear-gradient(90deg,#3aa0d8,#5cc8ff)}
+.envtag{position:absolute;right:12px;top:10px;background:rgba(4,16,26,.82);border:1px solid var(--rule);border-radius:999px;padding:4px 14px;font-size:13px;pointer-events:none}
+.legend{position:absolute;right:12px;top:46px;background:rgba(4,16,26,.7);border-radius:10px;padding:4px 10px;font-size:12px;pointer-events:none;line-height:1.7}
+.legend span{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pad{position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px}
+.pad button{background:rgba(13,34,48,.88);border:1px solid var(--rule);border-radius:12px;font-size:13px;line-height:1.2;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad button.on{background:var(--sun);color:#221a00;border-color:var(--sun)}
+.pad .u{grid-column:2;grid-row:1}.pad .d{grid-column:2;grid-row:2}.pad .l{grid-column:1;grid-row:2}.pad .rr{grid-column:3;grid-row:2}
+.keys{position:absolute;left:204px;bottom:14px;font-size:12px;color:var(--dim);pointer-events:none}
+.toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:rgba(4,16,26,.9);border:1px solid var(--net);color:var(--net);border-radius:12px;padding:8px 16px;font-weight:700;pointer-events:none;transition:opacity .3s;max-width:80%;text-align:center}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--up)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.fb{display:grid;grid-template-columns:52px 1fr 78px;align-items:center;gap:8px;margin:5px 0;font-size:13.5px}
+.fb .bar{height:12px;background:#0a1c27;border-radius:6px;overflow:hidden}
+.fb .bar i{display:block;height:100%;border-radius:6px}
+.fb output{text-align:right;font-family:var(--f-num);font-weight:700}
+.verdict{margin-top:8px;font-weight:700;font-size:14px}
+.dens{position:relative;height:30px;background:#0a1c27;border-radius:8px;margin-top:8px}
+.dens .mk{position:absolute;top:0;bottom:0;width:3px;border-radius:2px}
+.dens .lb{position:absolute;top:31px;font-size:11.5px;transform:translateX(-50%);white-space:nowrap;font-family:var(--f-num)}
+.dens-wrap{padding-bottom:22px}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#173a4c;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--net);font-weight:700;margin:8px 0 4px}
+.prog{font-family:var(--f-num);color:var(--sun);font-size:13.5px}
+.quiz button{display:block;width:100%;text-align:left;background:#173a4c;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--net);background:#1f3d2c}
+.quiz button.no{border-color:var(--down);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#0a1c27;border-left:3px solid var(--net);padding:8px 10px;border-radius:6px;margin-top:8px}
+.chip{background:#173a4c;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .view{height:68vh;min-height:380px}
+  .keys{display:none}
+  .envtag{top:auto;bottom:86px;font-size:12px}
+  .legend{top:auto;bottom:12px}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style>
+
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="cv"></canvas>
+    <div class="hud" aria-live="off">
+      <div class="r"><span>深度</span><b id="hDep"></b></div>
+      <div class="r"><span>上下速度</span><b id="hVy"></b></div>
+      <div class="r"><span>水壓</span><b id="hP"></b></div>
+      <div class="r" style="margin-top:4px"><span>水櫃裡的水</span><b id="hTank"></b></div>
+      <div class="tank"><i id="hTankBar"></i></div>
+    </div>
+    <div class="envtag" id="envTag"></div>
+    <div class="legend"><div><span style="background:var(--up)"></span>浮力</div><div><span style="background:var(--down)"></span>重力</div><div><span style="background:var(--net)"></span>合力（放大 10 倍）</div></div>
+    <div class="pad" aria-label="潛艇控制">
+      <button class="u" data-k="up" aria-label="排水（變輕）">▲<br>排水</button>
+      <button class="d" data-k="down" aria-label="注水（變重）">▼<br>注水</button>
+      <button class="l" data-k="left" aria-label="往左開">◀</button>
+      <button class="rr" data-k="right" aria-label="往右開">▶</button>
+    </div>
+    <div class="keys">鍵盤：W／S 排水、注水，A／D 或 ←／→ 前進</div>
+    <div class="toast" id="toast" style="opacity:0"></div>
+  </div>
+
+  <aside class="rail">
+    <h1>潛艇<span>浮沉挑戰</span></h1>
+    <p class="sub">潛艇不靠螺旋槳上下，而是往水櫃灌水、把水擠出去。看著藍色的浮力和紅色的重力，開著潛艇完成任務。</p>
+
+    <div class="card">
+      <h2>受力儀表</h2>
+      <div class="fb"><span style="color:var(--up)">浮力</span><div class="bar"><i id="bB" style="background:var(--up)"></i></div><output id="oB"></output></div>
+      <div class="fb"><span style="color:var(--down)">重力</span><div class="bar"><i id="bW" style="background:var(--down)"></i></div><output id="oW"></output></div>
+      <div class="fb"><span style="color:var(--net)">合力</span><div class="bar"><i id="bN" style="background:var(--net)"></i></div><output id="oN"></output></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="dens-wrap"><div class="dens" id="dens">
+        <div class="mk" id="mkW" style="background:var(--up)"></div><div class="lb" id="lbW" style="color:var(--up)"></div>
+        <div class="mk" id="mkS" style="background:var(--sun)"></div><div class="lb" id="lbS" style="color:var(--sun)"></div>
+      </div></div>
+      <div class="hint">黃線：潛艇的平均密度（總質量 ÷ 體積）。藍線：水的密度。黃線在藍線右邊就會下沉。</div>
+    </div>
+
+    <div class="card mission">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const g=9.8, VH=20, M0=18500, TANK=3, CH_M=800, CH_V=0.2, R=1.4, FLOOR=-60, TS=2;
+const ENV={
+  lake:{name:'淡水湖',rho:1000,fog:0x1b6b72,sky:0x9fd8ef,surf:0x3fa7b5,bed:0x8a7a55},
+  sea:{name:'海洋',rho:1025,fog:0x0f3f6e,sky:0x8fc8f0,surf:0x2a78b8,bed:0xc9b98a},
+  dead:{name:'死海',rho:1240,fog:0x2f8f86,sky:0xe8dcc0,surf:0x6cc9b8,bed:0xe8e2d2},
+};
+const P={x:0,y:-1,vx:0,vy:0,vb:0,dir:1,chest:false,env:'lake'};
+const keys={up:false,down:false,left:false,right:false};
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'懸停在湖中',env:'lake',goal:'在淡水湖裡讓潛艇停在水深 15～25 公尺之間，不上也不下，保持 3 秒。',hint:'先注水下沉，接近目標再排一點水，讓「合力」接近 0。',
+  q:'潛艇懸停不動時，浮力和重力是什麼關係？',a:['浮力等於重力（潛艇平均密度等於水的密度）','浮力大於重力','停住時浮力是 0'],
+  ex:'兩個力一樣大、方向相反，合力是 0，潛艇就不會加速。看看密度條：黃線和藍線疊在一起了。'},
+ {t:'穿過三個環',env:'lake',goal:'依照順序穿過三個發光的環（綠色代表已穿過）。',hint:'邊往右開邊調水櫃，提前開始上浮或下沉，潛艇反應有點慢。',
+  q:'潛艇完全沒入水中後再往下潛，浮力會怎樣？（看受力儀表）',a:['幾乎不變，因為排開的水體積一樣','越深浮力越大','越深浮力越小'],
+  ex:'浮力 = 水的密度 × 排開水的體積 × g，跟深度無關。潛艇能上能下，靠的是改變自己的重量（水櫃），不是改變浮力。'},
+ {t:'海水裡懸停',env:'sea',goal:'換到海洋，讓潛艇停在水深 25～35 公尺之間 3 秒。',hint:'留意水櫃要裝多少水，和湖裡比一比。',
+  q:'在海裡懸停，水櫃裡的水比在湖裡多還是少？',a:['比較多，因為海水密度比較大，浮力比較大','比較少','一樣多'],
+  ex:'在湖裡大約 1.50 m³ 就能懸停，在海裡要約 1.95 m³。海水含鹽，密度 1025 kg/m³，同樣體積產生的浮力比較大，所以要多裝水來增加重量。'},
+ {t:'死海挑戰',env:'dead',goal:'在死海裡試著潛到水深 5 公尺以下。',hint:'把水櫃全部灌滿試試看。',
+  q:'為什麼在死海怎麼注水都沉不下去？',a:['水櫃灌滿時潛艇平均密度約 1110 kg/m³，還是比死海的水 1240 kg/m³ 小','因為死海太淺','因為死海的水太熱'],
+  ex:'死海鹽分超過 30%，密度約 1240 kg/m³。只要物體的平均密度小於液體，就一定會浮起來，所以人可以躺在死海上看報紙。'},
+ {t:'打撈寶箱',env:'lake',goal:'潛到湖底，靠近寶箱把它勾起來，再把它帶回水面。',hint:'寶箱在右邊的湖底。勾到之後試試看原本的水量還浮不浮得起來。',
+  q:'勾起寶箱後，為什麼要多排一些水才浮得上來？',a:['寶箱增加的重量比它帶來的浮力大','寶箱會吸水','因為湖底比較冷'],
+  ex:'寶箱 800 kg、體積 0.2 m³，在淡水只多 200 kg 的浮力，等於淨重多了 600 kg。要把水櫃排掉約 0.6 m³ 才能平衡。'},
+ {t:'深海的水壓',env:'sea',goal:'在海洋潛到水深 50 公尺以下，看看水壓表。',hint:'注水往下，小心不要撞到海底。',
+  q:'在 50 公尺深，潛艇受到的壓力大約是在水面的幾倍？',a:['大約 6 倍（每深 10 公尺多約 1 大氣壓）','大約 50 倍','一樣大'],
+  ex:'水面上有 1 大氣壓的空氣壓力，海水每深約 10 公尺再多 1 大氣壓。50 公尺深大約是 6 大氣壓，每平方公分要承受約 6 公斤重的力，潛艇外殼必須很堅固。'},
+];
+const KEY='submarine-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+let MSt={};
+function resetMS(){MSt={met:false,tries:0,done:false,hold:0,ring:0,order:null,wrong:[]};}
+
+/* ---------- three.js scene ---------- */
+const cv=$('#cv'), rend=new THREE.WebGLRenderer({canvas:cv,antialias:true});rend.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(50,1,0.1,500);
+scene.fog=new THREE.FogExp2(0x1b6b72,0.022);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=8;ctl.maxDistance=60;ctl.enablePan=false;
+const hemi=new THREE.HemisphereLight(0xcfefff,0x203030,0.9);scene.add(hemi);
+const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(20,60,30);scene.add(dl);
+// water surface
+const surfMat=new THREE.MeshPhongMaterial({color:0x3fa7b5,transparent:true,opacity:.55,side:THREE.DoubleSide,shininess:80});
+const surfGeo=new THREE.PlaneGeometry(400,160,80,32);surfGeo.rotateX(-Math.PI/2);
+const surf=new THREE.Mesh(surfGeo,surfMat);surf.position.set(50,0,0);scene.add(surf);
+const surfBase=surfGeo.attributes.position.array.slice();
+// seabed
+const bedGeo=new THREE.PlaneGeometry(400,160,100,40);bedGeo.rotateX(-Math.PI/2);
+{const p=bedGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,Math.sin(x*.13)*.5+Math.cos(z*.21+x*.05)*.6+(Math.abs(z)>12?Math.abs(z)*.08:0));}bedGeo.computeVertexNormals();}
+const bedMat=new THREE.MeshLambertMaterial({color:0x8a7a55});const bed=new THREE.Mesh(bedGeo,bedMat);bed.position.set(50,FLOOR-0.6,0);scene.add(bed);
+// rocks & weeds
+const rockM=new THREE.MeshLambertMaterial({color:0x6b6f70,flatShading:true});
+const weeds=[];
+for(let i=0;i<46;i++){const x=-30+Math.random()*170,z=-25+Math.random()*50;if(Math.abs(z)<3&&x>50&&x<70)continue;
+  if(i%3===0){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6+Math.random()*1.6,0),rockM);r.position.set(x,FLOOR,z);r.rotation.set(Math.random()*3,Math.random()*3,0);scene.add(r);}
+  else{const h=2+Math.random()*5,w=new THREE.Mesh(new THREE.ConeGeometry(0.25,h,5),new THREE.MeshLambertMaterial({color:i%2?0x3f8f4a:0x5aa84f}));w.geometry.translate(0,h/2,0);w.position.set(x,FLOOR-0.4,z);w.userData.ph=Math.random()*6;scene.add(w);weeds.push(w);}}
+// fish
+const fishes=[];
+{const fm=[0xffa24d,0xffd34d,0xff8fa8];for(let s=0;s<3;s++){const grp=new THREE.Group();scene.add(grp);for(let k=0;k<7;k++){const f=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.28,8,6),new THREE.MeshLambertMaterial({color:fm[s]}));b.scale.set(1.6,1,0.6);f.add(b);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.4,4),new THREE.MeshLambertMaterial({color:fm[s]}));t.rotation.z=Math.PI/2;t.position.x=-0.55;f.add(t);
+  f.position.set((Math.random()-.5)*4,(Math.random()-.5)*2,(Math.random()-.5)*3);grp.add(f);}
+  fishes.push({grp,cx:20+s*40,cy:-15-s*14,r:12+s*4,sp:.12+s*.04,ph:s*2});}}
+// sky dome above surface
+const sky=new THREE.Mesh(new THREE.SphereGeometry(240,24,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:0x9fd8ef,side:THREE.BackSide,fog:false}));sky.position.set(50,0,0);scene.add(sky);
+
+// submarine
+const sub=new THREE.Group();scene.add(sub);
+const subBody=new THREE.Group();sub.add(subBody);
+{const y=new THREE.MeshStandardMaterial({color:0xffc93c,roughness:.45,metalness:.2});
+ const hull=new THREE.Mesh(new THREE.CapsuleGeometry(R,5.2,8,20),y);hull.rotation.z=Math.PI/2;subBody.add(hull);
+ const tower=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.4,1.1),y);tower.position.set(0.4,1.7,0);subBody.add(tower);
+ const per=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.2,6),new THREE.MeshStandardMaterial({color:0x333333}));per.position.set(0.9,2.8,0);subBody.add(per);
+ const glass=new THREE.Mesh(new THREE.SphereGeometry(0.85,20,14),new THREE.MeshStandardMaterial({color:0x9fe6ff,transparent:true,opacity:.7,roughness:.1}));glass.position.set(3.45,0.1,0);subBody.add(glass);
+ [-1,1].forEach(s=>{const fin=new THREE.Mesh(new THREE.BoxGeometry(1.2,.12,1.3),y);fin.position.set(-3.2,0,s*1.2);subBody.add(fin);});
+ const vfin=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.4,.12),y);vfin.position.set(-3.3,.9,0);subBody.add(vfin);
+ // ballast window (stripe showing water level inside)
+ const tankBox=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,0.05),new THREE.MeshBasicMaterial({color:0x10202a}));tankBox.position.set(-0.4,-0.4,R*0.93);subBody.add(tankBox);
+}
+const tankWater=new THREE.Mesh(new THREE.BoxGeometry(2.9,1.1,0.06),new THREE.MeshBasicMaterial({color:0x3aa0d8}));tankWater.position.set(-0.4,-0.4,R*0.95);subBody.add(tankWater);
+tankWater.geometry.translate(0,0.55,0);tankWater.position.y=-0.95;
+const prop=new THREE.Group();prop.position.set(-4.15,0,0);subBody.add(prop);
+for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.08,1,.25),new THREE.MeshStandardMaterial({color:0x555555}));b.rotation.x=i/3*Math.PI*2;b.translateY(.4);prop.add(b);}
+const lamp=new THREE.SpotLight(0xfff2cc,1.2,40,0.45,0.6);lamp.position.set(3.5,0,0);subBody.add(lamp);const lampT=new THREE.Object3D();lampT.position.set(12,-3,0);subBody.add(lampT);lamp.target=lampT;
+// chest
+const chest=new THREE.Group();scene.add(chest);
+{const w=new THREE.MeshStandardMaterial({color:0x8b5a2b,roughness:.8}),gd=new THREE.MeshStandardMaterial({color:0xffd34d,metalness:.6,roughness:.3});
+ const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.1,1.1),w);chest.add(b);
+ const lid=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1.6,12,1,false,0,Math.PI),w);lid.rotation.z=Math.PI/2;lid.position.y=.55;chest.add(lid);
+ [-.5,.5].forEach(x=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.12,1.2,1.15),gd);s.position.x=x;s.position.y=.1;chest.add(s);});
+ const glow=new THREE.PointLight(0xffd34d,1.2,8);glow.position.y=1;chest.add(glow);}
+const rope=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xdddddd}));scene.add(rope);
+const CHEST0=new THREE.Vector3(62,FLOOR+0.55,0);
+// rings
+const RINGS=[[22,-12],[46,-38],[70,-20]];
+const ringMeshes=RINGS.map(([x,y])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(3.4,.28,10,40),new THREE.MeshBasicMaterial({color:0xffd34d}));m.position.set(x,y,0);m.rotation.y=Math.PI/2;scene.add(m);return m;});
+// force arrows
+function mkArrow(color,r){const grp=new THREE.Group(),m=new THREE.MeshBasicMaterial({color,depthTest:false,transparent:true});
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,10),m);shaft.geometry.translate(0,.5,0);
+  const head=new THREE.Mesh(new THREE.ConeGeometry(r*2.6,1,14),m);head.geometry.translate(0,.5,0);
+  grp.add(shaft,head);grp.renderOrder=5;shaft.renderOrder=head.renderOrder=5;scene.add(grp);
+  grp.set=(len,dir)=>{const hl=Math.min(1.1,len*.45);shaft.scale.y=Math.max(.001,len-hl);head.scale.set(1,hl,1);head.position.y=len-hl;grp.rotation.z=dir>0?0:Math.PI;};
+  return grp;}
+const arB=mkArrow(0x5cc8ff,.16),arW=mkArrow(0xff6b6b,.16),arN=mkArrow(0x9be37a,.13);
+// bubbles
+const NB=140,bPos=new Float32Array(NB*3),bLife=new Float32Array(NB);
+const bGeo=new THREE.BufferGeometry();bGeo.setAttribute('position',new THREE.BufferAttribute(bPos,3));
+const bubbles=new THREE.Points(bGeo,new THREE.PointsMaterial({color:0xdff6ff,size:.28,transparent:true,opacity:.8}));scene.add(bubbles);
+let bNext=0;function emit(x,y,z){const i=bNext;bNext=(bNext+1)%NB;bPos.set([x+(Math.random()-.5)*.6,y,z+(Math.random()-.5)*.6],i*3);bLife[i]=2+Math.random()*2;}
+
+/* ---------- physics ---------- */
+const envRho=()=>ENV[P.env].rho;
+function forces(){const rho=envRho(),f=Math.max(0,Math.min(1,(0-(P.y-R))/(2*R)));
+  const m=M0+P.vb*rho+(P.chest?CH_M:0),V=VH+(P.chest?CH_V:0);
+  return{rho,f,m,V,B:rho*g*V*f,W:m*g};}
+let lastFx={};
+function step(dt){
+  const F=forces(),{rho,f}=F;
+  if(keys.down)P.vb=Math.min(TANK,P.vb+0.25*dt);
+  if(keys.up)P.vb=Math.max(0,P.vb-0.25*dt);
+  const net=F.B-F.W, mEff=F.m+0.5*rho*F.V*Math.max(f,.1);
+  const dragY=-0.5*rho*1.0*6*P.vy*Math.abs(P.vy)*Math.max(f,.2);
+  const heave=(f>0&&f<1)?-1.2*F.m*P.vy:0; // waves damp bobbing at the surface
+  P.vy+=(net+dragY+heave)/mEff*dt;
+  const thr=(keys.right?1:0)-(keys.left?1:0);
+  const dragX=-0.5*rho*0.3*8.8*P.vx*Math.abs(P.vx)*Math.max(f,.3);
+  P.vx+=(thr*14000+dragX)/mEff*dt;
+  if(thr)P.dir=thr;
+  const px=P.x;P.x+=P.vx*dt;P.y+=P.vy*dt;
+  const floor=FLOOR+R+(P.chest?1.8:0.05);
+  if(P.y<floor){P.y=floor;if(P.vy<0)P.vy=0;}
+  if(P.y>R+1.5){P.y=R+1.5;P.vy=Math.min(P.vy,0);}
+  if(P.x<-28){P.x=-28;P.vx=0;}if(P.x>138){P.x=138;P.vx=0;}
+  lastFx=F;
+  // rings
+  if(cur===1&&!MSt.met&&MSt.ring<RINGS.length){const [rx,ry]=RINGS[MSt.ring];if((px-rx)*(P.x-rx)<=0&&px!==P.x&&Math.abs(P.y-ry)<2.9){ringMeshes[MSt.ring].material.color.set(0x9be37a);MSt.ring++;toast(`穿過第 ${MSt.ring} 個環！`);ding(true);renderM();}}
+  // chest hook
+  if(cur===4&&!P.chest&&Math.abs(P.x-CHEST0.x)<4.5&&P.y-CHEST0.y<3.4){P.chest=true;toast('勾到寶箱了！把它帶回水面');ding(true);renderM();}
+}
+
+/* ---------- missions logic ---------- */
+function check(dt){
+  if(MSt.met)return;const dep=-P.y,F=lastFx;let ok=false;
+  if(cur===0||cur===2){const [a,b]=cur===0?[15,25]:[25,35];
+    if(dep>=a&&dep<=b&&Math.abs(P.vy)<0.08)MSt.hold+=dt;else MSt.hold=0;ok=MSt.hold>=3;}
+  else if(cur===1)ok=MSt.ring>=RINGS.length;
+  else if(cur===3){if(P.vb>=TANK-0.01)MSt.hold+=dt;else MSt.hold=0;ok=MSt.hold>=2||dep>5;}
+  else if(cur===4)ok=P.chest&&dep<1.6;
+  else if(cur===5)ok=dep>=50;
+  if(ok){MSt.met=true;MSt.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[MSt.order[i],MSt.order[j]]=[MSt.order[j],MSt.order[i]];}
+    MSt.gotText=gotText();ding(true);renderM();}
+}
+function gotText(){const dep=(-P.y).toFixed(1);
+  return [`懸停成功！深度 ${dep} 公尺，水櫃裝了 ${P.vb.toFixed(2)} m³ 的水。`,'三個環都穿過了！',`懸停成功！這次水櫃裝了 ${P.vb.toFixed(2)} m³。`,
+   '水櫃全滿了，潛艇還是浮在水面上！','寶箱打撈成功！',`到達 ${dep} 公尺，水壓 ${pres().toFixed(1)} 大氣壓！`][cur];}
+const pres=()=>1+envRho()*g*Math.max(0,-P.y)/101325;
+
+let ac=null;
+function ding(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';gn.gain.setValueAtTime(0.0001,t+i*.09);gn.gain.exponentialRampToValueAtTime(ok?.16:.06,t+i*.09+.02);gn.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(gn).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+let toastT=0;function toast(s){const e=$('#toast');e.textContent=s;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2200);}
+
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>startMission(i);$('#mTabs').appendChild(b);});
+function startMission(i){cur=i;resetMS();const m=MS[i];setEnv(m.env);
+  Object.assign(P,{x:0,y:0,vx:0,vy:0,vb:0,dir:1,chest:false});
+  ringMeshes.forEach(r=>{r.visible=i===1;r.material.color.set(0xffd34d);});
+  chest.visible=i===4;chest.position.copy(CHEST0);rope.visible=false;
+  cam.position.set(-6,6,24);ctl.target.set(0,0,0);lastSub.set(0,0,0);
+  renderM();}
+function setEnv(k){P.env=k;const e=ENV[k];surfMat.color.set(e.surf);bedMat.color.set(e.bed);sky.material.color.set(e.sky);
+  $('#envTag').textContent=`${e.name}・水的密度 ${e.rho} kg/m³`;}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div><div class="prog" id="prog"></div>`;
+  if(MSt.met){h+=`<div class="got">✓ ${MSt.gotText}</div><p>${m.q}</p><div class="quiz">`+MSt.order.map(k=>`<button data-k="${k}" class="${MSt.done&&k===0?'ok':MSt.wrong.includes(k)?'no':''}" ${MSt.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(MSt.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經是浮力專家了。</p>`);}
+  else h+=`<button class="chip" id="mReset" style="margin-top:10px">重新開始這個任務</button>`;
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>startMission(cur+1);
+  const r=$('#mReset');if(r)r.onclick=()=>startMission(cur);
+}
+function answer(k){if(MSt.done)return;MSt.tries++;
+  if(k===0){MSt.done=true;const s=MSt.tries===1?3:MSt.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{MSt.wrong.push(k);ding(false);}
+  renderM();}
+
+/* ---------- input ---------- */
+const KM={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'};
+addEventListener('keydown',e=>{const k=KM[e.code];if(!k||(e.target.closest&&e.target.closest('input,textarea')))return;keys[k]=true;padSync();e.preventDefault();});
+addEventListener('keyup',e=>{const k=KM[e.code];if(k){keys[k]=false;padSync();}});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;padSync();});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;padSync();});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{keys[k]=false;padSync();}));});
+function padSync(){document.querySelectorAll('.pad button').forEach(b=>b.classList.toggle('on',keys[b.dataset.k]));}
+
+/* ---------- UI update ---------- */
+const kN=v=>(v/1000).toFixed(1)+' kN';
+function ui(){const F=lastFx;if(!F.rho)return;const dep=Math.max(0,-P.y);
+  $('#hDep').textContent=dep.toFixed(1)+' m';
+  $('#hVy').textContent=(P.vy>0.02?'↑ ':P.vy<-0.02?'↓ ':'')+Math.abs(P.vy).toFixed(2)+' m/s';
+  $('#hP').textContent=pres().toFixed(2)+' 大氣壓';
+  $('#hTank').textContent=P.vb.toFixed(2)+' / 3 m³';$('#hTankBar').style.width=P.vb/TANK*100+'%';
+  const mx=260000;$('#bB').style.width=F.B/mx*100+'%';$('#bW').style.width=F.W/mx*100+'%';
+  const n=F.B-F.W;$('#bN').style.width=Math.min(100,Math.abs(n)/mx*1000)+'%';
+  $('#oB').textContent=kN(F.B);$('#oW').textContent=kN(F.W);$('#oN').textContent=(n>=0?'↑ ':'↓ ')+kN(Math.abs(n));
+  $('#verdict').textContent=F.f<0.999?(n>50?'浮在水面上（只有一部分泡在水裡）':'正在往下沉'):Math.abs(n)<300?'浮力 ≈ 重力：可以懸停':n>0?'浮力 > 重力：會往上浮':'重力 > 浮力：會往下沉';
+  $('#verdict').style.color=Math.abs(n)<300&&F.f>=0.999?'var(--net)':n>0?'var(--up)':'var(--down)';
+  const dS=F.m/F.V,lo=900,hi=1300,pos=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100))+'%';
+  $('#mkW').style.left=pos(F.rho);$('#lbW').style.left=pos(F.rho);$('#lbW').textContent='水 '+F.rho;
+  $('#mkS').style.left=pos(dS);$('#lbS').style.left=pos(dS);$('#lbS').textContent='潛艇 '+Math.round(dS);
+  $('#lbS').style.top=Math.abs(dS-F.rho)<40?'-18px':'31px';
+  const pr=$('#prog');if(pr&&!MSt.met){pr.textContent=cur===1?`已穿過 ${MSt.ring} / 3 個環`:(cur===0||cur===2||cur===3)&&MSt.hold>0?`保持中… ${MSt.hold.toFixed(1)} 秒`:cur===4?(P.chest?'寶箱已勾住，回到水面！':''):'';}
+}
+
+/* ---------- render loop ---------- */
+const lastSub=new THREE.Vector3(),tmp=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0),DN=new THREE.Vector3(0,-1,0);
+const fogUnder=new THREE.Color(),fogAbove=new THREE.Color(0xbfe6f5);
+function fit(){const w=$('#view').clientWidth,h=$('#view').clientHeight;if(!w||!h)return;rend.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.2?62:50;cam.updateProjectionMatrix();}
+new ResizeObserver(fit).observe($('#view'));
+let tPrev=performance.now(),uiT=0,T=0;
+function loop(now){const rdt=Math.min(0.05,(now-tPrev)/1000);tPrev=now;T+=rdt;
+  const sdt=rdt*TS,N=4;for(let i=0;i<N;i++)step(sdt/N);
+  check(rdt);
+  // sub pose
+  sub.position.set(P.x,P.y,0);
+  const tgtRot=P.dir>0?0:Math.PI;subBody.rotation.y+=(tgtRot-subBody.rotation.y)*Math.min(1,rdt*4);
+  subBody.rotation.z=Math.max(-.25,Math.min(.25,P.vy*0.12))*(P.dir>0?1:-1)+(lastFx.f<1?Math.sin(T*1.6)*.03:0);
+  prop.rotation.x+=rdt*(keys.left||keys.right?18:1.5);
+  tankWater.scale.y=Math.max(0.001,P.vb/TANK);
+  // chest
+  if(P.chest){chest.position.set(P.x,P.y-R-1.6,0);rope.visible=true;const a=rope.geometry.attributes.position;a.setXYZ(0,P.x,P.y-R+.1,0);a.setXYZ(1,P.x,P.y-R-1.0,0);a.needsUpdate=true;}
+  // arrows
+  const F=lastFx,S=1/40000;
+  arB.position.set(P.x-0.5,P.y,2.2);arB.set(Math.max(.05,F.B*S),1);arB.visible=F.B>100;
+  arW.position.set(P.x+0.5,P.y,2.2);arW.set(Math.max(.05,F.W*S),-1);
+  const n=(F.B-F.W)*S*10;arN.position.set(P.x+1.6,P.y,2.2);arN.set(Math.max(.05,Math.min(9,Math.abs(n))),n>=0?1:-1);arN.visible=Math.abs(n)>0.05;
+  // bubbles
+  if(keys.up&&P.vb>0&&Math.random()<.7)emit(P.x+0.4,P.y+R,0);
+  if((keys.left||keys.right)&&P.y<-1&&Math.random()<.5){emit(P.x-4.4*P.dir,P.y,0);}
+  for(let i=0;i<NB;i++){if(bLife[i]>0){bLife[i]-=rdt;bPos[i*3+1]+=rdt*1.6;bPos[i*3]+=Math.sin(T*3+i)*rdt*.2;if(bPos[i*3+1]>0||bLife[i]<=0){bLife[i]=0;bPos[i*3+1]=-999;}}else bPos[i*3+1]=-999;}
+  bGeo.attributes.position.needsUpdate=true;
+  // waves
+  {const p=surfGeo.attributes.position;for(let i=0;i<p.count;i++){const x=surfBase[i*3],z=surfBase[i*3+2];p.array[i*3+1]=Math.sin(x*.15+T*1.2)*.18+Math.cos(z*.2+T)*.12;}p.needsUpdate=true;}
+  weeds.forEach(w=>{w.rotation.z=Math.sin(T*1.1+w.userData.ph)*.12;});
+  fishes.forEach(s=>{const a=T*s.sp+s.ph;s.grp.position.set(s.cx+Math.cos(a)*s.r,s.cy+Math.sin(a*1.7)*2,Math.sin(a)*s.r*.6);s.grp.rotation.y=-a-Math.PI/2;});
+  // camera follow
+  tmp.copy(sub.position).sub(lastSub);cam.position.add(tmp);lastSub.copy(sub.position);ctl.target.copy(sub.position);ctl.update();
+  // fog & light by camera depth
+  const e=ENV[P.env];fogUnder.set(e.fog);const cd=Math.max(0,-cam.position.y);
+  if(cam.position.y>0){scene.fog.color.copy(fogAbove);scene.fog.density=0.004;scene.background=fogAbove;}
+  else{const dk=Math.max(0.25,1-cd/80);scene.fog.color.copy(fogUnder).multiplyScalar(dk);scene.fog.density=P.env==='dead'?0.03:0.022;scene.background=scene.fog.color;}
+  hemi.intensity=0.4+0.5*Math.max(0,1+P.y/60);lamp.intensity=P.y<-15?1.4:0.3;
+  rend.render(scene,cam);
+  uiT+=rdt;if(uiT>0.08){uiT=0;ui();}
+  requestAnimationFrame(loop);}
+startMission(cur);fit();requestAnimationFrame(loop);
+</script>

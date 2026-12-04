@@ -154,7 +154,7 @@ window.ISLAND_ZONES=[
     "title": "四季的祕密",
     "desc": "3D 地球繞太陽：拖日期、看台中竿影，找出季節真正的原因（不是距離！）",
     "url": "games/seasons-tilt.html",
-    "isNew": true
+    "isNew": false
    }
   ]
  },
@@ -243,6 +243,12 @@ window.ISLAND_ZONES=[
     "desc": "看起來是固體，其實是很慢很慢的液體",
     "url": "games/pitch-drop.html",
     "isNew": false
+   },
+   {
+    "title": "潛艇浮沉挑戰",
+    "desc": "3D 開潛艇：注水排水比浮力和重力，懸停、穿環、打撈寶箱，再去死海試試沉不沉得下去",
+    "url": "games/submarine-buoyancy.html",
+    "isNew": true
    }
   ]
  },
