@@ -149,6 +149,12 @@ window.ISLAND_ZONES=[
     "desc": "宇宙這麼大，怎麼還沒遇到外星人（費米悖論）",
     "url": "games/fermi.html",
     "isNew": false
+   },
+   {
+    "title": "四季的祕密",
+    "desc": "3D 地球繞太陽：拖日期、看台中竿影，找出季節真正的原因（不是距離！）",
+    "url": "games/seasons-tilt.html",
+    "isNew": true
    }
   ]
  },
@@ -310,14 +316,14 @@ window.ISLAND_ZONES=[
     "title": "鴨子院子",
     "desc": "三隻機器鴨自己找飼料、踢球、睡覺，會張嘴把木樁叼回窩，還能看鴨子眼中的世界",
     "url": "games/duck-yard.html",
-    "isNew": true,
+    "isNew": false,
     "image": "images/duck-yard.jpg"
    },
    {
     "title": "鴨子溜冰賽",
     "desc": "三隻穿直排輪的機器鴨比賽溜冰：彎道、上下坡、過河的橋，調速度選跑法猜冠軍；森林和城市兩種場地",
     "url": "games/duck-race.html",
-    "isNew": true,
+    "isNew": false,
     "image": "images/duck-race.jpg"
    }
   ]
@@ -656,7 +662,7 @@ window.ISLAND_ZONES=[
     "title": "九下3 立體圖形",
     "desc": "正方體的平行、垂直與歪斜，柱體、錐體的展開圖、表面積與體積，從柏拉圖、阿基米德到歐拉。",
     "url": "games/math-9b3.html",
-    "isNew": true
+    "isNew": false
    }
   ]
  }

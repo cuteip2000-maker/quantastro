@@ -1,0 +1,378 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四季的祕密</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: two 3D views stacked on the left (space orbit + Taichung ground), control & mission rail on the right; stacks on phones. Single dark look. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:#05070f}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.vbtns{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.vbtns button[aria-pressed="true"]{border-color:var(--sun);color:var(--sun)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--sun)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sun);min-width:0}
+.row output{width:92px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip.play[aria-pressed="true"]{background:var(--sun);color:#221a00;border-color:var(--sun)}
+.term{font-size:13px;color:var(--leaf);min-height:20px}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+#chart{width:100%;height:92px;display:block;margin-top:8px}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{grid-template-rows:none;display:block}
+  .view{height:58vh;min-height:320px;border-bottom:1px solid var(--rule)}
+  .view.g{height:44vh;min-height:280px}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style>
+
+<div class="app">
+  <div class="stage">
+    <div class="view" id="vS">
+      <canvas id="cvS"></canvas>
+      <div class="tag" id="tagS">太空視角：拖曳旋轉、滾輪縮放</div>
+      <div class="vbtns"><button id="bFollow" aria-pressed="false">跟著地球</button><button id="bTop">俯瞰</button></div>
+    </div>
+    <div class="view g" id="vG">
+      <canvas id="cvG"></canvas>
+      <div class="tag" id="tagG">台中地面：1 公尺竹竿和它的影子</div>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <h1>四季的<span>祕密</span></h1>
+    <p class="sub">為什麼夏天熱、冬天冷？拖動日期、時間和地軸傾斜角度，在太空和台中地面同時找答案。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="row"><label for="inDay">日期</label><input type="range" id="inDay" min="1" max="365" step="1"><output id="oDay"></output></div>
+      <div class="row"><label for="inTime">時間</label><input type="range" id="inTime" min="5" max="19" step="0.25"><output id="oTime"></output></div>
+      <div class="row"><label for="inEps">地軸傾斜</label><input type="range" id="inEps" min="0" max="45" step="0.1"><output id="oEps"></output></div>
+      <div class="term" id="oTerm"></div>
+      <div class="chips">
+        <button class="chip" data-day="80">春分</button>
+        <button class="chip" data-day="172">夏至</button>
+        <button class="chip" data-day="266">秋分</button>
+        <button class="chip" data-day="356">冬至</button>
+        <button class="chip" id="bNoon">正午</button>
+        <button class="chip" id="bEps">傾斜回 23.4°</button>
+        <button class="chip play" id="bPlay" aria-pressed="false">▶ 播放一年</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>台中（北緯 24.15°）觀測數據</h2>
+      <dl class="stats">
+        <dt>太陽直射</dt><dd id="sDecl"></dd>
+        <dt>正午太陽高度角</dt><dd id="sAlt"></dd>
+        <dt>正午竿影（1 公尺竿）</dt><dd id="sShadow"></dd>
+        <dt>白天長度</dt><dd id="sDay"></dd>
+        <dt>地球到太陽的距離</dt><dd id="sDist"></dd>
+        <dt>此刻太陽高度角</dt><dd id="sAltNow"></dd>
+        <dt>此刻每平方公尺分到的陽光</dt><dd id="sPow"></dd>
+      </dl>
+      <canvas id="chart" aria-label="全年白天長度圖"></canvas>
+      <div class="hint">上圖：台中一整年的白天長度，黃點是目前日期。</div>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180, PHI=24.15, LON=120.68, EPS0=23.44;
+const S={day:80,time:12,eps:EPS0,play:false,follow:false};
+
+/* ---------- astronomy ---------- */
+const lam=d=>(d-80)/365.2422*360;
+const decl=(d,e)=>Math.asin(Math.sin(e*D2R)*Math.sin(lam(d)*D2R))/D2R;
+const noonAlt=dl=>90-Math.abs(PHI-dl);
+const shadowOf=a=>a<=0.3?Infinity:1/Math.tan(a*D2R);
+function dayLen(dl){const x=-Math.tan(PHI*D2R)*Math.tan(dl*D2R);if(x<=-1)return 24;if(x>=1)return 0;return 2*Math.acos(x)/D2R/15;}
+function dist(d){const nu=(d-3)/365.2422*2*Math.PI,e=0.0167;return 1.496*(1-e*e)/(1+e*Math.cos(nu));}
+function sunENU(dl,t){const h=(t-12)*15*D2R,sp=Math.sin(PHI*D2R),cp=Math.cos(PHI*D2R),sd=Math.sin(dl*D2R),cd=Math.cos(dl*D2R);
+  return{e:-cd*Math.sin(h),n:sd*cp-cd*Math.cos(h)*sp,u:sp*sd+cp*cd*Math.cos(h)};}
+const MD=[31,28,31,30,31,30,31,31,30,31,30,31];
+function md(d){let m=0;while(d>MD[m]){d-=MD[m];m++;}return `${m+1} 月 ${d} 日`;}
+const TERMS=['春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','驚蟄'];
+function termOf(d){const l=((lam(d)%360)+360)%360,i=Math.round(l/15)%24,off=Math.abs(l-Math.round(l/15)*15);return off<1?`今天是 ${TERMS[i]}`:off<7.5?`接近 ${TERMS[i]}`:'';}
+const hm=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M===60?`${H+1} 時 0 分`:`${H} 時 ${M} 分`;};
+const clock=t=>{const H=Math.floor(t),M=Math.round((t-H)*60);return `${String(H).padStart(2,'0')}:${String(M).padStart(2,'0')}`;};
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  x.font='900 60px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.85)';x.strokeText(text,256,64);x.fillStyle=color;x.fillText(text,256,64);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,transparent:true}));
+  s.scale.set(4*scale,1*scale,1);return s;}
+const SL=2.4; // space label scale
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,230,140,1)');g.addColorStop(.25,'rgba(255,200,80,.55)');g.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+function mkRenderer(cv){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));return r;}
+
+/* ---------- space view ---------- */
+const R=14;
+const rS=mkRenderer($('#cvS')), scS=new THREE.Scene(), camS=new THREE.PerspectiveCamera(45,1,0.1,600);
+camS.position.set(0,17,27);
+const ctlS=new THREE.OrbitControls(camS,rS.domElement);ctlS.enableDamping=true;ctlS.minDistance=5;ctlS.maxDistance=90;
+{const n=1500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);p.set([220*r*Math.cos(a),220*u,220*r*Math.sin(a)],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scS.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfd8ff,size:0.7})));}
+scS.add(new THREE.Mesh(new THREE.SphereGeometry(2.4,48,32),new THREE.MeshBasicMaterial({color:0xffd34d})));
+{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(13,13,1);scS.add(g);}
+scS.add(new THREE.PointLight(0xffffff,1.7,0));scS.add(new THREE.AmbientLight(0x30385a,0.55));
+{const pts=[];for(let i=0;i<=256;i++){const a=i/256*Math.PI*2;pts.push(new THREE.Vector3(-R*Math.cos(a),0,-R*Math.sin(a)));}
+ scS.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x4d6aa8})));}
+const posOf=l=>new THREE.Vector3(-R*Math.cos(l*D2R),0,-R*Math.sin(l*D2R));
+const seasonLabs=[];
+[['春分 3月',0],['夏至 6月',90],['秋分 9月',180],['冬至 12月',270]].forEach(([t,l])=>{const s=label(t,'#ffe08a',1.1*SL);seasonLabs.push(s);s.position.copy(posOf(l).multiplyScalar(1.3));s.position.y=1.6;scS.add(s);});
+{const s=label('近日點 1月初','#9fd4ff',0.9*SL);seasonLabs.push(s);s.position.copy(posOf(lam(3)).multiplyScalar(1.3));s.position.y=-1.8;scS.add(s);}
+
+const earthGroup=new THREE.Group(), tilt=new THREE.Group();earthGroup.add(tilt);scS.add(earthGroup);
+const texC=document.createElement('canvas');texC.width=1024;texC.height=512;const earthTex=new THREE.CanvasTexture(texC);
+const ER=1.6, earth=new THREE.Mesh(new THREE.SphereGeometry(ER,64,48),new THREE.MeshLambertMaterial({map:earthTex}));tilt.add(earth);
+function drawEarth(eps){const x=texC.getContext('2d'),W=1024,H=512,Y=l=>(90-l)/180*H;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a5a9a');g.addColorStop(.5,'#1f6fb8');g.addColorStop(1,'#2a5a9a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#eef6ff';x.fillRect(0,0,W,Y(90-eps));x.fillRect(0,Y(-(90-eps)),W,H);
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;for(let l=-75;l<=75;l+=15){x.beginPath();x.moveTo(0,Y(l));x.lineTo(W,Y(l));x.stroke();}
+  for(let o=0;o<W;o+=W/24){x.beginPath();x.moveTo(o,0);x.lineTo(o,H);x.stroke();}
+  const ln=(l,c,w,d)=>{x.setLineDash(d||[]);x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(0,Y(l));x.lineTo(W,Y(l));x.stroke();x.setLineDash([]);};
+  ln(0,'#ffe066',5);if(eps>0.3){ln(eps,'#ff9f43',4,[18,10]);ln(-eps,'#ff9f43',4,[18,10]);ln(90-eps,'#7fe0ff',3,[10,10]);ln(-(90-eps),'#7fe0ff',3,[10,10]);}
+  const tx=(LON+180)/360*W,ty=Y(PHI);x.fillStyle='#ff4d6d';x.beginPath();x.arc(tx,ty,9,0,7);x.fill();earthTex.needsUpdate=true;}
+const markerLocal=(()=>{const u=(LON+180)/360*2*Math.PI,th=(90-PHI)*D2R;return new THREE.Vector3(-Math.cos(u)*Math.sin(th),Math.cos(th),Math.sin(u)*Math.sin(th));})();
+const marker=new THREE.Mesh(new THREE.SphereGeometry(0.11,16,12),new THREE.MeshBasicMaterial({color:0xff4d6d}));marker.position.copy(markerLocal).multiplyScalar(ER*1.02);earth.add(marker);
+{const ax=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,ER*3.2,8),new THREE.MeshBasicMaterial({color:0xffffff}));tilt.add(ax);
+ const n=label('北極','#ffffff',1.3);n.position.y=ER*2;tilt.add(n);}
+const twLabel=label('台中','#ff8fa8',1.4);scS.add(twLabel);
+const beamS=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineDashedMaterial({color:0xffd34d,dashSize:0.6,gapSize:0.4}));scS.add(beamS);
+
+/* ---------- ground view ---------- */
+const rG=mkRenderer($('#cvG')), scG=new THREE.Scene(), camG=new THREE.PerspectiveCamera(50,1,0.1,200);
+camG.position.set(0,7.5,-13.5);
+const ctlG=new THREE.OrbitControls(camG,rG.domElement);ctlG.target.set(0,2.6,0);ctlG.enableDamping=true;ctlG.maxPolarAngle=Math.PI*0.495;ctlG.minDistance=4;ctlG.maxDistance=30;
+const hemi=new THREE.HemisphereLight(0xbfdfff,0x3a5a2a,0.6);scG.add(hemi);
+const sunL=new THREE.DirectionalLight(0xfff2cc,1);scG.add(sunL);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(7.2,72),new THREE.MeshLambertMaterial({color:0x4f8a3a}));ground.rotation.x=-Math.PI/2;scG.add(ground);
+{const ring=new THREE.Mesh(new THREE.RingGeometry(7.2,7.45,72),new THREE.MeshBasicMaterial({color:0x2c3963,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=0.01;scG.add(ring);}
+[['北',0,-8],['南',0,8],['東',8,0],['西',-8,0]].forEach(([t,x,z])=>{const s=label(t,'#ffffff',1.9);s.position.set(x,0.8,z);scG.add(s);});
+const H=1.5; // 1 m stick in scene units
+{const st=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,H,12),new THREE.MeshLambertMaterial({color:0xd9b26f}));st.position.y=H/2;scG.add(st);}
+const shG=new THREE.Group();scG.add(shG);
+{const p=new THREE.Mesh(new THREE.PlaneGeometry(0.13,1),new THREE.MeshBasicMaterial({color:0x10200c,transparent:true,opacity:.6}));p.rotation.x=-Math.PI/2;p.position.set(0,0.02,0.5);shG.add(p);}
+const sunG=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),new THREE.MeshBasicMaterial({color:0xffd34d}));scG.add(sunG);
+{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(3.2,3.2,1);sunG.add(g);}
+const DOME=6.6;
+function arcLine(color,op){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));scG.add(l);return l;}
+const pathNow=arcLine(0xffd34d,1), pathSum=arcLine(0xff8fa8,.45), pathWin=arcLine(0x7cc4ff,.45);
+const sumLab=label('夏至的路線','#ff8fa8',1.4), winLab=label('冬至的路線','#7cc4ff',1.4);scG.add(sumLab,winLab);
+function toV(s){return new THREE.Vector3(s.e,s.u,-s.n);}
+function setArc(line,dl,lab){const pts=[];let top=null;for(let h=-180;h<=180;h+=2){const s=sunENU(dl,12+h/15);if(s.u>-0.01){const v=toV(s).multiplyScalar(DOME);pts.push(v);if(h===0)top=v;}}
+  line.geometry.dispose();line.geometry=new THREE.BufferGeometry().setFromPoints(pts.length>1?pts:[new THREE.Vector3(),new THREE.Vector3()]);
+  if(lab&&top){lab.position.copy(top).multiplyScalar(1.08);lab.visible=true;}else if(lab)lab.visible=false;}
+// sunlight beam + footprint
+const F=new THREE.Vector3(-3,0,1.2), BW=0.9;
+const beam=new THREE.Mesh(new THREE.BoxGeometry(BW,BW,14),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.16,depthWrite:false}));scG.add(beam);
+const fpG=new THREE.Group();fpG.position.copy(F);scG.add(fpG);
+const fp=new THREE.Mesh(new THREE.PlaneGeometry(BW,1),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.75}));fp.rotation.x=-Math.PI/2;fp.position.y=0.025;fpG.add(fp);
+const fpLab=label('','#ffe27a',1.6);fpLab.position.copy(F).add(new THREE.Vector3(0,0.7,0));scG.add(fpLab);
+function setLabelText(s,text,color){const c=s.material.map.image,x=c.getContext('2d');x.clearRect(0,0,512,128);x.font='900 52px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.85)';x.strokeText(text,256,64);x.fillStyle=color;x.fillText(text,256,64);s.material.map.needsUpdate=true;}
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'影子縮到最短',goal:'把日期拖到一年之中，台中「正午」竹竿影子最短的那一天。',hint:'時間保持正午，盯著「正午竿影」數字，地軸傾斜要是 23.4°。',
+  ok:s=>Math.abs(s.eps-EPS0)<0.3&&s.shNoon<0.03,
+  got:s=>`找到了！${md(s.day)}，影子只剩 ${(s.shNoon*100).toFixed(1)} 公分。`,
+  q:'影子最短只剩 1 公分左右，為什麼不會完全消失？',
+  a:['台中在北回歸線北邊一點點，太陽最北只直射到北緯 23.4°，到不了台中頭頂','因為空氣會把陽光折彎','因為那天地球離太陽最遠'],
+  ex:'太陽直射點只會在南、北回歸線（±23.4°）之間來回。台中在北緯 24.15°，比北回歸線再北一點，所以正午太陽最高也差 0.7° 才到頭頂。嘉義的北回歸線紀念碑那裡，夏至正午影子就幾乎消失了。'},
+ {t:'冬天的長影子',goal:'找出台中正午影子最長的一天。',hint:'影子越長，代表太陽越低。看看黃色的太陽路線變得多矮。',
+  ok:s=>Math.abs(s.eps-EPS0)<0.3&&s.shNoon>1.085,
+  got:s=>`找到了！${md(s.day)}，1 公尺的竹竿影子有 ${s.shNoon.toFixed(2)} 公尺長。`,
+  q:'這一天台中的白天大約有多長？（看右邊的數據）',
+  a:['大約 10.5 小時','剛好 12 小時','大約 13.5 小時'],
+  ex:'冬至太陽從東南方升起、在西南方落下，路線又低又短，台中白天只有約 10.5 小時；夏至則有約 13.5 小時。白天短、太陽低，兩個原因加起來，冬天就冷了。'},
+ {t:'離太陽最近的那天',goal:'看「地球到太陽的距離」，找出一年中地球離太陽最近的日子。',hint:'地球軌道是有一點點扁的橢圓。',
+  ok:s=>s.dist<1.4713,
+  got:s=>`找到了！${md(s.day)}，距離只有 ${s.dist.toFixed(4)} 億公里（7 月初最遠約 1.521 億公里）。`,
+  q:'這時候台灣是什麼季節？這告訴我們什麼？',
+  a:['冬天，所以季節不是「離太陽遠近」造成的','夏天，因為離太陽越近越熱','春天，因為距離剛好在中間'],
+  ex:'地球在 1 月初離太陽最近，台灣卻正是冬天！遠近只差約 3%，影響很小。真正的原因是地軸傾斜，讓太陽高度角和白天長度跟著季節改變。（南半球的澳洲這時候是夏天。）'},
+ {t:'不傾斜的地球',goal:'把「地軸傾斜」調成 0°，再把日期拖動至少 4 個月，看看白天長度圖。',hint:'用滑桿把傾斜拉到最左邊，然後拖動日期或按「播放一年」。',
+  ok:s=>s.eps<0.5&&s.flatSpan>=120,
+  got:()=>'白天長度圖變成一條平平的直線了！',
+  q:'如果地軸完全不傾斜，會發生什麼事？',
+  a:['每天白天都是 12 小時、太陽高度一整年都一樣，幾乎沒有四季','永遠都是夏天','北半球永遠是黑夜'],
+  ex:'不傾斜時太陽永遠直射赤道，台中每天正午的太陽高度都是 65.85°、白天都是 12 小時。四季之所以存在，就是因為地軸斜了 23.4°。'},
+ {t:'斜斜的陽光',goal:'回到傾斜 23.4°，把時間拖到早上 8 點以前，看看地上那塊黃色光斑。',hint:'同一束陽光（寬度不變），照到地面上的面積會變。',
+  ok:s=>Math.abs(s.eps-EPS0)<0.3&&s.time<=8&&s.altNow>0,
+  got:s=>`光斑被拉長成 ${(1/Math.sin(s.altNow*D2R)).toFixed(1)} 倍大了！`,
+  q:'太陽越斜，為什麼越不熱？',
+  a:['同一束陽光攤在更大的面積上，每平方公尺分到的能量變少','因為早上太陽比較小','因為早上離太陽比較遠'],
+  ex:'就像手電筒斜斜照著桌面，光斑變大但變暗。夏天正午太陽高，陽光集中；冬天太陽低，陽光被攤開，地面每平方公尺收到的能量就少了。'},
+ {t:'讓太陽直射台中',goal:'在真實的地球，太陽到不了台中頭頂。調大地軸傾斜，再找一天讓台中正午影子小於 1 公分。',hint:'傾斜要超過 24.15°，太陽才可能到台中頭頂。',
+  ok:s=>s.eps>24.2&&s.shNoon<0.01,
+  got:s=>`成功！傾斜 ${s.eps.toFixed(1)}°，${md(s.day)} 正午太陽就在台中正頭頂。`,
+  q:'地軸傾斜變大時，夏天和冬天的差別會怎麼樣？',
+  a:['差別更大：夏天更熱、冬天更冷','差別變小','完全沒有影響'],
+  ex:'傾斜越大，太陽直射點南北跑得越遠，夏天的白天更長、太陽更高，冬天則相反。天王星斜了 98°，一極會連續好幾十年都是白天！'},
+];
+const KEY='seasons-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const MSt=MS.map(()=>({met:false,tries:0,done:false}));
+let flatMin=null,flatMax=null;
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]={met:false,tries:0,done:false};renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+function ding(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+m.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經解開四季的祕密了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]={met:false,tries:0,done:false};renderM();update();};
+}
+function answer(k){const st=MSt[cur];if(st.done)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const st={};
+function update(){
+  const dl=decl(S.day,S.eps),na=noonAlt(dl),sN=sunENU(dl,S.time);
+  Object.assign(st,{day:S.day,time:S.time,eps:S.eps,shNoon:shadowOf(na),dist:dist(S.day),altNow:Math.asin(Math.max(-1,Math.min(1,sN.u)))/D2R});
+  if(S.eps<0.5){flatMin=flatMin===null?S.day:Math.min(flatMin,S.day);flatMax=flatMax===null?S.day:Math.max(flatMax,S.day);}else{flatMin=flatMax=null;}
+  st.flatSpan=flatMin===null?0:flatMax-flatMin;
+  $('#inDay').value=Math.round(S.day);$('#inTime').value=S.time;$('#inEps').value=S.eps;
+  $('#oDay').textContent=md(Math.round(S.day));$('#oTime').textContent=clock(S.time);$('#oEps').textContent=S.eps.toFixed(1)+'°';
+  $('#oTerm').textContent=termOf(Math.round(S.day));
+  $('#sDecl').textContent=Math.abs(dl)<0.05?'赤道 0°':`${dl>0?'北':'南'}緯 ${Math.abs(dl).toFixed(1)}°`;
+  $('#sAlt').textContent=na.toFixed(1)+'°';
+  $('#sShadow').textContent=st.shNoon<1?`${(st.shNoon*100).toFixed(1)} 公分`:`${st.shNoon.toFixed(2)} 公尺`;
+  $('#sDay').textContent=hm(dayLen(dl));
+  $('#sDist').textContent=st.dist.toFixed(4)+' 億公里';
+  $('#sAltNow').textContent=st.altNow>0?st.altNow.toFixed(1)+'°':'太陽下山了';
+  $('#sPow').textContent=st.altNow>0?`頭頂直射的 ${Math.round(Math.sin(st.altNow*D2R)*100)}%`:'0%';
+  // space
+  tilt.rotation.x=S.eps*D2R;
+  const L=lam(S.day);earthGroup.position.copy(posOf(L));
+  tilt.updateMatrixWorld(true);
+  const sunW=earthGroup.position.clone().negate().normalize();
+  const sLoc=sunW.clone().applyQuaternion(tilt.getWorldQuaternion(new THREE.Quaternion()).invert());
+  const aS=Math.atan2(sLoc.z,sLoc.x),aM=Math.atan2(markerLocal.z,markerLocal.x),hA=(S.time-12)*15*D2R;
+  earth.rotation.y=aM-aS+hA;
+  earth.updateMatrixWorld(true);
+  twLabel.position.copy(marker.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,0.9,0));
+  const bp=beamS.geometry.attributes.position;bp.setXYZ(0,0,0,0);const ep=earthGroup.position.clone().multiplyScalar(1-ER*1.1/R);bp.setXYZ(1,ep.x,ep.y,ep.z);bp.needsUpdate=true;beamS.computeLineDistances();
+  // ground
+  const up=sN.u>0, sv=toV(sN).normalize();
+  sunG.visible=up;sunG.position.copy(sv).multiplyScalar(DOME);
+  sunL.position.copy(sv).multiplyScalar(10);sunL.intensity=up?0.15+0.6*sN.u:0;
+  hemi.intensity=up?0.3+0.3*sN.u:0.18;
+  const day=new THREE.Color(0x4f9fe0),dusk=new THREE.Color(0xf2a36b),night=new THREE.Color(0x0b1430);
+  scG.background=up?(sN.u<0.2?dusk.clone().lerp(day,sN.u/0.2):day):night.clone().lerp(dusk,Math.max(0,1+sN.u*8)*0.5);
+  shG.visible=up;
+  if(up){const len=Math.min(H/Math.tan(Math.asin(sN.u)),12);shG.rotation.y=Math.atan2(-sv.x,-sv.z);shG.scale.set(1,1,len);}
+  beam.visible=fpG.visible=fpLab.visible=up;
+  if(up){beam.position.copy(F).add(sv.clone().multiplyScalar(7));beam.lookAt(F);
+    const hx=sv.x,hz=sv.z;fpG.rotation.y=Math.atan2(hx,hz);fp.scale.set(1,1/Math.max(0.08,sN.u)*BW,1);
+    setLabelText(fpLab,`光斑 ×${(1/sN.u).toFixed(1)}`,'#ffe27a');}
+  if(update.key!==`${Math.round(S.day)}|${S.eps}`){update.key=`${Math.round(S.day)}|${S.eps}`;setArc(pathNow,dl,null);}
+  if(update.ekey!==S.eps){update.ekey=S.eps;drawEarth(S.eps);setArc(pathSum,S.eps,sumLab);setArc(pathWin,-S.eps,winLab);pathSum.visible=pathWin.visible=sumLab.visible=winLab.visible=S.eps>0.3;}
+  $('#tagS').innerHTML=`<b>${md(Math.round(S.day))}</b>　太陽直射 ${$('#sDecl').textContent}`;
+  $('#tagG').innerHTML=`<b>${clock(S.time)}</b>　台中　${up?`太陽高度 ${st.altNow.toFixed(1)}°・影長 ${(1/Math.tan(st.altNow*D2R)).toFixed(2)} 公尺`:'晚上，太陽在地平線下'}`;
+  drawChart(dl);
+  // missions
+  const m=MS[cur],ms=MSt[cur];
+  if(!ms.met&&m.ok(st)){ms.met=true;ms.gotText=m.got(st);m.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m.order[i],m.order[j]]=[m.order[j],m.order[i]];}ding(true);if(S.play)togglePlay(false);renderM();}
+}
+function drawChart(dl){const c=$('#chart'),r=c.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(!r.width)return;
+  if(c.width!==Math.round(r.width*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);}
+  const x=c.getContext('2d'),W=r.width,Hh=r.height,p=22;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);
+  const Y=h=>Hh-6-(h-9)/(15-9)*(Hh-14),X=d=>p+(d-1)/364*(W-p-6);
+  x.strokeStyle='#2c3963';x.fillStyle='#a4afcc';x.font='11px "Chakra Petch",sans-serif';x.lineWidth=1;
+  [10,12,14].forEach(h=>{x.beginPath();x.moveTo(p,Y(h));x.lineTo(W-6,Y(h));x.stroke();x.fillText(h+'h',0,Y(h)+4);});
+  x.strokeStyle='#7cc4ff';x.lineWidth=2;x.beginPath();for(let d=1;d<=365;d+=2){const v=dayLen(decl(d,S.eps));d===1?x.moveTo(X(d),Y(v)):x.lineTo(X(d),Y(v));}x.stroke();
+  x.fillStyle='#ffd34d';x.beginPath();x.arc(X(S.day),Y(dayLen(dl)),4.5,0,7);x.fill();}
+
+/* ---------- input ---------- */
+$('#inDay').oninput=e=>{S.day=+e.target.value;update();};
+$('#inTime').oninput=e=>{S.time=+e.target.value;update();};
+$('#inEps').oninput=e=>{S.eps=+e.target.value;update();};
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;update();});
+$('#bNoon').onclick=()=>{S.time=12;update();};
+$('#bEps').onclick=()=>{S.eps=EPS0;update();};
+function togglePlay(v){S.play=v;$('#bPlay').setAttribute('aria-pressed',v);$('#bPlay').textContent=v?'❚❚ 暫停':'▶ 播放一年';}
+$('#bPlay').onclick=()=>togglePlay(!S.play);
+$('#bFollow').onclick=()=>{S.follow=!S.follow;$('#bFollow').setAttribute('aria-pressed',S.follow);
+  seasonLabs.forEach(l=>l.visible=!S.follow);
+  if(S.follow){const e=earthGroup.position,o=e.clone().normalize(),tg=new THREE.Vector3(-o.z,0,o.x);ctlS.target.copy(e);camS.position.copy(e).add(tg.multiplyScalar(6.5)).add(o.multiplyScalar(-3.5)).add(new THREE.Vector3(0,2.4,0));lastE.copy(e);}};
+$('#bTop').onclick=()=>{S.follow=false;seasonLabs.forEach(l=>l.visible=true);$('#bFollow').setAttribute('aria-pressed',false);ctlS.target.set(0,0,0);camS.position.set(0,44,0.01);};
+
+function fit(r,cam,el){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;const f0=cam===camS?45:50;cam.fov=cam.aspect<1.3?Math.min(85,f0*1.3/cam.aspect):f0;cam.updateProjectionMatrix();}
+new ResizeObserver(()=>{fit(rS,camS,$('#vS'));fit(rG,camG,$('#vG'));drawChart(decl(S.day,S.eps));}).observe(document.body);
+
+const lastE=new THREE.Vector3();let tPrev=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
+  if(S.play){S.day+=dt*30;if(S.day>365)S.day-=365;update();}
+  if(S.follow){const e=earthGroup.position;camS.position.add(e.clone().sub(lastE));ctlS.target.copy(e);lastE.copy(e);}
+  ctlS.update();ctlG.update();rS.render(scS,camS);rG.render(scG,camG);requestAnimationFrame(loop);}
+renderM();update();fit(rS,camS,$('#vS'));fit(rG,camG,$('#vG'));lastE.copy(earthGroup.position);requestAnimationFrame(loop);
+</script>
