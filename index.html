@@ -80,6 +80,14 @@ h2{margin:0;font-size:27px;line-height:1.3;font-weight:900}
 .card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
 .empty{padding:38px 18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);text-align:center}
 .more{display:flex;justify-content:center;margin-top:16px}
+.log{list-style:none;margin:0 0 0 6px;padding:0;border-left:2px solid var(--line)}
+.log li{position:relative;padding:0 0 20px 22px}.log li:last-child{padding-bottom:4px}
+.log li::before{content:'';position:absolute;left:-8px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
+.log .meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--muted);font:500 13px/1.6 var(--latin)}
+.log .tag{padding:0 8px;border-radius:4px;font:700 12px/20px "Noto Sans TC",system-ui,sans-serif;background:var(--panel2);color:var(--text)}
+.log .tag[data-t="新功能"]{background:var(--accent);color:var(--ink)}.log .tag[data-t="新內容"]{background:#7fd0e3;color:var(--ink)}.log .tag[data-t="修正"]{background:#ffb4c8;color:var(--ink)}
+.log h3{margin:3px 0 2px;font-size:17px;line-height:1.45;font-weight:700}
+.log p{margin:0;max-width:46em;color:var(--muted);font-size:14.5px;line-height:1.65}
 
 footer{margin-top:24px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;padding-block:22px calc(22px + env(safe-area-inset-bottom))}
@@ -103,7 +111,7 @@ dialog::backdrop{background:rgba(5,8,22,.86)}
 <header class="top"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.8 8.2L23 12l-8.2 2.8L12 23l-2.8-8.2L1 12l8.2-2.8z"/></svg>Quantastro</a>
   <nav class="nav" aria-label="內容分類">
-    <a href="#game">遊戲</a><a href="#video">影片</a><a href="#resource">教學資源</a><a href="#product">作品</a>
+    <a href="#game">遊戲</a><a href="#video">影片</a><a href="#resource">教學資源</a><a href="#product">作品</a><a href="#updates">更新</a>
   </nav>
   <a class="acct" id="acct" href="account/">登入</a>
 </div></header>
@@ -139,6 +147,12 @@ dialog::backdrop{background:rgba(5,8,22,.86)}
   <div class="empty" id="empty" hidden></div>
   <div class="more"><button class="btn" id="more" hidden>顯示更多</button></div>
 </div></section>
+
+<section id="updates" hidden><div class="wrap">
+  <div class="head"><h2>網站更新日誌</h2><p>重大更新與新功能</p></div>
+  <ol class="log" id="log"></ol>
+  <div class="more"><button class="btn" id="logmore" hidden aria-controls="log" aria-expanded="false">顯示全部更新</button></div>
+</div></section>
 </main>
 
 <footer><div class="wrap"><span>© <span id="yr"></span> Quantastro</span><a href="https://github.com/cuteip2000-maker/quantastro" rel="noopener">GitHub</a></div></footer>
@@ -151,6 +165,7 @@ dialog::backdrop{background:rgba(5,8,22,.86)}
 <script src="qa.js?v=b4ecb991"></script>
 <script src="data/island-games.js?v=f0518ef4"></script>
 <script src="data/catalog.js?v=efd5dbaf"></script>
+<script src="data/changelog.js?v=b5c23b13"></script>
 <script>
 const TYPES=[['all','全部'],['world','互動世界'],['game','遊戲'],['video','影片'],['resource','教學資源'],['product','作品']];
 const TYPE_NAME=Object.fromEntries(TYPES),EMPTY={video:'影片正在製作中，很快就會上架。',resource:'學習單與教材正在整理中。',product:'更多作品正在準備中。',world:'新的互動世界正在建造中。'};
@@ -220,7 +235,13 @@ function fromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1));}c
 addEventListener('hashchange',fromHash);
 $('yr').textContent=new Date().getFullYear();
 QA.me().then(u=>{if(!u)return;const a=$('acct');if(u.kind==='teacher'){a.textContent='老師後台';a.href='teacher/';}else{a.textContent=`${u.className} · ${u.seat} 號`;a.href='account/';}});
-stats();sky();features();if(!fromHash())render();
+/* 網站更新日誌：內容在 data/changelog.js，新的在前，先顯示 5 則 */
+function changes(){const all=(window.SITE_CHANGES||[]).filter(c=>c&&c.title&&/^\d{4}-\d\d-\d\d$/.test(c.date)),LOG=5;$('updates').hidden=!all.length;if(!all.length)return;
+ let open=false;const draw=()=>{$('log').innerHTML=(open?all:all.slice(0,LOG)).map(c=>`<li><div class="meta"><time datetime="${c.date}">${c.date.replace(/-/g,'.')}</time>${c.tag?`<span class="tag" data-t="${esc(c.tag)}">${esc(c.tag)}</span>`:''}</div><h3>${esc(c.title)}</h3>${c.desc?`<p>${esc(c.desc)}</p>`:''}</li>`).join('');
+  const b=$('logmore');b.hidden=all.length<=LOG;b.textContent=open?'收起':`顯示全部更新（共 ${all.length} 則）`;b.setAttribute('aria-expanded',open);};
+ $('logmore').onclick=()=>{open=!open;draw();if(!open)$('updates').scrollIntoView();};draw();
+ if(location.hash==='#updates')$('updates').scrollIntoView();} // 區塊載入後才出現，網址直接指到這裡時要補捲動
+stats();sky();features();changes();if(!fromHash())render();
 </script>
 </body>
 </html>
