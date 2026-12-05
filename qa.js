@@ -35,6 +35,7 @@
       if (key in ONE) put(ONE[key] + (Number(k) + 1), x);
       else if (key in OTHER) put(OTHER[key] + k, x);
       else if (x && typeof x === 'object') Object.keys(x).forEach(function (j) { put(k + (Number(j) + 1), x[j]); });
+      else if (Array.isArray(v)) put('level' + (Number(k) + 1), x); // 平的清單 [3,2,0]：第 1、2、3 關
     });
     return out;
   }
