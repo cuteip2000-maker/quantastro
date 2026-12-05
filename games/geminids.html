@@ -1,0 +1,388 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>雙子座流星雨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: space view (Phaethon orbit + debris stream) over an all-sky view from Taichung, control & mission rail on the right; stacks on phones. Single dark night look. */
+:root{
+  --bg:#080b18;--panel:#11162b;--panel2:#191f3b;--rule:#2a3360;
+  --ink:#f0f2fb;--dim:#a3abc9;--ember:#ffa25a;--gold:#ffd66b;--sky:#86c8ff;--leaf:#9be37a;--rose:#ff8fa8;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1.15fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:#03050c}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cvK{cursor:crosshair}
+.tag{position:absolute;left:12px;top:10px;background:rgba(8,11,26,.84);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--ember)}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vbtns button{background:rgba(8,11,26,.86);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.vbtns button[aria-pressed="true"]{border-color:var(--ember);color:var(--ember)}
+.count{position:absolute;left:12px;bottom:10px;background:rgba(8,11,26,.84);border:1px solid var(--rule);border-radius:10px;padding:4px 12px;font-family:var(--f-num);font-size:14px;pointer-events:none}
+.count b{color:var(--ember)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--ember)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:76px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--ember);min-width:0}
+.row output{width:96px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#222a52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ember);color:#2a1300;border-color:var(--ember)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+#chart{width:100%;height:96px;display:block;margin-top:8px}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222a52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--ember);box-shadow:inset 0 -3px 0 var(--ember)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222a52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#0d1228;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:3px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:block}
+  .view{height:46vh;min-height:280px;border-bottom:1px solid var(--rule)}
+  .view.k{height:auto;aspect-ratio:1/1.25;max-height:90vh;min-height:0}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="app">
+  <div class="stage">
+    <div class="view" id="vS">
+      <canvas id="cvS"></canvas>
+      <div class="tag" id="tagS">太空視角：<b>橘色</b>是法厄同留下的碎屑帶。拖曳旋轉、滾輪縮放</div>
+      <div class="vbtns"><button id="bTop">俯瞰</button><button id="bSide">斜看</button></div>
+    </div>
+    <div class="view k" id="vK">
+      <canvas id="cvK" aria-label="台中全天星空，點一下可以標記位置"></canvas>
+      <div class="tag" id="tagK">台中夜空全天圖（仰頭看：上北、左東）</div>
+      <div class="count" id="cnt"></div>
+      <div class="vbtns"><button id="bTrail" aria-pressed="false">留下軌跡</button><button id="bRad" aria-pressed="false">顯示輻射點</button></div>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <h1>雙子座<span>流星雨</span></h1>
+    <p class="sub">每年 12 月中，天上的流星一小時可以超過一百顆。它們從哪裡來？跟著一顆被太陽烤裂的小行星「法厄同」找答案。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="row"><label for="inDay">日期（晚上）</label><input type="range" id="inDay" min="1" max="365" step="1"><output id="oDay"></output></div>
+      <div class="row"><label for="inTime">時間</label><input type="range" id="inTime" min="18" max="30" step="0.25"><output id="oTime"></output></div>
+      <div class="row"><label for="inPh">法厄同位置</label><input type="range" id="inPh" min="0" max="1" step="0.002"><output id="oPh"></output></div>
+      <div class="chips">
+        <button class="chip" id="bPeak">12/13 晚上</button>
+        <button class="chip" data-day="182">7/1</button>
+        <button class="chip" id="b2am">凌晨 2 點</button>
+        <button class="chip" id="bPlay" aria-pressed="false">▶ 法厄同繞一圈</button>
+        <button class="chip" id="bYear" aria-pressed="false">▶ 地球走一年</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>觀測數據</h2>
+      <dl class="stats">
+        <dt>地球到碎屑帶中心</dt><dd id="sGap"></dd>
+        <dt>天頂每時流星數（ZHR）</dt><dd id="sZhr"></dd>
+        <dt>輻射點高度角</dt><dd id="sAlt"></dd>
+        <dt>此刻每小時大約看到</dt><dd id="sHr"></dd>
+        <dt>法厄同到太陽距離</dt><dd id="sR"></dd>
+        <dt>法厄同向陽面溫度</dt><dd id="sT"></dd>
+      </dl>
+      <canvas id="chart" aria-label="12 月每天的天頂每時流星數"></canvas>
+      <div class="hint">上圖：12 月 1 日到 20 日的天頂每時流星數，橘點是目前日期。1 天文單位＝地球到太陽的距離，約 1.5 億公里。</div>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+
+    <div class="card">
+      <h2>2026 年觀測小指南</h2>
+      <ul class="guide">
+        <li>極大期在 <b>12 月 13 日深夜到 14 日清晨</b>，前後一兩天也看得到。</li>
+        <li>12 月 9 日是新月，極大時只有細細的眉月，晚上很早就下山，條件很好。</li>
+        <li>不用望遠鏡。找光害少、視野開闊的地方，躺下來看整片天空。</li>
+        <li>讓眼睛在黑暗中適應 20 分鐘，不要一直看手機。</li>
+        <li>冬夜很冷，記得帶外套和毯子。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180,PHI=24.15,LON=120.68,AU=8;
+const ZPEAK=150,DPEAK=347.3;               /* night of Dec 13 → 14 */
+const S={day:347,time:26,ph:0.5,play:false,year:false,trail:false,showRad:false};
+
+/* ---------- dates ---------- */
+const ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+function md(d){d=Math.round(d);let m=0;while(m<11&&d>ML[m]){d-=ML[m];m++;}return `${m+1}/${d}`;}
+const hm=t=>{let h=Math.floor(t)%24,m=Math.round((t-Math.floor(t))*60);if(m===60){h=(h+1)%24;m=0;}return `${h<6?'凌晨':h<12?'早上':'晚上'} ${h}:${String(m).padStart(2,'0')}`;};
+const dEff=()=>S.day+(S.time-24)/24;      /* continuous date; time 18..30 = evening → next morning */
+function zhr(d){const x=d-DPEAK;return ZPEAK*(x<0?Math.exp(x/1.0):Math.exp(-x/0.5));}
+const SPOR=8;
+
+/* ---------- Phaethon (3200) orbit ---------- */
+const PA=1.271,PE=0.8899,PI_=22.26*D2R,POM=322.2*D2R;
+const PQ=PA*(1-PE),PQQ=PA*(1+PE);
+function kepler(M){let E=M;for(let k=0;k<30;k++)E-=(E-PE*Math.sin(E)-M)/(1-PE*Math.cos(E));return E;}
+let NODE=265.2*D2R;
+function orbitPt(nu,node=NODE){const r=PA*(1-PE*PE)/(1+PE*Math.cos(nu)),u=nu+POM;
+  return {r,x:r*(Math.cos(node)*Math.cos(u)-Math.sin(node)*Math.sin(u)*Math.cos(PI_)),y:r*(Math.sin(node)*Math.cos(u)+Math.cos(node)*Math.sin(u)*Math.cos(PI_)),z:r*Math.sin(u)*Math.sin(PI_)};}
+const earthL=d=>(180+0.98563*(d-79))*D2R;
+/* rotate the node so the orbit point nearest Earth's orbit sits exactly where Earth is at the shower peak */
+(function(){let best=1e9,lam=0;for(let i=0;i<3600;i++){const p=orbitPt(i/3600*2*Math.PI,NODE),rh=Math.hypot(p.x,p.y),g=Math.hypot(rh-1,p.z);if(g<best){best=g;lam=Math.atan2(p.y,p.x);}}NODE+=earthL(DPEAK)-lam;})();
+function phPos(ph){const M=ph*2*Math.PI,E=kepler(M),nu=2*Math.atan2(Math.sqrt(1+PE)*Math.sin(E/2),Math.sqrt(1-PE)*Math.cos(E/2));return orbitPt(nu);}
+const tempC=r=>394/Math.sqrt(r)-273;
+
+/* ---------- sky ---------- */
+const RAD={ra:7.47,dec:32.5};
+function lst(d,t){return ((6.70+0.0657098*(d-1)+1.00274*(t-8)+LON/15)%24+24)%24;}
+function altaz(ra,dec,L){const H=(L-ra)*15*D2R,dd=dec*D2R,p=PHI*D2R;const sa=Math.sin(p)*Math.sin(dd)+Math.cos(p)*Math.cos(dd)*Math.cos(H);const alt=Math.asin(sa);
+  const az=Math.atan2(-Math.cos(dd)*Math.sin(H),Math.sin(dd)*Math.cos(p)-Math.cos(dd)*Math.cos(H)*Math.sin(p));return {alt,az};}
+const vec=(alt,az)=>[Math.cos(alt)*Math.sin(az),Math.cos(alt)*Math.cos(az),Math.sin(alt)];
+const fromVec=v=>({alt:Math.asin(Math.max(-1,Math.min(1,v[2]))),az:Math.atan2(v[0],v[1])});
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const STARS=[
+ ['北河二',7.577,31.89,1.6,1],['北河三',7.755,28.03,1.1,1],['',6.629,16.40,1.9],['',6.732,25.13,3.0],['',6.383,22.51,2.9],['',6.248,22.51,3.3],['',7.335,21.98,3.5],['',7.068,20.57,3.8],['',6.754,12.90,3.4],
+ ['參宿四',5.919,7.41,0.5,1],['參宿七',5.242,-8.20,0.1,1],['',5.418,6.35,1.6],['',5.796,-9.67,2.1],['',5.679,-1.94,1.8],['',5.604,-1.20,1.7],['',5.533,-0.30,2.2],
+ ['天狼星',6.752,-16.72,-1.5,1],['南河三',7.655,5.22,0.4,1],['畢宿五',4.599,16.51,0.9,1],['五車二',5.278,46.00,0.1,1],['北極星',2.530,89.26,2.0,1],['軒轅十四',10.139,11.97,1.4,1],['',3.79,24.1,1.6],
+ ['',11.062,61.75,1.8],['',11.031,56.38,2.4],['',11.897,53.69,2.4],['',12.257,57.03,3.3],['',12.900,55.96,1.8],['',13.399,54.93,2.2],['',13.792,49.31,1.9],
+ ['',0.675,56.54,2.2],['',0.153,59.15,2.3],['',0.945,60.72,2.2],['',1.430,60.24,2.7],['',1.907,63.67,3.4],['織女星',18.616,38.78,0.0,1]];
+const LINES=[[0,3],[3,4],[4,5],[0,1],[1,6],[6,7],[7,2],[3,8],[9,11],[11,15],[15,14],[14,13],[13,9],[13,12],[15,10],[23,24],[24,25],[25,26],[26,23],[26,27],[27,28],[28,29],[30,31],[30,32],[32,33],[33,34]];
+const GEM=new Set([0,1,2,3,4,5,6,7,8]);
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const FAINT=Array.from({length:420},()=>[rnd()*24,Math.asin(rnd()*2-1)/D2R,4+rnd()*1.8]);
+
+/* ---------- 3D space view ---------- */
+const cvS=$('#cvS'),rS=new THREE.WebGLRenderer({canvas:cvS,antialias:true});rS.setPixelRatio(Math.min(2,devicePixelRatio));
+const scS=new THREE.Scene(),camS=new THREE.PerspectiveCamera(45,1,0.1,500);camS.position.set(9,13,17);
+const ctlS=new THREE.OrbitControls(camS,cvS);ctlS.enableDamping=true;ctlS.minDistance=4;ctlS.maxDistance=60;
+const P3=(x,y,z)=>new THREE.Vector3(x*AU,z*AU,-y*AU);
+scS.add(new THREE.Mesh(new THREE.SphereGeometry(0.55,32,16),new THREE.MeshBasicMaterial({color:0xffd66b})));
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,107,.9)');g.addColorStop(1,'rgba(255,160,60,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);})(),transparent:true,depthWrite:false}));glow.scale.set(3.2,3.2,1);scS.add(glow);
+function ring(r,color,op){const pts=[];for(let i=0;i<=256;i++){const a=i/256*2*Math.PI;pts.push(P3(r*Math.cos(a),r*Math.sin(a),0));}return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));}
+const PLAN=[['水星',0.387,0xb9b2a6,0.12,87.97],['金星',0.723,0xf2d39a,0.18,224.7],['地球',1,0x6fb6ff,0.22,365.25],['火星',1.524,0xff8a5c,0.15,687]];
+const planets=PLAN.map(([n,r,c,s])=>{scS.add(ring(r,c,0.35));const m=new THREE.Mesh(new THREE.SphereGeometry(s,20,12),new THREE.MeshBasicMaterial({color:c}));scS.add(m);return m;});
+/* Phaethon orbit + debris stream */
+const FINE=new Float32Array(8000*3);for(let i=0;i<8000;i++){const p=orbitPt(i/8000*2*Math.PI);FINE.set([p.x,p.y,p.z],i*3);}
+const opts=[];for(let i=0;i<=720;i++){const p=orbitPt(i/720*2*Math.PI);opts.push(P3(p.x,p.y,p.z));}
+scS.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(opts),new THREE.LineBasicMaterial({color:0xffa25a,transparent:true,opacity:.75})));
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const NP=5000,dpos=new Float32Array(NP*3);for(let i=0;i<NP;i++){const p=orbitPt(rnd()*2*Math.PI),s=0.012+0.012*p.r;const v=P3(p.x+gauss()*s,p.y+gauss()*s,p.z+gauss()*s*0.6);dpos.set([v.x,v.y,v.z],i*3);}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dpos,3));
+scS.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0xffa25a,size:0.07,transparent:true,opacity:.55,depthWrite:false})));
+const phM=new THREE.Mesh(new THREE.IcosahedronGeometry(0.2,1),new THREE.MeshBasicMaterial({color:0xd9c2a8}));scS.add(phM);
+const hitRing=new THREE.Mesh(new THREE.RingGeometry(0.34,0.44,40),new THREE.MeshBasicMaterial({color:0xffa25a,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));scS.add(hitRing);
+function label(text,color,w=2.6){const c=document.createElement('canvas');c.width=512;c.height=128;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,depthTest:false,sizeAttenuation:false}));s.scale.set(w*0.15,w*0.0375,1);setLabel(s,text,color);return s;}
+function setLabel(s,text,color){const c=s.material.map.image,x=c.getContext('2d');x.clearRect(0,0,512,128);x.font='900 52px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.85)';x.strokeText(text,256,64);x.fillStyle=color;x.fillText(text,256,64);s.material.map.needsUpdate=true;}
+const labE=label('地球','#86c8ff'),labP=label('法厄同','#ffd8b0'),labSun=label('太陽','#ffd66b');scS.add(labE,labP,labSun);labSun.position.set(0,1.2,0);
+const labMer=label('水星軌道','#b9b2a6',2);labMer.position.copy(P3(0.39,-0.08,0)).add(new THREE.Vector3(0,0.35,0));scS.add(labMer);
+const qp=phPos(0);const labQ=label('近日點','#ffa25a',2);labQ.position.copy(P3(qp.x,qp.y,qp.z)).add(new THREE.Vector3(0,-0.6,0));scS.add(labQ);
+const ap=phPos(0.5);const labA=label('遠日點','#ffa25a',2);labA.position.copy(P3(ap.x,ap.y,ap.z)).add(new THREE.Vector3(0,-0.6,0));scS.add(labA);
+/* background stars */
+(function(){const n=1400,a=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd()*2-1,t=rnd()*2*Math.PI,r=180;a.set([r*Math.sqrt(1-u*u)*Math.cos(t),r*u,r*Math.sqrt(1-u*u)*Math.sin(t)],i*3);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));scS.add(new THREE.Points(g,new THREE.PointsMaterial({color:0x8890b0,size:0.6,sizeAttenuation:true})));})();
+
+/* ---------- sky canvas ---------- */
+const cvK=$('#cvK'),kx=cvK.getContext('2d');let KW=0,KH=0,KR=0,KCX=0,KCY=0;
+function fitK(){const r=cvK.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio);KW=r.width;KH=r.height;cvK.width=KW*dp;cvK.height=KH*dp;kx.setTransform(dp,0,0,dp,0,0);KR=Math.min(KW,KH)/2-30;KCX=KW/2;KCY=KH/2;}
+function proj(alt,az){const r=(Math.PI/2-alt)/(Math.PI/2)*KR;return [KCX-r*Math.sin(az),KCY-r*Math.cos(az)];}
+function unproj(x,y){const dx=KCX-x,dy=KCY-y,r=Math.hypot(dx,dy);if(r>KR)return null;return {alt:Math.PI/2*(1-r/KR),az:Math.atan2(dx,dy)};}
+const meteors=[],trails=[];let mark=null;
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'找出輻射點',goal:'流星一顆一顆劃過天空。把每條流星往「頭的反方向」延長，它們會交在同一點。在星空圖上點一下那個點。',hint:'按「留下軌跡」，流星的線會留在天上，比較好找交點。',
+  init:()=>{S.day=347;S.time=26;},ok:s=>s.found,got:s=>`找到了！它就在雙子座的北河二旁邊，你點的位置只差 ${s.foundDeg.toFixed(1)}°。`,
+  q:'這些流星真的都是從那一點「射」出來的嗎？',
+  a:['不是。碎屑是幾乎平行地飛過來的，因為透視，看起來才像從遠方一點散開','是，雙子座裡有一顆星一直在噴石頭','是，那一點是大氣層的破洞'],
+  ex:'站在筆直的鐵軌中間，兩條平行的鐵軌看起來會在遠方交在一點；下雪天開車，雪花也像從前方一點撲過來。碎屑平行衝進大氣，延長回去就交在天上一點，這點剛好在雙子座，所以叫「雙子座流星雨」。流星其實只在約 100 公里高的地方發光，比雙子座的星星近太多了。'},
+ {t:'地球撞進碎屑帶',goal:'太空圖裡，橘色帶子是法厄同留下的碎屑。拖動「日期」，讓地球開進碎屑帶，使「天頂每時流星數」超過 100 顆。',hint:'看地球什麼時候碰到橘色帶子。答案在 12 月中某一個晚上。',
+  init:()=>{S.day=305;S.time=26;},ok:s=>s.zhr>=100,got:s=>`找到了！${md(S.day)} 晚上，天頂每時流星數約 ${Math.round(s.zhr)} 顆。`,
+  q:'為什麼雙子座流星雨每年都在 12 月中出現？',
+  a:['地球每年繞太陽一圈，每次都在同一個位置穿過這條碎屑帶','12 月天氣冷，石頭比較容易掉下來','法厄同每年 12 月都會飛到地球旁邊'],
+  ex:'碎屑帶像一條固定在太空中的隧道。地球每年 12 月中走到同一個位置，就穿過它一次，碎屑掉進大氣，變成流星雨。法厄同本身不必在附近，我們看到的是它過去留在軌道上的碎屑。'},
+ {t:'法厄同的近日點',goal:'拖動「法厄同位置」或按「法厄同繞一圈」，找出它離太陽最近的地方。',hint:'盯著「法厄同到太陽距離」，數字越小越近。',
+  init:()=>{S.ph=0.5;},ok:s=>s.r<0.145,got:s=>`找到了！最近只有 ${s.r.toFixed(2)} 天文單位，大約 ${Math.round(s.r*149.6)*100} 萬公里。`,
+  q:'這個距離和水星比起來怎麼樣？（水星離太陽約 0.31～0.47 天文單位）',
+  a:['比水星還靠近太陽，不到水星最近距離的一半','和地球差不多','比火星還遠'],
+  ex:'法厄同的軌道非常扁：最近只有 0.14 天文單位（約 2100 萬公里），最遠跑到 2.4 天文單位，比火星還遠。它大約每 524 天（1.43 年）繞太陽一圈。名字來自希臘神話：太陽神的兒子法厄同駕著太陽馬車，飛得離太陽太近，最後墜落。'},
+ {t:'被太陽烤裂',goal:'看「法厄同向陽面溫度」。讓法厄同走到最遠點看一次，再走到最近點看一次。',hint:'可以按「法厄同繞一圈」，也可以直接拖滑桿到兩頭。',
+  init:()=>{S.ph=0.25;},ok:s=>s.seenHot&&s.seenCold,got:s=>`從零下 ${Math.round(-s.cold)}°C 一路熱到約 ${Math.round(s.hot/10)*10}°C！`,
+  q:'法厄同是一顆岩石小行星，沒有冰可以融化。它的碎屑可能是怎麼來的？',
+  a:['每次靠近太陽被烤到七百多度、遠離時又變冷，岩石熱脹冷縮一直裂開、剝落','它的冰融化噴出氣體和塵埃，跟彗星一樣','它曾經撞上地球，被撞碎了'],
+  ex:'大部分流星雨的母體是彗星：冰受熱變成氣體，把塵埃帶出來。法厄同卻是 1983 年由紅外線天文衛星 IRAS 發現的岩石小行星，直徑大約 5 公里。科學家認為，反覆的高溫和冷卻讓表面岩石龜裂、碎掉；也有研究認為岩石裡的鈉被烤到變成氣體，把碎屑推了出去。所以有人叫它「岩石彗星」。'},
+ {t:'幾點最好看',goal:'日期在 12/13 晚上。拖動「時間」，找出每小時能看到最多流星的時刻。',hint:'看「輻射點高度角」和「此刻每小時大約看到」。',
+  init:()=>{S.day=347;S.time=19;},ok:s=>s.altR>=76,got:s=>`${hm(S.time)}，輻射點高度 ${Math.round(s.altR)}°，每小時大約看到 ${Math.round(s.hr)} 顆。`,
+  q:'為什麼晚上 8 點看到的流星，比凌晨 2 點少？',
+  a:['晚上 8 點輻射點還很低，很多碎屑的路徑被地平線擋住','晚上 8 點碎屑還沒飛到地球','晚上 8 點的流星比較暗'],
+  ex:'能看到的流星大約是「天頂每時流星數 × 輻射點高度的 sin 值」。雙子座傍晚從東北方升起，凌晨 2 點左右爬到最高，在台中可以超過 80°，這時最多。雙子座流星雨晚上 10 點前就看得到不少流星，這在流星雨裡很少見，很適合學生觀測。'},
+ {t:'數一數流星',goal:'12/13 晚上、凌晨 2 點，看著星空圖數到 20 顆雙子座流星（右上角會幫你數）。有些流星不是從輻射點來的，那是「偶發流星」。',hint:'等一下就好，也可以打開「留下軌跡」比較哪幾條不一樣。',
+  init:()=>{S.day=347;S.time=26;cntG=0;cntS=0;},ok:()=>cntG>=20,got:()=>`看到 ${cntG} 顆雙子座流星，另外還有 ${cntS} 顆偶發流星。`,
+  q:'這些流星在大約 100 公里高的天空燒起來。它們原本大多有多大？',
+  a:['大多像沙粒到小豆子那麼小','像汽車那麼大','像一棟房子那麼大'],
+  ex:'雙子座流星以每秒約 35 公里的速度衝進大氣，從台中到台北只要 4 秒左右。前方的空氣被急速壓縮、變得非常熱，小碎屑在 70～100 公里高空燒起來發光。法厄同的碎屑比彗星塵埃結實，所以雙子座流星常常比較亮、比較慢、拖得比較長。'},
+];
+const KEY='geminids-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+let MSt=MS.map(()=>({met:false,tries:0,done:false}));
+let cntG=0,cntS=0;
+const ms={found:false,foundDeg:0,seenHot:false,seenCold:false,hot:0,cold:0};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};Object.assign(ms,{found:false,seenHot:false,seenCold:false,hot:0,cold:0});mark=null;
+  S.play=false;S.year=false;syncPlay();MS[i].init&&MS[i].init();syncInputs();renderM();update();}
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>enter(i);$('#mTabs').appendChild(b);});
+let ac=null;
+function ding(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經知道雙子座流星雨從哪裡來了。12 月 13 日晚上，記得抬頭看看。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>enter(cur+1);
+}
+function answer(k){const st=MSt[cur];if(st.done)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);if(cur===0){S.showRad=true;syncRad();}}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const st={};
+function update(){
+  const d=dEff(),z=zhr(d),L=lst(S.day,S.time),ra=altaz(RAD.ra,RAD.dec,L),p=phPos(S.ph),T=tempC(p.r);
+  Object.assign(st,{zhr:z,altR:ra.alt/D2R,hr:z*Math.max(0,Math.sin(ra.alt)),r:p.r,T,L,rad:ra});
+  if(T>700){ms.seenHot=true;ms.hot=Math.max(ms.hot,T);}if(T<-10){ms.seenCold=true;ms.cold=Math.min(ms.cold,T);}
+  /* 3D */
+  const le=earthL(d),ep=P3(Math.cos(le),Math.sin(le),0);planets[2].position.copy(ep);labE.position.copy(ep).add(new THREE.Vector3(0,0.6,0));
+  PLAN.forEach(([n,r,c,s,per],i)=>{if(i===2)return;const a=earthL(d)*0+(d/per)*2*Math.PI+i*1.7;planets[i].position.copy(P3(r*Math.cos(a),r*Math.sin(a),0));});
+  hitRing.position.copy(ep);hitRing.lookAt(camS.position);hitRing.material.opacity=Math.min(1,z/80);
+  const pv=P3(p.x,p.y,p.z);phM.position.copy(pv);labP.position.copy(pv).add(new THREE.Vector3(0,0.55,0));
+  const pc=new THREE.Color().setHSL(0.08,1,Math.min(0.75,0.35+Math.max(0,T)/1800));phM.material.color.copy(T>300?pc:new THREE.Color(0xd9c2a8));
+  /* gap: distance from Earth to nearest stream centre point */
+  let g=1e9;const ex=Math.cos(le),ey=Math.sin(le);for(let i=0;i<FINE.length;i+=3){const dx=FINE[i]-ex,dy=FINE[i+1]-ey,dz=FINE[i+2];g=Math.min(g,dx*dx+dy*dy+dz*dz);}st.gap=Math.sqrt(g);
+  $('#oDay').textContent=md(S.day);$('#oTime').textContent=hm(S.time);$('#oPh').textContent=(p.r<0.2?'近日點附近':p.r>2.3?'遠日點附近':p.r.toFixed(2)+' AU');
+  $('#sGap').textContent=`${(st.gap*1496).toFixed(0)} 萬公里`;
+  $('#sZhr').textContent=`${Math.round(z)} 顆`;$('#sAlt').textContent=`${Math.round(st.altR)}°`;$('#sHr').textContent=`${Math.round(st.hr)} 顆`;
+  $('#sR').textContent=`${p.r.toFixed(2)} 天文單位`;$('#sT').textContent=`約 ${Math.round(T/10)*10}°C`;
+  $('#tagS').innerHTML=z>=50?`地球正在穿過<b>碎屑帶</b>！碎屑衝進大氣變成流星。`:`太空視角：<b>橘色</b>是法厄同留下的碎屑帶。拖曳旋轉、滾輪縮放`;
+  drawChart();
+  const m=MS[cur],s2=MSt[cur];if(!s2.met&&m.ok(Object.assign({},st,ms))){s2.met=true;s2.gotText=m.got(Object.assign({},st,ms));s2.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();}
+}
+function drawChart(){const c=$('#chart'),r=c.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio);if(!r.width)return;c.width=r.width*dp;c.height=r.height*dp;const x=c.getContext('2d');x.setTransform(dp,0,0,dp,0,0);
+  const W=r.width,H=r.height,p=30,X=d=>p+(d-335)/(354-335)*(W-p-8),Y=v=>H-16-(v/160)*(H-24);x.clearRect(0,0,W,H);
+  x.strokeStyle='#2a3360';x.fillStyle='#a3abc9';x.font='11px "Chakra Petch",sans-serif';[0,50,100,150].forEach(v=>{x.beginPath();x.moveTo(p,Y(v));x.lineTo(W-6,Y(v));x.stroke();x.fillText(v,2,Y(v)+4);});
+  [335,340,345,350].forEach(d=>x.fillText(md(d),X(d)-10,H-2));
+  x.beginPath();for(let d=335;d<=354;d+=0.05){const v=zhr(d);d===335?x.moveTo(X(d),Y(v)):x.lineTo(X(d),Y(v));}x.lineTo(X(354),Y(0));x.lineTo(X(335),Y(0));x.closePath();x.fillStyle='rgba(255,162,90,.18)';x.fill();
+  x.strokeStyle='#ffa25a';x.lineWidth=2;x.beginPath();for(let d=335;d<=354;d+=0.05){const v=zhr(d);d===335?x.moveTo(X(d),Y(v)):x.lineTo(X(d),Y(v));}x.stroke();
+  const d=dEff();if(d>=335&&d<=354){x.fillStyle='#ffd66b';x.beginPath();x.arc(X(d),Y(zhr(d)),4.5,0,7);x.fill();}}
+
+/* ---------- meteors ---------- */
+function spawn(isG){const R=isG?vec(st.rad.alt,st.rad.az):(()=>{const u=rnd()*2-1,t=rnd()*2*Math.PI;return [Math.sqrt(1-u*u)*Math.cos(t),Math.sqrt(1-u*u)*Math.sin(t),u];})();
+  for(let k=0;k<20;k++){let v=[Math.random()-.5,Math.random()-.5,Math.random()-.5];const dd=dot(v,R);v=v.map((c,i)=>c-dd*R[i]);const n=Math.hypot(...v);if(n<1e-3)continue;v=v.map(c=>c/n);
+    const r0=(isG?6+Math.random()*60:20+Math.random()*60)*D2R,len=(isG?(4+Math.random()*10)*(0.4+Math.sin(r0)):6+Math.random()*12)*D2R;
+    const pt=r=>R.map((c,i)=>c*Math.cos(r)+v[i]*Math.sin(r));const a=fromVec(pt(r0)),b=fromVec(pt(r0+len));
+    if(a.alt<8*D2R||b.alt<3*D2R)continue;
+    meteors.push({pt,r0,len,t:0,dur:0.45+Math.random()*0.5+(isG?0.15:0),g:isG,bright:0.6+Math.random()*0.4});
+    if(isG)cntG++;else cntS++;return;}}
+function drawSky(dt){if(!KW)fitK();const x=kx;x.clearRect(0,0,KW,KH);
+  const g=x.createRadialGradient(KCX,KCY,0,KCX,KCY,KR);const tw=S.time<19.2?Math.max(0,(19.2-S.time)/1.2):S.time>29.2?Math.min(1,(S.time-29.2)/0.8):0;
+  g.addColorStop(0,`rgb(${8+tw*20},${12+tw*30},${30+tw*50})`);g.addColorStop(1,`rgb(${14+tw*40},${20+tw*50},${46+tw*60})`);
+  x.fillStyle=g;x.beginPath();x.arc(KCX,KCY,KR,0,7);x.fill();
+  x.strokeStyle='#2a3360';x.lineWidth=1;[30,60].forEach(a=>{x.beginPath();x.arc(KCX,KCY,KR*(90-a)/90,0,7);x.stroke();});
+  x.save();x.beginPath();x.arc(KCX,KCY,KR,0,7);x.clip();
+  const L=st.L;FAINT.forEach(([ra,dec,m])=>{const p=altaz(ra,dec,L);if(p.alt<0)return;const [px,py]=proj(p.alt,p.az);x.fillStyle=`rgba(200,210,240,${0.25+(6-m)*0.18})`;x.fillRect(px,py,1.2,1.2);});
+  const SP=STARS.map(s=>{const p=altaz(s[1],s[2],L);return {p,xy:proj(p.alt,p.az)};});
+  LINES.forEach(([a,b])=>{if(SP[a].p.alt<0||SP[b].p.alt<0)return;x.strokeStyle=GEM.has(a)?'rgba(255,214,107,.55)':'rgba(134,200,255,.28)';x.lineWidth=GEM.has(a)?1.6:1;x.beginPath();x.moveTo(...SP[a].xy);x.lineTo(...SP[b].xy);x.stroke();});
+  STARS.forEach((s,i)=>{const q=SP[i];if(q.p.alt<0)return;const r=Math.max(1,3.4-s[3]*0.8);x.fillStyle=GEM.has(i)?'#fff1c4':'#eef2ff';x.beginPath();x.arc(q.xy[0],q.xy[1],r,0,7);x.fill();
+    if(s[4]){x.font='12px "Noto Sans TC",sans-serif';x.fillStyle=GEM.has(i)?'#ffd66b':'#a3abc9';const o=i===1?[6,15]:i===0?[6,-6]:[5,-5];x.fillText(s[0],q.xy[0]+o[0],q.xy[1]+o[1]);}});
+  if(SP[0].p.alt>0){const [gx,gy]=SP[0].xy;x.font='700 14px "Noto Sans TC",sans-serif';x.fillStyle='rgba(255,214,107,.85)';x.fillText('雙子座',gx-58,gy-14);}
+  /* trails */
+  trails.forEach(t=>{x.strokeStyle=t.g?'rgba(255,162,90,.38)':'rgba(134,200,255,.38)';x.lineWidth=1.2;x.beginPath();t.pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();});
+  for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];m.t+=dt;const f=Math.min(1,m.t/m.dur);const head=m.r0+m.len*f,tail=m.r0+m.len*Math.max(0,f-0.45);
+    const pts=[];for(let k=0;k<=8;k++){const r=tail+(head-tail)*k/8,a=fromVec(m.pt(r));pts.push(proj(a.alt,a.az));}
+    const fade=f<1?1:Math.max(0,1-(m.t-m.dur)/0.25);const gr=x.createLinearGradient(...pts[0],...pts[8]);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,m.g?`rgba(255,236,200,${m.bright*fade})`:`rgba(200,225,255,${m.bright*fade})`);
+    x.strokeStyle=gr;x.lineWidth=2.2;x.beginPath();pts.forEach((p,k)=>k?x.lineTo(...p):x.moveTo(...p));x.stroke();
+    if(m.t>m.dur+0.25){meteors.splice(i,1);if(S.trail){const full=[];for(let k=0;k<=10;k++){const a=fromVec(m.pt(m.r0+m.len*k/10));full.push(proj(a.alt,a.az));}trails.push({pts:full,g:m.g});if(trails.length>40)trails.shift();}}}
+  if(S.showRad&&st.rad.alt>0){const [rx,ry]=proj(st.rad.alt,st.rad.az);x.strokeStyle='#ffa25a';x.lineWidth=2;x.beginPath();x.arc(rx,ry,9,0,7);x.stroke();x.beginPath();x.moveTo(rx-14,ry);x.lineTo(rx-5,ry);x.moveTo(rx+5,ry);x.lineTo(rx+14,ry);x.moveTo(rx,ry-14);x.lineTo(rx,ry-5);x.moveTo(rx,ry+5);x.lineTo(rx,ry+14);x.stroke();x.font='700 13px "Noto Sans TC",sans-serif';x.fillStyle='#ffa25a';x.fillText('輻射點',rx+12,ry+20);}
+  if(mark){const [mx,my]=proj(mark.alt,mark.az);x.strokeStyle=mark.ok?'#9be37a':'#ff8fa8';x.lineWidth=2;x.beginPath();x.arc(mx,my,7,0,7);x.stroke();}
+  x.restore();
+  x.strokeStyle='#3a4580';x.lineWidth=2;x.beginPath();x.arc(KCX,KCY,KR,0,7);x.stroke();
+  x.font='700 13px "Noto Sans TC",sans-serif';x.fillStyle='#a3abc9';x.textAlign='center';x.textBaseline='middle';
+  [['北',0],['東',90],['南',180],['西',270]].forEach(([t,a])=>{const r=KR+12,az=a*D2R;x.fillText(t,KCX-r*Math.sin(az),KCY-r*Math.cos(az));});x.textAlign='start';x.textBaseline='alphabetic';
+  if(st.rad.alt<=0){x.font='14px "Noto Sans TC",sans-serif';x.fillStyle='#a3abc9';x.textAlign='center';x.fillText('雙子座還在地平線下，幾乎看不到雙子座流星',KCX,KCY);x.textAlign='start';}
+  $('#cnt').innerHTML=`雙子座流星 <b>${cntG}</b>　偶發 ${cntS}`;}
+cvK.addEventListener('click',e=>{const r=cvK.getBoundingClientRect(),p=unproj(e.clientX-r.left,e.clientY-r.top);if(!p)return;
+  const dg=Math.acos(Math.max(-1,Math.min(1,dot(vec(p.alt,p.az),vec(st.rad.alt,st.rad.az)))))/D2R;mark={...p,ok:dg<8};
+  if(cur===0&&!MSt[0].met){if(dg<8){ms.found=true;ms.foundDeg=dg;update();}else{ding(false);$('#tagK').textContent=dg<20?'很接近了！再往流星的尾端反方向找一找。':'不在這裡。把幾條流星往後延長，看看它們交在哪裡。';setTimeout(()=>$('#tagK').textContent='台中夜空全天圖（仰頭看：上北、左東）',2600);}}});
+
+/* ---------- input ---------- */
+function syncInputs(){$('#inDay').value=S.day;$('#inTime').value=S.time;$('#inPh').value=S.ph;}
+function syncPlay(){$('#bPlay').setAttribute('aria-pressed',S.play);$('#bPlay').textContent=S.play?'❚❚ 暫停':'▶ 法厄同繞一圈';$('#bYear').setAttribute('aria-pressed',S.year);$('#bYear').textContent=S.year?'❚❚ 暫停':'▶ 地球走一年';}
+function syncRad(){$('#bRad').setAttribute('aria-pressed',S.showRad);}
+$('#inDay').oninput=e=>{S.day=+e.target.value;update();};
+$('#inTime').oninput=e=>{S.time=+e.target.value;update();};
+$('#inPh').oninput=e=>{S.ph=+e.target.value;update();};
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{S.day=+b.dataset.day;syncInputs();update();});
+$('#bPeak').onclick=()=>{S.day=347;syncInputs();update();};
+$('#b2am').onclick=()=>{S.time=26;syncInputs();update();};
+$('#bPlay').onclick=()=>{S.play=!S.play;syncPlay();};
+$('#bYear').onclick=()=>{S.year=!S.year;syncPlay();};
+$('#bTrail').onclick=()=>{S.trail=!S.trail;$('#bTrail').setAttribute('aria-pressed',S.trail);if(!S.trail)trails.length=0;};
+$('#bRad').onclick=()=>{if(cur===0&&!MSt[0].done&&!S.showRad){$('#tagK').textContent='先完成任務 1，自己找找看！';setTimeout(()=>$('#tagK').textContent='台中夜空全天圖（仰頭看：上北、左東）',2200);return;}S.showRad=!S.showRad;syncRad();};
+$('#bTop').onclick=()=>{ctlS.target.set(0,0,0);camS.position.set(0,34,0.01);};
+$('#bSide').onclick=()=>{ctlS.target.set(0,0,0);camS.position.set(9,13,17);};
+function fitS(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rS.setSize(w,h,false);camS.aspect=w/h;camS.fov=camS.aspect<1.3?Math.min(80,45*1.3/camS.aspect):45;camS.updateProjectionMatrix();}
+new ResizeObserver(()=>{fitS();fitK();drawChart();}).observe(document.body);
+
+let tPrev=performance.now(),acc=0;
+function loop(t){requestAnimationFrame(loop);try{step(t);}catch(e){window.__err=String(e.stack||e);}}
+function step(t){const dt=Math.max(0,Math.min(0.05,(t-tPrev)/1000));tPrev=t;
+  if(S.play){S.ph=(S.ph+dt*0.08)%1;$('#inPh').value=S.ph;update();}
+  if(S.year){S.day+=dt*20;if(S.day>365)S.day-=365;$('#inDay').value=Math.round(S.day);update();}
+  /* meteors: real hourly rate sped up 40× */
+  const rate=(st.hr+SPOR*0.5)*40/3600;acc+=rate*dt;if(acc>3)acc=3;
+  while(acc>=1){acc-=1;const pG=st.hr/(st.hr+SPOR*0.5);spawn(Math.random()<pG&&st.rad.alt>0);if(MS[cur]&&!MSt[cur].met&&cur===5)update();}
+  if(cur===5&&!MSt[5].met&&cntG>=20)update();
+  ctlS.update();rS.render(scS,camS);drawSky(dt);}
+MS[cur].init&&MS[cur].init();syncInputs();syncPlay();renderM();fitS();fitK();update();requestAnimationFrame(loop);
+</script>

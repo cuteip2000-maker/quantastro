@@ -73,6 +73,12 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
+    "title": "雙子座流星雨",
+    "desc": "被太陽烤裂的小行星法厄同留下碎屑帶：3D 看地球穿過去，在台中星空找輻射點、數流星",
+    "url": "games/geminids.html",
+    "isNew": true
+   },
+   {
     "title": "變星觀測",
     "desc": "估光度、認光變曲線、量距離，附臺灣全年變星清單與星圖",
     "url": "games/variable-stars.html",
@@ -248,7 +254,7 @@ window.ISLAND_ZONES=[
     "title": "潛艇浮沉挑戰",
     "desc": "3D 開潛艇：注水排水比浮力和重力，懸停、穿環、打撈寶箱，再去死海試試沉不沉得下去",
     "url": "games/submarine-buoyancy.html",
-    "isNew": true
+    "isNew": false
    }
   ]
  },
