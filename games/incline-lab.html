@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>斜面滾球與摩擦</title>
+<meta name="description" content="物理實驗室：調整斜面角度，換冰、木頭、橡膠表面，看方塊從幾度開始滑、圓球和方塊誰先滾到底。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">放手</button><button type="button" id="reset">重來</button><button type="button" id="slow" aria-pressed="false">慢動作</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>斜面滾球與摩擦<small>實驗 2</small></h1>
+    <p class="sub">方塊斜到幾度才會滑下去？圓球和方塊比賽，誰先到底？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>東西放在斜面上，重力會把它往斜面下方拉；<b>摩擦力</b>則會擋住它。斜面越斜，往下拉的力越大，大到摩擦力擋不住時，方塊就開始滑。</p>
+      <p>圓球不太一樣：它是用「滾」的。滾動時球和斜面接觸的那一點沒有在滑，摩擦力幾乎不會消耗能量。</p>
+      <p>調好角度、表面和要放的東西，按「放手」。左上角是速度計。圓球和方塊一樣都是 1 公斤。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>速度 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note"><span style="color:#2f7fd1">■</span> 圓球　<span style="color:#e0731f">■</span> 方塊。線越陡，代表加速越快。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>表面</th><th>角度</th><th>放什麼</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="4" class="note">還沒有紀錄：按「放手」試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。摩擦係數：冰 0.05、木頭 0.4、橡膠 0.9（約略值）。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Plot, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches;
+const lab = await start($('view'), { cam: narrow ? [-1.2, -7.4, 2.4] : [-1.1, -5.6, 1.9], target: narrow ? [-1.0, 0, .35] : [-1.1, 0, .7], shadow: 4, maxD: 14 });
+const MU = { ice: .05, wood: .4, rubber: .9 }, SURF = { ice: '冰', wood: '木頭', rubber: '橡膠' }, OBJ = { ball: '圓球', box: '方塊', race: '球和方塊比賽' };
+const P = { deg: 20, surf: 'wood', obj: 'box' };
+const LEN = 3.2, S0 = 2.9, R = .1, H = .09;
+let objs = [], trials = [], released = false, endT = null, trial = null;
+
+function xml() {
+  const a = P.deg * DEG, c = Math.cos(a), s = Math.sin(a), mu = MU[P.surf];
+  const at = (d, h, y) => [-d * c + h * s, y, d * s + h * c].map(v => v.toFixed(4)).join(' ');   // 斜面上距離底端 d、離表面 h 的點
+  const lanes = P.obj === 'race' ? [['ball', -.25], ['box', .25]] : [[P.obj, 0]];
+  const bodies = lanes.map(([k, y]) => k === 'ball'
+    ? `<body name="ball" pos="${at(S0, R, y)}"><freejoint/><geom name="ball" type="sphere" size="${R}" mass="1" friction=".01 .001 .0001" rgba=".18 .5 .82 1"/></body>`
+    : `<body name="box" pos="${at(S0, H, y)}" euler="0 ${P.deg} 0"><freejoint/><geom name="box" type="box" size="${H} ${H} ${H}" mass="1" friction=".01 .001 .0001" rgba=".88 .45 .12 1"/></body>`).join('\n');
+  const topX = -LEN * c, topZ = LEN * s;
+  return `<mujoco><option timestep="0.002" cone="elliptic" impratio="10"/>
+<worldbody>
+ <geom name="floor" type="plane" size="8 3 .1" friction=".3 .005 .0001" rgba="0 0 0 0"/>
+ <geom name="ramp" type="box" size="${LEN / 2} .5 .04" pos="${at(LEN / 2, -.04, 0)}" euler="0 ${P.deg} 0" friction="${mu} .005 .0001" rgba=".8 .6 .4 1"/>
+ <geom name="post" type="box" size=".05 .45 ${(topZ / 2 + .001).toFixed(4)}" pos="${(topX + .06).toFixed(4)} 0 ${(topZ / 2).toFixed(4)}" contype="0" conaffinity="0" rgba=".7 .78 .88 1"/>
+ <geom name="finish" type="box" size=".03 .6 .003" pos=".03 0 .003" contype="0" conaffinity="0" rgba=".9 .2 .25 1"/>
+ <geom name="wall" type="box" size=".1 1 .25" pos="4.2 0 .25" rgba=".75 .82 .9 1"/>
+ ${bodies}
+</worldbody></mujoco>`;
+}
+
+// 表面材質、圓球花紋（才看得出在滾）
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const TEX = {
+  wood: canvasTex(512, 128, (x, w, h) => { x.fillStyle = '#c89363'; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(110,62,28,${.12 + Math.random() * .2})`; x.lineWidth = 1 + Math.random() * 2; const y = Math.random() * h; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w / 3, y + 6, w * 2 / 3, y - 6, w, y + 2); x.stroke(); } }),
+  ice: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#dff4ff'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(Math.random() * w, Math.random() * h); x.lineTo(Math.random() * w, Math.random() * h); x.stroke(); } }),
+  rubber: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#3d4148'; x.fillRect(0, 0, w, h); x.fillStyle = '#4a4f57'; for (let i = 0; i < 300; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }),
+  ball: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#2f7fd1'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.fillRect(0, 0, w / 4, h); x.fillRect(w / 2, 0, w / 4, h); }),
+};
+const style = name => {
+  if (name === 'ramp') return { map: TEX[P.surf], color: '#ffffff', rough: P.surf === 'ice' ? .15 : .85, metal: P.surf === 'ice' ? .1 : 0 };
+  if (name === 'ball') return { map: TEX.ball, color: '#ffffff', rough: .4 };
+  return null;
+};
+
+// 角度標示
+const deco = new THREE.Group(); lab.extra.add(deco);
+function label(text) {
+  const t = canvasTex(256, 96, (x, w, h) => { x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 20); x.fill(); x.fillStyle = '#c2410c'; x.font = 'bold 60px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2); });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(.5, .19, 1); return sp;
+}
+function drawDeco() {
+  deco.clear();
+  const a = P.deg * DEG, pts = [];
+  for (let k = 0; k <= 20; k++) { const b = a * k / 20; pts.push(new THREE.Vector3(-.75 * Math.cos(b), -.52, .75 * Math.sin(b) + .005)); }
+  deco.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: '#c2410c' })));
+  const sp = label(P.deg + '°'); sp.position.set(-1.2, -.6, .18 + .4 * Math.sin(a)); deco.add(sp);
+}
+
+const plot = new Plot($('plot'), { span: 4, ymin: 0, ymax: 8, ylabel: 'm/s', zero: false, series: [{ color: '#2f7fd1' }, { color: '#e0731f' }] });
+
+function reset() {
+  lab.load(xml(), style);
+  const a = P.deg * DEG, u = [Math.cos(a), 0, -Math.sin(a)];
+  objs = (P.obj === 'race' ? ['ball', 'box'] : [P.obj]).map(k => {
+    const j = lab.m.body_jntadr[lab.id('BODY', k)], q = lab.m.jnt_qposadr[j], v = lab.m.jnt_dofadr[j];
+    return { k, q, v, p0: [...lab.qpos.slice(q, q + 3)], u, dist: 0, speed: 0, maxD: 0, fin: null, finV: 0, slip: false, done: false };
+  });
+  lab.running = false; released = false; endT = null; trial = null;
+  $('go').textContent = '放手'; drawDeco(); plot.clear(); hud();
+}
+function release() {
+  if (!released) { released = true; plot.clear(); }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+lab.onStep = () => {
+  const t = lab.t, qp = lab.qpos, qv = lab.qvel;
+  for (const o of objs) {
+    const p = qp.slice(o.q, o.q + 3);
+    o.dist = (p[0] - o.p0[0]) * o.u[0] + (p[2] - o.p0[2]) * o.u[2];
+    o.maxD = Math.max(o.maxD, o.dist);
+    o.speed = Math.hypot(qv[o.v], qv[o.v + 1], qv[o.v + 2]);
+    if (o.k === 'ball') o.slip = Math.abs(o.speed - Math.hypot(qv[o.v + 3], qv[o.v + 4], qv[o.v + 5]) * R) > .05 + .03 * o.speed;
+    if (!o.fin && o.dist >= S0) { o.fin = t; o.finV = o.speed; beep(o.k === 'ball' ? 990 : 660, .15, .12); finished(o); }
+  }
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 10 === 0) objs.forEach(o => plot.push(o.k === 'ball' ? 0 : 1, t, o.speed));
+  // 判斷：每個東西「開始動了」（超過 5 公分）或「1.5 秒還沒動」就記一筆；之後到底再補上時間
+  if (!trial) {
+    const stuck = objs.filter(o => t > 1.5 && o.maxD < .01);
+    if (objs.every(o => o.maxD > .05 || stuck.includes(o))) {
+      trial = { surf: P.surf, deg: P.deg, obj: P.obj, stuck: stuck.map(o => o.k), slid: objs.filter(o => !stuck.includes(o)).map(o => o.k), fins: {}, win: null };
+      trials.unshift(trial); trials.length = Math.min(trials.length, 10);
+      if (stuck.length) toast(`${stuck.map(o => OBJ[o.k]).join('、')}停在斜面上，沒有滑下來`);
+      table(); check();
+    }
+  }
+  if (endT === null) { if (trial && objs.every(o => o.fin || trial.stuck.includes(o.k))) endT = t; }
+  else if (t > endT + 1.2) { $('go').textContent = '放手'; return false; }
+};
+function finished(o) {
+  toast(`${OBJ[o.k]}到底：${o.fin.toFixed(2)} 秒，速度 ${o.finV.toFixed(1)} m/s`);
+  if (!trial) return;
+  trial.fins[o.k] = o.fin;
+  if (P.obj === 'race' && objs.every(o => o.fin)) { trial.win = objs[0].fin < objs[1].fin ? 'ball' : 'box'; toast(`${OBJ[trial.win]}先到底！（${objs.map(o => `${OBJ[o.k]} ${o.fin.toFixed(2)} s`).join('、')}）`, 3000); }
+  table(); check();
+}
+function table() {
+  const res = r => (r.obj === 'race' ? ['ball', 'box'] : [r.obj]).map(k => r.stuck.includes(k) ? `${OBJ[k]}停住` : r.fins[k] ? `${OBJ[k]} ${r.fins[k].toFixed(2)} s 到底` : `${OBJ[k]}滑下去了`).join('；');
+  $('rec').innerHTML = trials.map(r => `<tr><td>${SURF[r.surf]}</td><td>${r.deg}°</td><td>${OBJ[r.obj]}</td><td>${res(r)}</td></tr>`).join('');
+}
+function hud() {
+  const row = o => `<div class="r"><span>${o.k === 'ball' ? '圓球' : '方塊'}</span><span><b class="big">${o.speed.toFixed(1)}</b> m/s</span></div>
+    <div class="r note" style="margin:-4px 0 2px"><span></span><span>${o.fin ? `到底 ${o.fin.toFixed(2)} s` : trial && trial.stuck.includes(o.k) ? '停住了' : o.k === 'ball' && released && o.speed > .05 ? (o.slip ? '邊滾邊滑' : '純滾動') : ''}</span></div>`;
+  $('hud').innerHTML = objs.map(row).join('') + `<div class="r"><span>時間</span><b>${lab.t.toFixed(2)} s</b></div>`;
+}
+let fr = 0;
+lab.onFrame = () => { if (++fr % 3 === 0) { hud(); plot.draw(); } };
+
+const ctl = $('ctl');
+const sD = slider(ctl, { label: '斜面角度', min: 0, max: 45, step: 1, value: P.deg, fmt: v => v + '°', on: v => { P.deg = v; reset(); } });
+const sS = seg(ctl, '表面', [['ice', '冰'], ['wood', '木頭'], ['rubber', '橡膠']], P.surf, v => { P.surf = v; reset(); });
+const sO = seg(ctl, '放什麼', [['ball', '圓球'], ['box', '方塊'], ['race', '球和方塊比賽']], P.obj, v => { P.obj = v; reset(); });
+
+const M = new Missions($('ms'), 'incline-stars', [
+  { t: '方塊從幾度開始滑？', p: '在<b>木頭</b>斜面上放方塊，找出「停住不動」和「會滑下去」的角度，兩個角度相差不超過 2°。',
+    hint: '先試 10° 和 30°，再一半一半慢慢逼近。',
+    q: '如果把表面換成橡膠，方塊要多斜才會開始滑？', a: ['要更斜才會滑', '不用那麼斜就會滑', '角度一樣'],
+    why: '橡膠的摩擦力比木頭大很多，能擋住更大的下滑力，所以要斜到大約 42° 才會滑；木頭大約 22°，冰只要 3° 左右就滑走了。' },
+  { t: '球和方塊賽跑', p: '在<b>木頭</b>斜面、30° 以上，選「球和方塊比賽」，讓兩個都跑到底。',
+    hint: '兩個都是 1 公斤，從同樣的高度出發。',
+    q: '為什麼圓球比方塊先到底？', a: ['方塊一路被摩擦力拖慢，圓球用滾的幾乎不被摩擦力消耗', '因為圓球比較重', '因為圓球比較小，空氣阻力小'],
+    why: '方塊是「滑」下去的，摩擦力一直把它的能量變成熱，所以越滑越慢。圓球是「滾」下去的，接觸點沒有滑動，摩擦力只是讓它轉起來，能量沒有浪費掉。可以換成冰面比比看：冰上球也會邊滾邊滑。' },
+  { t: '停在陡坡上', p: '讓方塊停在 30° 以上的斜面上，完全不滑下來。',
+    hint: '哪一種表面最「黏」？',
+    q: '方塊停在斜面上不動時，摩擦力往哪個方向？', a: ['沿著斜面往上', '沿著斜面往下', '沒有摩擦力'],
+    why: '重力有一部分沿著斜面把方塊往下拉，靜摩擦力就往上推，大小剛好相等，所以方塊不動。斜面越斜，需要的摩擦力越大，超過最大靜摩擦力就開始滑。' },
+]);
+function check() {
+  const w = trials.filter(r => r.surf === 'wood' && r.obj !== 'ball');
+  const hold = w.filter(r => r.stuck.includes('box')).map(r => r.deg), slid = w.filter(r => r.slid.includes('box')).map(r => r.deg);
+  const a = hold.length ? Math.max(...hold) : null, b = slid.length ? Math.min(...slid) : null;
+  if (a !== null && b !== null && b > a && b - a <= 2) M.reach(0);
+  M.setProg(0, `木頭：停住的最大角度 ${a ?? '—'}°，會滑的最小角度 ${b ?? '—'}°`);
+  if (trials.some(r => r.surf === 'wood' && r.obj === 'race' && r.deg >= 30 && r.fins.ball && r.fins.box)) M.reach(1);
+  if (trials.some(r => r.deg >= 30 && r.stuck.includes('box'))) M.reach(2);
+  const best = trials.filter(r => r.stuck.includes('box')).map(r => r.deg);
+  M.setProg(2, best.length ? `方塊停住過的最大角度：${Math.max(...best)}°` : '方塊還沒有停住過');
+}
+check();
+
+$('go').onclick = () => { if (endT !== null) reset(); release(); };
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .25 : 1; };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, release, get trials() { return trials; }, get objs() { return objs; }, set(o) { if ('deg' in o) sD.set(o.deg); if ('surf' in o) sS.set(o.surf); if ('obj' in o) sO.set(o.obj); } };
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>牛頓擺與撞球</title>
+<meta name="description" content="物理實驗室：拉起 1～3 顆牛頓擺的球放手，看動量怎麼傳過去；再到撞球台斜斜地撞，看兩顆球分開的角度。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.pbar{display:grid;grid-template-columns:3.2em 1fr 4.6em;gap:6px;align-items:center;font-size:13px;margin:3px 0}
+.pbar .bar{position:relative;height:12px;background:#fff;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.pbar .bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#9fb4cc}
+.pbar .bar i{position:absolute;top:0;bottom:0;background:var(--blue)}
+.pbar output{font-family:var(--f-num);text-align:right}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">放手</button><button type="button" id="reset">重來</button><button type="button" id="slow" aria-pressed="false">慢動作</button><button type="button" id="snd" aria-pressed="true">聲音</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>牛頓擺與撞球<small>實驗 3</small></h1>
+    <p class="sub">撞上去的「衝勁」會跑到哪裡去？</p>
+    <details class="card" open><summary>說明</summary>
+      <p><b>動量</b>就是「質量 × 速度」，可以想成東西衝過去的衝勁。兩個東西相撞時，衝勁會從一個傳給另一個，但加起來的<b>總動量不會變</b>。</p>
+      <p>這些金屬球撞起來幾乎不損失能量（彈性碰撞），所以<b>動能</b>也會守恆。動量和動能同時守恆，就決定了撞完之後誰會飛出去、飛多快。</p>
+      <p>牛頓擺：選要拉起幾顆、拉多高、拉起的球多重，按「放手」。撞球台：調瞄準和力道，按「擊球」。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div><div id="ctlC"></div><div id="ctlP" hidden></div></section>
+    <section class="card" id="momC"><h2>每顆球的動量（往右為正）</h2><div id="bars"></div><p class="note">中間的線是 0。看看相撞的一瞬間，動量從哪一顆跑到哪一顆；最下面的「總和」幾乎不變。</p></section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>實驗</th><th>條件</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="3" class="note">還沒有紀錄。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。球和球之間設定成幾乎完全彈性的碰撞，球之間留了 2.5 公釐的小縫，和真的牛頓擺一樣。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, clack, setMuted } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [.35, -2.1, 1.05], target: [0, 0, .5], shadow: 2, minD: .4, maxD: 6 });
+const P = { mode: 'cradle', n: 1, ang: 30, ratio: 1, off: .4, pow: 1.5 };
+const RC = .05, LC = .5, ZC = .85, GAP = .0025, MB = .1;           // 牛頓擺：半徑、繩長、轉軸高度、縫、每顆質量
+const RP = .04, MP = .17, ZT = .8, CUE0 = [-.6, 0], OBJ0 = [.1, 0];  // 撞球
+let recs = [], released = false, info = null, prevCon = 0;
+
+const ELASTIC = 'condim="1" solref="-1e6 0" solimp=".99 .99 .001"';
+function xmlCradle() {
+  let b = '', pairs = '';
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * (2 * RC + GAP), heavy = i < P.n ? P.ratio : 1, m = MB * heavy;
+    const col = heavy > 1 ? (heavy > 2 ? '.72 .52 .16' : '.82 .66 .3') : heavy < 1 ? '.85 .9 .96' : '.72 .76 .82';
+    b += `<body name="b${i}" pos="${x.toFixed(4)} 0 ${ZC}"><joint name="j${i}" type="hinge" axis="0 1 0"/>
+      <geom name="sa${i}" type="capsule" fromto="0 -.17 0 0 0 ${-LC + RC * .6}" size=".0018" mass="0.00001" rgba=".25 .27 .3 1"/>
+      <geom name="sb${i}" type="capsule" fromto="0 .17 0 0 0 ${-LC + RC * .6}" size=".0018" mass="0.00001" rgba=".25 .27 .3 1"/>
+      <geom name="c${i}" type="sphere" pos="0 0 ${-LC}" size="${RC}" mass="${m}" rgba="${col} 1"/></body>`;
+    if (i) pairs += `<pair geom1="c${i - 1}" geom2="c${i}" ${ELASTIC}/>`;
+  }
+  const bar = y => `<geom type="box" size=".42 .012 .012" pos="0 ${y} ${ZC + .012}" rgba=".55 .7 .9 1"/>`;
+  const post = (x, y) => `<geom type="box" size=".012 .012 ${(ZC + .02) / 2}" pos="${x} ${y} ${(ZC + .02) / 2}" rgba=".55 .7 .9 1"/>`;
+  return `<mujoco><option timestep="0.0002" integrator="RK4"/>
+<default><geom contype="0" conaffinity="0"/></default>
+<worldbody>${bar(-.17)}${bar(.17)}${post(-.42, -.17)}${post(.42, -.17)}${post(-.42, .17)}${post(.42, .17)}
+<geom name="base" type="box" size=".5 .26 .02" pos="0 0 .02" rgba=".86 .91 .97 1"/>
+${b}</worldbody><contact>${pairs}</contact></mujoco>`;
+}
+function xmlPool() {
+  const ball = (n, p, c) => `<body name="${n}" pos="${p[0]} ${p[1]} ${ZT + RP}"><joint type="free" damping="0.025"/><geom name="${n}" type="sphere" size="${RP}" mass="${MP}" condim="1" contype="1" conaffinity="2" solref=".005 .3" rgba="${c} 1"/></body>`;
+  const W = 1.1, H = .6, cush = (x, y, sx, sy) => `<geom type="box" size="${sx} ${sy} .03" pos="${x} ${y} ${ZT + .03}" contype="2" conaffinity="1" solref=".005 .3" rgba=".16 .45 .3 1"/>`;
+  const leg = (x, y) => `<geom type="box" size=".05 .05 ${ZT / 2 - .03}" pos="${x} ${y} ${ZT / 2 - .03}" contype="0" conaffinity="0" rgba=".45 .28 .15 1"/>`;
+  return `<mujoco><option timestep="0.0002"/>
+<worldbody>
+ <geom name="felt" type="box" size="${W} ${H} .03" pos="0 0 ${ZT - .03}" contype="2" conaffinity="1" condim="1" rgba=".18 .55 .36 1"/>
+ ${cush(0, H + .03, W + .06, .03)}${cush(0, -H - .03, W + .06, .03)}${cush(W + .03, 0, .03, H)}${cush(-W - .03, 0, .03, H)}
+ <geom type="box" size="${W + .12} ${H + .12} .02" pos="0 0 ${ZT - .08}" contype="0" conaffinity="0" rgba=".5 .31 .16 1"/>
+ ${leg(W - .05, H - .05)}${leg(-W + .05, H - .05)}${leg(W - .05, -H + .05)}${leg(-W + .05, -H + .05)}
+ ${ball('cue', CUE0, '.96 .96 .93')}${ball('obj', OBJ0, '.85 .15 .15')}
+</worldbody><contact><pair geom1="cue" geom2="obj" ${ELASTIC}/></contact></mujoco>`;
+}
+
+// ---------- 撞球台的瞄準線、假想球、軌跡 ----------
+const aim = new THREE.Group(); lab.extra.add(aim);
+const trailMat = [new THREE.LineBasicMaterial({ color: '#ffffff' }), new THREE.LineBasicMaterial({ color: '#ff5a5a' })];
+let trails = [];
+function aimDir() {
+  const tx = OBJ0[0], ty = OBJ0[1] + P.off * 2 * RP, dx = tx - CUE0[0], dy = ty - CUE0[1], l = Math.hypot(dx, dy);
+  return [dx / l, dy / l];
+}
+function drawAim() {
+  aim.clear(); trails = [];
+  if (P.mode !== 'pool') return;
+  const [ux, uy] = aimDir(), z = ZT + .002;
+  // 白球中心沿瞄準線前進，碰到紅球時的位置（假想球）
+  const px = OBJ0[0] - CUE0[0], py = OBJ0[1] - CUE0[1], along = px * ux + py * uy, perp2 = px * px + py * py - along * along;
+  const pts = [new THREE.Vector3(CUE0[0], CUE0[1], z), new THREE.Vector3(CUE0[0] + ux * 1.6, CUE0[1] + uy * 1.6, z)];
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .03, gapSize: .025 }));
+  line.computeLineDistances(); aim.add(line);
+  if (perp2 < (2 * RP) ** 2) {
+    const s = along - Math.sqrt((2 * RP) ** 2 - perp2);
+    const ghost = new THREE.Mesh(new THREE.SphereGeometry(RP, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .3 }));
+    ghost.position.set(CUE0[0] + ux * s, CUE0[1] + uy * s, ZT + RP); aim.add(ghost);
+  }
+  for (let k = 0; k < 2; k++) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * 1500), 3)); g.setDrawRange(0, 0);
+    const l = new THREE.Line(g, trailMat[k]); l.frustumCulled = false; aim.add(l); trails.push({ g, n: 0 });
+  }
+}
+// 撞球滾動的樣子（物理上球在光滑檯面上滑，這裡只是讓畫面看得出在滾）
+const rollQ = [new THREE.Quaternion(), new THREE.Quaternion()], tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
+let lastT = 0;
+function texBall(base, band) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, 256, 128); x.fillStyle = band; x.fillRect(0, 44, 256, 40);
+  x.beginPath(); x.arc(64, 64, 14, 0, 7); x.fillStyle = '#c0392b'; x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TEX = { cue: texBall('#f7f5ee', '#f7f5ee'), obj: texBall('#d62828', '#ffffff') };
+const style = n => n === 'cue' || n === 'obj' ? { map: TEX[n], color: '#ffffff', rough: .25 } : n && /^c\d$/.test(n) ? { metal: .75, rough: .22 } : null;
+
+// ---------- 重來 / 放手 ----------
+function reset() {
+  lab.load(P.mode === 'cradle' ? xmlCradle() : xmlPool(), style);
+  if (P.mode === 'cradle') { for (let i = 0; i < P.n; i++) lab.qpos[i] = P.ang * DEG; lab.forward(); }
+  lab.running = false; released = false; prevCon = 0; lastT = 0; rollQ.forEach(q => q.identity());
+  info = P.mode === 'cradle' ? { hit: null, minQ: [0, 0, 0, 0, 0], out: null } : { hit: null, sep: null, ang: null };
+  $('go').textContent = P.mode === 'cradle' ? '放手' : '擊球';
+  drawAim(); bars(); hud();
+}
+function release() {
+  if (!released) {
+    released = true;
+    if (P.mode === 'pool') { const [ux, uy] = aimDir(), v = lab.m.jnt_dofadr[0]; lab.qvel[v] = ux * P.pow; lab.qvel[v + 1] = uy * P.pow; aim.children[0].visible = false; if (aim.children[1]?.isMesh) aim.children[1].visible = false; }
+  }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+lab.onStep = () => {
+  const d = lab.d, t = lab.t, q0 = lab.qpos;
+  // 球和球有沒有碰在一起（撞球台上還有球和檯面的接觸，所以用距離判斷）
+  const n = P.mode === 'cradle' ? d.ncon : Math.hypot(q0[0] - q0[7], q0[1] - q0[8]) < 2 * RP + .0005 ? 1 : 0;
+  if (n > prevCon) clack(P.mode === 'cradle' ? .35 : .5);
+  prevCon = n;
+  if (P.mode === 'cradle') {
+    const q = lab.qpos;
+    if (n && info.hit === null) info.hit = t;
+    if (info.hit !== null && info.out === null) {
+      for (let i = 0; i < 5; i++) info.minQ[i] = Math.min(info.minQ[i], q[i]);
+      if (t > info.hit + .9) cradleDone();
+    }
+  } else {
+    const q = lab.qpos, v = lab.qvel;
+    if (n && info.hit === null) info.hit = t;
+    if (info.hit !== null && !n && info.sep === null) info.sep = t;
+    if (info.sep !== null && info.ang === null && t > info.sep + .02) poolDone(v);
+    if ((lab.stepN = (lab.stepN || 0) + 1) % 20 === 0) trails.forEach((tr, k) => {
+      if (tr.n >= 1500) return; const a = tr.g.attributes.position.array, o = 7 * k;
+      a.set([q[o], q[o + 1], ZT + .003], 3 * tr.n); tr.n++; tr.g.setDrawRange(0, tr.n); tr.g.attributes.position.needsUpdate = true;
+    });
+    if (t > 12) return false;
+  }
+};
+function cradleDone() {
+  const th = -P.ang * DEG * .5;
+  info.out = info.minQ.filter(m => m < th).length;   // 撞完後擺到右邊一半高度以上的球（拉起 3 顆時，中間那顆也會飛出去）
+  const heavyOn = P.ratio > 1 && info.minQ[P.n - 1] < -.015;
+  toast(`拉起 ${P.n} 顆 → 右邊彈出 ${info.out} 顆` + (P.ratio !== 1 ? `（拉起的球是 ${P.ratio} 倍重）` : ''), 3000);
+  add({ kind: 'cradle', n: P.n, ratio: P.ratio, out: info.out, heavyOn, txt: ['牛頓擺', `拉起 ${P.n} 顆、${P.ang}°、${P.ratio} 倍重`, `右邊彈出 ${info.out} 顆${heavyOn ? '，重球撞完繼續往右' : ''}`] });
+}
+function poolDone(v) {
+  const a = [v[0], v[1]], b = [v[6], v[7]], sa = Math.hypot(...a), sb = Math.hypot(...b);
+  if (sa < .03 || sb < .03) { info.ang = -1; toast(sa < .03 ? '正面撞上：白球停住，紅球往前衝' : '只擦到一點點'); }
+  else { info.ang = Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1]) / (sa * sb)))) / DEG; toast(`兩顆球分開的角度：${info.ang.toFixed(0)}°`, 3000); }
+  add({ kind: 'pool', off: P.off, ang: info.ang, txt: ['撞球', `瞄準偏 ${P.off.toFixed(1)}、力道 ${P.pow.toFixed(1)}`, info.ang < 0 ? (sa < .03 ? '白球停住，紅球往前' : '擦邊') : `分開 ${info.ang.toFixed(0)}°（白 ${sa.toFixed(2)}、紅 ${sb.toFixed(2)} m/s）`] });
+}
+function add(r) {
+  recs.unshift(r); recs.length = Math.min(recs.length, 8);
+  $('rec').innerHTML = recs.map(r => `<tr><td>${r.txt[0]}</td><td>${r.txt[1]}</td><td>${r.txt[2]}</td></tr>`).join('');
+  check();
+}
+
+// ---------- 動量條、HUD ----------
+function bars() {
+  const box = $('bars');
+  if (P.mode !== 'cradle') { $('momC').hidden = true; return; }
+  $('momC').hidden = false;
+  box.innerHTML = [0, 1, 2, 3, 4].map(i => `<div class="pbar"><span>第 ${i + 1} 顆</span><div class="bar"><i id="pb${i}"></i></div><output id="po${i}"></output></div>`).join('') +
+    `<div class="pbar"><b>總和</b><div class="bar"><i id="pbs" style="background:#2f8f5b"></i></div><output id="pos"></output></div>`;
+}
+function momenta() {
+  const v = lab.qvel;
+  return [0, 1, 2, 3, 4].map(i => -v[i] * LC * MB * (i < P.n ? P.ratio : 1));   // 往右為正
+}
+function drawBars() {
+  const p = momenta(), max = MB * 3 * 2.3, put = (bar, out, x) => {
+    const w = Math.min(50, Math.abs(x) / max * 50); bar.style.left = (x >= 0 ? 50 : 50 - w) + '%'; bar.style.width = w + '%'; out.textContent = x.toFixed(3);
+  };
+  p.forEach((x, i) => put($('pb' + i), $('po' + i), x));
+  put($('pbs'), $('pos'), p.reduce((a, b) => a + b, 0));
+}
+function hud() {
+  if (P.mode === 'cradle') {
+    $('hud').innerHTML = `<div class="r"><span>拉起</span><b>${P.n} 顆</b></div><div class="r"><span>右邊彈出</span><b class="big">${info.out ?? '—'}</b></div><div class="r"><span>時間</span><b>${lab.t.toFixed(2)} s</b></div>`;
+  } else {
+    const v = lab.qvel, sa = Math.hypot(v[0], v[1]), sb = Math.hypot(v[6], v[7]);
+    $('hud').innerHTML = `<div class="r"><span>白球</span><b>${sa.toFixed(2)} m/s</b></div><div class="r"><span>紅球</span><b>${sb.toFixed(2)} m/s</b></div><div class="r"><span>分開角度</span><b class="big">${info.ang === null ? '—' : info.ang < 0 ? '—' : info.ang.toFixed(0) + '°'}</b></div>`;
+  }
+}
+let fr = 0;
+lab.onFrame = () => {
+  if (P.mode === 'pool' && lab.m) {
+    const dt = lab.t - lastT; lastT = lab.t;
+    ['cue', 'obj'].forEach((n, k) => {
+      const mesh = lab.byName[n], v = lab.qvel, o = 6 * k, sp = Math.hypot(v[o], v[o + 1]);
+      if (sp > 1e-4 && dt > 0) { ax.set(-v[o + 1], v[o], 0).normalize(); tmpQ.setFromAxisAngle(ax, sp * dt / RP); rollQ[k].premultiply(tmpQ); }
+      const e = mesh.matrix.elements, pos = new THREE.Vector3(e[12], e[13], e[14]);
+      mesh.matrix.compose(pos, rollQ[k], new THREE.Vector3(1, 1, 1));
+    });
+  }
+  if (++fr % 3 === 0) { hud(); if (P.mode === 'cradle') drawBars(); }
+};
+
+// ---------- 控制 ----------
+const ctl = $('ctl'), cC = $('ctlC'), cP = $('ctlP');
+const sMode = seg(ctl, '實驗', [['cradle', '牛頓擺'], ['pool', '撞球台']], P.mode, v => {
+  P.mode = v; cC.hidden = v !== 'cradle'; cP.hidden = v !== 'pool';
+  if (v === 'pool') { if (matchMedia('(max-width:900px)').matches) lab.camera.position.set(0, -1.5, 5); else lab.camera.position.set(-.3, -2.3, 2.5); lab.orbit.target.set(0, 0, ZT); lab.orbit.maxDistance = 7; }
+  else { lab.camera.position.set(.35, -2.1, 1.05); lab.orbit.target.set(0, 0, .5); }
+  reset();
+});
+const sN = seg(cC, '拉起', [[1, '1 顆'], [2, '2 顆'], [3, '3 顆']], P.n, v => { P.n = +v; reset(); });
+const sR = seg(cC, '拉起的球', [[.5, '½ 倍重'], [1, '一樣重'], [2, '2 倍重'], [3, '3 倍重']], P.ratio, v => { P.ratio = +v; reset(); });
+const sA = slider(cC, { label: '拉起角度', min: 10, max: 45, step: 5, value: P.ang, fmt: v => v + '°', on: v => { P.ang = v; reset(); } });
+const sO = slider(cP, { label: '瞄準偏移', min: -.8, max: .8, step: .1, value: P.off, fmt: v => (Math.abs(v) < .05 ? '0 正面' : v.toFixed(1)), on: v => { P.off = Math.round(v * 10) / 10; reset(); } });
+const sP = slider(cP, { label: '力道', min: .5, max: 3, step: .1, value: P.pow, fmt: v => v.toFixed(1) + ' m/s', on: v => { P.pow = v; reset(); } });
+const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = '虛線是白球要走的路，半透明的球是白球撞上紅球那一刻的位置。偏移 0 是正面撞，越大撞得越斜。'; cP.appendChild(n2);
+
+const M = new Missions($('ms'), 'cradle-stars', [
+  { t: '拉起 2 顆', p: '牛頓擺：拉起 <b>2 顆</b>一樣重的球放手，讓另一邊也剛好彈出 2 顆。',
+    q: '拉起 2 顆放手，為什麼另一邊剛好彈出 2 顆，而不是 1 顆用兩倍的速度飛出去？', a: ['動量和動能都要守恆，只有 2 顆用一樣的速度飛出去才同時做得到', '因為繩子會把其他球拉住', '只是巧合，每次結果都不一樣'],
+    why: '如果只飛出 1 顆，它要有 2 倍速度動量才夠，可是那樣動能會變成 2 倍，憑空多出能量，不可能。所以一定是 2 顆用原來的速度飛出去。' },
+  { t: '重球撞過去', p: '牛頓擺：把「拉起的球」換成 <b>2 倍或 3 倍重</b>，放手撞一次，看看重球撞完之後怎麼動。',
+    q: '一顆重球撞上一排輕球之後，重球自己會怎樣？', a: ['繼續往前擺，沒有停下來', '馬上停住不動', '往回彈'],
+    why: '重球的動量比較大，只把一部分傳給輕球，自己還留著一些，所以撞完繼續往前；右邊也會有好幾顆球被撞開。反過來，輕球撞重球，輕球會往回彈。' },
+  { t: '斜斜地撞', p: '撞球台：瞄準偏移調到 0.2 以上（斜著撞），讓兩顆球都動起來，量出分開的角度在 80°～100° 之間。',
+    hint: '偏移越大，撞完白球留下的速度越多、紅球越慢。',
+    q: '兩顆一樣重的撞球斜斜相撞，撞完分開的方向大約夾幾度？', a: ['90°（互相垂直）', '45°', '180°（往相反方向）'],
+    why: '一樣重的球做彈性碰撞，動量守恆加上動能守恆，撞完兩顆球的速度一定互相垂直。真的撞球因為球會旋轉、有摩擦，角度會稍微偏一點，撞球選手都靠這個 90° 規則來預測白球的去向。' },
+]);
+function check() {
+  if (recs.some(r => r.kind === 'cradle' && r.n === 2 && r.ratio === 1 && r.out === 2)) M.reach(0);
+  if (recs.some(r => r.kind === 'cradle' && r.ratio >= 2 && r.heavyOn)) M.reach(1);
+  if (recs.some(r => r.kind === 'pool' && Math.abs(r.off) >= .2 && r.ang >= 80 && r.ang <= 100)) M.reach(2);
+  const last = recs.find(r => r.kind === 'pool');
+  M.setProg(2, last ? `上一次：${last.txt[2]}` : '還沒有打過');
+}
+check();
+
+$('go').onclick = () => { if (released && !lab.running && (info.out !== null || info.ang !== null)) reset(); release(); };
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .15 : 1; };
+$('snd').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); setMuted(!on); };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, release, get recs() { return recs; }, get info() { return info; }, set(o) { if ('mode' in o) sMode.set(o.mode); if ('n' in o) sN.set(o.n); if ('ratio' in o) sR.set(o.ratio); if ('ang' in o) sA.set(o.ang); if ('off' in o) sO.set(o.off); if ('pow' in o) sP.set(o.pow); } };
+</script>
+</body>
+</html>

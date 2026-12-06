@@ -537,6 +537,40 @@ window.ISLAND_ZONES=[
   ]
  },
  {
+  "id": "lab",
+  "name": "物理實驗室",
+  "tag": "MuJoCo 物理實驗",
+  "color": "#b3d4ff",
+  "x": 5.6,
+  "z": 4,
+  "games": [
+   {
+    "title": "單擺的週期",
+    "desc": "調繩長、擺角、重量，量出擺一趟要多久：週期到底跟什麼有關？",
+    "url": "games/pendulum-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "斜面滾球與摩擦",
+    "desc": "冰、木頭、橡膠斜面：方塊幾度開始滑？圓球和方塊誰先到底？",
+    "url": "games/incline-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "牛頓擺與撞球",
+    "desc": "拉起 1～3 顆球放手，看動量傳過去；撞球台斜斜地撞，兩顆球分開幾度？",
+    "url": "games/cradle-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "蹺蹺板與槓桿",
+    "desc": "放砝碼、移支點：輕的要放多遠，才能和重的平衡？",
+    "url": "games/seesaw-lab.html",
+    "isNew": true
+   }
+  ]
+ },
+ {
   "id": "math",
   "name": "國中數學島",
   "tag": "依課綱章節・七到九年級",

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>蹺蹺板與槓桿</title>
+<meta name="description" content="物理實驗室：在蹺蹺板上放不同重量的砝碼、移動支點，發現「重量 × 距離」兩邊相等時才會平衡。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--rule);background:#fff;font-size:13.5px}
+.tq{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px}
+.tq div{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:6px 9px}
+.tq b{font-family:var(--f-num);font-size:17px;color:var(--blue)}
+.tq .eq{grid-column:1/3;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">放手</button><button type="button" id="reset">扶正</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>蹺蹺板與槓桿<small>實驗 4</small></h1>
+    <p class="sub">輕的人要坐在哪裡，才能和重的人玩蹺蹺板？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>蹺蹺板中間撐住它的地方叫<b>支點</b>。砝碼放得離支點越遠，把那一邊往下壓的效果越大。這個效果可以用「<b>重量 × 到支點的距離</b>」來算（叫做力矩）。</p>
+      <p>先選砝碼重量和位置，按「放上去」（也可以直接點 3D 畫面上的蹺蹺板）。放好之後按「放手」，看它會不會平衡。蹺蹺板本身很輕，重量可以不計。</p>
+    </details>
+    <section class="card"><h2>放砝碼</h2><div id="ctl"></div>
+      <div class="row"><button type="button" class="btn go" id="put">放上去</button><button type="button" class="btn" id="clear">全部拿掉</button></div>
+      <div class="chips" id="list"></div>
+      <p class="note">點上面的砝碼標籤可以拿掉那一個。同一個位置最多疊 3 個。</p>
+    </section>
+    <section class="card"><h2>支點</h2><div id="ctl2"></div></section>
+    <section class="card"><h2>重量 × 距離</h2><div class="tq" id="tq"></div></section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>左邊</th><th>右邊</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="3" class="note">還沒有紀錄：放好砝碼後按「放手」。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [.2, -3.2, 1.5], target: [0, 0, .45], shadow: 2.5, minD: .8, maxD: 7 });
+const ZH = .4, HL = 1.05, TH = .025, COL = { 1: '#4f8fe0', 2: '#3aa76d', 3: '#f08a24', 5: '#d64545' };
+const P = { piv: 0, sel: 1, d: -.5 };
+let W = [], recs = [], released = false, verdict = null;
+const side = s => s - P.piv;                                   // 到支點的距離（左負右正）
+const size = m => .09 * Math.cbrt(m);
+
+function xml() {
+  const p = P.piv, lim = x => Math.min(60, Math.asin(Math.min(.99, (ZH - TH - .01) / x)) / DEG);
+  const stack = {};
+  const ws = W.map((w, i) => {
+    const a = size(w.m), z0 = stack[w.s] || 0; stack[w.s] = z0 + a;
+    return `<geom name="w${i}" type="box" size="${a / 2} ${a / 2} ${a / 2}" pos="${(w.s - p).toFixed(3)} 0 ${(z0 + a / 2).toFixed(4)}" mass="${w.m}" rgba=".5 .5 .5 1"/>`;
+  }).join('');
+  return `<mujoco><option timestep="0.001"/>
+<default><geom contype="0" conaffinity="0"/></default>
+<worldbody>
+ <body name="beam" pos="0 0 ${ZH}"><joint name="tilt" type="hinge" axis="0 1 0" limited="true" range="${(-lim(HL + p)).toFixed(2)} ${lim(HL - p).toFixed(2)}" damping=".3" armature=".05"/>
+  <geom name="beam" type="box" size="${HL} .15 ${TH}" pos="${(-p).toFixed(3)} 0 ${-TH}" mass="0.000001" rgba=".9 .8 .62 1"/>
+  <geom name="axle" type="cylinder" size=".02 .17" euler="90 0 0" mass="0.000001" rgba=".35 .4 .48 1"/>
+  ${ws}
+ </body>
+</worldbody></mujoco>`;
+}
+
+// 砝碼、尺規貼圖
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const TEX = {};
+for (const m of [1, 2, 3, 5]) TEX[m] = canvasTex(128, 128, (x, w, h) => { x.fillStyle = COL[m]; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = 'bold 54px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m + 'kg', w / 2, h / 2 + 2); });
+function rulerTex() {
+  return canvasTex(2048, 300, (x, w, h) => {
+    x.fillStyle = '#f3e2c4'; x.fillRect(0, 0, w, h);
+    const X = s => (s + HL) / (2 * HL) * w;
+    x.textAlign = 'center'; x.fillStyle = '#5b4420'; x.strokeStyle = '#5b4420';
+    for (let k = -10; k <= 10; k++) {
+      const s = k / 10, d = Math.round((s - P.piv) * 10) / 10;
+      x.lineWidth = d === 0 ? 8 : 4; x.beginPath(); x.moveTo(X(s), 0); x.lineTo(X(s), d === 0 ? h : 90); x.stroke();
+      x.font = 'bold 64px system-ui,sans-serif'; if (d !== 0) x.fillText(Math.abs(d).toFixed(1), X(s), 170);
+    }
+    x.font = 'bold 44px system-ui,sans-serif'; x.fillStyle = '#c2410c'; x.fillText('▲ 支點', X(P.piv), 260);
+  });
+}
+const style = n => n === 'axle' ? { hide: true } : n === 'beam' ? { rough: .8 } : /^w\d+$/.test(n) ? { map: TEX[W[+n.slice(1)].m], color: '#ffffff', rough: .45 } : null;
+
+// 支點（三角柱）
+const fulcrum = (() => {
+  const s = new THREE.Shape(); s.moveTo(-.16, 0); s.lineTo(.16, 0); s.lineTo(0, ZH - .02); s.lineTo(-.16, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: .24, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, .12, 0);
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#7fa7d6', roughness: .6 })); m.castShadow = m.receiveShadow = true;
+  lab.extra.add(m); return m;
+})();
+
+function reset() {
+  lab.load(xml(), style);
+  const beam = lab.byName.beam, base = beam.material;
+  beam.material = [base, base, base, base, new THREE.MeshStandardMaterial({ map: rulerTex(), roughness: .8 }), base];
+  lab.running = false; released = false; verdict = null;
+  $('go').textContent = '放手'; list(); torque(); hud();
+}
+function release() {
+  if (verdict !== null) reset();
+  if (!W.length) { toast('先放一些砝碼上去'); return; }
+  released = true; lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+lab.onStep = () => {
+  if (verdict === null && lab.t >= 2) {
+    const th = lab.qpos[0] / DEG, s = sums();
+    verdict = Math.abs(th) < 1 ? 0 : th > 0 ? 1 : -1;
+    toast(verdict === 0 ? '平衡了！' : verdict > 0 ? '往右邊倒' : '往左邊倒');
+    if (verdict === 0) beep(880, .2, .12);
+    add(s, verdict);
+  }
+  if (verdict !== null && lab.t > 2.6) { $('go').textContent = '放手'; return false; }
+};
+function sums() {
+  const L = W.filter(w => side(w.s) < -1e-9), R = W.filter(w => side(w.s) > 1e-9);
+  const t = a => Math.round(a.reduce((x, w) => x + w.m * Math.abs(side(w.s)) * 10, 0)) / 10;
+  return { L, R, tL: t(L), tR: t(R), mL: L.reduce((x, w) => x + w.m, 0), mR: R.reduce((x, w) => x + w.m, 0) };
+}
+const desc = a => a.length ? a.map(w => `${w.m}kg@${Math.abs(side(w.s)).toFixed(1)}`).join('、') : '—';
+function add(s, v) {
+  recs.unshift({ piv: P.piv, ...s, v, nL: new Set(s.L.map(w => w.s)).size, nR: new Set(s.R.map(w => w.s)).size, Ld: desc(s.L), Rd: desc(s.R) });
+  recs.length = Math.min(recs.length, 8);
+  $('rec').innerHTML = recs.map(r => `<tr><td>${r.Ld}</td><td>${r.Rd}</td><td>${r.v === 0 ? '<b style="color:var(--ok)">平衡</b>' : r.v > 0 ? '往右倒' : '往左倒'}${r.piv ? `（支點移 ${r.piv > 0 ? '右' : '左'} ${Math.abs(r.piv).toFixed(1)}）` : ''}</td></tr>`).join('');
+  check();
+}
+function torque() {
+  const s = sums(), f = a => a.length ? a.map(w => `${w.m}×${Math.abs(side(w.s)).toFixed(1)}`).join(' + ') : '0';
+  $('tq').innerHTML = `<div>左邊<br>${f(s.L)}<br>= <b>${s.tL.toFixed(1)}</b></div><div>右邊<br>${f(s.R)}<br>= <b>${s.tR.toFixed(1)}</b></div>
+    <div class="eq">${s.tL === s.tR ? '兩邊一樣大 → 應該會平衡' : s.tL > s.tR ? '左邊比較大 → 應該往左倒' : '右邊比較大 → 應該往右倒'}</div>`;
+  $('tq').querySelector('.eq').style.color = s.tL === s.tR ? 'var(--ok)' : 'var(--warn)';
+}
+function hud() {
+  const th = lab.qpos[0] / DEG, s = sums();
+  $('hud').innerHTML = `<div class="r"><span>左：重量×距離</span><b>${s.tL.toFixed(1)}</b></div><div class="r"><span>右：重量×距離</span><b>${s.tR.toFixed(1)}</b></div><div class="r"><span>傾斜</span><b class="big">${Math.abs(th) < .5 ? '0°' : (th > 0 ? '右 ' : '左 ') + Math.abs(th).toFixed(0) + '°'}</b></div>`;
+}
+let fr = 0;
+lab.onFrame = () => { if (++fr % 4 === 0) hud(); };
+
+// ---------- 放砝碼 ----------
+function put(s, m = P.sel) {
+  s = Math.round(s * 10) / 10;
+  if (Math.abs(s) > 1 + 1e-9) { toast('超出蹺蹺板了'); return false; }
+  if (W.filter(w => w.s === s).length >= 3) { toast('這個位置已經疊 3 個了'); return false; }
+  W.push({ s, m }); reset(); beep(520, .06, .08); return true;
+}
+function list() {
+  $('list').innerHTML = W.map((w, i) => `<button type="button" data-i="${i}" style="border-color:${COL[w.m]}">${w.m} kg・${side(w.s) < -1e-9 ? '左' : side(w.s) > 1e-9 ? '右' : '支點上'} ${Math.abs(side(w.s)).toFixed(1)} m ✕</button>`).join('');
+  $('list').querySelectorAll('button').forEach(b => b.onclick = () => { W.splice(+b.dataset.i, 1); reset(); });
+}
+const fmtD = v => Math.abs(v) < .05 ? '支點上' : `${v < 0 ? '左' : '右'} ${Math.abs(v).toFixed(1)} m`;
+const ctl = $('ctl');
+const sM = seg(ctl, '砝碼', [[1, '1 kg'], [2, '2 kg'], [3, '3 kg'], [5, '5 kg']], P.sel, v => P.sel = +v);
+const sD = slider(ctl, { label: '放的位置', min: -1, max: 1, step: .1, value: P.d, fmt: fmtD, on: v => P.d = Math.round(v * 10) / 10 });
+const sP = slider($('ctl2'), { label: '支點位置', min: -.5, max: .5, step: .1, value: P.piv, fmt: v => Math.abs(v) < .05 ? '正中間' : `往${v < 0 ? '左' : '右'}移 ${Math.abs(v).toFixed(1)} m`,
+  on: v => { P.piv = Math.round(v * 10) / 10; W = W.filter(w => Math.abs(w.s) <= 1 + 1e-9); sD.range((-1 - P.piv).toFixed(1), (1 - P.piv).toFixed(1)); reset(); } });
+const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = '移動支點時，砝碼留在蹺蹺板上原來的地方，所以到支點的距離會跟著改變。尺上的數字就是到支點的距離。'; $('ctl2').appendChild(n2);
+$('put').onclick = () => put(P.piv + P.d);
+$('clear').onclick = () => { W = []; reset(); };
+
+// 點 3D 畫面上的蹺蹺板放砝碼（拖曳是轉視角，不算）
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+const cv = lab.gl.domElement;
+cv.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+cv.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || lab.running) return;
+  const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, lab.camera);
+  const hit = ray.intersectObjects(lab.group.children)[0];
+  if (!hit) return;
+  const th = lab.qpos[0], x = hit.point.x * Math.cos(th) - (hit.point.z - ZH) * Math.sin(th);   // 換回蹺蹺板上的位置
+  put(x + P.piv);
+});
+
+const M = new Missions($('ms'), 'seesaw-stars', [
+  { t: '一重一輕也能平衡', p: '支點放在正中間，左右兩邊放<b>不一樣重</b>的砝碼，讓蹺蹺板平衡。',
+    hint: '重的放近一點，輕的放遠一點。',
+    q: '左邊 2 公斤放在離支點 0.5 公尺，右邊 1 公斤要放多遠才會平衡？', a: ['1 公尺', '0.5 公尺', '2 公尺'],
+    why: '左邊 2 × 0.5 = 1，右邊 1 × 1 = 1，兩邊的「重量 × 距離」相等，就會平衡。所以輕的人坐遠一點，就能和重的人玩蹺蹺板。' },
+  { t: '好幾個砝碼', p: '在同一邊、<b>不同位置</b>放 2 個以上的砝碼，讓蹺蹺板平衡。',
+    hint: '把同一邊每一個「重量 × 距離」加起來。',
+    q: '左邊：1 公斤在 0.3 公尺、2 公斤在 0.1 公尺。右邊只放 1 公斤，要放多遠？', a: ['0.5 公尺', '0.3 公尺', '0.4 公尺'],
+    why: '左邊 1×0.3 + 2×0.1 = 0.5，所以右邊 1 公斤要放在 0.5 公尺，1×0.5 = 0.5，兩邊相等。好幾個砝碼時，要把每一個的「重量 × 距離」加起來比。' },
+  { t: '用小力抬起大重物', p: '把<b>支點移開正中間</b>，讓一邊的總重量是另一邊的 3 倍以上，而且還能平衡。',
+    hint: '支點往重的那一邊移，輕的那一邊就變長了。',
+    q: '想用很小的力撬起一顆很重的石頭，支點要放在哪裡？', a: ['靠近石頭', '靠近手', '正中間'],
+    why: '支點靠近石頭，石頭那邊的距離很短，手這邊的距離很長。手的力 × 長距離 = 石頭重量 × 短距離，所以小小的力就能撬起重物。開瓶器、剪刀、鐵撬都是這樣的槓桿。' },
+]);
+function check() {
+  const ok = recs.filter(r => r.v === 0 && r.L.length && r.R.length);
+  if (ok.some(r => r.piv === 0 && r.mL !== r.mR)) M.reach(0);
+  if (ok.some(r => r.nL >= 2 || r.nR >= 2)) M.reach(1);
+  if (ok.some(r => r.piv !== 0 && Math.max(r.mL, r.mR) >= 3 * Math.min(r.mL, r.mR))) M.reach(2);
+  M.setProg(0, `已經平衡過 ${ok.length} 次`); M.setProg(1, `已經平衡過 ${ok.length} 次`); M.setProg(2, `已經平衡過 ${ok.length} 次`);
+}
+check();
+
+$('go').onclick = release;
+$('reset').onclick = reset;
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); release(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, release, put, get W() { return W; }, set W(v) { W = v; }, get recs() { return recs; }, setPiv(v) { sP.set(v); } };
+</script>
+</body>
+</html>

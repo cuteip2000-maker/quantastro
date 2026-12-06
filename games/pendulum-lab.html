@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>單擺的週期</title>
+<meta name="description" content="物理實驗室：調整單擺的繩長、擺角和重量，量出週期，發現週期只跟繩長有關。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">放手</button><button type="button" id="reset">重來</button><button type="button" id="slow" aria-pressed="false">慢動作</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>單擺的週期<small>實驗 1</small></h1>
+    <p class="sub">擺一趟要多久？是繩長、擺角，還是重量決定的？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>單擺就是一條繩子綁著重物來回擺。從右邊出發、擺到左邊、再回到右邊，這樣「來回一趟」花的時間叫做<b>週期</b>。</p>
+      <p>先調整下面的繩長、擺角、重量，再按「放手」。擺完一趟，下面的紀錄表就會寫下量到的週期。換一個條件再量一次，比一比哪一個會讓週期改變。</p>
+      <p class="note">補充：伽利略看教堂的吊燈，發現擺動的時間跟擺多大幾乎無關。擺角小的時候，週期約等於 2π×√(繩長÷9.8) 秒（高中會學）。這裡的繩子很輕、沒有空氣阻力，所以會一直擺下去。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>擺動曲線（擺角 隨 時間）</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note">藍線是這一次，灰線是上一次。兩條線的波峰對齊，代表週期一樣。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>繩長</th><th>擺角</th><th>重量</th><th>週期</th></tr></thead><tbody id="rec"><tr><td colspan="4" class="note">還沒有紀錄：按「放手」，擺完一趟就會記下來。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, Plot, Missions, toast } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [2.3, -4.6, 2.2], target: [0, 0, 1.3], shadow: 3 });
+const P = { L: 1, a: 15, m: .5 };
+let records = [], cross = [], prevTh = 0, released = false, cur = null;
+
+const xml = ({ L, m }) => {
+  const r = .05 * Math.cbrt(m / .5), k = Math.min(1, (m - .1) / 1.9), col = [.62 - .4 * k, .76 - .45 * k, 1 - .45 * k].map(v => v.toFixed(3)).join(' ');
+  return `<mujoco><option timestep="0.0005" integrator="RK4"/>
+<default><geom contype="0" conaffinity="0"/></default>
+<worldbody>
+ <geom name="postA" type="box" size=".035 .035 1.25" pos="0 -.6 1.25" rgba=".86 .91 .97 1"/>
+ <geom name="postB" type="box" size=".035 .035 1.25" pos="0 .6 1.25" rgba=".86 .91 .97 1"/>
+ <geom name="bar" type="box" size=".045 .65 .045" pos="0 0 2.45" rgba=".55 .7 .9 1"/>
+ <geom name="footA" type="box" size=".4 .09 .02" pos="0 -.6 .02" rgba=".55 .7 .9 1"/>
+ <geom name="footB" type="box" size=".4 .09 .02" pos="0 .6 .02" rgba=".55 .7 .9 1"/>
+ <body name="arm" pos="0 0 2.4"><joint name="swing" type="hinge" axis="0 1 0"/>
+  <geom name="hub" type="cylinder" size=".028 .06" euler="90 0 0" mass="0.0001" rgba=".25 .3 .38 1"/>
+  <geom name="rod" type="capsule" fromto="0 0 0 0 0 ${-L}" size=".0045" mass="0.0001" rgba=".2 .22 .26 1"/>
+  <geom name="bob" type="sphere" pos="0 0 ${-L}" size="${r.toFixed(4)}" mass="${m}" rgba="${col} 1"/>
+ </body>
+</worldbody></mujoco>`;
+};
+
+// 量角器：鉛直線和出發角度的虛線
+const guide = new THREE.Group(); lab.extra.add(guide);
+function drawGuide() {
+  guide.clear();
+  const mk = (pts, color, dash) => {
+    const g = new THREE.BufferGeometry().setFromPoints(pts.map(p => new THREE.Vector3(...p)));
+    const l = new THREE.Line(g, dash ? new THREE.LineDashedMaterial({ color, dashSize: .04, gapSize: .03 }) : new THREE.LineBasicMaterial({ color }));
+    if (dash) l.computeLineDistances(); guide.add(l);
+  };
+  const L = P.L, a = P.a * DEG, y = -.07;
+  mk([[0, y, 2.4], [0, y, 2.4 - L - .1]], '#9fb4cc', true);
+  mk([[0, y, 2.4], [L * Math.sin(a), y, 2.4 - L * Math.cos(a)]], '#f08a24', true);
+  const arc = []; for (let k = 0; k <= 24; k++) { const b = a * k / 24; arc.push([.3 * Math.sin(b), y, 2.4 - .3 * Math.cos(b)]); }
+  mk(arc, '#f08a24');
+}
+
+const plot = new Plot($('plot'), { span: 8, ymin: -60, ymax: 60, ylabel: '擺角°', series: [{ color: '#2f7fd1' }, { color: '#b8c4d2' }] });
+const fmtT = v => v.toFixed(2) + ' s';
+
+function reset() {
+  lab.load(xml(P));
+  lab.qpos[0] = -P.a * DEG; lab.forward();
+  lab.running = false; released = false; cross = []; prevTh = P.a; cur = null;
+  if (plot.data[0].length) { plot.data[1] = plot.data[0]; plot.data[0] = []; }
+  drawGuide(); $('go').textContent = '放手'; hud(); plot.draw();
+}
+function release() {
+  if (!released) { released = true; plot.data[0] = []; }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+lab.onStep = () => {
+  const th = -lab.qpos[0] / DEG, t = lab.t;
+  if (prevTh > 0 && th <= 0) {                           // 從右往左經過最低點：記下時間（內插）
+    cross.push(t - lab.dt * th / (th - prevTh));
+    if (cross.length >= 2) {
+      const T = (cross[cross.length - 1] - cross[0]) / (cross.length - 1);
+      record(T, cross.length - 1);
+    }
+  }
+  prevTh = th;
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 20 === 0) plot.push(0, t, th);
+};
+function record(T, n) {
+  if (!cur) {
+    cur = { L: P.L, a: P.a, m: P.m, T, n };
+    records = records.filter(r => !(r.L === cur.L && r.a === cur.a && r.m === cur.m));
+    records.unshift(cur); records.length = Math.min(records.length, 8);
+    toast(`量到週期 ${fmtT(T)}`);
+  } else Object.assign(cur, { T, n });
+  table(); check();
+}
+function table() {
+  $('rec').innerHTML = records.map(r => `<tr><td>${r.L.toFixed(2)} m</td><td>${r.a}°</td><td>${r.m.toFixed(1)} kg</td><td class="num"><b>${fmtT(r.T)}</b></td></tr>`).join('');
+}
+function hud() {
+  const th = -lab.qpos[0] / DEG, T = cur ? fmtT(cur.T) : '—';
+  $('hud').innerHTML = `<div class="r"><span>週期</span><b class="big">${T}</b></div><div class="r"><span>來回次數</span><b>${Math.max(0, cross.length - 1)}</b></div><div class="r"><span>時間</span><b>${lab.t.toFixed(1)} s</b></div><div class="r"><span>擺角</span><b>${th.toFixed(0)}°</b></div>`;
+}
+let fr = 0;
+lab.onFrame = () => { if (++fr % 3 === 0) { hud(); plot.draw(); } };
+
+const ctl = $('ctl');
+const sL = slider(ctl, { label: '繩長', min: .2, max: 2, step: .05, value: P.L, fmt: v => v.toFixed(2) + ' m', on: v => { P.L = v; reset(); } });
+const sA = slider(ctl, { label: '擺角', min: 5, max: 60, step: 5, value: P.a, fmt: v => v + '°', on: v => { P.a = v; reset(); } });
+const sM = slider(ctl, { label: '重量', min: .1, max: 2, step: .1, value: P.m, fmt: v => v.toFixed(1) + ' kg', on: v => { P.m = Math.round(v * 10) / 10; reset(); } });
+const note = document.createElement('p'); note.className = 'note'; note.textContent = '擺錘越重畫得越大、顏色越深；繩長是從轉軸量到球心。'; ctl.appendChild(note);
+
+const M = new Missions($('ms'), 'pendulum-stars', [
+  { t: '重量會影響週期嗎？', p: '繩長和擺角都不變，只換重量：用兩個相差 1 公斤以上的擺錘各量一次週期。',
+    hint: '例如先用 0.3 kg 量，再把重量調到 1.5 kg 量一次。',
+    q: '繩長一樣，擺錘從 0.3 公斤換成 1.5 公斤，週期會怎樣？', a: ['幾乎一樣', '變長，重的擺得比較慢', '變短，重的擺得比較快'],
+    why: '重的擺錘被重力拉得比較用力，但它也比較難推動，兩個效果剛好抵消，所以擺得一樣快。這和「重的東西和輕的東西會同時落地」是同一個道理（伽利略）。' },
+  { t: '做一個 2 秒擺', p: '調出週期剛好 2 秒（1.95～2.05 秒都算）的單擺。',
+    hint: '週期太短就把繩子加長，太長就縮短。',
+    q: '如果把繩長變成原來的 4 倍，週期會變成幾倍？', a: ['2 倍', '4 倍', '16 倍'],
+    why: '週期和「繩長的平方根」成正比：繩長 4 倍，週期只變 2 倍。1 公尺的擺大約 2 秒，4 公尺的擺大約 4 秒。古時候的擺鐘就是用 1 公尺左右的擺，每擺過去一次剛好 1 秒。' },
+  { t: '擺很大，週期會變嗎？', p: '繩長不變，用 10° 以下的小擺角量一次，再用 45° 以上的大擺角量一次。',
+    hint: '看紀錄表，比比看兩次的週期差多少。',
+    q: '擺角從 10° 變成 60°，週期會怎樣？', a: ['稍微變長一點點（不到一成）', '完全一樣，一點都不會變', '變成 6 倍'],
+    why: '擺角小的時候，週期幾乎跟擺角無關，這叫「擺的等時性」。擺角很大時會慢一點點：60° 大約慢 7%。所以擺鐘都只讓擺擺得小小的，才會準。' },
+]);
+function check() {
+  const same = (x, y) => Math.abs(x.L - y.L) < 1e-6;
+  const pairs = f => records.some(x => records.some(y => x !== y && same(x, y) && f(x, y)));
+  if (pairs((x, y) => x.a === y.a && Math.abs(x.m - y.m) >= .95)) M.reach(0);
+  if (records.some(r => Math.abs(r.T - 2) <= .05)) M.reach(1);
+  if (pairs((x, y) => x.a <= 10 && y.a >= 45)) M.reach(2);
+  const best = records.length ? records.reduce((b, r) => Math.abs(r.T - 2) < Math.abs(b.T - 2) ? r : b) : null;
+  M.setProg(0, `已有 ${records.length} 筆紀錄`);
+  M.setProg(1, best ? `目前最接近 2 秒：${fmtT(best.T)}（繩長 ${best.L.toFixed(2)} m）` : '還沒有紀錄');
+  M.setProg(2, `已有 ${records.length} 筆紀錄`);
+}
+check();
+
+$('go').onclick = release;
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .25 : 1; };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); release(); } });
+reset();
+// 測試用
+window.lab = lab; window.M = M;
+window.exp = { P, reset, release, get records() { return records; }, set(o) { if ('L' in o) sL.set(o.L); if ('a' in o) sA.set(o.a); if ('m' in o) sM.set(o.m); } };
+</script>
+</body>
+</html>
