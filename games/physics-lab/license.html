@@ -13,25 +13,33 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <body>
 <p><a href="../../island/#lab">回好奇島・物理實驗室</a></p>
 <h1>來源與授權</h1>
-<p><strong>物理實驗室的四個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
+<p><strong>物理實驗室的八個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
 <ul>
 <li><a href="../pendulum-lab.html">單擺的週期</a></li>
 <li><a href="../incline-lab.html">斜面滾球與摩擦</a></li>
 <li><a href="../cradle-lab.html">牛頓擺與撞球</a></li>
 <li><a href="../seesaw-lab.html">蹺蹺板與槓桿</a></li>
+<li><a href="../tumbler-lab.html">重心與不倒翁</a></li>
+<li><a href="../spring-lab.html">彈簧與虎克定律</a></li>
+<li><a href="../projectile-lab.html">拋體運動與投射角</a></li>
+<li><a href="../pulley-lab.html">滑輪與省力</a></li>
 </ul>
 <h2>物理引擎</h2>
-<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
+<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
 <h2>畫面</h2>
 <p><a href="https://github.com/mrdoob/three.js">three.js</a> r180，© three.js authors，<a href="../duck-yard/vendor/three-LICENSE.txt">MIT License</a>，未修改（含 OrbitControls）。</p>
 <h2>本網頁自己製作的部分</h2>
-<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
+<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離、重心、伸長量、射程、拉力）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
 <h2>簡化的地方</h2>
 <ul>
 <li>單擺的繩子幾乎沒有重量，也沒有空氣阻力，所以會一直擺下去。</li>
 <li>斜面的摩擦係數是約略值：冰 0.05、木頭 0.4、橡膠 0.9。</li>
 <li>牛頓擺的球之間設定成幾乎完全彈性的碰撞，球和球之間留了 2.5 公釐的小縫。撞球台的檯面沒有摩擦，球不會旋轉（畫面上的滾動是另外畫的），只用很小的阻力讓球慢慢停下來。</li>
 <li>蹺蹺板本身的重量設成幾乎為零。</li>
+<li>不倒翁只在一個平面上前後搖擺，不會往旁邊轉；「推一下」是在頭的高度水平推 0.08 秒。</li>
+<li>彈簧本身的重量不計，掛勾的重量已經扣掉（歸零）；有一點點阻力，讓砝碼最後會停下來。</li>
+<li>拋體的球從地面發射，物理上的半徑是 12 公分（畫面上畫得比較大，比較容易看見）。打開空氣阻力時，用 MuJoCo 內建的簡單空氣阻力模型（空氣密度 1.2 kg/m³），球重 0.5 公斤。</li>
+<li>滑輪和繩子的重量、摩擦都不計，繩子幾乎不會伸長；彈簧秤讀的是繩子的張力。</li>
 </ul>
 <p>本頁與 Google DeepMind、three.js 沒有從屬或合作關係。</p>
 </body>

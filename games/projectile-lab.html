@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拋體運動與投射角</title>
+<meta name="description" content="物理實驗室：調整發射角度和速度，把球丟向靶子，看見拋物線，找出幾度丟最遠。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">發射</button><button type="button" id="wipe">清除軌跡</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>拋體運動與投射角<small>實驗 7</small></h1>
+    <p class="sub">把球斜斜地丟出去，會飛出什麼形狀？幾度丟得最遠？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>發射器在左邊的地面上。調好<b>角度</b>和<b>速度</b>，按「發射」。球飛行的路線叫做<b>軌跡</b>，斜斜丟出去的球，軌跡是一條<b>拋物線</b>。</p>
+      <p>軌跡上的小點是每隔 0.1 秒拍一張的位置（像連拍照片）。比一比：小點<b>左右</b>的間隔和<b>上下</b>的間隔，哪一個會改變？</p>
+      <p>地上每 5 公尺有一條白線。紅白的圓圈是靶子，可以用滑桿移動。</p>
+    </details>
+    <section class="card"><h2>發射</h2><div id="ctl"></div>
+      <div class="row"><button type="button" class="btn" data-a="30">30°</button><button type="button" class="btn" data-a="45">45°</button><button type="button" class="btn" data-a="60">60°</button></div>
+    </section>
+    <section class="card"><h2>靶子與空氣</h2><div id="ctl2"></div>
+      <p class="note">打開空氣阻力時，空氣會一直把球往後拖慢。任務都要在「沒有空氣阻力」時完成。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>角度</th><th>速度</th><th>距離</th><th>最高</th><th>時間</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：按「發射」。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, beep, clack } from './physics-lab/lab.js?v=lab1';
+
+const X0 = -20, RB = .12;                                     // 發射點、球的半徑
+const lab = await start($('view'), { cam: [0, -40, 8], target: [0, 0, 6], fov: 40, shadow: 26, minD: 8, maxD: 75, floor: false });
+const P = { ang: 30, v: 15, tgt: 20, air: 0 };
+let flying = false, cur = null, shots = [], recs = [];
+
+function xml() {
+  return `<mujoco><option timestep="0.002" density="${P.air ? 1.2 : 0}" viscosity="0"/>
+<worldbody>
+ <body name="ball" pos="${X0} 0 ${RB}"><freejoint/>
+  <geom name="ball" type="sphere" size="${RB}" mass=".5" contype="0" conaffinity="0" rgba="1 .8 .2 1"/>
+ </body>
+</worldbody></mujoco>`;
+}
+
+// ---------- 場地 ----------
+const fieldTex = (() => {
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#9fd38a'; x.fillRect(0, 0, 2048, 512);
+  for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? '#97cc82' : '#a6d991'; x.fillRect(i * 32, 0, 32, 512); }
+  x.fillStyle = '#ffffff'; x.font = 'bold 40px system-ui,sans-serif'; x.textAlign = 'center';
+  for (let m = 0; m <= 45; m += 5) { const px = (m + 2) / 50 * 2048; x.fillRect(px - 3, 0, 6, 512); x.fillText(m + ' m', px, 470); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const field = new THREE.Mesh(new THREE.PlaneGeometry(50, 12.5), new THREE.MeshStandardMaterial({ map: fieldTex, roughness: .95 }));
+field.position.set(X0 - 2 + 25, -1.5, 0); field.receiveShadow = true; lab.extra.add(field);
+const far = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ color: '#cfe6c4', roughness: 1 }));
+far.position.z = -.01; lab.extra.add(far);
+const backTex = (() => {                                       // 後面的高度尺：每 2 公尺一條線
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#eef5fc'; x.fillRect(0, 0, 1024, 256); x.strokeStyle = '#c9d9ea'; x.lineWidth = 3;
+  for (let h = 0; h <= 20; h += 2) { const y = 256 - h / 20 * 256; x.beginPath(); x.moveTo(0, y); x.lineTo(1024, y); x.stroke(); }
+  x.fillStyle = '#7d8ea5'; x.font = 'bold 18px system-ui,sans-serif';
+  for (let h = 2; h <= 18; h += 2) x.fillText(h + ' m', 4, 256 - h / 20 * 256 - 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const back = new THREE.Mesh(new THREE.PlaneGeometry(50, 20), new THREE.MeshBasicMaterial({ map: backTex, transparent: true, opacity: .8 }));
+back.rotation.x = Math.PI / 2; back.position.set(X0 - 2 + 25, 4, 10); lab.extra.add(back);
+// 發射器
+const launcher = new THREE.Group(); launcher.position.set(X0, 0, 0); lab.extra.add(launcher);
+const lm = c => new THREE.MeshStandardMaterial({ color: c, roughness: .5, metalness: .2 });
+{ const b = new THREE.Mesh(new THREE.BoxGeometry(.9, .9, .3), lm('#56657a')); b.position.z = .15; b.castShadow = true; launcher.add(b); }
+const barrel = new THREE.Group(); barrel.position.z = .3; launcher.add(barrel);
+{ const t = new THREE.Mesh(new THREE.CylinderGeometry(.2, .24, 1.3, 20).rotateZ(-Math.PI / 2).translate(.45, 0, 0), lm('#2f7fd1')); t.castShadow = true; barrel.add(t); }
+// 靶子
+const target = new THREE.Group(); lab.extra.add(target);
+[[1, '#d64545'], [.67, '#ffffff'], [.34, '#d64545']].forEach(([r, c], i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 40), new THREE.MeshStandardMaterial({ color: c, roughness: .8 })); m.position.z = .01 + i * .005; m.receiveShadow = true; target.add(m); });
+{ const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.2, 8).rotateX(Math.PI / 2), lm('#ffffff')); pole.position.set(0, 1.2, 1.1); target.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshStandardMaterial({ color: '#d64545', side: THREE.DoubleSide })); flag.rotation.x = Math.PI / 2; flag.position.set(.4, 1.2, 1.95); target.add(flag); }
+// 看得清楚的大球（物理上的球半徑 12 公分，畫面放大）
+const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(.32, 24, 16), new THREE.MeshStandardMaterial({ color: '#ffcf33', roughness: .35 }));
+ballMesh.castShadow = true; lab.extra.add(ballMesh);
+const style = () => ({ hide: true });
+const COLS = ['#e0592a', '#2f7fd1', '#8a5cc8', '#2f8f5b'];
+const dotGeo = new THREE.SphereGeometry(.13, 10, 8);
+
+function fit() {                                              // 讓整個場地放得進畫面（手機直的畫面要退遠一點）
+  const a = lab.camera.aspect, hf = 2 * Math.atan(Math.tan(lab.camera.fov * DEG / 2) * a), d = Math.min(72, Math.max(34, 25 / Math.tan(hf / 2)));
+  const tz = Math.max(6, Math.tan(lab.camera.fov * DEG / 2) * d * .55);   // 地面放在畫面下方
+  lab.camera.position.set(3, -d, tz + 1); lab.orbit.target.set(3, 0, tz); lab.orbit.update();
+}
+new ResizeObserver(fit).observe($('view')); fit();
+
+function reset() {
+  lab.load(xml(), style); lab.running = false; flying = false; aim();
+}
+function aim() {
+  barrel.rotation.y = -P.ang * DEG;
+  const c = Math.cos(P.ang * DEG), s = Math.sin(P.ang * DEG);
+  ballMesh.position.set(X0 + 1.1 * c, 0, .3 + 1.1 * s);
+  target.position.set(X0 + P.tgt, 0, 0);
+  hud();
+}
+function fire() {
+  if (flying) return;
+  reset();
+  const q = lab.qpos, v = lab.qvel, a = P.ang * DEG;
+  q[0] = X0; q[1] = 0; q[2] = RB; v[0] = P.v * Math.cos(a); v[1] = 0; v[2] = P.v * Math.sin(a);
+  lab.forward(); lab.running = true; flying = true;
+  const col = COLS[shots.length % COLS.length];
+  const trail = new THREE.Group(); lab.extra.add(trail);
+  const line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: col })); trail.add(line);
+  cur = { ang: P.ang, v: P.v, air: P.air, tgt: P.tgt, pts: [[X0, RB]], nextDot: 0, top: RB, trail, line, col, dmat: new THREE.MeshBasicMaterial({ color: col }) };
+  shots.push(cur); while (shots.length > 4) { const s = shots.shift(); lab.extra.remove(s.trail); }
+  shots.forEach((s, i) => s.trail.children.forEach(o => { o.material.transparent = true; o.material.opacity = i === shots.length - 1 ? 1 : .35; }));
+  clack(.35); beep(330, .12, .1, 'triangle');
+}
+lab.onStep = l => {
+  if (!flying) return;
+  const q = l.qpos, z = q[2], x = q[0];
+  cur.top = Math.max(cur.top, z);
+  if (l.t >= cur.nextDot - 1e-9) {                            // 每 0.1 秒拍一張
+    const d = new THREE.Mesh(dotGeo, cur.dmat); d.position.set(x, 0, z); cur.trail.add(d); cur.nextDot += .1;
+  }
+  if (((l.k = (l.k || 0) + 1) % 5) === 0) cur.pts.push([x, z]);
+  if (z <= RB && l.qvel[2] < 0 && l.t > .02) {
+    const p = cur.pts[cur.pts.length - 1], f = (p[1] - RB) / (p[1] - z || 1), xl = p[0] + (x - p[0]) * Math.max(0, Math.min(1, f));
+    cur.pts.push([xl, RB]); land(xl - X0, l.t); return false;
+  }
+  if (l.t > 12) { flying = false; return false; }
+};
+function land(dist, t) {
+  flying = false; lab.running = false;
+  const hit = Math.abs(dist - cur.tgt) <= 1;
+  const r = { ang: cur.ang, v: cur.v, air: cur.air, tgt: cur.tgt, d: dist, h: cur.top - RB, t, hit };
+  recs.unshift(r); recs.length = Math.min(recs.length, 30);
+  if (hit) { toast(`命中！距離 ${dist.toFixed(1)} 公尺`); beep(784, .12, .12); setTimeout(() => beep(1175, .25, .12), 120); }
+  else toast(`落在 ${dist.toFixed(1)} 公尺（靶在 ${cur.tgt} 公尺，${dist < cur.tgt ? '太近' : '太遠'}）`);
+  drawTrail(); table(); check(); hud();
+}
+function drawTrail() { if (cur) cur.line.geometry.setFromPoints(cur.pts.map(([x, z]) => new THREE.Vector3(x, 0, z))); }
+function table() {
+  $('rec').innerHTML = recs.slice(0, 10).map(r => `<tr${r.hit ? ' style="background:#e3f4ea"' : ''}><td>${r.ang}°</td><td>${r.v} m/s</td><td>${r.d.toFixed(1)} m${r.hit ? ' 🎯' : ''}</td><td>${r.h.toFixed(1)} m</td><td>${r.t.toFixed(2)} s${r.air ? '（有空氣）' : ''}</td></tr>`).join('');
+}
+function hud() {
+  const z = lab.m ? lab.qpos[2] - RB : 0, x = lab.m ? lab.qpos[0] - X0 : 0;
+  $('hud').innerHTML = `<div class="r"><span>角度・速度</span><b>${P.ang}°・${P.v} m/s</b></div>` + (flying || recs.length ?
+    `<div class="r"><span>水平距離</span><b class="big">${(flying ? x : recs[0].d).toFixed(1)} m</b></div><div class="r"><span>高度</span><b>${(flying ? z : 0).toFixed(1)} m</b></div>` :
+    `<div class="r"><span>靶子</span><b>${P.tgt} m</b></div>`);
+}
+let fr = 0;
+lab.onFrame = () => {
+  if (lab.m && (flying || recs.length) && cur) { ballMesh.position.set(lab.qpos[0], 0, Math.max(.32, lab.qpos[2])); }
+  if (flying) { cur.pts.length && (fr % 2 === 0) && drawTrail(); }
+  if (++fr % 4 === 0 && flying) hud();
+};
+
+// ---------- 操作 ----------
+const ctl = $('ctl');
+const sA = slider(ctl, { label: '角度', min: 5, max: 85, step: 1, value: P.ang, fmt: v => v + '°', on: v => { P.ang = v; if (!flying) aim(); } });
+const sV = slider(ctl, { label: '速度', min: 5, max: 20, step: .5, value: P.v, fmt: v => v + ' m/s', on: v => { P.v = v; hud(); } });
+document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => sA.set(+b.dataset.a));
+const sT = slider($('ctl2'), { label: '靶子', min: 8, max: 38, step: 1, value: P.tgt, fmt: v => v + ' m', on: v => { P.tgt = v; aim(); } });
+const sAir = seg($('ctl2'), '空氣阻力', [[0, '沒有'], [1, "有"]], P.air, v => { P.air = +v; reset(); });
+function wipe() { shots.forEach(s => lab.extra.remove(s.trail)); shots = []; }
+$('wipe').onclick = wipe;
+$('go').onclick = fire;
+
+const M = new Missions($('ms'), 'projectile-stars', [
+  { t: '命中靶子', p: '調整角度和速度，讓球<b>落在靶子上</b>（紅白圓圈）。',
+    hint: '先試一次，看落在靶子前面還是後面，再調整。',
+    q: '看軌跡上每 0.1 秒的小點：球在空中時，<b>水平方向</b>的速度會？', a: ['一直不變（左右間隔都一樣）', '越來越快', '越來越慢'],
+    why: '沒有空氣阻力時，水平方向沒有力在推或拉，所以水平速度不變，小點左右的間隔都一樣。垂直方向有重力往下拉，所以上升越來越慢、落下越來越快。兩個方向合起來，就是拋物線。' },
+  { t: '兩條路線打中同一個靶', p: '速度<b>不變</b>，用<b>兩個不同的角度</b>都命中同一個靶子（沒有空氣阻力）。',
+    hint: '一個角度低、一個角度高。試試看加起來是 90° 的兩個角度。',
+    q: '速度一樣時，用 30° 丟可以打到的地方，用幾度也一定打得到？', a: ['60°', '45°', '15°'],
+    why: '兩個角度加起來是 90°（例如 30° 和 60°、20° 和 70°），在同樣的速度下會落在同一個地方。低的那條飛得快、時間短；高的那條飛得高、時間長。' },
+  { t: '找出丟最遠的角度', p: '速度<b>不變</b>，至少用 3 個不同角度發射，其中一個是 <b>45°</b>，還要有比 45° 小和比 45° 大的角度（沒有空氣阻力）。',
+    hint: '可以用上面的 30°、45°、60° 快速按鈕。',
+    q: '從地面發射、沒有空氣阻力、速度一樣時，幾度丟得最遠？', a: ['45°', '30°', '60°'],
+    why: '角度太低，球很快就落地；角度太高，球都往上飛了。45° 剛好把速度平均分給「往前」和「往上」，所以飛得最遠。打開空氣阻力再試試看，最遠的角度會比 45° 小一點。' },
+]);
+function check() {
+  const clean = recs.filter(r => !r.air);
+  if (recs.some(r => r.hit)) M.reach(0);
+  const hits = clean.filter(r => r.hit);
+  if (hits.some(a => hits.some(b => b.v === a.v && b.tgt === a.tgt && Math.abs(b.ang - a.ang) >= 5))) M.reach(1);
+  const bySp = {}; for (const r of clean) (bySp[r.v] ||= []).push(r.ang);
+  if (Object.values(bySp).some(a => a.includes(45) && a.some(x => x < 45) && a.some(x => x > 45))) M.reach(2);
+  M.setProg(0, `已經發射 ${recs.length} 次`); M.setProg(1, `已經命中 ${recs.filter(r => r.hit).length} 次`); M.setProg(2, `已經發射 ${recs.length} 次`);
+}
+check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); fire(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, fire, reset, wipe, get recs() { return recs; }, get flying() { return flying; }, setA(v) { sA.set(v); }, setV(v) { sV.set(v); }, setT(v) { sT.set(v); }, setAir(v) { sAir.set(v); } };
+</script>
+</body>
+</html>

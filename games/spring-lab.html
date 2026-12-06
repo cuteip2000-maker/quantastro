@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>彈簧與虎克定律</title>
+<meta name="description" content="物理實驗室：在彈簧下面掛不同重量的砝碼、換軟硬不同的彈簧，量伸長量，發現伸長量和重量成正比；也能看砝碼上下振動。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--rule);background:#fff;font-size:13.5px}
+canvas.xy{width:100%;height:190px;display:block;background:#fff;border:1px solid var(--rule);border-radius:10px}
+.total{font-size:14px;margin:4px 0}
+.total b{font-family:var(--f-num);color:var(--blue);font-size:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="pull">拉下 3 cm 放手</button><button type="button" id="still">讓它靜止</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>彈簧與虎克定律<small>實驗 6</small></h1>
+    <p class="sub">掛越重，彈簧拉得越長。長多少？有規律嗎？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>在彈簧下面掛砝碼，彈簧會被拉長。拉長了多少叫做<b>伸長量</b>，看旁邊的尺（紅色指針指的刻度）就能讀出來。</p>
+      <p>每次掛上砝碼，它會先上下振動。等它停下來（或按「讓它靜止」），伸長量會自動記到下面的表和圖上。</p>
+      <p>重量用「公克重（gw）」：100 公克的砝碼，重量就是 100 公克重。</p>
+    </details>
+    <section class="card"><h2>彈簧</h2><div id="ctl"></div>
+      <p class="note">彈性係數 = 每拉長 1 公分要多少公克重的力。數字越大，彈簧越硬。</p>
+    </section>
+    <section class="card"><h2>砝碼</h2>
+      <div class="row"><button type="button" class="btn" data-m="20">＋20 g</button><button type="button" class="btn" data-m="50">＋50 g</button><button type="button" class="btn" data-m="100">＋100 g</button></div>
+      <p class="total">現在掛了 <b id="tot">0</b> 公克（最多 300 公克）</p>
+      <div class="chips" id="list"></div>
+      <div class="row"><button type="button" class="btn" id="pop">拿掉一個</button><button type="button" class="btn" id="clear">全部拿掉</button></div>
+    </section>
+    <section class="card"><h2>重量和伸長量的圖</h2>
+      <canvas class="xy" id="xy"></canvas>
+      <p class="note">橫軸是重量，縱軸是伸長量。同一條彈簧的點，連起來會變成什麼形狀？</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>彈簧</th><th>重量</th><th>伸長量</th><th>重量 ÷ 伸長量</th><th>振動一次</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：掛上砝碼，等它停下來。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, seg, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [.25, -1.35, .78], target: [-.06, 0, .7], shadow: 1.5, minD: .5, maxD: 4 });
+const ZT = 1.05, L0 = .22, MH = .001, ZETA = .05;           // 彈簧上端高度、原長、掛勾質量、阻尼比
+const SPR = { 10: ['軟', '#2f8f5b'], 20: ['中', '#2f7fd1'], 40: ['硬', '#c2410c'] };
+const P = { k: 10 };
+let W = [], recs = {}, periods = {}, keep = null;
+const total = () => W.reduce((a, b) => a + b, 0);
+const kSI = () => P.k * .981;                                 // gw/cm → N/m
+const eq = () => total() / 1000 * 9.81 / kSI();              // 平衡時的伸長量（公尺）
+const DISC = { 20: [.03, .012, '#9aa7b6'], 50: [.035, .02, '#6c8fb8'], 100: [.04, .03, '#c9a13b'] };
+
+function xml() {
+  const m = total() / 1000 + MH, k = kSI(), c = 2 * ZETA * Math.sqrt(k * m), ref = -MH * 9.81 / k;
+  let z = -.03;
+  const ds = W.map((w, i) => { const [r, h] = DISC[w]; z -= h; const g = `<geom name="w${i}" type="cylinder" size="${r} ${h / 2}" pos="0 0 ${(z + h / 2).toFixed(4)}" mass="${w / 1000}" rgba=".6 .6 .6 1"/>`; return g; }).join('');
+  return `<mujoco><option timestep="0.001" integrator="implicitfast"/>
+<default><geom contype="0" conaffinity="0"/></default>
+<worldbody>
+ <body name="hang" pos="0 0 ${ZT - L0}">
+  <joint name="x" type="slide" axis="0 0 -1" stiffness="${k.toFixed(4)}" springref="${ref.toExponential(4)}" damping="${c.toFixed(5)}"/>
+  <geom name="plate" type="cylinder" size=".018 .004" mass="${MH}" rgba=".3 .35 .42 1"/>
+  <geom name="rod" type="cylinder" size=".004 .015" pos="0 0 -.015" mass="0.000001" rgba=".3 .35 .42 1"/>
+  ${ds}
+ </body>
+</worldbody></mujoco>`;
+}
+const style = n => /^w\d+$/.test(n) ? { color: DISC[W[+n.slice(1)]][2], metal: .5, rough: .35 } : { metal: .6, rough: .3 };
+
+// ---------- 架子、尺、彈簧（畫面） ----------
+const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .6 });
+const box = (sx, sy, sz, x, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(c)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; lab.extra.add(m); return m; };
+box(.5, .3, .03, -.12, .05, .015, '#8a9bb0');
+box(.03, .03, ZT + .05, -.3, .05, (ZT + .05) / 2, '#8a9bb0');
+box(.34, .03, .03, -.15, .0, ZT + .02, '#8a9bb0');
+const rulerTex = (() => {
+  const c = document.createElement('canvas'), H = 2048, W2 = 256; c.width = W2; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fffbea'; x.fillRect(0, 0, W2, H); x.fillStyle = '#2b2b2b'; x.strokeStyle = '#2b2b2b'; x.textAlign = 'right'; x.textBaseline = 'middle';
+  for (let cm = 0; cm <= 40; cm++) {                          // 尺的長度 0.42 m：上面留 1 cm
+    const y = (cm + 1) / 42 * H; x.lineWidth = cm % 5 ? 3 : 6; x.beginPath(); x.moveTo(0, y); x.lineTo(cm % 5 ? 70 : 120, y); x.stroke();
+    if (cm % 5 === 0) { x.font = 'bold 64px system-ui,sans-serif'; x.fillText(String(cm), 240, y); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const ruler = new THREE.Mesh(new THREE.BoxGeometry(.06, .006, .42), [mat('#e9dfc0'), mat('#e9dfc0'), mat('#e9dfc0'), new THREE.MeshStandardMaterial({ map: rulerTex, roughness: .7 }), mat('#e9dfc0'), mat('#e9dfc0')]);
+ruler.position.set(-.09, .02, ZT - L0 - .42 / 2 + .01); ruler.castShadow = true; lab.extra.add(ruler);
+const pointer = new THREE.Mesh(new THREE.BoxGeometry(.075, .004, .003), new THREE.MeshBasicMaterial({ color: '#e23b3b' })); lab.extra.add(pointer);
+const springMat = new THREE.MeshStandardMaterial({ color: '#b9c2cc', metalness: .8, roughness: .25 });
+let spring = null, lastLen = -1;
+function drawSpring(len) {
+  if (Math.abs(len - lastLen) < .0005) return; lastLen = len;
+  const turns = 16, r = P.k === 40 ? .026 : P.k === 20 ? .024 : .022, tube = P.k === 40 ? .0042 : P.k === 20 ? .0032 : .0024;
+  const pts = [];
+  pts.push(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -.012));
+  const top = -.012, bot = -len + .012;
+  for (let i = 0; i <= turns * 24; i++) { const a = i / 24 * 2 * Math.PI, f = i / (turns * 24); pts.push(new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), top + (bot - top) * f)); }
+  pts.push(new THREE.Vector3(0, 0, -len));
+  const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 24, tube, 6, false);
+  if (spring) { spring.geometry.dispose(); spring.geometry = g; } else { spring = new THREE.Mesh(g, springMat); spring.castShadow = true; spring.position.z = ZT; lab.extra.add(spring); }
+}
+
+// ---------- 模擬與量測 ----------
+let win = [], lastCross = null, perList = [], fr = 0, logged = '';
+function reset(keepState = true) {
+  const q = keepState && lab.m ? [lab.qpos[0], lab.qvel[0]] : [0, 0];
+  lab.load(xml(), style);
+  lab.qpos[0] = q[0]; lab.qvel[0] = q[1]; lab.forward();
+  lab.running = true; win = []; lastCross = null; perList = []; logged = '';
+  lastLen = -1; list(); hud();
+}
+lab.onStep = l => {
+  const x = l.qpos[0], e = eq(), t = l.t;
+  if (((l.n = (l.n || 0) + 1) % 10) === 0) {
+    win.push([t, x]); while (win.length && win[0][0] < t - .8) win.shift();
+    const lo = Math.min(...win.map(a => a[1])), hi = Math.max(...win.map(a => a[1]));
+    if (t > .8 && hi - lo < .0006 && total() > 0) record(x);
+  }
+  // 往下穿過平衡位置的時間 → 振動一次多久
+  const prev = l.prevX ?? x; l.prevX = x;
+  if (prev < e && x >= e && Math.abs(l.qvel[0]) > .02) {
+    if (lastCross !== null) { const T = t - lastCross; perList.push(T); if (perList.length > 3) perList.shift(); measuredT(); }
+    lastCross = t;
+  }
+};
+function measuredT() {
+  if (perList.length < 2 || total() === 0) return;
+  const a = perList[perList.length - 1], b = perList[perList.length - 2];
+  if (Math.abs(a - b) / a > .03) return;
+  const key = `${P.k}-${total()}`;
+  if (!periods[key]) { periods[key] = a; table(); check(); }
+}
+function record(x) {
+  const key = `${P.k}-${total()}`;
+  if (logged === key) return; logged = key;
+  if (!recs[key]) { recs[key] = { k: P.k, m: total(), x: x * 100 }; beep(990, .08, .08); toast(`記下來了：${total()} gw → ${(x * 100).toFixed(1)} cm`); table(); plot(); check(); }
+}
+function table() {
+  const rows = Object.values(recs).sort((a, b) => a.k - b.k || a.m - b.m);
+  $('rec').innerHTML = rows.length ? rows.map(r => `<tr><td style="color:${SPR[r.k][1]}">${SPR[r.k][0]}（${r.k}）</td><td>${r.m} gw</td><td>${r.x.toFixed(1)} cm</td><td>${(r.m / r.x).toFixed(1)}</td><td>${periods[`${r.k}-${r.m}`] ? periods[`${r.k}-${r.m}`].toFixed(2) + ' 秒' : '—'}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="note">還沒有紀錄：掛上砝碼，等它停下來。</td></tr>';
+}
+function plot() {
+  const c = $('xy'), r = devicePixelRatio || 1, Wd = c.clientWidth, H = c.clientHeight; if (!Wd) return;
+  c.width = Math.round(Wd * r); c.height = Math.round(H * r);
+  const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0);
+  const L = 40, B = 26, X = v => L + v / 300 * (Wd - L - 10), Y = v => H - B - v / 32 * (H - B - 8);
+  x.font = '11px system-ui,sans-serif'; x.fillStyle = '#53657e'; x.strokeStyle = '#e3ebf4';
+  for (let v = 0; v <= 300; v += 50) { x.beginPath(); x.moveTo(X(v), 8); x.lineTo(X(v), H - B); x.stroke(); x.fillText(v, X(v) - 8, H - B + 13); }
+  for (let v = 0; v <= 30; v += 10) { x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(Wd - 10, Y(v)); x.stroke(); x.fillText(v + ' cm', 2, Y(v) + 4); }
+  x.fillText('重量（gw）', Wd - 70, H - 2);
+  for (const k of [10, 20, 40]) {
+    const pts = Object.values(recs).filter(p => p.k === k);
+    if (pts.length >= 2) { x.strokeStyle = SPR[k][1]; x.setLineDash([4, 4]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(0), Y(0)); const mx = Math.min(300, 32 * k); x.lineTo(X(mx), Y(mx / k)); x.stroke(); x.setLineDash([]); }
+    x.fillStyle = SPR[k][1];
+    for (const p of pts) { x.beginPath(); x.arc(X(p.m), Y(p.x), 4.5, 0, 7); x.fill(); }
+  }
+}
+function hud() {
+  const x = lab.qpos[0] * 100, T = perList.length ? perList[perList.length - 1] : null;
+  $('hud').innerHTML = `<div class="r"><span>重量</span><b>${total()} gw</b></div><div class="r"><span>伸長量</span><b class="big">${Math.max(0, x).toFixed(1)} cm</b></div><div class="r"><span>振動一次</span><b>${T && total() ? T.toFixed(2) + ' 秒' : '—'}</b></div>`;
+  $('tot').textContent = total();
+}
+lab.onFrame = () => {
+  const x = lab.qpos[0], len = L0 + x;
+  drawSpring(len); pointer.position.set(-.09, .01, ZT - len);
+  if (++fr % 4 === 0) hud();
+};
+
+// ---------- 操作 ----------
+function add(m) {
+  if (total() + m > 300) { toast('最多掛 300 公克'); return; }
+  W.push(m); beep(520, .06, .08); reset();
+}
+function list() {
+  $('list').innerHTML = W.map((w, i) => `<button type="button" data-i="${i}" style="border-color:${DISC[w][2]}">${w} g ✕</button>`).join('');
+  $('list').querySelectorAll('button').forEach(b => b.onclick = () => { W.splice(+b.dataset.i, 1); reset(); });
+}
+function still() { lab.qpos[0] = eq(); lab.qvel[0] = 0; lab.forward(); win = []; perList = []; lastCross = null; }
+function pull() { if (!total()) { toast('先掛一些砝碼'); return; } lab.qpos[0] = eq() + .03; lab.qvel[0] = 0; lab.forward(); perList = []; lastCross = null; logged = ''; win = []; }
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => add(+b.dataset.m));
+$('pop').onclick = () => { if (W.length) { W.pop(); reset(); } };
+$('clear').onclick = () => { W = []; reset(); };
+$('still').onclick = still;
+$('pull').onclick = pull;
+const sK = seg($('ctl'), '彈性係數', [[10, '軟 10 gw/cm'], [20, '中 20'], [40, '硬 40']], P.k, v => { P.k = +v; lab.qpos[0] = 0; lab.qvel[0] = 0; reset(); toast(`換成${SPR[P.k][0]}彈簧`); });
+
+const M = new Missions($('ms'), 'spring-stars', [
+  { t: '找出規律', p: '同一條彈簧，掛 <b>3 種不同重量</b>，都等它停下來記錄伸長量。',
+    hint: '例如 50、100、200 公克。看看圖上的點排成什麼形狀。',
+    q: '同一條彈簧，掛的重量變成 2 倍，伸長量會？', a: ['也變成 2 倍', '不變', '變成一半'],
+    why: '在彈性限度內，彈簧的伸長量和受力（重量）成正比，叫做<b>虎克定律</b>。所以圖上的點會排成一條通過原點的直線。彈簧秤就是利用這個原理做的。' },
+  { t: '軟彈簧和硬彈簧', p: '掛<b>一樣重</b>的砝碼，在兩條<b>不同</b>的彈簧上各記錄一次伸長量。',
+    hint: '換彈簧之後，砝碼會留著。等它停下來就會記錄。',
+    q: '掛一樣重的砝碼，硬的彈簧（彈性係數大）伸長量會？', a: ['比較小', '比較大', '一樣'],
+    why: '彈性係數越大，每拉長 1 公分需要的力越大，所以一樣的重量只能拉長一點點。伸長量 = 重量 ÷ 彈性係數。' },
+  { t: '上下振動', p: '同一條彈簧掛兩種不同重量，都量到「振動一次」的時間。',
+    hint: '掛好之後按「拉下 3 cm 放手」，看上下振動幾次，時間就會量出來（表格最後一欄）。',
+    q: '同一條彈簧，掛比較重的砝碼，上下振動一次的時間會？', a: ['變長（振動變慢）', '變短（振動變快）', '一樣'],
+    why: '砝碼越重，越不容易被彈簧推動，所以振動得比較慢，振動一次的時間變長。換成硬彈簧則會振動得比較快。' },
+]);
+function check() {
+  const by = {};
+  for (const r of Object.values(recs)) (by[r.k] ||= new Set()).add(r.m);
+  if (Object.values(by).some(s => s.size >= 3)) M.reach(0);
+  const byM = {}; for (const r of Object.values(recs)) (byM[r.m] ||= new Set()).add(r.k);
+  if (Object.values(byM).some(s => s.size >= 2)) M.reach(1);
+  const pk = {}; for (const key of Object.keys(periods)) { const [k, m] = key.split('-'); (pk[k] ||= new Set()).add(m); }
+  if (Object.values(pk).some(s => s.size >= 2)) M.reach(2);
+  const n = Object.keys(recs).length, np = Object.keys(periods).length;
+  M.setProg(0, `已經記錄 ${n} 筆`); M.setProg(1, `已經記錄 ${n} 筆`); M.setProg(2, `已經量到 ${np} 次振動時間`);
+}
+check();
+addEventListener('resize', plot);
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); pull(); } });
+reset(false); plot();
+window.lab = lab; window.M = M;
+window.exp = { P, add, still, pull, reset, eq, get W() { return W; }, set W(v) { W = v; }, get recs() { return recs; }, get periods() { return periods; }, setK(v) { sK.set(v); } };
+</script>
+</body>
+</html>

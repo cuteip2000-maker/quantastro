@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>重心與不倒翁</title>
+<meta name="description" content="物理實驗室：調整不倒翁裡配重的高低，推它一下，看它會站回來還是倒下。畫面上即時顯示重心位置。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.state{font-weight:700;margin:6px 0 2px;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">推一下</button><button type="button" id="reset">扶正</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>重心與不倒翁<small>實驗 5</small></h1>
+    <p class="sub">不倒翁為什麼推不倒？把配重搬上搬下試試看。</p>
+    <details class="card" open><summary>說明</summary>
+      <p>一個東西的重量，可以想成全部集中在一個點上，這個點叫做<b>重心</b>（畫面上紅白相間的小球）。</p>
+      <p>這個不倒翁的底部是半個圓球，外殼是透明的，裡面有一顆 2 公斤的<b>配重</b>（灰色的鐵球）。用滑桿把配重搬高、搬低，重心就會跟著移動。再按「推一下」，看它會站回來還是倒下去。</p>
+      <p>小訣竅：比一比<b>重心</b>和<b>圓底的圓心</b>（藍色小點）誰比較高。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div>
+      <p class="state" id="state"></p>
+      <div class="legend"><span><i style="background:#e23b3b"></i>重心</span><span><i style="background:#2f7fd1"></i>圓底的圓心</span><span><i style="background:#7a828c"></i>配重</span></div>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>配重高度</th><th>重心離地</th><th>推力</th><th>最大傾斜</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：按「推一下」。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, Missions, toast, beep, clack } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [.4, -2.6, .9], target: [0, 0, .42], shadow: 2, minD: .8, maxD: 6 });
+const R = .25, MB = 2;                                       // 圓底半徑、配重質量
+const P = { h: .12, push: 3 };                                // 配重離地高度（公尺）、推力（1～10）
+let pushed = false, verdict = null, maxTilt = 0, fellAt = 0, recs = [];
+
+function xml() {
+  const hb = (P.h - R).toFixed(3);                            // 配重相對圓心的高度
+  return `<mujoco><option timestep="0.001" integrator="implicitfast"/>
+<worldbody>
+ <geom name="floor" type="plane" size="5 5 .1" rgba="0 0 0 0" friction="1 .005 .0005"/>
+ <body name="toy" pos="0 0 ${R}">
+  <joint name="x" type="slide" axis="1 0 0"/><joint name="z" type="slide" axis="0 0 1"/>
+  <joint name="tilt" type="hinge" axis="0 1 0" damping=".015"/>
+  <geom name="base" type="sphere" size="${R}" mass=".25" rgba="1 .78 .3 .5" friction="1 .005 .0005"/>
+  <geom name="body" type="cylinder" size=".17 .2" pos="0 0 .2" mass=".15" rgba="1 .55 .45 .5"/>
+  <geom name="head" type="sphere" size=".13" pos="0 0 .5" mass=".1" rgba="1 .86 .7 .5"/>
+  <geom name="ballast" type="sphere" size=".05" pos="0 0 ${hb}" mass="${MB}" rgba=".48 .51 .55 1" contype="0" conaffinity="0"/>
+ </body>
+</worldbody></mujoco>`;
+}
+const style = n => n === 'base' ? { opacity: .42, rough: .3, shadow: true } : n === 'body' ? { opacity: .42, rough: .3 } : n === 'head' ? { opacity: .5, rough: .3 } : n === 'ballast' ? { metal: .7, rough: .3 } : null;
+
+// 重心、圓心標記（永遠畫在最上層）
+const mk = (c, r) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 12), new THREE.MeshBasicMaterial({ color: c, depthTest: false })); m.renderOrder = 10; lab.extra.add(m); return m; };
+const comTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  for (let i = 0; i < 4; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#e23b3b'; x.beginPath(); x.moveTo(32, 32); x.arc(32, 32, 32, i * Math.PI / 2, (i + 1) * Math.PI / 2); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const com = new THREE.Mesh(new THREE.SphereGeometry(.035, 24, 16), new THREE.MeshBasicMaterial({ map: comTex, depthTest: false })); com.renderOrder = 11; lab.extra.add(com);
+const ctr = mk('#2f7fd1', .022);
+const plumb = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#e23b3b', dashSize: .03, gapSize: .02, depthTest: false }));
+plumb.renderOrder = 9; lab.extra.add(plumb);
+
+let bid = 0;
+const comPos = () => { const s = lab.d.subtree_com; return [s[3 * bid], s[3 * bid + 1], s[3 * bid + 2]]; };
+const tilt = () => lab.qpos[2] / DEG;
+const comH = () => { // 直立時重心離地的高度（不看現在傾斜多少）
+  const z = (.15 * .2 + .1 * .5 + MB * (P.h - R)) / (.25 + .15 + .1 + MB); return R + z; };
+
+function reset() {
+  lab.load(xml(), style);
+  bid = lab.id('BODY', 'toy');
+  lab.running = false; pushed = false; verdict = null; maxTilt = 0;
+  $('go').textContent = '推一下'; state(); hud(); marks();
+}
+function marks() {
+  const c = comPos(), p = lab.d.xpos;
+  com.position.set(...c); ctr.position.set(p[3 * bid], p[3 * bid + 1], p[3 * bid + 2]);
+  const a = plumb.geometry.attributes.position; a.setXYZ(0, c[0], c[1], c[2]); a.setXYZ(1, c[0], c[1], 0); a.needsUpdate = true; plumb.computeLineDistances();
+}
+function push() {
+  if (pushed) reset();
+  pushed = true; lab.running = true; clack(.25);
+  $('go').textContent = '再推一次';
+}
+lab.onStep = l => {
+  const d = l.d, i = 6 * bid;
+  if (l.t < .08) {                                            // 在頭的高度水平推 0.08 秒
+    const F = P.push * 1, zc = d.xipos[3 * bid + 2], zh = d.xpos[3 * bid + 2] + .5 * Math.cos(l.qpos[2]);
+    d.xfrc_applied[i] = F; d.xfrc_applied[i + 4] = (zh - zc) * F;
+  } else { d.xfrc_applied[i] = 0; d.xfrc_applied[i + 4] = 0; }
+  const a = Math.abs(tilt()); maxTilt = Math.max(maxTilt, a);
+  if (verdict === null && a > 70) { verdict = 'fell'; fellAt = l.t; toast('倒下去了！'); beep(180, .3, .14, 'triangle'); add(); }
+  if (verdict === null && l.t >= 3.5) { verdict = 'stood'; toast('站回來了！'); beep(880, .2, .12); add(); }
+  if (verdict === 'fell' && l.t > fellAt + 2) return false;
+  if (verdict === 'stood' && l.t > 12) return false;
+};
+function add() {
+  recs.unshift({ h: P.h, c: comH(), push: P.push, max: Math.min(90, maxTilt), v: verdict });
+  recs.length = Math.min(recs.length, 8);
+  $('rec').innerHTML = recs.map(r => `<tr><td>${(r.h * 100).toFixed(0)} cm</td><td>${(r.c * 100).toFixed(1)} cm</td><td>${r.push}</td><td>${r.max.toFixed(0)}°</td><td>${r.v === 'stood' ? '<b style="color:var(--ok)">站回來</b>' : '<b style="color:var(--warn)">倒下</b>'}</td></tr>`).join('');
+  check();
+}
+function state() {
+  const c = comH() * 100, low = c < R * 100 - .05;
+  $('state').innerHTML = `重心離地 <span class="num">${c.toFixed(1)}</span> cm，圓心離地 <span class="num">${(R * 100).toFixed(0)}</span> cm → ` +
+    (low ? '<span style="color:var(--ok)">重心在圓心<b>下面</b></span>' : '<span style="color:var(--warn)">重心在圓心<b>上面</b></span>');
+}
+function hud() {
+  const c = comPos();
+  $('hud').innerHTML = `<div class="r"><span>重心離地</span><b>${(c[2] * 100).toFixed(1)} cm</b></div><div class="r"><span>圓心離地</span><b>${(lab.d.xpos[3 * bid + 2] * 100).toFixed(1)} cm</b></div><div class="r"><span>傾斜</span><b class="big">${Math.abs(tilt()).toFixed(0)}°</b></div>`;
+}
+let fr = 0;
+lab.onFrame = () => { marks(); if (++fr % 4 === 0) hud(); };
+
+const ctl = $('ctl');
+const sH = slider(ctl, { label: '配重離地', min: .05, max: .7, step: .01, value: P.h, fmt: v => `${(v * 100).toFixed(0)} cm`, on: v => { P.h = v; reset(); } });
+const sF = slider(ctl, { label: '推力', min: 1, max: 10, step: 1, value: P.push, fmt: v => `${v}（${['', '很輕', '輕', '輕', '中', '中', '中', '大', '大', '很大', '最大'][v]}）`, on: v => P.push = v });
+
+const M = new Missions($('ms'), 'tumbler-stars', [
+  { t: '推不倒', p: '把配重放低，用力推一下（最大傾斜超過 15°），讓不倒翁<b>自己站回來</b>。',
+    hint: '配重越低，重心越低。看看「重心」有沒有跑到圓心下面。',
+    q: '不倒翁推不倒，最主要是因為？', a: ['重心很低，在圓底的圓心下面', '外殼很硬', '底部很滑'],
+    why: '重心在圓心下面時，不倒翁一歪，重心就被抬高了，重力會把它拉回最低的位置，所以會搖一搖又站回來。' },
+  { t: '輕輕一推就倒', p: '把配重搬到<b>很高</b>的地方，用很小的推力（3 以下）推一下，讓它<b>倒下去</b>。',
+    hint: '把配重搬到頭的附近，重心就跑到圓心上面了。',
+    q: '貨車載貨時，重的貨物應該放在？', a: ['下面', '上面', '放哪裡都一樣'],
+    why: '重心越高越容易翻倒。重的東西放下面，整台車的重心比較低，轉彎或被風吹時比較不會翻車。書櫃也是重的書放下層比較安全。' },
+  { t: '最大推力也不怕', p: '用<b>最大推力（10）</b>推，還是能讓不倒翁站回來。',
+    hint: '把配重放到最低。',
+    q: '想讓不倒翁更不容易倒，可以怎麼做？', a: ['讓配重更低、更重', '讓頭變大變重', '把底部做成平的'],
+    why: '配重越低、越重，整體的重心就越低，歪很多時重心被抬高得越多，拉回來的力量越大。頭變重反而會讓重心變高。' },
+]);
+function check() {
+  if (recs.some(r => r.v === 'stood' && r.max >= 15)) M.reach(0);
+  if (recs.some(r => r.v === 'fell' && r.push <= 3)) M.reach(1);
+  if (recs.some(r => r.v === 'stood' && r.push === 10)) M.reach(2);
+  const n = recs.length;
+  M.setProg(0, `已經推了 ${n} 次`); M.setProg(1, `已經推了 ${n} 次`); M.setProg(2, `已經推了 ${n} 次`);
+}
+check();
+
+$('go').onclick = push;
+$('reset').onclick = reset;
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); push(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, push, get recs() { return recs; }, get verdict() { return verdict; }, get maxTilt() { return maxTilt; }, setH(v) { sH.set(v); }, setPush(v) { sF.set(v); } };
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>滑輪與省力</title>
+<meta name="description" content="物理實驗室：用定滑輪、動滑輪、滑輪組把重物拉高，量拉力和繩子拉了多長，發現省力就要多拉繩子，力 × 距離不變。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.tq{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px}
+.tq div{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:6px 9px}
+.tq b{font-family:var(--f-num);font-size:17px;color:var(--blue)}
+.tq .eq{grid-column:1/3;text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="down">往下拉 10 cm</button><button type="button" id="back">放回去</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>滑輪與省力<small>實驗 8</small></h1>
+    <p class="sub">用滑輪拉起重物，真的比較省力嗎？要付出什麼代價？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>固定在天花板上不會動的滑輪叫<b>定滑輪</b>；掛在物體上、跟著物體一起上升的滑輪叫<b>動滑輪</b>；把好幾個滑輪組合起來叫<b>滑輪組</b>。</p>
+      <p>右邊紅色的把手是你的手，手上有一個彈簧秤，可以讀出<b>拉力</b>。用滑桿或「往下拉 10 cm」把繩子往下拉，看物體升高多少、拉力是多少。</p>
+      <p>力的單位用「公斤重（kgw）」：4 公斤的物體，重量就是 4 公斤重。滑輪和繩子的重量、摩擦都不計。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>力 × 距離</h2><div class="tq" id="tq"></div></section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>方式</th><th>重量</th><th>拉力</th><th>拉了</th><th>升高</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：把物體拉起來，停住就會記錄。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, G, start, slider, seg, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const lab = await start($('view'), { cam: [.3, -3.5, 1.2], target: [.1, 0, 1.08], shadow: 2, minD: .8, maxD: 6 });
+const r = .07, ZC = 2.0, ZS = 1.84, HZ = 1.45, MH = .3;    // 滑輪半徑、天花板、定滑輪中心高度、手的起點、手的質量
+const NAME = { 1: '定滑輪', 2: '動滑輪', 4: '滑輪組' };
+const P = { n: 1, m: 4, goal: 0 };
+let L0 = 0, recs = [], layout = null, fr = 0;
+
+// 每種方式的繩子路線：['w'=天花板, 'l'=物體上, 'h'=手]、x、是哪個滑輪（f 定 / m 動）
+function plan(n) {
+  const LT = .24, MZ = LT + .14;                              // 物體頂端、動滑輪中心（相對物體底部）
+  if (n === 1) return { w: .16, fixed: [0], moving: [], hand: r, mz: MZ, lt: LT,
+    path: [['l', -r, LT], ['w', -r, ZS], ['w', r, ZS], ['h', r, 0]] };
+  if (n === 2) return { w: .16, fixed: [2 * r], moving: [0], hand: 3 * r, mz: MZ, lt: LT,
+    path: [['w', -r, ZC], ['l', -r, MZ], ['l', r, MZ], ['w', r, ZS], ['w', 3 * r, ZS], ['h', 3 * r, 0]] };
+  return { w: .24, fixed: [0, 4 * r], moving: [-2 * r, 2 * r], hand: 5 * r, mz: MZ, lt: LT,
+    path: [['w', -3 * r, ZC], ['l', -3 * r, MZ], ['l', -r, MZ], ['w', -r, ZS], ['w', r, ZS], ['l', r, MZ], ['l', 3 * r, MZ], ['w', 3 * r, ZS], ['w', 5 * r, ZS], ['h', 5 * r, 0]] };
+}
+function xml(len) {
+  const p = layout = plan(P.n), site = b => p.path.map(([o, x, z], i) => o === b ? `<site name="s${i}" pos="${o === "h" ? 0 : x} 0 ${z}"/>` : '').join('');
+  const sheave = (x, z, nm) => `<geom name="${nm}" type="cylinder" size="${r - .008} .018" pos="${x} 0 ${z}" euler="90 0 0" mass="0.000001" rgba=".75 .8 .86 1"/>`;
+  const tendon = len ? `<tendon><spatial name="rope" limited="true" range="0 ${len.toFixed(5)}" solreflimit=".003 1" solimplimit=".99 .999 .001" width=".006">${p.path.map((_, i) => `<site site="s${i}"/>`).join('')}</spatial></tendon>` : `<tendon><spatial name="rope" width=".006">${p.path.map((_, i) => `<site site="s${i}"/>`).join('')}</spatial></tendon>`;
+  return `<mujoco><option timestep="0.001" integrator="implicitfast"/>
+<default><geom contype="0" conaffinity="0"/></default>
+<worldbody>
+ <geom name="beam" type="box" size=".5 .06 .03" pos=".12 0 ${ZC + .03}" rgba=".55 .62 .72 1"/>
+ ${p.fixed.map((x, i) => sheave(x, ZS, 'f' + i) + `<geom name="fs${i}" type="box" size=".012 .025 ${((ZC - ZS) / 2).toFixed(3)}" pos="${x} -.03 ${((ZC + ZS) / 2).toFixed(3)}" rgba=".45 .5 .58 1"/>`).join('')}
+ ${site('w')}
+ <body name="load" pos="0 0 0"><joint name="lift" type="slide" axis="0 0 1" limited="true" range="0 1.6" damping="4"/>
+  <geom name="box" type="box" size="${p.w / 2} .1 .12" pos="0 0 .12" mass="${P.m}" rgba=".5 .5 .5 1"/>
+  ${p.moving.map((x, i) => sheave(x, p.mz, 'm' + i) + `<geom name="ms${i}" type="box" size=".012 .025 ${((p.mz - p.lt) / 2).toFixed(3)}" pos="${x} -.03 ${((p.mz + p.lt) / 2).toFixed(3)}" mass="0.000001" rgba=".45 .5 .58 1"/>`).join('')}
+  ${site('l')}
+ </body>
+ <body name="hand" pos="${p.hand} 0 ${HZ}"><joint name="pull" type="slide" axis="0 0 -1" limited="true" range="-.05 1.5" damping="300"/>
+  <geom name="grip" type="capsule" size=".022 .06" pos="0 0 -.03" euler="0 90 0" mass="${MH}" rgba=".85 .25 .25 1"/>
+  ${site('h')}
+ </body>
+</worldbody>
+${tendon}
+<actuator><position name="hand" joint="pull" kp="30000"/></actuator>
+</mujoco>`;
+}
+const boxTex = {};
+const labelTex = m => boxTex[m] ||= (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#6c7a8c'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#fff'; x.font = 'bold 64px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m + ' kg', 128, 68);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const style = n => n === 'box' ? { map: labelTex(P.m), color: '#ffffff', rough: .6 } : /^[fm]\d$/.test(n) ? { metal: .5, rough: .3 } : null;
+
+// 繩子（每一格畫面重畫一次：直線 + 繞過滑輪的半圓）
+const ropeMat = new THREE.MeshStandardMaterial({ color: '#c8913a', roughness: .8 });
+let rope = null, sid = [];
+function drawRope() {
+  const s = lab.d.site_xpos, p = layout.path, pts = [];
+  const at = i => { const k = sid[i]; return new THREE.Vector3(s[3 * k], s[3 * k + 1], s[3 * k + 2]); };   // 第 i 個路線點在模型裡的 site 編號
+  for (let i = 0; i < p.length; i++) {
+    const a = at(i);
+    if (i > 0 && p[i - 1][0] === p[i][0] && p[i][0] !== 'h' && Math.abs(p[i - 1][2] - p[i][2]) < 1e-6 && Math.abs(p[i][1] - p[i - 1][1] - 2 * r) < 1e-6) {
+      const b = at(i - 1), cx = (a.x + b.x) / 2, cz = a.z, up = p[i][0] === 'w' ? 1 : -1;   // 定滑輪繞上面、動滑輪繞下面
+      for (let k = 1; k < 12; k++) { const t = Math.PI - k / 12 * Math.PI; pts.push(new THREE.Vector3(cx + r * Math.cos(t), 0, cz + up * r * Math.sin(t))); }
+    }
+    pts.push(a);
+  }
+  const path = new THREE.CurvePath(); for (let i = 1; i < pts.length; i++) path.add(new THREE.LineCurve3(pts[i - 1], pts[i]));
+  const g = new THREE.TubeGeometry(path, pts.length * 2, .006, 5, false);
+  if (rope) { rope.geometry.dispose(); rope.geometry = g; } else { rope = new THREE.Mesh(g, ropeMat); rope.castShadow = true; lab.extra.add(rope); }
+}
+
+function reset() {
+  lab.load(xml(0), style); lab.forward();
+  L0 = lab.d.ten_length[0];
+  lab.load(xml(L0 + .0005), style);
+  sid = layout.path.map((_, i) => lab.id('SITE', 's' + i));
+  P.goal = 0; sPull && sPull.set(0, false);
+  lab.running = true; lastRec = ''; table(); tq(); hud();
+}
+const handQ = () => lab.qpos[lab.m.jnt_qposadr[1]];
+const loadQ = () => lab.qpos[lab.m.jnt_qposadr[0]];
+const force = () => {                                          // 彈簧秤讀數 = 繩子的張力（公斤重）
+  const d = lab.d;
+  for (let i = 0; i < d.nefc; i++) if (d.efc_type[i] === 4) return Math.abs(d.efc_force[i]) / G;
+  return 0;
+};
+let lastRec = '', still = 0;
+lab.onStep = l => {
+  const c = l.d.ctrl, step = .3 * l.dt;                         // 手最快每秒 30 公分
+  c[0] += Math.max(-step, Math.min(step, P.goal - c[0]));
+  if (((l.k = (l.k || 0) + 1) % 20) === 0) {
+    const v = Math.abs(l.qvel[1]) + Math.abs(l.qvel[0]);
+    still = (Math.abs(c[0] - P.goal) < 1e-6 && v < 2e-3) ? still + 1 : 0;
+    if (still === 10) record();
+  }
+};
+function record() {
+  const rise = loadQ(), pull = handQ();
+  if (rise < .005) return;
+  const key = `${P.n}-${P.m}-${Math.round(pull * 100)}`;
+  if (key === lastRec) return; lastRec = key;
+  recs.unshift({ n: P.n, m: P.m, F: force(), pull, rise });
+  recs.length = Math.min(recs.length, 10);
+  beep(990, .08, .08); table(); tq(); check();
+}
+function table() {
+  $('rec').innerHTML = recs.length ? recs.map(r => `<tr><td>${NAME[r.n]}</td><td>${r.m} kgw</td><td><b>${r.F.toFixed(2)}</b> kgw</td><td>${(r.pull * 100).toFixed(0)} cm</td><td>${(r.rise * 100).toFixed(1)} cm</td></tr>`).join('')
+    : '<tr><td colspan="5" class="note">還沒有紀錄：把物體拉起來，停住就會記錄。</td></tr>';
+}
+function tq() {
+  const r0 = recs[0];
+  if (!r0) { $('tq').innerHTML = '<div class="eq" style="font-weight:400;color:var(--dim)">把物體拉起來停住，這裡會算給你看。</div>'; return; }
+  const a = r0.F * r0.pull * 100, b = r0.m * r0.rise * 100;
+  $('tq').innerHTML = `<div>手：拉力 × 拉的距離<br>${r0.F.toFixed(2)} × ${(r0.pull * 100).toFixed(0)}<br>= <b>${a.toFixed(0)}</b></div><div>物體：重量 × 升高<br>${r0.m} × ${(r0.rise * 100).toFixed(1)}<br>= <b>${b.toFixed(0)}</b></div>
+    <div class="eq">${NAME[r0.n]}：拉力是重量的 1/${r0.n}，繩子要拉升高的 ${r0.n} 倍</div>`;
+}
+function hud() {
+  if (!lab.m) return;
+  $('hud').innerHTML = `<div class="r"><span>物體重量</span><b>${P.m} kgw</b></div><div class="r"><span>拉力</span><b class="big">${Math.max(0, force()).toFixed(2)} kgw</b></div><div class="r"><span>繩子拉了</span><b>${(Math.max(0, handQ()) * 100).toFixed(0)} cm</b></div><div class="r"><span>物體升高</span><b>${(Math.max(0, loadQ()) * 100).toFixed(1)} cm</b></div>`;
+}
+lab.onFrame = () => { if (!lab.m) return; drawRope(); if (++fr % 4 === 0) hud(); };
+
+const ctl = $('ctl');
+const sN = seg(ctl, '方式', [[1, '定滑輪'], [2, '動滑輪'], [4, '滑輪組']], P.n, v => { P.n = +v; reset(); });
+const sM = seg(ctl, '物體', [[1, '1 kg'], [2, '2 kg'], [4, '4 kg'], [8, '8 kg']], P.m, v => { P.m = +v; reset(); });
+const sPull = slider(ctl, { label: '拉繩子', min: 0, max: 130, step: 1, value: 0, fmt: v => v + ' cm', on: v => P.goal = v / 100 });
+const pullTo = cm => { cm = Math.max(0, Math.min(130, cm)); sPull.set(cm); };
+$('down').onclick = () => { pullTo(Math.round(P.goal * 100) + 10); beep(440, .05, .06); };
+$('back').onclick = () => pullTo(0);
+
+const M = new Missions($('ms'), 'pulley-stars', [
+  { t: '定滑輪', p: '用<b>定滑輪</b>把物體拉高 <b>30 公分</b>以上，停住讀出拉力。',
+    hint: '拉繩子拉 30 公分以上，等它停下來。',
+    q: '用定滑輪拉起物體，拉力和物體的重量比起來？', a: ['一樣大，但可以往下拉來把東西往上提', '只要一半', '比較大'],
+    why: '定滑輪不省力，拉力等於物體的重量，繩子拉多長、物體就升多高。它的好處是可以<b>改變施力方向</b>：往下拉比往上提方便，升旗台的旗桿頂端就是定滑輪。' },
+  { t: '動滑輪', p: '用<b>動滑輪</b>把物體拉高 <b>30 公分</b>以上，停住讀出拉力。',
+    hint: '物體只升高一半，所以要拉 60 公分以上。',
+    q: '用動滑輪把 4 公斤的物體升高 30 公分，拉力和繩子要拉多長？', a: ['2 公斤重，拉 60 公分', '2 公斤重，拉 30 公分', '4 公斤重，拉 60 公分'],
+    why: '動滑輪由兩段繩子一起撐住物體，每段只要出一半的力，所以拉力是重量的一半。但是物體升高 30 公分，兩段繩子都要縮短 30 公分，手就要拉 60 公分。' },
+  { t: '用滑輪組舉起重物', p: '用<b>滑輪組</b>把 <b>8 公斤</b>的物體拉高 <b>20 公分</b>以上。',
+    hint: '滑輪組有 4 段繩子撐住物體，要拉 80 公分以上。',
+    q: '用滑輪組省了力，那「拉力 × 拉的距離」和「重量 × 升高的距離」比起來？', a: ['一樣大（省力就要多拉繩子）', '拉力 × 距離比較小，所以省了', '拉力 × 距離比較大'],
+    why: '滑輪可以省力，但是不能省「功」：拉力變成 1/4，繩子就要拉 4 倍長。力 × 距離（功）兩邊一樣大，這叫做<b>功的原理</b>。工地的吊車、起重機都用滑輪組。' },
+]);
+function check() {
+  if (recs.some(r => r.n === 1 && r.rise >= .295)) M.reach(0);
+  if (recs.some(r => r.n === 2 && r.rise >= .295)) M.reach(1);
+  if (recs.some(r => r.n === 4 && r.m === 8 && r.rise >= .195)) M.reach(2);
+  const best = n => Math.max(0, ...recs.filter(r => r.n === n).map(r => r.rise * 100)).toFixed(0);
+  M.setProg(0, `定滑輪最高升高 ${best(1)} cm`); M.setProg(1, `動滑輪最高升高 ${best(2)} cm`); M.setProg(2, `滑輪組最高升高 ${Math.max(0, ...recs.filter(r => r.n === 4 && r.m === 8).map(r => r.rise * 100)).toFixed(0)} cm（8 公斤）`);
+}
+check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.code === 'ArrowDown') { e.preventDefault(); pullTo(Math.round(P.goal * 100) + 10); } if (e.code === 'ArrowUp') { e.preventDefault(); pullTo(Math.round(P.goal * 100) - 10); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, pullTo, force, handQ, loadQ, get recs() { return recs; }, setN(v) { sN.set(v); }, setM(v) { sM.set(v); } };
+</script>
+</body>
+</html>

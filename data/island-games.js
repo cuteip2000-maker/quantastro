@@ -548,24 +548,48 @@ window.ISLAND_ZONES=[
     "title": "單擺的週期",
     "desc": "調繩長、擺角、重量，量出擺一趟要多久：週期到底跟什麼有關？",
     "url": "games/pendulum-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "斜面滾球與摩擦",
     "desc": "冰、木頭、橡膠斜面：方塊幾度開始滑？圓球和方塊誰先到底？",
     "url": "games/incline-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "牛頓擺與撞球",
     "desc": "拉起 1～3 顆球放手，看動量傳過去；撞球台斜斜地撞，兩顆球分開幾度？",
     "url": "games/cradle-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "蹺蹺板與槓桿",
     "desc": "放砝碼、移支點：輕的要放多遠，才能和重的平衡？",
     "url": "games/seesaw-lab.html",
+    "isNew": false
+   },
+   {
+    "title": "重心與不倒翁",
+    "desc": "把配重搬高搬低，推一下：重心在哪裡，不倒翁才推不倒？",
+    "url": "games/tumbler-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "彈簧與虎克定律",
+    "desc": "掛砝碼、換軟硬彈簧：伸長量和重量有什麼關係？",
+    "url": "games/spring-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "拋體運動與投射角",
+    "desc": "調角度和速度丟球打靶，看見拋物線，找出幾度丟最遠",
+    "url": "games/projectile-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "滑輪與省力",
+    "desc": "定滑輪、動滑輪、滑輪組：省了力，繩子要多拉多少？",
+    "url": "games/pulley-lab.html",
     "isNew": true
    }
   ]
