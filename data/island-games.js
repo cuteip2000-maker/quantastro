@@ -760,6 +760,12 @@ window.ISLAND_ZONES=[
     "title": "資優1 規律與數列",
     "desc": "圖形接龍、差的差、高斯配對、數字三角陣：16 題例題，無限練習題",
     "url": "games/math-g01.html",
+    "isNew": false
+   },
+   {
+    "title": "資優2 速算與巧算",
+    "desc": "湊十好朋友、切開長方形、基準數、平方差拼圖：16 題例題，無限練習題",
+    "url": "games/math-g02.html",
     "isNew": true
    }
   ]
