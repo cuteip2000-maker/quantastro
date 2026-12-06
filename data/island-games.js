@@ -772,6 +772,72 @@ window.ISLAND_ZONES=[
     "title": "資優3 因數與倍數",
     "desc": "排成長方形、因數彩虹、短除法、因數表格：16 題例題，無限練習題",
     "url": "games/math-g03.html",
+    "isNew": false
+   },
+   {
+    "title": "資優4 餘數與週期",
+    "desc": "星期轉盤、餘數彩色表、次方尾數表、韓信點兵：16 題例題，無限練習題",
+    "url": "games/math-g04.html",
+    "isNew": false
+   },
+   {
+    "title": "資優5 計數入門",
+    "desc": "穿搭組合、路線圖、兩顆骰子、文氏圖：16 題例題，無限練習題",
+    "url": "games/math-g05.html",
+    "isNew": false
+   },
+   {
+    "title": "資優6 排列與組合",
+    "desc": "拍照排隊、圓上握手、方格走法、排列和組合：16 題例題，無限練習題",
+    "url": "games/math-g06.html",
+    "isNew": false
+   },
+   {
+    "title": "資優7 數圖形",
+    "desc": "數線段、方格裡的正方形、選線法、直線切平面：16 題例題，無限練習題",
+    "url": "games/math-g07.html",
+    "isNew": false
+   },
+   {
+    "title": "資優8 面積巧算",
+    "desc": "格子拼圖、L 形三種算法、等積三角形、格點多邊形：16 題例題，無限練習題",
+    "url": "games/math-g08.html",
+    "isNew": false
+   },
+   {
+    "title": "資優9 立體與展開圖",
+    "desc": "堆積木、摺摺看、塗色正方體、三視圖拼積木：16 題例題，無限練習題",
+    "url": "games/math-g09.html",
+    "isNew": false
+   },
+   {
+    "title": "資優10 邏輯推理",
+    "desc": "動物排座位、推理表格、誰打破了花瓶、壞運氣摸球：16 題例題，無限練習題",
+    "url": "games/math-g10.html",
+    "isNew": false
+   },
+   {
+    "title": "資優11 雞兔同籠與植樹",
+    "desc": "種樹、抬腿法、分糖果、天平解方程式：16 題例題，無限練習題",
+    "url": "games/math-g11.html",
+    "isNew": false
+   },
+   {
+    "title": "資優12 年齡、和差、和倍問題",
+    "desc": "線段圖、分成幾份、年齡時間機、設 x 列式：16 題例題，無限練習題",
+    "url": "games/math-g12.html",
+    "isNew": false
+   },
+   {
+    "title": "資優13 行程問題",
+    "desc": "開車出發、兩台車、火車過橋、環形跑道：16 題例題，無限練習題",
+    "url": "games/math-g13.html",
+    "isNew": false
+   },
+   {
+    "title": "資優14 數字謎與幻方",
+    "desc": "填數字、九宮格幻方、字母算式、補完幻方：16 題例題，無限練習題",
+    "url": "games/math-g14.html",
     "isNew": true
    }
   ]

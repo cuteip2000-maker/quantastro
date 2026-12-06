@@ -1,0 +1,263 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優9 立體與展開圖</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優數學島 第 9 單元：立體與展開圖（四關：低年級／中年級／高年級／國一挑戰） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.hg{display:grid;gap:6px;margin:8px 0;max-width:260px}.hg button{min-height:50px;font-size:22px;font-weight:700;border:2px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
+.netc{display:inline-block;vertical-align:middle}
+.vw{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}.vw div{font-size:15px}
+</style>`);
+/* 等角圖：C=[{x,y,z,c}] → svg 內容 */
+const ISO=(C,o)=>{const{cx=24,cy=14,cz=28,ox=150,oy=40}=o||{},p=(x,y,z)=>`${ox+(x-y)*cx},${oy+(x+y)*cy-z*cz}`;return C.slice().sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||a.z-b.z).map(({x,y,z,c})=>`<polygon points="${p(x,y,z+1)} ${p(x+1,y,z+1)} ${p(x+1,y+1,z+1)} ${p(x,y+1,z+1)}" fill="${c}" stroke="#333" stroke-width="1.2"/><polygon points="${p(x+1,y,z)} ${p(x+1,y+1,z)} ${p(x+1,y+1,z+1)} ${p(x+1,y,z+1)}" fill="${c}" style="filter:brightness(.75)" stroke="#333" stroke-width="1.2"/><polygon points="${p(x,y+1,z)} ${p(x+1,y+1,z)} ${p(x+1,y+1,z+1)} ${p(x,y+1,z+1)}" fill="${c}" style="filter:brightness(.88)" stroke="#333" stroke-width="1.2"/>`).join('')};
+/* 展開圖摺疊：cells=[[r,c]...]，回傳每格的面編號（0..5），不能摺成正方體則回 null */
+const fold=cells=>{const K=new Map(cells.map((p,i)=>[p.join(','),i])),F=Array(cells.length),st=[[0,{b:0,t:1,n:2,s:3,e:4,w:5}]];F[0]=0;const seen=new Set([0]),top={0:1};
+ while(st.length){const[i,o]=st.pop(),[r,c]=cells[i];[[-1,0,'n'],[1,0,'s'],[0,1,'e'],[0,-1,'w']].forEach(([dr,dc,d])=>{const j=K.get((r+dr)+','+(c+dc));if(j===undefined||seen.has(j))return;seen.add(j);let q;
+  if(d==='e')q={b:o.e,e:o.t,t:o.w,w:o.b,n:o.n,s:o.s};if(d==='w')q={b:o.w,w:o.t,t:o.e,e:o.b,n:o.n,s:o.s};if(d==='n')q={b:o.n,n:o.t,t:o.s,s:o.b,e:o.e,w:o.w};if(d==='s')q={b:o.s,s:o.t,t:o.n,n:o.b,e:o.e,w:o.w};F[j]=q.b;top[j]=q.t;st.push([j,q])})}
+ return new Set(F).size===6&&cells.length===6?{F,top}:null};
+const NETS={ok:[[[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]],[[0,0],[1,0],[1,1],[1,2],[1,3],[2,3]],[[0,0],[0,1],[1,1],[1,2],[2,2],[2,3]],[[0,0],[1,0],[1,1],[1,2],[2,2],[2,3]],[[0,2],[1,0],[1,1],[1,2],[1,3],[2,1]],[[0,0],[0,1],[0,2],[1,2],[1,3],[1,4]],[[0,1],[1,1],[1,2],[1,3],[1,0],[2,3]]],
+ bad:[[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],[[0,0],[0,1],[0,2],[0,3],[0,4],[1,0]],[[0,0],[0,1],[1,0],[1,1],[2,1],[2,2]],[[0,0],[0,1],[0,2],[0,3],[1,1],[1,2]],[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3]],[[0,1],[0,2],[1,0],[1,1],[1,2],[1,3]]]};
+const netSVG=(cells,lab,s=16)=>{const W=Math.max(...cells.map(p=>p[1]))+1,H=Math.max(...cells.map(p=>p[0]))+1;return`<svg class="netc" viewBox="-2 -2 ${W*s+4} ${H*s+4}" style="width:${W*s+4}px;height:${H*s+4}px">${cells.map(([r,c],i)=>`<rect x="${c*s}" y="${r*s}" width="${s}" height="${s}" fill="hsla(45,90%,60%,.5)" stroke="#333" stroke-width="1.2"/>${lab?`<text x="${c*s+s/2}" y="${r*s+s*0.7}" text-anchor="middle" font-size="${s*0.6}" font-weight="700" fill="#333">${lab[i]}</text>`:''}`).join('')}</svg>`};
+const sqN=n=>[...Array(n)].reduce((t,_,k)=>t+(k+1)**2,0);
+const paint=n=>[8,12*(n-2),6*(n-2)**2,(n-2)**3];
+const CH={id:'g09',book:'國小資優數學',num:9,word:'單元',title:'立體與展開圖',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'數積木',
+ lab:{t:'堆積木',intro:'下面的方格是從上面往下看的地板，點一格就在那裡多疊一個積木（疊到 3 個後再點會清空）。上面會畫出立體圖。',tasks:['疊出 5 個積木','疊出一個 2 × 2 × 2 的大正方體','三層金字塔（1 ＋ 4 ＋ 9）一共要幾個積木？'],
+  init(r,done){const H=[[0,0,0],[0,0,0],[0,0,0]];r.innerHTML=`<svg id="bs" viewBox="0 0 300 230" role="img" aria-label="積木立體圖" style="max-width:320px;display:block;margin:0 auto"></svg><div class="hg" id="bg" style="grid-template-columns:repeat(3,1fr)"></div><p class="expr" id="be" style="font-size:18px"></p><div id="ba"></div><p class="note" id="bm"></p>`;
+   const dr=()=>{const C=[];H.forEach((row,y)=>row.forEach((h,x)=>{for(let z=0;z<h;z++)C.push({x,y,z,c:'#f2b84b'})}));$('#bs').innerHTML=ISO(C,{ox:150,oy:95,cx:30,cy:17,cz:34});
+    $('#bg').innerHTML=H.map((row,y)=>row.map((h,x)=>`<button data-x="${x}" data-y="${y}">${h||''}</button>`).join('')).join('');const n=C.length;$('#be').textContent=`一共 ${n} 個積木。`;
+    if(n===5)done(0);const occ=[];H.forEach((row,y)=>row.forEach((h,x)=>{if(h)occ.push([x,y,h])}));if(n===8&&occ.length===4&&occ.every(o=>o[2]===2)){const xs=new Set(occ.map(o=>o[0])),ys=new Set(occ.map(o=>o[1]));if(xs.size===2&&ys.size===2&&Math.abs([...xs][0]-[...xs][1])===1&&Math.abs([...ys][0]-[...ys][1])===1)done(1)}
+    $$('#bg button').forEach(b=>b.onclick=()=>{const x=+b.dataset.x,y=+b.dataset.y;H[y][x]=(H[y][x]+1)%4;dr()})};
+   ansRow($('#ba'),'三層金字塔：',v=>{if(v===14){done(2);$('#bm').textContent='答對了！最上層 1 個、中間 2 × 2 ＝ 4 個、最下層 3 × 3 ＝ 9 個。'}else $('#bm').textContent='提示：一層一層數，最下層是 3 × 3。'});dr()}},
+ rules:['數積木可以<b>一層一層數</b>，也可以<b>一疊一疊數</b>（從上面看，每格寫上疊了幾個，再加起來）。','看不見的積木也要算：下面一定要有積木撐著，上面的才放得上去。','<b>正方體</b>有 6 個面、12 條邊、8 個頂點；長方體也一樣。','金字塔形：每層是 1 × 1、2 × 2、3 × 3……，一共 1 ＋ 4 ＋ 9 ＋ …。','<b>骰子</b>相對兩面的點數加起來都是 7（1 對 6、2 對 5、3 對 4）。'],
+ ex:[{lv:'基礎',q:'從上面看，三格分別疊了 3、1、2 個積木，一共幾個？',s:['一疊一疊加起來。','3 ＋ 1 ＋ 2 ＝ 6。'],a:'6 個'},
+ {lv:'基礎',q:'一個大正方體由 3 × 3 × 3 個小正方體疊成，一共幾個小正方體？',s:['每層 3 × 3 ＝ 9 個。','3 層：9 × 3 ＝ 27。'],a:'27 個'},
+ {lv:'進階',q:'骰子放在桌上，上面是 2 點，貼著桌面的那一面是幾點？',s:['相對兩面加起來是 7。','7 − 2 ＝ 5。'],a:'5 點'},
+ {lv:'應用',q:'用積木疊成階梯：第一階 1 個、第二階 2 個疊高、……、第五階 5 個疊高（排成一排），一共幾個積木？',s:['1 ＋ 2 ＋ 3 ＋ 4 ＋ 5。','＝ 15。'],a:'15 個'}],
+ gen:[()=>{const n=ri(2,5);return{q:`${n} 層的金字塔積木（最上層 1 個，第二層 2 × 2，……，最下層 ${n} × ${n}），一共幾個積木？`,a:sqN(n),unit:' 個',ev:`[...Array(${n})].reduce((t,_,i)=>t+(i+1)**2,0)`,why:[`${[...Array(n)].map((_,i)=>`${(i+1)**2}`).join(' ＋ ')}。`,`＝ ${sqN(n)}。`],traps:[[n*n,'上面每一層也要算。']]}},
+ ()=>{const k=ri(3,5),h=[...Array(k)].map(()=>ri(1,4));return{q:`從上面往下看，${k} 格分別疊了 ${h.join('、')} 個積木，一共幾個積木？`,a:sum(h),unit:' 個',ev:`${h.join('+')}`,why:['一疊一疊加起來。',`${h.join(' ＋ ')} ＝ ${sum(h)}。`],traps:[[k,'每一格不只一個。']]}},
+ ()=>{const n=ri(2,5);return{q:`一個大正方體由 ${n} × ${n} × ${n} 個小正方體疊成，一共有幾個小正方體？`,a:n**3,unit:' 個',ev:`${n}**3`,why:[`每層 ${n} × ${n} ＝ ${n*n} 個。`,`${n} 層：${n*n} × ${n} ＝ ${n**3}。`],traps:[[n*n,'有好幾層。'],[6*n*n,'這是表面的小正方形數。']]}},
+ ()=>{const t=ri(1,6);return{q:`骰子放在桌上，上面是 ${t} 點，貼著桌面的那一面是幾點？`,a:7-t,unit:' 點',ev:`7-${t}`,why:['骰子相對兩面加起來是 7。',`7 − ${t} ＝ ${7-t}。`]}},
+ ()=>{const n=ri(3,8);return{q:`用積木疊階梯：第 1 階疊 1 個，第 2 階疊 2 個，……，第 ${n} 階疊 ${n} 個（排成一排），一共要幾個積木？`,a:tri(n),unit:' 個',ev:`${tri(n)}`,why:[`1 ＋ 2 ＋ … ＋ ${n}。`,`＝ ${tri(n)}。`],traps:[[n,'每一階的積木都要加起來。']]}},
+ ()=>{const[q,a,w]=pick([['正方體有幾個面？',6,'上下、前後、左右，共 6 個面。'],['正方體有幾條邊？',12,'上面 4 條、下面 4 條、直立的 4 條，共 12 條。'],['正方體有幾個頂點？',8,'上面 4 個、下面 4 個，共 8 個。'],['長方體有幾條邊？',12,'和正方體一樣：上 4、下 4、直立 4。'],['三角柱有幾個面？',5,'上下兩個三角形，加上旁邊 3 個長方形。'],['三角柱有幾條邊？',9,'上下三角形各 3 條，加上直立的 3 條。']]);return{q,a,ev:`${a}`,why:[w]}},
+ ()=>{const a=ri(2,5),b=ri(2,5),c=ri(2,4);return{q:`把 ${a} × ${b} × ${c} 的紙箱裝滿 1 × 1 × 1 的小正方體，可以裝幾個？`,a:a*b*c,unit:' 個',ev:`${a}*${b}*${c}`,why:[`每層 ${a} × ${b} ＝ ${a*b} 個，${c} 層。`,`${a*b} × ${c} ＝ ${a*b*c}。`],traps:[[a+b+c,'要相乘。']]}},
+ ()=>{const s=ri(2,10);return{q:`正方體每條邊長 ${s} 公分，12 條邊加起來一共幾公分？`,a:12*s,unit:' 公分',ev:`12*${s}`,why:['正方體有 12 條一樣長的邊。',`12 × ${s} ＝ ${12*s}。`],traps:[[4*s,'不只 4 條邊。'],[6*s,'是 12 條邊，不是 6 個面。']]}},
+ ()=>{const t=ri(1,6),f=pick([1,2,3,4,5,6].filter(x=>x!==t&&x!==7-t));return{q:`骰子上面是 ${t} 點，前面是 ${f} 點，下面和後面的點數加起來是多少？`,a:14-t-f,ev:`(7-${t})+(7-${f})`,why:[`下面 ＝ 7 − ${t} ＝ ${7-t}，後面 ＝ 7 − ${f} ＝ ${7-f}。`,`${7-t} ＋ ${7-f} ＝ ${14-t-f}。`]}},
+ ()=>{const n=ri(2,4),m=ri(1,n*n-1);return{q:`一個 ${n} × ${n} × ${n} 的大正方體，從最上面一層拿走 ${m} 個小正方體，還剩幾個？`,a:n**3-m,unit:' 個',ev:`${n}**3-${m}`,why:[`原來 ${n**3} 個。`,`${n**3} − ${m} ＝ ${n**3-m}。`]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'正方體展開圖',
+ lab:{t:'摺摺看',intro:'下面有 6 個圖形，每個都是 6 個正方形連在一起。想像把它摺起來，判斷能不能圍成一個正方體，按「能」或「不能」。',tasks:['答對 3 個','6 個全部判斷正確','下圖的展開圖摺起來，和「2」相對的是幾？'],
+  init(r,done){const C=[NETS.ok[0],NETS.bad[0],NETS.ok[2],NETS.bad[1],NETS.ok[1],NETS.bad[2]],OK=C.map(c=>!!fold(c)),A=Array(6).fill(null);
+   r.innerHTML=`<div id="nl"></div><p class="note" id="nm"></p><p class="labq">展開圖：</p><div>${netSVG(NETS.ok[0],[1,2,3,4,5,6],34)}</div><div id="na"></div><p class="note" id="nm2"></p>`;
+   const dr=()=>{$('#nl').innerHTML=C.map((c,i)=>`<div class="row" style="align-items:center;margin:6px 0;gap:10px"><b>${i+1}.</b>${netSVG(c,null,18)}<button class="btn ${A[i]===true?(OK[i]?'ok':'no'):''}" data-i="${i}" data-v="1">能</button><button class="btn ${A[i]===false?(!OK[i]?'ok':'no'):''}" data-i="${i}" data-v="0">不能</button></div>`).join('');
+    $$('#nl button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,v=b.dataset.v==='1';A[i]=v;const right=A.filter((x,k)=>x!==null&&x===OK[k]).length;$('#nm').textContent=v===OK[i]?(OK[i]?'對！可以摺成正方體。':'對！摺起來會有兩個面疊在一起。'):(OK[i]?'再想想：這個其實摺得起來。':'再想想：摺起來會有面重疊（例如出現「田」字，或一排超過 4 個）。');if(right>=3)done(0);if(right===6)done(1);dr()})};
+   ansRow($('#na'),'和 2 相對的是：',v=>{if(v===4){done(2);$('#nm2').textContent='答對了！一排連著三個面時，兩端的面是相對的：2 和 4 中間隔著 3。'}else $('#nm2').textContent='提示：中間那一排 2、3、4、5，隔一個的就是相對面。'});dr()}},
+ rules:['正方體的展開圖一共有 <b>11 種</b>，都是 6 個正方形連在一起。','<b>不能</b>出現「田」字形（2 × 2 的方塊），一排也<b>不能超過 4 個</b>。','在同一排（或同一行）中，<b>隔一個</b>的兩個面是相對面；相對的兩個面不會相鄰。','摺起來後，每個面有 4 個鄰居，只有 1 個相對面。','骰子展開圖：相對的兩面點數和是 7，可以用來檢查。'],
+ ex:[{lv:'基礎',q:'十字形展開圖：中間一排是 2、3、4、5，上面是 1、下面是 6（都接在 3 上），和 1 相對的是幾？',s:['1 和 6 都接在 3 的上、下，它們在同一行，隔著 3。','隔一個就是相對面。'],a:'6'},
+ {lv:'基礎',q:'2 × 3 的長方形（6 個正方形排成兩排）能摺成正方體嗎？',s:['裡面有「田」字形的 2 × 2 方塊。','摺起來會有兩個面重疊、也會缺一個面。'],a:'不能'},
+ {lv:'進階',q:'一排 4 個正方形 A、B、C、D，再在 A 的上面和 D 的下面各接一個 E、F。A 的相對面是哪一個？',s:['同一排中隔一個的是相對面：A 和 C 相對，B 和 D 相對。','E 和 F 就是剩下的一對。'],a:'C'},
+ {lv:'應用',q:'正方體的展開圖中，6 個正方形一共有幾條「外圍的邊」？（相鄰兩格共用的邊不算）',s:['6 個正方形一共 24 條邊。','展開圖有 5 個接縫，每個接縫用掉 2 條邊。','24 − 10 ＝ 14。'],a:'14 條'}],
+ gen:[()=>{const g=pick(NETS.ok),b=shuf(NETS.bad).slice(0,2);return{q:'下面哪一個<b>能</b>摺成正方體？',ch:[netSVG(g,null,16),...b.map(x=>[netSVG(x,null,16),'摺起來會有兩個面疊在一起。'])],why:['不能有「田」字形，一排不能超過 4 個。','把每個面想像摺起來，看看 6 個面有沒有剛好各一個。']}},
+ ()=>{const g=pick(NETS.bad),o=shuf(NETS.ok).slice(0,2);return{q:'下面哪一個<b>不能</b>摺成正方體？',ch:[netSVG(g,null,16),...o.map(x=>[netSVG(x,null,16),'這個可以摺成正方體。'])],why:['檢查有沒有「田」字形，或一排超過 4 個。','摺摺看會有面重疊。']}},
+ ()=>{const g=pick(NETS.ok),f=fold(g),L=shuf([1,2,3,4,5,6]),k=ri(0,5),opp=g.findIndex((_,j)=>f.F[j]===f.top[k]);return{q:`把這個展開圖摺成正方體：${netSVG(g,L,26)}<br>和「${L[k]}」相對的是幾？`,a:L[opp],ev:`${L[opp]}`,why:['同一排（或同一行）隔一個的面是相對面。',`和 ${L[k]} 相對的是 ${L[opp]}。`]}},
+ ()=>{const t=ri(1,6);return{q:`骰子相對兩面點數和是 7。展開圖上和「${t}」相對的面是幾點？`,a:7-t,unit:' 點',ev:`7-${t}`,why:['相對兩面加起來是 7。',`7 − ${t} ＝ ${7-t}。`]}},
+ ()=>{const s=ri(2,9);return{q:`邊長 ${s} 公分的正方體，展開圖的面積是多少平方公分？`,a:6*s*s,unit:' 平方公分',ev:`6*${s}*${s}`,why:['展開圖是 6 個正方形。',`6 × ${s} × ${s} ＝ ${6*s*s}。`],traps:[[s**3,'這是體積。']]}},
+ ()=>{return{q:'正方體的展開圖中，6 個正方形一共有幾條外圍的邊？',a:14,unit:' 條',ev:'24-10',why:['6 個正方形共 24 條邊，5 個接縫各用掉 2 條。','24 − 10 ＝ 14。'],traps:[[24,'接縫的邊不算外圍。']]}},
+ ()=>{const s=ri(2,6);return{q:`邊長 ${s} 公分的正方體，展開圖外圍一圈有多長？`,a:14*s,unit:' 公分',ev:`14*${s}`,why:['展開圖外圍有 14 條邊。',`14 × ${s} ＝ ${14*s}。`],traps:[[12*s,'這是正方體 12 條邊的總長。']]}},
+ ()=>{return{q:'正方體的展開圖一共有幾種（翻轉、旋轉後一樣的算同一種）？',a:11,unit:' 種',ev:'11',why:['1-4-1 型 6 種、2-3-1 型 3 種、2-2-2 型 1 種、3-3 型 1 種。','共 11 種。']}},
+ ()=>{const t=ri(1,6),others=[1,2,3,4,5,6].filter(x=>x!==t&&x!==7-t);return{q:`骰子放在桌上，上面是 ${t} 點，四個側面的點數加起來是多少？`,a:sum(others),ev:`21-${t}-(7-${t})`,why:[`骰子 6 面共 21 點，上下兩面 ${t} ＋ ${7-t} ＝ 7。`,`21 − 7 ＝ 14。`],traps:[[21-t,'下面那一面也要扣掉。']]}},
+ ()=>{const g=pick(NETS.ok),f=fold(g),k=ri(0,5);return{q:`這個展開圖摺成正方體後，和塗了 ★ 的那一面<b>相鄰</b>的面有幾個？${netSVG(g,g.map((_,i)=>i===k?'★':''),26)}`,a:4,unit:' 個',ev:'4',why:['正方體每一面都和 4 個面相鄰，只有 1 個面和它相對。','6 − 1 − 1 ＝ 4。'],traps:[[5,'相對的那一面不相鄰。']]}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'表面積與塗色正方體',
+ lab:{t:'塗色正方體',intro:'把大正方體的外面全部塗上顏色，再切成小正方體。紅色是 3 面塗色（角）、黃色 2 面（邊）、藍色 1 面（面中間），裡面看不到的是 0 面。',tasks:['看 3 × 3 × 3 的情形','回答第 1 題','回答第 2 題'],
+  init(r,done){let n=3;r.innerHTML=`<label class="sl">每邊 <input id="cn" type="range" min="2" max="5" value="3"><b></b></label><svg id="cs" viewBox="0 0 300 250" role="img" aria-label="塗色正方體" style="max-width:320px;display:block;margin:0 auto"></svg><table class="ptab" id="ct"></table><div id="cq"></div>`;
+   const col=['#9aa','#4a86c8','#f2c94c','#e0533d'];
+   const dr=()=>{$('#cn').nextElementSibling.textContent=n;const C=[],s=Math.min(30,130/n);for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++){const k=[x,y,z].filter(v=>v===0||v===n-1).length;C.push({x,y,z,c:col[k]})}
+    $('#cs').innerHTML=ISO(C,{ox:150,oy:120-n*s*.15,cx:s*.87,cy:s*.5,cz:s});const P=paint(n);$('#ct').innerHTML=`<tr><th>塗色面數</th><th>3 面</th><th>2 面</th><th>1 面</th><th>0 面</th></tr><tr><th>個數</th>${P.map(v=>`<td>${v}</td>`).join('')}</tr>`;if(n===3)done(0)};
+   $('#cn').oninput=e=>{n=+e.target.value;dr()};
+   seqQuiz($('#cq'),[{q:'第 1 題：4 × 4 × 4 的大正方體塗色後切開，2 面塗色的小正方體有幾個？',a:24,hint:'2 面塗色的在邊上（不含角），12 條邊每條有 4 − 2 個。'},{q:'第 2 題：5 × 5 × 5 的大正方體塗色後切開，完全沒有塗色的有幾個？',a:27,hint:'沒塗色的藏在裡面，是 (5 − 2) × (5 − 2) × (5 − 2)。'}],i=>done(i+1));dr()}},
+ rules:['長方體表面積 ＝ 2 × (長 × 寬 ＋ 寬 × 高 ＋ 長 × 高)；正方體 ＝ 6 × 邊長 × 邊長。','體積：長方體 ＝ 長 × 寬 × 高；正方體 ＝ 邊長 × 邊長 × 邊長。','n × n × n 塗色後切開：<b>3 面</b>的 8 個（角）、<b>2 面</b>的 12 × (n − 2)（邊）、<b>1 面</b>的 6 × (n − 2)²（面）、<b>0 面</b>的 (n − 2)³（裡面）。','堆積木的表面積：從前後、左右、上下 6 個方向看，數看得到的正方形。','把長方體切一刀分成兩塊，表面積會<b>多出 2 個切面</b>。'],
+ ex:[{lv:'基礎',q:'長 5、寬 4、高 3 的長方體，表面積是多少？',s:['5 × 4 ＝ 20，4 × 3 ＝ 12，5 × 3 ＝ 15。','2 × (20 ＋ 12 ＋ 15) ＝ 94。'],a:'94'},
+ {lv:'基礎',q:'4 × 4 × 4 的大正方體塗色後切開，1 面塗色的有幾個？',s:['每個面中間有 (4 − 2) × (4 − 2) ＝ 4 個。','6 個面：6 × 4 ＝ 24。'],a:'24 個'},
+ {lv:'進階',q:'5 個邊長 1 公分的正方體排成一排，表面積是多少？',s:['前、後、上、下各看到 5 個正方形，左右各 1 個。','5 × 4 ＋ 2 ＝ 22。'],a:'22 平方公分'},
+ {lv:'應用',q:'長 6、寬 4、高 3 的長方體，平行於 4 × 3 的面切成兩塊，表面積增加多少？',s:['切一刀多出兩個 4 × 3 的切面。','2 × 12 ＝ 24。'],a:'24'}],
+ gen:[()=>{const a=ri(2,10),b=ri(2,8),c=ri(1,6);return{q:`長 ${a}、寬 ${b}、高 ${c} 的長方體，表面積是多少？`,a:2*(a*b+b*c+a*c),ev:`2*(${a}*${b}+${b}*${c}+${a}*${c})`,why:[`三種面：${a*b}、${b*c}、${a*c}。`,`2 × (${a*b} ＋ ${b*c} ＋ ${a*c}) ＝ ${2*(a*b+b*c+a*c)}。`],traps:[[a*b*c,'這是體積。'],[a*b+b*c+a*c,'每種面有兩個。']]}},
+ ()=>{const s=ri(2,9);return{q:`正方體體積是 ${s**3}，表面積是多少？`,a:6*s*s,ev:`6*${s}*${s}`,why:[`${s} × ${s} × ${s} ＝ ${s**3}，邊長是 ${s}。`,`表面積 ＝ 6 × ${s} × ${s} ＝ ${6*s*s}。`]}},
+ ()=>{const n=ri(3,7),k=ri(0,3),L=['3 面','2 面','1 面','沒有'];return{q:`${n} × ${n} × ${n} 的大正方體外面塗色後切成小正方體，${L[k]}塗色的小正方體有幾個？`,a:paint(n)[k],unit:' 個',ev:`[8,12*(${n}-2),6*(${n}-2)**2,(${n}-2)**3][${k}]`,why:[['3 面塗色的在 8 個角上。','2 面塗色的在 12 條邊上，每條去掉兩端：' + (n-2) + ' 個。','1 面塗色的在 6 個面中間，每面 ' + (n-2) + ' × ' + (n-2) + ' 個。','沒塗色的藏在裡面：' + (n-2) + ' × ' + (n-2) + ' × ' + (n-2) + '。'][k],`共 ${paint(n)[k]} 個。`]}},
+ ()=>{const k=ri(2,8);return{q:`${k} 個邊長 1 公分的正方體排成一排，表面積是多少平方公分？`,a:4*k+2,unit:' 平方公分',ev:`4*${k}+2`,why:[`前、後、上、下各 ${k} 個正方形，左右兩端各 1 個。`,`${k} × 4 ＋ 2 ＝ ${4*k+2}。`],traps:[[6*k,'貼在一起的面看不到。']]}},
+ ()=>{const a=ri(4,10),b=ri(3,8),c=ri(2,6);return{q:`長 ${a}、寬 ${b}、高 ${c} 的長方體，平行於 ${b} × ${c} 的面切一刀分成兩塊，表面積一共增加多少？`,a:2*b*c,ev:`2*${b}*${c}`,why:[`多出兩個 ${b} × ${c} 的切面。`,`2 × ${b*c} ＝ ${2*b*c}。`],traps:[[b*c,'切開後兩塊各多一個面。']]}},
+ ()=>{const a=ri(2,8),b=ri(2,6),c=ri(2,6);return{q:`長 ${a}、寬 ${b}、高 ${c} 的長方體，體積是多少？`,a:a*b*c,ev:`${a}*${b}*${c}`,why:['體積 ＝ 長 × 寬 × 高。',`${a} × ${b} × ${c} ＝ ${a*b*c}。`]}},
+ ()=>{const n=ri(3,6),k=pick([1,2]),v=k===1?6*(n-2)**2:12*(n-2);return{q:`一個大正方體塗色後切成小正方體，${k} 面塗色的小正方體有 ${v} 個。大正方體每邊被切成幾段？`,a:n,unit:' 段',ev:`${n}`,why:[k===1?'1 面塗色的有 6 × (n − 2)² 個。':'2 面塗色的有 12 × (n − 2) 個。',`代入 n ＝ ${n} 剛好是 ${v}。`]}},
+ ()=>{const s=ri(2,6);return{q:`一個邊長 ${s} 的正方體，放在桌上（底面貼著桌子），看得到的面積是多少？`,a:5*s*s,ev:`5*${s}*${s}`,why:['貼著桌子的底面看不到，剩 5 個面。',`5 × ${s} × ${s} ＝ ${5*s*s}。`],traps:[[6*s*s,'底面看不到。']]}},
+ ()=>{const a=ri(2,4),b=ri(2,4);return{q:`用 ${a*b} 個邊長 1 的小正方體拼成 ${a} × ${b} × 1 的長方體，表面積是多少？`,a:2*(a*b+a+b),ev:`2*(${a}*${b}+${a}+${b})`,why:[`上下各 ${a*b}，前後各 ${a}，左右各 ${b}。`,`2 × (${a*b} ＋ ${a} ＋ ${b}) ＝ ${2*(a*b+a+b)}。`],traps:[[6*a*b,'拼在一起的面看不到。']]}},
+ ()=>{const s=ri(2,5);return{q:`一個邊長 ${s*2} 的正方體切成 8 個一樣大的小正方體，表面積一共增加多少？`,a:8*6*s*s-6*4*s*s,ev:`8*6*${s}*${s}-6*${4*s*s}`,why:[`原來表面積 6 × ${4*s*s} ＝ ${24*s*s}。`,`8 個小正方體共 8 × 6 × ${s*s} ＝ ${48*s*s}，增加 ${24*s*s}。`]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'三視圖',
+ lab:{t:'三視圖拼積木',intro:'點方格（俯視圖）改變每格疊幾個積木（0～3）。右邊會畫出前視圖（從前面看每一行最高的）和右視圖（從右邊看每一排最高的）。拼出和目標一樣的視圖。',tasks:['拼出：前視圖 2、1、3，右視圖 3、1、2','用最少的積木完成上一題','前視圖 2、1、3，右視圖 3、1、2，最多可以放幾個積木？'],
+  init(r,done){const H=[[0,0,0],[0,0,0],[0,0,0]],TF=[2,1,3],TS=[3,1,2];
+   r.innerHTML=`<div class="row" style="align-items:flex-start;gap:14px"><div class="hg" id="tg" style="grid-template-columns:repeat(3,52px)"></div><div class="vw" id="tv"></div></div><p class="expr" id="te" style="font-size:17px"></p><div id="ta"></div><p class="note" id="tm"></p>`;
+   const bar=(v,t,col)=>`<div><div>${t}</div><svg viewBox="0 0 96 98" style="width:96px;height:98px">${v.map((h,i)=>[...Array(h)].map((_,z)=>`<rect x="${i*32+1}" y="${96-(z+1)*32+1}" width="30" height="30" fill="${col}" stroke="#333"/>`).join('')).join('')}<rect x="0" y="0" width="96" height="97" fill="none" stroke="var(--rule)"/></svg></div>`;
+   const dr=()=>{$('#tg').innerHTML=H.map((row,y)=>row.map((h,x)=>`<button data-x="${x}" data-y="${y}">${h}</button>`).join('')).join('');const F=[0,1,2].map(x=>Math.max(...H.map(row=>row[x]))),S=[0,1,2].map(y=>Math.max(...H[y])),n=sum(H.flat());
+    $('#tv').innerHTML=bar(F,'前視圖（第 1～3 行）','#f2b84b')+bar(S,'右視圖（第 1～3 排）','#7fb3e0');const ok=F.join()===TF.join()&&S.join()===TS.join();
+    $('#te').innerHTML=`積木 ${n} 個。目標：前視圖 ${TF.join('、')}（左到右），右視圖 ${TS.join('、')}（俯視圖由上到下的排）${ok?'　✔ 視圖一樣了！':''}`;if(ok){done(0);if(n===6)done(1)}
+    $$('#tg button').forEach(b=>b.onclick=()=>{const x=+b.dataset.x,y=+b.dataset.y;H[y][x]=(H[y][x]+1)%4;dr()})};
+   ansRow($('#ta'),'最多：',v=>{const M=TF.reduce((t,f)=>t+TS.reduce((u,s)=>u+Math.min(f,s),0),0);if(v===M){done(2);$('#tm').textContent=`答對了！每一格最多放「前視圖那一行」和「右視圖那一排」較小的高度，加起來 ${M}。`}else $('#tm').textContent='提示：每一格的高度不能超過它那一行和那一排的目標，取兩個中較小的，再全部加起來。'});dr()}},
+ rules:['<b>前視圖</b>：從前面看，每一直行看到的是那一行<b>最高</b>的積木；<b>右視圖</b>（側視圖）看每一橫排最高的；<b>俯視圖</b>看哪些格子有積木。','在俯視圖每格寫上高度，就能畫出前視圖和右視圖。','知道前視圖和右視圖，<b>最多</b>的積木：每一格放「那一行」和「那一排」較小的高度。','<b>最少</b>的積木：每一個高度 h，至少要有一疊 h；前、右視圖中同樣高度的，可以共用一疊。','三視圖相同的立體可能有好幾種，題目常問「最多」或「最少」。'],
+ ex:[{lv:'進階',q:'俯視圖三格寫著 2、3、1（排成一排、左到右），前視圖每一行高多少？',s:['只有一排，每一行就是那一格的高度。','前視圖：2、3、1。'],a:'2、3、1'},
+ {lv:'進階',q:'2 × 2 的俯視圖：上排 3、1，下排 2、2。前視圖（左到右）是什麼？',s:['左邊一行：3 和 2，最高 3。','右邊一行：1 和 2，最高 2。'],a:'3、2'},
+ {lv:'挑戰',q:'前視圖 2、1、3，右視圖 3、1、2，最少要幾個積木？',s:['高 3、2、1 的各需要一疊。','前視圖和右視圖中同高的可以共用同一疊：3 ＋ 2 ＋ 1 ＝ 6。'],a:'6 個'},
+ {lv:'挑戰',q:'前視圖 2、2，右視圖 2、2（2 × 2 的地板），最多和最少各幾個積木？',s:['最多：每格都放 2，共 8 個。','最少：兩疊 2 放在對角，前、右視圖都滿足：4 個。'],a:'最多 8 個，最少 4 個'}],
+ gen:[()=>{const n=ri(2,3),T=[...Array(n)].map(()=>[...Array(n)].map(()=>ri(1,3))),F=[...Array(n)].map((_,x)=>Math.max(...T.map(r=>r[x])));return{q:`俯視圖（每格寫著疊了幾個）：${T.map(r=>r.join('、')).join('／')}（每個「／」隔開一排）。一共有幾個積木？`,a:sum(T.flat()),unit:' 個',ev:`${T.flat().join('+')}`,why:['把每一格的數字加起來。',`${T.flat().join(' ＋ ')} ＝ ${sum(T.flat())}。`]}},
+ ()=>{const n=3,T=[...Array(n)].map(()=>[...Array(n)].map(()=>ri(0,3))),F=[...Array(n)].map((_,x)=>Math.max(...T.map(r=>r[x])));return{q:`3 × 3 俯視圖（每格寫高度）：${T.map(r=>r.join('、')).join('／')}。前視圖（左到右）三行的高度加起來是多少？`,a:sum(F),ev:`${F.join('+')}`,why:['每一直行取最高的。',`前視圖：${F.join('、')}，和是 ${sum(F)}。`]}},
+ ()=>{const f=[...Array(3)].map(()=>ri(1,3)),s=shuf(f.slice()),M=f.reduce((t,a)=>t+s.reduce((u,b)=>u+Math.min(a,b),0),0);return{q:`3 × 3 的地板上疊積木，前視圖 ${f.join('、')}，右視圖 ${s.join('、')}，最多可以放幾個積木？`,a:M,unit:' 個',ev:`[${f}].reduce((t,a)=>t+[${s}].reduce((u,b)=>u+Math.min(a,b),0),0)`,why:['每一格最多放「那一行」和「那一排」較小的高度。',`全部加起來 ＝ ${M}。`]}},
+ ()=>{const f=[...Array(3)].map(()=>ri(1,3)),s=shuf(f.slice()),cnt=h=>Math.max(f.filter(x=>x===h).length,s.filter(x=>x===h).length),m=[1,2,3].reduce((t,h)=>t+h*cnt(h),0);return{q:`3 × 3 的地板上疊積木，前視圖 ${f.join('、')}，右視圖 ${s.join('、')}，最少要幾個積木？`,a:m,unit:' 個',ev:`[1,2,3].reduce((t,h)=>t+h*Math.max([${f}].filter(x=>x===h).length,[${s}].filter(x=>x===h).length),0)`,why:['每個高度 h，前視圖和右視圖中 h 出現次數較多的那個，就是需要幾疊 h。',`加起來 ＝ ${m}。`],traps:[[sum(f)+sum(s),'同樣高度的可以共用一疊。']]}},
+ ()=>{const k=ri(2,4);return{q:`前視圖是 ${k} 個一樣高的「1」，右視圖也是 ${k} 個「1」（${k} × ${k} 的地板），最少要幾個積木？`,a:k,unit:' 個',ev:`${k}`,why:['每一行、每一排都至少要有 1 個。',`放在對角線上，${k} 個就夠了。`],traps:[[k*k,'這是最多的情形。']]}},
+ ()=>{const k=ri(2,4),h=ri(1,3);return{q:`${k} × ${k} 的地板上，前視圖每行都是 ${h}，右視圖每排也都是 ${h}，最多可以放幾個積木？`,a:k*k*h,unit:' 個',ev:`${k}*${k}*${h}`,why:[`每一格都可以疊 ${h} 個。`,`${k} × ${k} × ${h} ＝ ${k*k*h}。`]}},
+ ()=>{const T=[ri(1,3),ri(1,3),ri(1,3),ri(1,3)];return{q:`2 × 2 的俯視圖：上排 ${T[0]}、${T[1]}，下排 ${T[2]}、${T[3]}。前視圖左邊那一行有多高？`,a:Math.max(T[0],T[2]),ev:`Math.max(${T[0]},${T[2]})`,why:['左邊一行有上排第 1 格和下排第 1 格。',`取最高的：${Math.max(T[0],T[2])}。`],traps:[[T[0]+T[2],'前視圖看到的是最高的，不是加起來。']].filter(t=>t[0]!==Math.max(T[0],T[2]))}},
+ ()=>{const T=[ri(1,3),ri(1,3),ri(1,3)];return{q:`一排 3 疊積木，高度分別是 ${T.join('、')}（排成一直線、互相貼著）。從上面看（俯視圖）看到幾個正方形？`,a:3,unit:' 個',ev:'3',why:['俯視圖只看有沒有積木，不看高度。','3 疊就是 3 個正方形。'],traps:[[sum(T),'從上面看不到下面的積木。']]}},
+ ()=>{const T=[ri(1,4),ri(1,4),ri(1,4)];return{q:`一排 3 疊積木（左右貼著），高度分別是 ${T.join('、')}。從前面看（前視圖）看到幾個正方形？`,a:sum(T),unit:' 個',ev:`${T.join('+')}`,why:['只有一排，前面看得到每一個積木。',`${T.join(' ＋ ')} ＝ ${sum(T)}。`]}},
+ ()=>{const T=[ri(1,4),ri(1,4),ri(1,4)];return{q:`一排 3 疊積木（左右貼著），高度分別是 ${T.join('、')}。從右邊看（右視圖）看到幾個正方形？`,a:Math.max(...T),unit:' 個',ev:`Math.max(${T.join(',')})`,why:['從右邊看，三疊重疊在一起，只看到最高的那一疊。',`最高是 ${Math.max(...T)}。`],traps:[[sum(T),'從側面看，前後的積木會疊在一起。']]}}]}
+]};
+startChapter(CH);
+</script>

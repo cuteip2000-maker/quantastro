@@ -1,0 +1,252 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優13 行程問題</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優數學島 第 13 單元：行程問題（四關：低年級／中年級／高年級／國一挑戰） */
+const CAR=(x,y,c='#d9534f')=>`<g transform="translate(${x},${y})"><rect x="-16" y="-14" width="32" height="12" rx="3" fill="${c}"/><rect x="-9" y="-21" width="16" height="8" rx="2" fill="${c}"/><circle cx="-9" cy="-1" r="4" fill="#333"/><circle cx="9" cy="-1" r="4" fill="#333"/></g>`;
+const CH={id:'g13',book:'國小資優數學',num:13,word:'單元',title:'行程問題',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'速度、時間、距離',
+ lab:{t:'開車出發',intro:'調整車子每小時走幾公里（速度）和開了幾小時（時間），看車子走了多遠（距離）。',tasks:['用每小時 40 公里，讓車子走 120 公里','5 小時要走 150 公里，速度要多少？','時速 45 公里走 4 小時，走幾公里？'],
+  init(r,done){let v=20,t=1;r.innerHTML=`<label class="sl">速度 <input id="dv" type="range" min="10" max="60" step="10" value="20"><b></b></label><label class="sl">時間 <input id="dt" type="range" min="1" max="6" value="1"><b></b></label><svg id="ds" viewBox="0 0 340 90" role="img" aria-label="道路" style="max-width:400px;display:block;margin:6px auto"></svg><p class="expr" id="de" style="font-size:18px"></p><div id="dq"></div><p class="note" id="dn"></p>`;
+   const k=290/360,dr=()=>{const d=v*t;$('#dv').nextElementSibling.textContent=`每小時 ${v} 公里`;$('#dt').nextElementSibling.textContent=t+' 小時';let s=`<line x1="25" y1="55" x2="315" y2="55" stroke="var(--ink)" stroke-width="3"/>`;for(let i=0;i<=360;i+=60)s+=`<line x1="${25+i*k}" y1="50" x2="${25+i*k}" y2="60" stroke="var(--ink)"/><text x="${25+i*k}" y="78" text-anchor="middle" font-size="12" style="fill:var(--dim)">${i}</text>`;
+    s+=`<line x1="25" y1="55" x2="${25+d*k}" y2="55" stroke="#f29b3c" stroke-width="5"/>`+CAR(25+d*k,52);$('#ds').innerHTML=s;$('#de').innerHTML=`距離 ＝ 速度 × 時間 ＝ ${v} × ${t} ＝ <b>${d}</b> 公里`;if(v===40&&d===120)done(0);if(t===5&&d===150)done(1)};
+   $('#dv').oninput=e=>{v=+e.target.value;dr()};$('#dt').oninput=e=>{t=+e.target.value;dr()};
+   ansRow($('#dq'),'公里：',x=>{if(x===180){done(2);$('#dn').textContent='答對了！45 × 4 ＝ 180。'}else $('#dn').textContent='提示：距離 ＝ 速度 × 時間。'});dr()}},
+ rules:['<b>速度</b>：每單位時間走的距離，例如「每小時 40 公里」叫時速 40 公里。','<b>距離 ＝ 速度 × 時間</b>。','<b>時間 ＝ 距離 ÷ 速度</b>；<b>速度 ＝ 距離 ÷ 時間</b>。','單位要一致：1 小時 ＝ 60 分鐘、1 公里 ＝ 1000 公尺；分速 50 公尺 ＝ 時速 3 公里。','<b>平均速度 ＝ 總距離 ÷ 總時間</b>，不是把兩個速度直接平均。'],
+ ex:[{lv:'基礎',q:'汽車每小時走 60 公里，3 小時走幾公里？',s:['距離 ＝ 速度 × 時間。','60 × 3 ＝ 180。'],a:'180 公里'},
+ {lv:'基礎',q:'小明每分鐘走 70 公尺，走 840 公尺要幾分鐘？',s:['時間 ＝ 距離 ÷ 速度。','840 ÷ 70 ＝ 12。'],a:'12 分鐘'},
+ {lv:'進階',q:'分速 100 公尺是時速幾公里？',s:['1 小時 ＝ 60 分鐘：100 × 60 ＝ 6000 公尺。','6000 公尺 ＝ 6 公里。'],a:'時速 6 公里'},
+ {lv:'應用',q:'上午騎車 2 小時、每小時 15 公里；下午騎 3 小時、每小時 10 公里。平均每小時騎幾公里？',s:['總距離：15 × 2 ＋ 10 × 3 ＝ 60 公里；總時間 5 小時。','60 ÷ 5 ＝ 12。'],a:'12 公里'}],
+ gen:[()=>{const v=ri(3,12)*10,t=ri(2,8);return{q:`汽車每小時走 ${v} 公里，${t} 小時走幾公里？`,a:v*t,unit:' 公里',ev:`${v}*${t}`,why:['距離 ＝ 速度 × 時間。',`${v} × ${t} ＝ ${v*t}。`],traps:[[v+t,'要用乘的。']]}},
+ ()=>{const v=ri(5,9)*10,t=ri(3,20);return{q:`小明每分鐘走 ${v} 公尺，走 ${v*t} 公尺要幾分鐘？`,a:t,unit:' 分鐘',ev:`${v*t}/${v}`,why:['時間 ＝ 距離 ÷ 速度。',`${v*t} ÷ ${v} ＝ ${t}。`]}},
+ ()=>{const v=ri(4,30)*5,t=ri(2,6);return{q:`一輛車 ${t} 小時走了 ${v*t} 公里，平均每小時走幾公里？`,a:v,unit:' 公里',ev:`${v*t}/${t}`,why:['速度 ＝ 距離 ÷ 時間。',`${v*t} ÷ ${t} ＝ ${v}。`]}},
+ ()=>{const k=ri(1,6),v=50*k;return{q:`分速 ${v} 公尺是時速幾公里？`,a:3*k,unit:' 公里',ev:`${v}*60/1000`,why:[`1 小時走 ${v} × 60 ＝ ${v*60} 公尺。`,`${v*60} 公尺 ＝ ${3*k} 公里。`],traps:[[v*60,'單位要換成公里。']]}},
+ ()=>{const v=ri(2,15);return{q:`秒速 ${v} 公尺，是分速幾公尺？`,a:v*60,unit:' 公尺',ev:`${v}*60`,why:['1 分鐘 ＝ 60 秒。',`${v} × 60 ＝ ${v*60}。`]}},
+ ()=>{const v=ri(5,9)*10,a=ri(2,5),b=a+ri(2,8);return{q:`小華 ${a} 分鐘走 ${v*a} 公尺，照這樣走 ${b} 分鐘，可以走幾公尺？`,a:v*b,unit:' 公尺',ev:`${v*a}/${a}*${b}`,why:[`每分鐘走 ${v*a} ÷ ${a} ＝ ${v} 公尺。`,`${v} × ${b} ＝ ${v*b}。`]}},
+ ()=>{let v1,t1,t2;do{v1=ri(3,10)*10;t1=ri(2,6);t2=ri(2,6)}while(t1===t2||(v1*t1)%t2);return{q:`去程每小時 ${v1} 公里，走了 ${t1} 小時；回程走同一條路用了 ${t2} 小時。回程每小時走幾公里？`,a:v1*t1/t2,unit:' 公里',ev:`${v1}*${t1}/${t2}`,why:[`路長 ${v1} × ${t1} ＝ ${v1*t1} 公里。`,`回程 ${v1*t1} ÷ ${t2} ＝ ${v1*t1/t2}。`]}},
+ ()=>{let v,m;do{v=ri(2,12)*10;m=pick([15,20,30,45])}while((v*m)%60);return{q:`時速 ${v} 公里的車，${m} 分鐘走幾公里？`,a:v*m/60,unit:' 公里',ev:`${v}*${m}/60`,why:[`${m} 分鐘 ＝ ${m}/60 小時。`,`${v} × ${m} ÷ 60 ＝ ${v*m/60}。`],traps:[[v*m,'分鐘要換成小時。']]}},
+ ()=>{const v=ri(4,9)*10,t=ri(2,5),h=ri(6,11);return{q:`兩地相距 ${v*t} 公里，汽車每小時走 ${v} 公里，早上 ${h} 點出發，幾點到達？`,a:h+t,unit:' 點',ev:`${h}+${v*t}/${v}`,why:[`要走 ${v*t} ÷ ${v} ＝ ${t} 小時。`,`${h} ＋ ${t} ＝ ${h+t} 點。`],traps:[[t,'這是要走的時間。']]}},
+ ()=>{let v1,t1,v2,t2;do{v1=ri(8,20);t1=ri(1,4);v2=ri(8,20);t2=ri(1,4)}while(v1===v2||(v1*t1+v2*t2)%(t1+t2));const A=(v1*t1+v2*t2)/(t1+t2);return{q:`上午騎車 ${t1} 小時、每小時 ${v1} 公里；下午騎 ${t2} 小時、每小時 ${v2} 公里。平均每小時騎幾公里？`,a:A,unit:' 公里',ev:`(${v1}*${t1}+${v2}*${t2})/(${t1}+${t2})`,why:[`總距離 ${v1*t1} ＋ ${v2*t2} ＝ ${v1*t1+v2*t2}，總時間 ${t1+t2}。`,`${v1*t1+v2*t2} ÷ ${t1+t2} ＝ ${A}。`],traps:[[(v1+v2)/2,'要用總距離 ÷ 總時間。']].filter(t=>Number.isInteger(t[0])&&t[0]!==A)}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'相遇與追及',
+ lab:{t:'兩台車',intro:'拉時間滑桿，看兩台車怎麼移動。「相遇」是面對面開；「追及」是後面的車追前面的車。',tasks:['相遇：找出幾小時後相遇','追及：找出幾小時後追上','相距 360 公里，時速 50 和 40 相向開，幾小時相遇？'],
+  init(r,done){let m=0,t=0;const TX=['甲從 A 往右，每小時 60 公里；乙從 300 公里處往左，每小時 40 公里。','甲從 A 往右，每小時 70 公里；乙在甲前面 60 公里處，也往右，每小時 50 公里。'];
+   r.innerHTML=`<div class="row" id="mm"></div><p class="labq" id="mt"></p><label class="sl">時間 <input id="mx" type="range" min="0" max="4" step="0.5" value="0"><b></b></label><svg id="ms" viewBox="0 0 340 110" role="img" aria-label="兩台車" style="max-width:400px;display:block;margin:6px auto"></svg><p class="expr" id="me" style="font-size:18px"></p><p class="note" id="mn"></p><div id="mq"></div><p class="note" id="mn2"></p>`;
+   const k=290/300,dr=()=>{picker($('#mm'),['相遇','追及'],m,i=>{m=i;t=0;$('#mx').value=0;$('#mn').textContent='';dr()});$('#mt').textContent=TX[m];$('#mx').nextElementSibling.textContent=t+' 小時';
+    const A=m?70*t:60*t,B=m?60+50*t:300-40*t,gap=Math.abs(A-B);let s=`<line x1="25" y1="70" x2="315" y2="70" stroke="var(--ink)" stroke-width="3"/>`;for(let i=0;i<=300;i+=60)s+=`<line x1="${25+i*k}" y1="65" x2="${25+i*k}" y2="75" stroke="var(--ink)"/><text x="${25+i*k}" y="92" text-anchor="middle" font-size="12" style="fill:var(--dim)">${i}</text>`;
+    s+=CAR(25+A*k,66,'#d9534f')+`<text x="${25+A*k}" y="30" text-anchor="middle" font-size="13" fill="#d9534f">甲</text>`+CAR(25+B*k,66,'#4a86c8')+`<text x="${25+B*k}" y="${gap<20?18:30}" text-anchor="middle" font-size="13" fill="#4a86c8">乙</text>`;$('#ms').innerHTML=s;
+    $('#me').innerHTML=`甲在 ${A}、乙在 ${B}：相距 <b>${gap}</b> 公里${gap===0?'　✔ '+(m?'追上了！':'相遇了！'):''}`;if(gap===0&&t>0){done(m);$('#mn').innerHTML=m?'每小時追近 70 − 50 ＝ 20 公里，60 ÷ 20 ＝ <b>3 小時</b>。':'每小時靠近 60 ＋ 40 ＝ 100 公里，300 ÷ 100 ＝ <b>3 小時</b>。'}};
+   $('#mx').oninput=e=>{t=+e.target.value;dr()};
+   ansRow($('#mq'),'小時：',v=>{if(v===4){done(2);$('#mn2').textContent='答對了！360 ÷ (50 ＋ 40) ＝ 4。'}else $('#mn2').textContent='提示：相遇時間 ＝ 距離 ÷ 速度和。'});dr()}},
+ rules:['<b>相遇問題</b>（面對面）：每過一單位時間，兩人靠近「<b>速度和</b>」。','相遇時間 ＝ 相距的路程 ÷ 速度和。','<b>追及問題</b>（同方向，後面追前面）：每單位時間追近「<b>速度差</b>」。','追及時間 ＝ 一開始相差的路程 ÷ 速度差。','先走的人：先算他「先走了多遠」，那就是要追的距離。'],
+ ex:[{lv:'基礎',q:'兩地相距 300 公里，甲車時速 60、乙車時速 40，同時相向開出，幾小時後相遇？',s:['每小時靠近 60 ＋ 40 ＝ 100 公里。','300 ÷ 100 ＝ 3。'],a:'3 小時'},
+ {lv:'基礎',q:'乙在甲前面 60 公里，甲時速 70、乙時速 50 同向開，甲幾小時追上乙？',s:['每小時追近 70 − 50 ＝ 20 公里。','60 ÷ 20 ＝ 3。'],a:'3 小時'},
+ {lv:'進階',q:'弟弟每分鐘走 60 公尺，先走 10 分鐘；哥哥每分鐘 90 公尺出發追他，幾分鐘追上？',s:['弟弟先走 60 × 10 ＝ 600 公尺。','600 ÷ (90 − 60) ＝ 20。'],a:'20 分鐘'},
+ {lv:'挑戰',q:'甲、乙相距 100 公尺，相向而行，甲每秒 3 公尺、乙每秒 2 公尺。小狗每秒 6 公尺，在兩人之間來回跑，直到兩人相遇。小狗跑了幾公尺？',s:['兩人 100 ÷ (3 ＋ 2) ＝ 20 秒後相遇，小狗也跑了 20 秒。','6 × 20 ＝ 120。'],a:'120 公尺'}],
+ gen:[()=>{const a=ri(3,9)*10,b=ri(2,8)*10,t=ri(2,6);return{q:`兩地相距 ${(a+b)*t} 公里，甲車時速 ${a}、乙車時速 ${b}，同時相向開出，幾小時後相遇？`,a:t,unit:' 小時',ev:`${(a+b)*t}/(${a}+${b})`,why:[`每小時靠近 ${a} ＋ ${b} ＝ ${a+b} 公里。`,`${(a+b)*t} ÷ ${a+b} ＝ ${t}。`],traps:[[(a+b)*t/(a-b),'相向而行要用速度和。']].filter(t=>Number.isInteger(t[0])&&t[0]>0)}},
+ ()=>{const a=ri(3,9)*10,b=ri(2,8)*10,t=ri(2,6);return{q:`兩地相距 ${(a+b)*t} 公里，甲車時速 ${a}、乙車時速 ${b}，同時相向開出。相遇時甲車走了幾公里？`,a:a*t,unit:' 公里',ev:`${(a+b)*t}/(${a}+${b})*${a}`,why:[`相遇時間 ${(a+b)*t} ÷ ${a+b} ＝ ${t} 小時。`,`甲走 ${a} × ${t} ＝ ${a*t}。`],traps:[[b*t,'這是乙走的。']].filter(z=>z[0]!==a*t)}},
+ ()=>{let a,b,t;do{a=ri(4,9)*10;b=ri(2,8)*10;t=ri(2,6)}while(a<=b);const g=(a-b)*t;return{q:`乙在甲前面 ${g} 公里，甲時速 ${a}、乙時速 ${b}，同向開出，甲幾小時追上乙？`,a:t,unit:' 小時',ev:`${g}/(${a}-${b})`,why:[`每小時追近 ${a} − ${b} ＝ ${a-b} 公里。`,`${g} ÷ ${a-b} ＝ ${t}。`],traps:[[g/(a+b),'追及要用速度差。']].filter(z=>Number.isInteger(z[0])&&z[0]!==t)}},
+ ()=>{const a=ri(3,9)*10,b=ri(2,8)*10,t=ri(2,6);return{q:`兩地相距 ${(a+b)*t} 公里，甲、乙同時相向開出，${t} 小時後相遇。甲時速 ${a} 公里，乙時速幾公里？`,a:b,unit:' 公里',ev:`${(a+b)*t}/${t}-${a}`,why:[`速度和 ＝ ${(a+b)*t} ÷ ${t} ＝ ${a+b}。`,`乙 ＝ ${a+b} − ${a} ＝ ${b}。`],traps:[[a+b,'這是速度和。']]}},
+ ()=>{let a,b,m,T;do{b=ri(5,8)*10;a=b+ri(1,4)*10;m=ri(4,15);T=b*m/(a-b)}while(!Number.isInteger(T));return{q:`弟弟每分鐘走 ${b} 公尺，先走 ${m} 分鐘；哥哥每分鐘 ${a} 公尺出發去追，幾分鐘追上？`,a:T,unit:' 分鐘',ev:`${b}*${m}/(${a}-${b})`,why:[`弟弟先走 ${b} × ${m} ＝ ${b*m} 公尺。`,`${b*m} ÷ (${a} − ${b}) ＝ ${T}。`]}},
+ ()=>{const a=ri(3,9),b=ri(2,8),t=ri(2,6),rr=ri(5,40);return{q:`甲每分鐘 ${a*10} 公尺、乙每分鐘 ${b*10} 公尺，從兩地同時相向走，${t} 分鐘後兩人還相距 ${rr} 公尺。兩地相距幾公尺？`,a:(a+b)*10*t+rr,unit:' 公尺',ev:`(${a*10}+${b*10})*${t}+${rr}`,why:[`${t} 分鐘兩人共走 ${(a+b)*10} × ${t} ＝ ${(a+b)*10*t}。`,`再加上還沒走的 ${rr}：${(a+b)*10*t+rr}。`],traps:[[(a+b)*10*t,'還有 ' + rr + ' 公尺沒走完。']]}},
+ ()=>{let a,b,mm,t;do{a=ri(4,9)*10;b=ri(2,8)*10;mm=ri(1,8)*10}while(a<=b||mm%(a-b));t=mm/(a-b);return{q:`甲、乙同時從兩地相向而行，甲時速 ${a}、乙時速 ${b} 公里。相遇時甲比乙多走 ${mm} 公里。兩地相距幾公里？`,a:(a+b)*t,unit:' 公里',ev:`${mm}/(${a}-${b})*(${a}+${b})`,why:[`每小時甲比乙多走 ${a-b}，所以走了 ${mm} ÷ ${a-b} ＝ ${t} 小時。`,`距離 ＝ (${a} ＋ ${b}) × ${t} ＝ ${(a+b)*t}。`]}},
+ ()=>{const a=ri(2,5),b=ri(1,4),t=ri(10,30),c=a+b+ri(1,5);return{q:`甲、乙相距 ${(a+b)*t} 公尺，相向而行，甲每秒 ${a} 公尺、乙每秒 ${b} 公尺。小狗每秒 ${c} 公尺，在兩人之間來回跑，直到兩人相遇。小狗跑了幾公尺？`,a:c*t,unit:' 公尺',ev:`${(a+b)*t}/(${a}+${b})*${c}`,why:[`兩人 ${(a+b)*t} ÷ ${a+b} ＝ ${t} 秒後相遇。`,`小狗也跑 ${t} 秒：${c} × ${t} ＝ ${c*t}。`],traps:[[(a+b)*t,'小狗一直在跑，跑的時間 × 速度。']]}},
+ ()=>{let a,b,g,t;do{a=ri(5,12)*10;b=ri(4,10)*10;t=ri(2,8)}while(a<=b);g=(a-b)*t;return{q:`乙在甲前面 ${g} 公尺，甲每分鐘 ${a} 公尺、乙每分鐘 ${b} 公尺同向走。甲追上乙時，甲走了幾公尺？`,a:a*t,unit:' 公尺',ev:`${g}/(${a}-${b})*${a}`,why:[`追及時間 ${g} ÷ ${a-b} ＝ ${t} 分鐘。`,`甲走 ${a} × ${t} ＝ ${a*t}。`],traps:[[b*t,'這是乙走的。']]}},
+ ()=>{const a=ri(3,9)*10,b=ri(2,8)*10,t=ri(2,6);return{q:`甲、乙從同一地點<b>背向</b>而行，甲每分鐘 ${a} 公尺、乙每分鐘 ${b} 公尺，${t} 分鐘後相距幾公尺？`,a:(a+b)*t,unit:' 公尺',ev:`(${a}+${b})*${t}`,why:[`背向而行，每分鐘拉開 ${a+b}。`,`${a+b} × ${t} ＝ ${(a+b)*t}。`],traps:[[Math.abs(a-b)*t,'背向而行要用速度和。']].filter(t=>t[0]>0)}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'火車過橋與流水行船',
+ lab:{t:'火車過橋',intro:'火車長 100 公尺，每秒 20 公尺；橋長 200 公尺。時間 0 的時候車頭剛上橋。拉滑桿看火車怎麼過橋。',tasks:['找出車尾剛好離開橋的時刻','找一個「整列火車都在橋上」的時刻','靜水船速每小時 12 公里、水流每小時 3 公里，逆水每小時幾公里？'],
+  init(r,done){let t=0;r.innerHTML=`<label class="sl">時間 <input id="tx" type="range" min="0" max="18" value="0"><b></b></label><svg id="ts" viewBox="0 0 340 100" role="img" aria-label="火車過橋" style="max-width:400px;display:block;margin:6px auto"></svg><p class="expr" id="te" style="font-size:18px"></p><p class="note" id="tn"></p><div id="tq"></div><p class="note" id="tn2"></p>`;
+   const k=320/460,X=w=>10+w*k,dr=()=>{$('#tx').nextElementSibling.textContent=t+' 秒';const h=100+20*t,tl=h-100;let s=`<rect x="${X(100)}" y="58" width="${200*k}" height="10" fill="#8a5a2b"/><line x1="0" y1="68" x2="340" y2="68" stroke="var(--dim)" stroke-dasharray="4 4"/><text x="${X(200)}" y="90" text-anchor="middle" font-size="13" style="fill:var(--dim)">橋 200 公尺</text>`;
+    s+=`<rect x="${X(tl)}" y="36" width="${100*k}" height="20" rx="4" fill="#4a86c8" stroke="#234"/><rect x="${X(h)-10}" y="40" width="7" height="7" fill="#fff"/><text x="${X(tl+50)}" y="51" text-anchor="middle" font-size="11" fill="#fff">100 公尺</text>`;$('#ts').innerHTML=s;
+    const st=tl>=300?'整列火車都離開橋了':tl>=100&&h<=300?'整列火車都在橋上':h<=100?'還沒上橋':'有一部分在橋上';$('#te').innerHTML=`車頭走了 ${20*t} 公尺：<b>${st}</b>`;
+    if(t===15){done(0);$('#tn').textContent='車尾剛好離開：車頭走了 200 ＋ 100 ＝ 300 公尺，300 ÷ 20 ＝ 15 秒。'}else if(tl>=100&&h<=300){done(1);$('#tn').textContent='第 5 秒到第 10 秒整列都在橋上：(200 − 100) ÷ 20 ＝ 5 秒。'}else $('#tn').textContent=''};
+   $('#tx').oninput=e=>{t=+e.target.value;dr()};
+   ansRow($('#tq'),'公里：',v=>{if(v===9){done(2);$('#tn2').textContent='答對了！逆水 ＝ 船速 − 水速 ＝ 12 − 3 ＝ 9。'}else $('#tn2').textContent='提示：逆水時水流把船往回推。'});dr()}},
+ rules:['<b>火車完全過橋</b>：車頭走的路 ＝ <b>橋長 ＋ 車長</b>；過一根電線桿（或一個人）只要走車長。','<b>整列火車都在橋上</b>的時間：(橋長 − 車長) ÷ 車速。','<b>兩列火車錯車</b>：相向時用 (車長和) ÷ (速度和)；同向超車用 (車長和) ÷ (速度差)。','<b>順水速度 ＝ 船速 ＋ 水速</b>；<b>逆水速度 ＝ 船速 − 水速</b>。','船速 ＝ (順水 ＋ 逆水) ÷ 2；水速 ＝ (順水 − 逆水) ÷ 2。'],
+ ex:[{lv:'基礎',q:'火車長 100 公尺，每秒 20 公尺，完全通過 200 公尺的橋要幾秒？',s:['車頭要走 200 ＋ 100 ＝ 300 公尺。','300 ÷ 20 ＝ 15。'],a:'15 秒'},
+ {lv:'進階',q:'火車通過 300 公尺的橋要 25 秒，通過 500 公尺的隧道要 35 秒，車長多少？',s:['多走 200 公尺多用 10 秒：車速每秒 20 公尺。','25 秒走 500 公尺 ＝ 300 ＋ 車長，車長 200 公尺。'],a:'200 公尺'},
+ {lv:'基礎',q:'順水每小時 15 公里、逆水每小時 9 公里，水速多少？',s:['順水比逆水多了 2 倍水速：15 − 9 ＝ 6。','水速 ＝ 6 ÷ 2 ＝ 3。'],a:'每小時 3 公里'},
+ {lv:'挑戰',q:'兩列火車長 120 公尺和 180 公尺，每秒 16 和 14 公尺相向而行，從車頭相遇到車尾離開要幾秒？',s:['要走過兩車長度的和：120 ＋ 180 ＝ 300。','300 ÷ (16 ＋ 14) ＝ 10。'],a:'10 秒'}],
+ gen:[()=>{const v=ri(10,30),t=ri(10,40),L=ri(5,20)*10,B=v*t-L;if(B<=50)return CH.secs[2].gen[1]();return{q:`火車長 ${L} 公尺，每秒 ${v} 公尺，完全通過 ${B} 公尺長的橋要幾秒？`,a:t,unit:' 秒',ev:`(${B}+${L})/${v}`,why:[`要走 ${B} ＋ ${L} ＝ ${B+L} 公尺。`,`${B+L} ÷ ${v} ＝ ${t}。`],traps:[[B/v,'還要加上車長。']].filter(t=>Number.isInteger(t[0]))}},
+ ()=>{const v=ri(10,30),t=ri(4,15);return{q:`火車每秒 ${v} 公尺，經過一根電線桿用了 ${t} 秒，火車長幾公尺？`,a:v*t,unit:' 公尺',ev:`${v}*${t}`,why:['經過電線桿只要走一個車長。',`${v} × ${t} ＝ ${v*t}。`]}},
+ ()=>{const v=ri(10,25),L=ri(5,15)*10,t=ri(5,20),B=L+v*t;return{q:`火車長 ${L} 公尺，每秒 ${v} 公尺，通過 ${B} 公尺的橋。整列火車都在橋上的時間有幾秒？`,a:t,unit:' 秒',ev:`(${B}-${L})/${v}`,why:['車尾上橋到車頭下橋，車頭走了 橋長 − 車長。',`(${B} − ${L}) ÷ ${v} ＝ ${t}。`],traps:[[(B+L)/v,'這是完全過橋的時間。']].filter(t=>Number.isInteger(t[0]))}},
+ ()=>{const v=ri(10,30),t=ri(10,40),L=ri(5,20)*10,B=v*t-L;if(B<=50)return CH.secs[2].gen[1]();return{q:`火車長 ${L} 公尺，完全通過 ${B} 公尺的橋用了 ${t} 秒，火車每秒走幾公尺？`,a:v,unit:' 公尺',ev:`(${B}+${L})/${t}`,why:[`走了 ${B} ＋ ${L} ＝ ${B+L} 公尺。`,`${B+L} ÷ ${t} ＝ ${v}。`]}},
+ ()=>{let v,L,t1,d,B1,B2;do{v=ri(10,25);L=ri(5,20)*10;t1=ri(15,30);d=ri(5,20);B1=v*t1-L;B2=B1+v*d}while(B1<=50);return{q:`火車通過 ${B1} 公尺的橋要 ${t1} 秒，通過 ${B2} 公尺的隧道要 ${t1+d} 秒。火車長幾公尺？`,a:L,unit:' 公尺',ev:`(${B2}-${B1})/${d}*${t1}-${B1}`,why:[`多走 ${B2-B1} 公尺多用 ${d} 秒：車速每秒 ${v} 公尺。`,`${v} × ${t1} − ${B1} ＝ ${L}。`]}},
+ ()=>{const v1=ri(10,25),v2=ri(10,25),t=ri(5,15),S=(v1+v2)*t,L1=ri(Math.max(5,Math.ceil((S-400)/10)),Math.floor((S-50)/10))*10;const L2=S-L1;if(L2<50)return CH.secs[2].gen[0]();return{q:`兩列火車長 ${L1} 公尺和 ${L2} 公尺，每秒 ${v1} 和 ${v2} 公尺相向而行，從車頭相遇到車尾離開要幾秒？`,a:t,unit:' 秒',ev:`(${L1}+${L2})/(${v1}+${v2})`,why:[`要走過兩車長的和：${L1} ＋ ${L2} ＝ ${S}。`,`${S} ÷ (${v1} ＋ ${v2}) ＝ ${t}。`]}},
+ ()=>{const b=ri(8,30),w=ri(1,6);return{q:`船在靜水中每小時 ${b} 公里，水流每小時 ${w} 公里，順水每小時幾公里？`,a:b+w,unit:' 公里',ev:`${b}+${w}`,why:['順水時水流幫忙推。',`${b} ＋ ${w} ＝ ${b+w}。`],traps:[[b-w,'這是逆水速度。']]}},
+ ()=>{const b=ri(8,30),w=ri(1,6);return{q:`船在靜水中每小時 ${b} 公里，水流每小時 ${w} 公里，逆水每小時幾公里？`,a:b-w,unit:' 公里',ev:`${b}-${w}`,why:['逆水時水流往回推。',`${b} − ${w} ＝ ${b-w}。`],traps:[[b+w,'這是順水速度。']]}},
+ ()=>{const b=ri(8,30),w=ri(1,6);return{q:`船順水每小時 ${b+w} 公里，逆水每小時 ${b-w} 公里，船在靜水中每小時幾公里？`,a:b,unit:' 公里',ev:`(${b+w}+${b-w})/2`,why:['船速 ＝ (順水 ＋ 逆水) ÷ 2。',`(${b+w} ＋ ${b-w}) ÷ 2 ＝ ${b}。`],traps:[[w,'這是水速。']]}},
+ ()=>{const b=ri(8,30),w=ri(1,6);return{q:`船順水每小時 ${b+w} 公里，逆水每小時 ${b-w} 公里，水流每小時幾公里？`,a:w,unit:' 公里',ev:`(${b+w}-${b-w})/2`,why:['順水比逆水多了 2 個水速。',`(${b+w} − ${b-w}) ÷ 2 ＝ ${w}。`],traps:[[2*w,'要除以 2。'],[b,'這是船速。']]}},
+ ()=>{let b,w,t1,d,t2;do{b=ri(6,20);w=ri(1,5);t1=ri(2,6);d=(b+w)*t1;t2=d/(b-w)}while(!Number.isInteger(t2)||b<=w);return{q:`一艘船順水行 ${d} 公里要 ${t1} 小時，逆水回來要 ${t2} 小時。水流每小時幾公里？`,a:w,unit:' 公里',ev:`(${d}/${t1}-${d}/${t2})/2`,why:[`順水 ${d} ÷ ${t1} ＝ ${b+w}，逆水 ${d} ÷ ${t2} ＝ ${b-w}。`,`水速 ＝ (${b+w} − ${b-w}) ÷ 2 ＝ ${w}。`]}},
+ ()=>{let v,p,t;do{v=ri(12,30);p=ri(1,3);t=ri(5,20)}while(v<=p);const L=(v-p)*t;return{q:`一個人沿著鐵路每秒走 ${p} 公尺，一列火車每秒 ${v} 公尺從後面開來，從車頭追上他到車尾離開他用了 ${t} 秒。火車長幾公尺？`,a:L,unit:' 公尺',ev:`(${v}-${p})*${t}`,why:[`火車相對於人每秒只快 ${v-p} 公尺。`,`${v-p} × ${t} ＝ ${L}。`],traps:[[v*t,'人也在往前走，要用速度差。']]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'環形跑道與方程式',
+ lab:{t:'環形跑道',intro:'跑道一圈 400 公尺，甲每秒 6 公尺（紅），乙每秒 4 公尺（藍），從同一點同時出發。選「反向」或「同向」，拉時間滑桿找出他們碰面的時刻。',tasks:['反向：第 1 次相遇','同向：甲第 1 次追上乙','300 公尺跑道，每秒 7 和 5 公尺反向跑，幾秒第 1 次相遇？'],
+  init(r,done){let m=0,t=0;r.innerHTML=`<div class="row" id="cm"></div><label class="sl">時間 <input id="cx" type="range" min="0" max="240" step="5" value="0"><b></b></label><svg id="cs" viewBox="0 0 340 200" role="img" aria-label="環形跑道" style="max-width:340px;display:block;margin:6px auto"></svg><p class="expr" id="ce" style="font-size:18px"></p><p class="note" id="cn"></p><div id="cq"></div><p class="note" id="cn2"></p>`;
+   const P=(d,c)=>{const a=d/400*2*Math.PI-Math.PI/2;return`<circle cx="${170+80*Math.cos(a)}" cy="${100+80*Math.sin(a)}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`};
+   const dr=()=>{picker($('#cm'),['反向','同向'],m,i=>{m=i;t=0;$('#cx').value=0;$('#cn').textContent='';dr()});$('#cx').nextElementSibling.textContent=t+' 秒';const a=6*t,b=4*t,rel=m?a-b:a+b,meet=t>0&&rel%400===0;
+    $('#cs').innerHTML=`<circle cx="170" cy="100" r="80" fill="none" stroke="var(--rule)" stroke-width="10"/><line x1="170" y1="12" x2="170" y2="28" stroke="var(--ink)" stroke-width="2"/><text x="170" y="10" text-anchor="middle" font-size="11" style="fill:var(--dim)">起點</text>`+P(m?b:-b,'#4a86c8')+P(a,'#d9534f');
+    $('#ce').innerHTML=`甲跑 ${a}、乙跑 ${b} 公尺，${m?'相差':'加起來'} <b>${rel}</b> 公尺${meet?'　✔ 碰面了！':''}`;
+    if(meet&&!m&&t===40){done(0);$('#cn').textContent='反向：兩人合跑一圈就相遇，400 ÷ (6 ＋ 4) ＝ 40 秒。'}else if(meet&&m&&t===200){done(1);$('#cn').textContent='同向：甲要多跑一圈才追上，400 ÷ (6 − 4) ＝ 200 秒。'}else if(!meet)$('#cn').textContent=''};
+   $('#cx').oninput=e=>{t=+e.target.value;dr()};
+   ansRow($('#cq'),'秒：',v=>{if(v===25){done(2);$('#cn2').textContent='答對了！300 ÷ (7 ＋ 5) ＝ 25。'}else $('#cn2').textContent='提示：反向時兩人合跑一圈。'});dr()}},
+ rules:['<b>環形反向</b>：兩人合跑一圈就相遇一次，時間 ＝ 周長 ÷ 速度和。','<b>環形同向</b>：快的要多跑一圈才追上，時間 ＝ 周長 ÷ 速度差；第 n 次追上要多跑 n 圈。','<b>往返平均速度</b>：去程速 a、回程速 b，平均 ＝ 2ab ÷ (a ＋ b)，不是 (a ＋ b) ÷ 2。','列方程式：設距離或時間為 x，用「時間 ＝ 距離 ÷ 速度」把兩種走法連起來。','兩次相遇問題：第 2 次相遇時，兩人一共走了 3 個全程。'],
+ ex:[{lv:'基礎',q:'400 公尺跑道，甲每秒 6 公尺、乙每秒 4 公尺，同時同地同向跑，甲幾秒後第 1 次追上乙？',s:['甲要多跑一圈 400 公尺。','400 ÷ (6 − 4) ＝ 200。'],a:'200 秒'},
+ {lv:'進階',q:'上山每小時 3 公里，下山原路每小時 6 公里，上下山的平均速度是多少？',s:['設山路 6 公里：上山 2 小時、下山 1 小時。','12 ÷ 3 ＝ 4。'],a:'每小時 4 公里'},
+ {lv:'挑戰',q:'小明每分鐘走 50 公尺會遲到 3 分鐘，每分鐘走 70 公尺會早到 1 分鐘。家到學校多遠？',s:['設距離 x：x ÷ 50 − 3 ＝ x ÷ 70 ＋ 1。','x(1/50 − 1/70) ＝ 4，x ＝ 700。'],a:'700 公尺'},
+ {lv:'挑戰',q:'甲、乙從 A、B 兩地相向而行，第 1 次在距 A 地 30 公里處相遇，到達對方出發地後立即返回，第 2 次在距 B 地 20 公里處相遇。A、B 相距多遠？',s:['第 1 次相遇時兩人合走 1 個全程，甲走 30。','第 2 次相遇兩人合走 3 個全程，甲走 3 × 30 ＝ 90 ＝ 全程 ＋ 20，全程 70 公里。'],a:'70 公里'}],
+ gen:[()=>{const a=ri(3,9),b=ri(2,8),t=ri(10,50),C=(a+b)*t;return{q:`環形跑道一圈 ${C} 公尺，甲每秒 ${a} 公尺、乙每秒 ${b} 公尺，同時同地<b>反向</b>跑，幾秒後第 1 次相遇？`,a:t,unit:' 秒',ev:`${C}/(${a}+${b})`,why:['反向：兩人合跑一圈就相遇。',`${C} ÷ (${a} ＋ ${b}) ＝ ${t}。`],traps:[[C/Math.abs(a-b),'反向要用速度和。']].filter(t=>a!==b&&Number.isInteger(t[0]))}},
+ ()=>{let a,b,t;do{a=ri(4,9);b=ri(2,8);t=ri(20,100)}while(a<=b||(a-b)*t>800);const C=(a-b)*t;return{q:`環形跑道一圈 ${C} 公尺，甲每秒 ${a} 公尺、乙每秒 ${b} 公尺，同時同地<b>同向</b>跑，甲幾秒後第 1 次追上乙？`,a:t,unit:' 秒',ev:`${C}/(${a}-${b})`,why:['同向：甲要多跑一圈。',`${C} ÷ (${a} − ${b}) ＝ ${t}。`],traps:[[C/(a+b),'同向要用速度差。']].filter(t=>Number.isInteger(t[0]))}},
+ ()=>{let a,b,t,n;do{a=ri(4,9);b=ri(2,8);t=ri(20,100);n=ri(2,4)}while(a<=b||(a-b)*t>800);const C=(a-b)*t;return{q:`環形跑道一圈 ${C} 公尺，甲每秒 ${a} 公尺、乙每秒 ${b} 公尺同地同向跑，甲第 ${n} 次追上乙是幾秒後？`,a:n*t,unit:' 秒',ev:`${n}*${C}/(${a}-${b})`,why:[`第 ${n} 次追上，甲多跑 ${n} 圈：${n*C} 公尺。`,`${n*C} ÷ ${a-b} ＝ ${n*t}。`],traps:[[t,'這是第 1 次追上。']]}},
+ ()=>{const [a,b]=pick([[30,60],[40,60],[20,30],[60,90],[30,45],[40,120],[60,120]]),k=ri(1,4),d=lcm(a,b)*k;const tt=d/a+d/b;return{q:`汽車從甲地到乙地每小時 ${a} 公里，原路回來每小時 ${b} 公里，來回共 ${tt} 小時。兩地相距幾公里？`,a:d,unit:' 公里',ev:`${tt}*${a}*${b}/(${a}+${b})`,why:[`設距離 x：x ÷ ${a} ＋ x ÷ ${b} ＝ ${tt}。`,`x ＝ ${tt} × ${a} × ${b} ÷ ${a+b} ＝ ${d}。`]}},
+ ()=>{let a,b,m,n,T;do{a=ri(4,8)*10;b=a+ri(1,4)*10;m=ri(1,6);n=ri(1,6);T=(a*m+b*n)/(b-a)}while(!Number.isInteger(T));const x=a*(T+m);return{q:`小明每分鐘走 ${a} 公尺會遲到 ${m} 分鐘，每分鐘走 ${b} 公尺會早到 ${n} 分鐘。家到學校幾公尺？`,a:x,unit:' 公尺',ev:`(${m}+${n})/(1/${a}-1/${b})`,why:[`設距離 x：x ÷ ${a} − ${m} ＝ x ÷ ${b} ＋ ${n}。`,`x ＝ ${x}。`]}},
+ ()=>{let a,b,D,p,q;do{a=ri(2,6);b=ri(2,6);D=ri(4,20)*(a+b);p=D*a/(a+b);q=3*p-D}while(q<=0||q>=D||a===b);return{q:`甲、乙從 A、B 兩地相向而行，第 1 次在距 A 地 ${p} 公里處相遇，到達對方出發地後立即返回，第 2 次在距 B 地 ${q} 公里處相遇。A、B 相距幾公里？`,a:D,unit:' 公里',ev:`3*${p}-${q}`,why:[`第 2 次相遇時兩人共走 3 個全程，甲走了 3 × ${p} ＝ ${3*p}。`,`${3*p} ＝ 全程 ＋ ${q}，全程 ${D}。`],traps:[[p+q,'第 2 次相遇時合走了 3 個全程。']].filter(t=>t[0]!==D)}},
+ ()=>{const [a,b]=pick([[3,6],[4,12],[6,12],[10,15],[12,24],[20,30],[30,60],[40,60],[15,30],[12,60]]),A=2*a*b/(a+b);return{q:`上山每小時 ${a} 公里，原路下山每小時 ${b} 公里，上下山的平均速度是每小時幾公里？`,a:A,unit:' 公里',ev:`2*${a}*${b}/(${a}+${b})`,why:[`設山路 ${a*b/gcd(a,b)} 公里，上山 ${b/gcd(a,b)} 小時、下山 ${a/gcd(a,b)} 小時。`,`平均 ＝ 總距離 ÷ 總時間 ＝ ${A}。`],traps:[[(a+b)/2,'平均速度要用總距離 ÷ 總時間。']].filter(t=>Number.isInteger(t[0]))}},
+ ()=>{let a,b,t;do{a=ri(4,9);b=ri(2,8);t=ri(20,120)}while(a<=b);return{q:`甲每秒 ${a} 公尺、乙每秒 ${b} 公尺，在環形跑道同地同向出發，${t} 秒後甲第 1 次追上乙。跑道一圈幾公尺？`,a:(a-b)*t,unit:' 公尺',ev:`(${a}-${b})*${t}`,why:['甲追上乙時剛好多跑一圈。',`(${a} − ${b}) × ${t} ＝ ${(a-b)*t}。`],traps:[[(a+b)*t,'同向要用速度差。']]}},
+ ()=>{let x,k,h,d;do{x=ri(2,8)*5;k=ri(2,4);h=ri(1,4);d=x*k*h/(k-1)}while(!Number.isInteger(d));return{q:`汽車的速度是腳踏車的 ${k} 倍，兩者同時從甲地出發去 ${d} 公里外的乙地，汽車早到 ${h} 小時。腳踏車每小時幾公里？`,a:x,unit:' 公里',ev:`${d}*(${k}-1)/(${k}*${h})`,why:[`設腳踏車 x：${d} ÷ x − ${d} ÷ ${k}x ＝ ${h}。`,`x ＝ ${d} × ${k-1} ÷ ${k*h} ＝ ${x}。`],traps:[[k*x,'這是汽車的速度。']]}},
+ ()=>{const a=ri(4,9)*10,b=ri(3,8)*10,m=ri(1,3),t=ri(1,5),D=a*(m+t)+b*t;return{q:`甲、乙兩地相距 ${D} 公里。A 車從甲地以時速 ${a} 先開 ${m} 小時後，B 車才從乙地以時速 ${b} 相向開出。B 車開了幾小時兩車相遇？`,a:t,unit:' 小時',ev:`(${D}-${a}*${m})/(${a}+${b})`,why:[`A 先開 ${a*m} 公里，剩 ${D-a*m}。`,`${D-a*m} ÷ (${a} ＋ ${b}) ＝ ${t}。`],traps:[[D/(a+b),'A 車先開了一段。']].filter(t=>Number.isInteger(t[0]))}}]}
+]};
+startChapter(CH);
+</script>

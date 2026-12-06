@@ -1,0 +1,260 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優7 數圖形</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優數學島 第 7 單元：數圖形（四關：低年級／中年級／高年級／國一挑戰） */
+const sqN=n=>[...Array(n)].reduce((t,_,k)=>t+(k+1)**2,0),sqMN=(m,n)=>{let t=0;for(let k=1;k<=Math.min(m,n);k++)t+=(m-k+1)*(n-k+1);return t};
+const triSub=n=>[1,5,13,27,48,78][n-1];
+const CH={id:'g07',book:'國小資優數學',num:7,word:'單元',title:'數圖形',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'數線段和角',
+ lab:{t:'數線段',intro:'直線上有幾個點，每兩點之間就是一條線段。先點一個點，再點另一個點，畫出線段。下面會照「長短」分類，幫你數。',tasks:['4 個點，找出全部線段','5 個點，找出全部線段','7 個點有幾條線段？'],
+  init(r,done){let n=4,a=-1;const F=new Set();
+   r.innerHTML=`<label class="sl">點數 <input id="ln" type="range" min="2" max="7" value="4"><b></b></label><svg id="ls" viewBox="0 0 340 150" role="img" aria-label="線段" style="display:block;margin:6px auto;max-width:420px"></svg><p class="expr" id="le" style="font-size:18px"></p><div id="la"></div><p class="note" id="lm"></p>`;
+   const X=i=>25+i*290/(n-1);
+   const dr=()=>{$('#ln').nextElementSibling.textContent=n;let g=`<line x1="10" y1="110" x2="330" y2="110" stroke="var(--ink)" stroke-width="3"/>`;[...F].forEach((k,idx)=>{const[i,j]=k.split('-').map(Number),h=100-((j-i)*12)-idx%3*3;g+=`<path d="M${X(i)} 104 V${h} H${X(j)} V104" fill="none" stroke="hsl(${(j-i)*60},65%,45%)" stroke-width="3"/>`});
+    for(let i=0;i<n;i++)g+=`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(i)}" cy="110" r="15" fill="${i===a?'var(--acc)':'var(--card)'}" stroke="var(--ink)" stroke-width="2.5"/><text x="${X(i)}" y="141" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--ink)">${'ABCDEFG'[i]}</text></g>`;$('#ls').innerHTML=g;
+    const by=[...Array(n-1)].map((_,d)=>[...F].filter(k=>{const[i,j]=k.split('-').map(Number);return j-i===d+1}).length),T=n*(n-1)/2;
+    $('#le').innerHTML=`找到 <b>${F.size}</b> 條：${by.map((c,d)=>`跨 ${d+1} 段的 ${c}/${n-1-d}`).join('，')}`+(F.size===T?`<br>${[...Array(n-1)].map((_,d)=>n-1-d).join(' ＋ ')} ＝ ${T}`:'');
+    $$('#ls [data-i]').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(a<0)a=i;else if(a===i)a=-1;else{F.add([Math.min(a,i),Math.max(a,i)].join('-'));a=-1;if(F.size===T){if(n===4)done(0);if(n===5)done(1)}}dr()})};
+   $('#ln').oninput=e=>{n=+e.target.value;F.clear();a=-1;dr()};
+   ansRow($('#la'),'7 個點：',v=>{if(v===21){done(2);$('#lm').textContent='答對了！6 ＋ 5 ＋ 4 ＋ 3 ＋ 2 ＋ 1 ＝ 21。'}else $('#lm').textContent='提示：最短的有 6 條，再長一點的有 5 條……'});dr()}},
+ rules:['數圖形要<b>分類</b>：照大小（或長短）分好，一類一類數，才不會重複或漏掉。','直線上 n 個點：最短的線段有 n − 1 條，再長一點的 n − 2 條，……一共 <b>1 ＋ 2 ＋ … ＋ (n − 1)</b> 條。','從同一點畫出 n 條射線，每兩條夾一個角，角的個數也是 <b>1 ＋ 2 ＋ … ＋ (n − 1)</b>。','一個頂點連到底邊上的點，底邊上有幾條線段，就有幾個三角形。','把一條長紙條平分成 n 格，裡面的長方形有 1 ＋ 2 ＋ … ＋ n 個。'],
+ ex:[{lv:'基礎',q:'一條直線上有 5 個點，一共有幾條線段？',s:['最短的 4 條，跨兩段的 3 條，跨三段的 2 條，最長的 1 條。','4 ＋ 3 ＋ 2 ＋ 1 ＝ 10。'],a:'10 條'},
+ {lv:'基礎',q:'從一點畫出 4 條射線（夾角都小於 180°），一共有幾個角？',s:['最小的角有 3 個，兩個小角拼成的 2 個，三個小角拼成的 1 個。','3 ＋ 2 ＋ 1 ＝ 6。'],a:'6 個'},
+ {lv:'進階',q:'一個三角形，從頂點畫 3 條線到底邊（把底邊分成 4 段），一共有幾個三角形？',s:['每個三角形的底邊都是底邊上的一條線段。','底邊上有 5 個點，線段有 4 ＋ 3 ＋ 2 ＋ 1 ＝ 10 條。'],a:'10 個'},
+ {lv:'應用',q:'一條紙條平分成 6 格，裡面一共有幾個長方形？',s:['1 格的 6 個，2 格的 5 個，……，6 格的 1 個。','6 ＋ 5 ＋ 4 ＋ 3 ＋ 2 ＋ 1 ＝ 21。'],a:'21 個'}],
+ gen:[()=>{const n=ri(3,10);return{q:`一條直線上有 ${n} 個點，一共有幾條線段？`,a:tri(n-1),unit:' 條',ev:`${n}*(${n}-1)/2`,why:[`照長短分類：${[...Array(n-1)].map((_,i)=>n-1-i).join(' ＋ ')}。`,`＝ ${tri(n-1)}。`],traps:[[n-1,'不只有最短的線段。']]}},
+ ()=>{const n=ri(3,8);return{q:`從同一點畫出 ${n} 條射線（相鄰的夾角都很小），一共有幾個角？`,a:tri(n-1),unit:' 個',ev:`${n}*(${n}-1)/2`,why:[`最小的角 ${n-1} 個，兩個拼成的 ${n-2} 個，……`,`${[...Array(n-1)].map((_,i)=>n-1-i).join(' ＋ ')} ＝ ${tri(n-1)}。`],traps:[[n-1,'大角是由小角拼起來的，也要算。']]}},
+ ()=>{const k=ri(1,6);return{q:`一個三角形，從頂點畫 ${k} 條線到底邊（把底邊分成 ${k+1} 段），一共有幾個三角形？`,a:tri(k+1),unit:' 個',ev:`${k+1}*${k+2}/2`,why:[`底邊上有 ${k+2} 個點，線段有 ${[...Array(k+1)].map((_,i)=>k+1-i).join(' ＋ ')} ＝ ${tri(k+1)} 條。`,'每條線段配上頂點就是一個三角形。'],traps:[[k+1,'大的三角形也要算。']]}},
+ ()=>{const n=ri(3,10);return{q:`一條紙條平分成 ${n} 格，裡面一共有幾個長方形？`,a:tri(n),unit:' 個',ev:`${n}*(${n}+1)/2`,why:[`1 格的 ${n} 個，2 格的 ${n-1} 個，……，${n} 格的 1 個。`,`${[...Array(n)].map((_,i)=>n-i).join(' ＋ ')} ＝ ${tri(n)}。`],traps:[[n,'好幾格合起來的長方形也要算。']]}},
+ ()=>{const n=ri(4,9),k=ri(2,n-2);return{q:`一條直線上有 ${n} 個點，長度跨 ${k} 段（中間夾著 ${k-1} 個點）的線段有幾條？`,a:n-k,unit:' 條',ev:`${n}-${k}`,why:[`最左邊的點可以從第 1 個點開始，一直到第 ${n-k} 個點。`,`共 ${n-k} 條。`],traps:[[n-k+1,'右端點不能超出最後一個點。']]}},
+ ()=>{const n=ri(2,3);return{q:`一個 ${n} × ${n} 的方格（${n*n} 個小正方形），一共有幾個正方形？`,a:sqN(n),unit:' 個',ev:`${sqN(n)}`,why:[`照大小分：${[...Array(n)].map((_,k)=>`${k+1}×${k+1} 的 ${(n-k)**2} 個`).join('、')}。`,`加起來 ${sqN(n)} 個。`],traps:[[n*n,'大的正方形也要算。']]}},
+ ()=>{const n=ri(3,6);return{q:`一個角裡有 ${n} 條射線把它分開（包含兩邊共 ${n+2} 條射線），一共有幾個角？`,a:tri(n+1),unit:' 個',ev:`${n+2}*${n+1}/2`,why:[`共 ${n+2} 條射線，每兩條夾一個角。`,`${[...Array(n+1)].map((_,i)=>n+1-i).join(' ＋ ')} ＝ ${tri(n+1)}。`],traps:[[n+1,'大的角也要算。']]}},
+ ()=>{const n=ri(3,8);return{q:`一條路長 ${n*10} 公尺，每 10 公尺插一支旗子（兩端都插）。任兩支旗子之間算一段距離，一共有幾種不同的「兩支旗子」配對？`,a:tri(n),unit:' 種',ev:`${n+1}*${n}/2`,why:[`旗子有 ${n} ＋ 1 ＝ ${n+1} 支。`,`和數線段一樣：${[...Array(n)].map((_,i)=>n-i).join(' ＋ ')} ＝ ${tri(n)}。`],traps:[[tri(n-1),`兩端都插，有 ${n+1} 支旗子。`]]}},
+ ()=>{const n=ri(3,6);return{q:`一個長方形被直線分成一排 ${n} 個小長方形，再被一條橫線分成上下兩排（共 ${2*n} 格）。只算<b>一排裡</b>的長方形（不能跨兩排），有幾個？`,a:2*tri(n),unit:' 個',ev:`2*${tri(n)}`,why:[`一排裡有 ${[...Array(n)].map((_,i)=>n-i).join(' ＋ ')} ＝ ${tri(n)} 個。`,`兩排 × 2 ＝ ${2*tri(n)}。`],traps:[[tri(n),'上下兩排都要算。']]}},
+ ()=>{const a=ri(2,6),b=ri(2,6);return{q:`一條線段上有 ${a+2} 個點（含兩端），另一條線段上有 ${b+2} 個點（含兩端）。兩條線段上一共有幾條線段？`,a:tri(a+1)+tri(b+1),unit:' 條',ev:`${tri(a+1)}+${tri(b+1)}`,why:[`第一條：${tri(a+1)} 條；第二條：${tri(b+1)} 條。`,`加起來 ${tri(a+1)+tri(b+1)}。`]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'數正方形',
+ lab:{t:'方格裡的正方形',intro:'選方格大小，再選正方形的大小，所有這種大小的正方形都會一個一個閃出來。看看每一種大小各有幾個。',tasks:['在 3 × 3 方格裡看完三種大小','4 × 4 方格裡一共有幾個正方形？','2 × 3 方格裡一共有幾個正方形？'],
+  init(r,done){let n=3,k=1,tm;const seen=new Set();r.innerHTML=`<label class="sl">方格 <input id="qn" type="range" min="1" max="5" value="3"><b></b></label><div class="row" id="qk"></div><svg id="qs" viewBox="0 0 260 260" role="img" aria-label="方格" style="max-width:300px;display:block;margin:6px auto"></svg><p class="expr" id="qe" style="font-size:18px"></p><div id="qq"></div>`;
+   const S=()=>240/n,base=()=>{let g='';for(let i=0;i<=n;i++){g+=`<line x1="${10+i*S()}" y1="10" x2="${10+i*S()}" y2="250" stroke="var(--rule)" stroke-width="2"/><line x1="10" y1="${10+i*S()}" x2="250" y2="${10+i*S()}" stroke="var(--rule)" stroke-width="2"/>`}return g};
+   const dr=()=>{clearInterval(tm);$('#qn').nextElementSibling.textContent=n;if(k>n)k=n;picker($('#qk'),[...Array(n)].map((_,i)=>`${i+1}×${i+1}`),k-1,i=>{k=i+1;dr()});const m=n-k+1,P=[];for(let y=0;y<m;y++)for(let x=0;x<m;x++)P.push([x,y]);let t=0;
+    const fr=()=>{const[x,y]=P[t%P.length];$('#qs').innerHTML=base()+P.slice(0,Math.min(t+1,P.length)).map(([a,b])=>`<rect x="${10+a*S()+3}" y="${10+b*S()+3}" width="${k*S()-6}" height="${k*S()-6}" fill="hsla(210,70%,55%,.07)" stroke="none"/>`).join('')+`<rect x="${10+x*S()+3}" y="${10+y*S()+3}" width="${k*S()-6}" height="${k*S()-6}" fill="hsla(210,70%,55%,.3)" stroke="var(--acc)" stroke-width="4"/>`;t++};fr();tm=setInterval(()=>{if(!document.body.contains($('#qs')))return clearInterval(tm);fr()},700);
+    $('#qe').innerHTML=`${k}×${k} 的正方形：每邊有 ${m} 個位置，${m} × ${m} ＝ <b>${m*m}</b> 個<br>全部：${[...Array(n)].map((_,i)=>(n-i)**2).join(' ＋ ')} ＝ ${sqN(n)}`;if(n===3){seen.add(k);if(seen.size===3)done(0)}};
+   $('#qn').oninput=e=>{n=+e.target.value;seen.clear();dr()};
+   seqQuiz($('#qq'),[{q:'4 × 4 方格裡一共有幾個正方形？',a:30,hint:'把方格調成 4，看 1×1 到 4×4 各有幾個，再加起來。'},{q:'2 × 3（2 排、每排 3 格）的方格裡一共有幾個正方形？',a:8,hint:'1×1 的有 6 個；2×2 的呢？'}],i=>done(i+1));dr()}},
+ rules:['n × n 方格裡，k × k 的正方形有 <b>(n − k ＋ 1) × (n − k ＋ 1)</b> 個。','n × n 方格的正方形總數 ＝ <b>1² ＋ 2² ＋ … ＋ n²</b>。例如 3 × 3：1 ＋ 4 ＋ 9 ＝ 14。','長方形方格 m × n（m 排、每排 n 格）：k × k 的有 (m − k ＋ 1) × (n − k ＋ 1) 個，k 最大到短邊。','照大小分類，從最小的數到最大的，最不會漏掉。','1 × 2 的小長方形（橫放、直放都算）也可以這樣用「起點的位置」來數。'],
+ ex:[{lv:'基礎',q:'4 × 4 方格裡有幾個正方形？',s:['1×1：16 個；2×2：9 個；3×3：4 個；4×4：1 個。','16 ＋ 9 ＋ 4 ＋ 1 ＝ 30。'],a:'30 個'},
+ {lv:'基礎',q:'5 × 5 方格裡，3 × 3 的正方形有幾個？',s:['每一邊可以放的位置：5 − 3 ＋ 1 ＝ 3。','3 × 3 ＝ 9。'],a:'9 個'},
+ {lv:'進階',q:'3 × 5（3 排、每排 5 格）的方格裡有幾個正方形？',s:['1×1：15；2×2：2 × 4 ＝ 8；3×3：1 × 3 ＝ 3。','15 ＋ 8 ＋ 3 ＝ 26。'],a:'26 個'},
+ {lv:'應用',q:'3 × 3 方格裡，1 × 2 的小長方形（橫的、直的都算）有幾個？',s:['橫放：每排有 2 個位置，3 排共 6 個。','直放：每行 2 個位置，3 行共 6 個。6 ＋ 6 ＝ 12。'],a:'12 個'}],
+ gen:[()=>{const n=ri(2,8);return{q:`${n} × ${n} 的方格裡一共有幾個正方形？`,a:sqN(n),unit:' 個',ev:`${sqN(n)}`,why:[`照大小分：${[...Array(n)].map((_,i)=>`${(n-i)**2}`).join(' ＋ ')}。`,`＝ ${sqN(n)}。`],traps:[[n*n,'大的正方形也要算。']]}},
+ ()=>{const n=ri(3,9),k=ri(2,n-1);return{q:`${n} × ${n} 的方格裡，${k} × ${k} 的正方形有幾個？`,a:(n-k+1)**2,unit:' 個',ev:`(${n}-${k}+1)**2`,why:[`每一邊可以放 ${n} − ${k} ＋ 1 ＝ ${n-k+1} 個位置。`,`${n-k+1} × ${n-k+1} ＝ ${(n-k+1)**2}。`],traps:[[(n-k)**2,'位置數要加 1。']]}},
+ ()=>{const m=ri(2,4),n=m+ri(1,4);return{q:`${m} × ${n}（${m} 排、每排 ${n} 格）的方格裡一共有幾個正方形？`,a:sqMN(m,n),unit:' 個',ev:`${sqMN(m,n)}`,why:[[...Array(m)].map((_,k)=>`${k+1}×${k+1}：${m-k} × ${n-k} ＝ ${(m-k)*(n-k)}`).join('；'),`加起來 ${sqMN(m,n)}。`],traps:[[m*n,'大的正方形也要算。']]}},
+ ()=>{const m=ri(2,5),n=ri(2,5);return{q:`${m} × ${n}（${m} 排、每排 ${n} 格）的方格裡，1 × 2 的小長方形（橫的、直的都算）有幾個？`,a:m*(n-1)+n*(m-1),unit:' 個',ev:`${m}*(${n}-1)+${n}*(${m}-1)`,why:[`橫放：每排 ${n-1} 個，${m} 排共 ${m*(n-1)} 個。`,`直放：每行 ${m-1} 個，${n} 行共 ${n*(m-1)} 個，合計 ${m*(n-1)+n*(m-1)}。`],traps:[[m*(n-1),'直放的也要算。']]}},
+ ()=>{const n=ri(3,7);return{q:`${n} × ${n} 的方格裡，最大的正方形和最小的正方形一共有幾個？`,a:n*n+1,unit:' 個',ev:`${n*n}+1`,why:[`最小的 1×1 有 ${n*n} 個，最大的 ${n}×${n} 有 1 個。`,`${n*n} ＋ 1 ＝ ${n*n+1}。`]}},
+ ()=>{const n=ri(3,8);return{q:`一個 ${n} × ${n} 的方格，<b>不是</b> 1 × 1 的正方形有幾個？`,a:sqN(n)-n*n,unit:' 個',ev:`${sqN(n)}-${n*n}`,why:[`全部 ${sqN(n)} 個，1 × 1 的 ${n*n} 個。`,`${sqN(n)} − ${n*n} ＝ ${sqN(n)-n*n}。`],traps:[[sqN(n),'要扣掉 1 × 1 的。']]}},
+ ()=>{const n=ri(2,6),T=sqN(n);return{q:`一個正方形方格裡一共有 ${T} 個正方形，它是幾 × 幾的方格？（回答一邊有幾格）`,a:n,unit:' 格',ev:`(()=>{for(let k=1;;k++)if(${'[...Array(k)].reduce((t,_,j)=>t+(j+1)**2,0)'}===${T})return k})()`,why:['試試看：1、5、14、30、55、91……',`1² ＋ … ＋ ${n}² ＝ ${T}，所以是 ${n} × ${n}。`]}},
+ ()=>{const n=ri(4,7);return{q:`${n} × ${n} 的方格裡，<b>包含正中央那一點</b>${n%2?'（中央那一格）':''}的 1 × 1 正方形有幾個？`,a:n%2?1:4,unit:' 個',ev:`${n%2?1:4}`,why:[n%2?'方格是單數，正中央是一整格。':'方格是雙數，正中央是 4 格的交點。',`共 ${n%2?1:4} 個。`]}},
+ ()=>{const m=ri(2,4),n=ri(2,5),k=ri(1,Math.min(m,n));return{q:`${m} × ${n}（${m} 排、每排 ${n} 格）的方格裡，${k} × ${k} 的正方形有幾個？`,a:(m-k+1)*(n-k+1),unit:' 個',ev:`(${m}-${k}+1)*(${n}-${k}+1)`,why:[`橫的方向有 ${n-k+1} 個位置，直的方向有 ${m-k+1} 個位置。`,`${n-k+1} × ${m-k+1} ＝ ${(m-k+1)*(n-k+1)}。`],traps:[[(m-k)*(n-k),'位置數要加 1。']].filter(t=>t[0]!==(m-k+1)*(n-k+1))}},
+ ()=>{const n=ri(2,5);return{q:`用火柴棒排成 ${n} × ${n} 的方格（每條小邊一根），需要幾根火柴？`,a:2*n*(n+1),unit:' 根',ev:`2*${n}*(${n}+1)`,why:[`橫的有 ${n+1} 排，每排 ${n} 根：${n*(n+1)} 根。`,`直的一樣 ${n*(n+1)} 根，共 ${2*n*(n+1)} 根。`],traps:[[4*n*n,'相鄰的格子共用邊。']]}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'數長方形和三角形',
+ lab:{t:'選線法',intro:'長方形一定是由 2 條直線和 2 條橫線圍成的。點 2 條直線（上方按鈕）和 2 條橫線（左方按鈕），就會圍出一個長方形。',tasks:['圍出 5 個不同的長方形','3 × 2 方格一共有幾個長方形？','4 × 3 方格一共有幾個長方形？'],
+  init(r,done){const W=3,H=2,F=new Set();let V=[],Hs=[];
+   r.innerHTML=`<svg id="rs" viewBox="0 0 300 220" role="img" aria-label="選線" style="max-width:360px;display:block;margin:6px auto"></svg><div class="row"><span>直線</span><span id="rv"></span></div><div class="row"><span>橫線</span><span id="rh"></span></div><p class="expr" id="re" style="font-size:18px"></p><div id="rq"></div>`;
+   const X=i=>40+i*80,Y=j=>30+j*80;
+   const dr=()=>{let g='';if(V.length===2&&Hs.length===2){const[a,b]=V.slice().sort(),[c,d]=Hs.slice().sort();g+=`<rect x="${X(a)}" y="${Y(c)}" width="${X(b)-X(a)}" height="${Y(d)-Y(c)}" fill="hsla(210,70%,55%,.3)"/>`}
+    for(let i=0;i<=W;i++)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(H)}" stroke="${V.includes(i)?'var(--acc)':'var(--rule)'}" stroke-width="${V.includes(i)?6:3}"/><text x="${X(i)}" y="20" text-anchor="middle" font-size="16" style="fill:var(--dim)">${'abcd'[i]}</text>`;
+    for(let j=0;j<=H;j++)g+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(W)}" y2="${Y(j)}" stroke="${Hs.includes(j)?'var(--bad)':'var(--rule)'}" stroke-width="${Hs.includes(j)?6:3}"/><text x="20" y="${Y(j)+6}" text-anchor="middle" font-size="16" style="fill:var(--dim)">${j+1}</text>`;$('#rs').innerHTML=g;
+    $('#rv').innerHTML=[...Array(W+1)].map((_,i)=>`<button class="btn ${V.includes(i)?'sel':''}" data-v="${i}">${'abcd'[i]}</button>`).join('');$('#rh').innerHTML=[...Array(H+1)].map((_,j)=>`<button class="btn ${Hs.includes(j)?'sel':''}" data-h="${j}">${j+1}</button>`).join('');
+    $$('#rv button').forEach(b=>b.onclick=()=>{const i=+b.dataset.v;V=V.includes(i)?V.filter(x=>x!==i):[...V,i].slice(-2);chk()});$$('#rh button').forEach(b=>b.onclick=()=>{const j=+b.dataset.h;Hs=Hs.includes(j)?Hs.filter(x=>x!==j):[...Hs,j].slice(-2);chk()});
+    $('#re').innerHTML=`圍出 <b>${F.size}</b> 個不同的長方形。直線選 2 條有 ${nCr(W+1,2)} 種，橫線選 2 條有 ${nCr(H+1,2)} 種。`};
+   const chk=()=>{if(V.length===2&&Hs.length===2){F.add(V.slice().sort()+'|'+Hs.slice().sort());if(F.size>=5)done(0)}dr()};
+   seqQuiz($('#rq'),[{q:'3 × 2 方格（上圖）一共有幾個長方形？（正方形也算）',a:18,hint:'直線選 2 條的方法數 × 橫線選 2 條的方法數。'},{q:'4 × 3 方格一共有幾個長方形？',a:60,hint:'直線有 5 條，橫線有 4 條，各選 2 條。'}],i=>done(i+1));dr()}},
+ rules:['<b>選線法</b>：長方形由 2 條直線和 2 條橫線決定。m × n 方格有 (m ＋ 1) 條直線、(n ＋ 1) 條橫線，長方形個數 ＝ <b>(1 ＋ 2 ＋ … ＋ m) × (1 ＋ 2 ＋ … ＋ n)</b>。','正方形也是長方形；「不是正方形的長方形」＝ 長方形 − 正方形。','<b>扇形三角形</b>：頂點連到底邊的 k 條線，再加 h 條橫線，三角形有 (底邊線段數) × h 個。','大三角形每邊分成 n 段畫成小三角形：n ＝ 1、2、3、4 時三角形各有 1、5、13、27 個。','<b>立方體</b>：n × n × n 的大正方體裡，正方體有 1³ ＋ 2³ ＋ … ＋ n³ 個。'],
+ ex:[{lv:'基礎',q:'3 × 2 的方格裡一共有幾個長方形？',s:['直線 4 條，選 2 條：3 ＋ 2 ＋ 1 ＝ 6 種。','橫線 3 條，選 2 條：2 ＋ 1 ＝ 3 種。','6 × 3 ＝ 18。'],a:'18 個'},
+ {lv:'基礎',q:'4 × 4 的方格裡，不是正方形的長方形有幾個？',s:['長方形：10 × 10 ＝ 100。','正方形：16 ＋ 9 ＋ 4 ＋ 1 ＝ 30。','100 − 30 ＝ 70。'],a:'70 個'},
+ {lv:'進階',q:'三角形從頂點畫 3 條線到底邊，再畫 1 條平行底邊的橫線，一共有幾個三角形？',s:['底邊分成 4 段，每條「橫的邊」上有 4 ＋ 3 ＋ 2 ＋ 1 ＝ 10 條線段。','底邊和橫線共 2 條，每條都配頂點：10 × 2 ＝ 20。'],a:'20 個'},
+ {lv:'應用',q:'3 × 3 × 3 的大正方體裡，一共有幾個正方體？',s:['1 × 1 × 1：27 個；2 × 2 × 2：8 個；3 × 3 × 3：1 個。','27 ＋ 8 ＋ 1 ＝ 36。'],a:'36 個'}],
+ gen:[()=>{const m=ri(2,6),n=ri(1,5);return{q:`${m} × ${n}（${n} 排、每排 ${m} 格）的方格裡一共有幾個長方形？（正方形也算）`,a:tri(m)*tri(n),unit:' 個',ev:`${tri(m)}*${tri(n)}`,why:[`直線 ${m+1} 條選 2 條：${tri(m)} 種；橫線 ${n+1} 條選 2 條：${tri(n)} 種。`,`${tri(m)} × ${tri(n)} ＝ ${tri(m)*tri(n)}。`],traps:[[tri(m)+tri(n),'直線和橫線都要選，要相乘。'],[m*n,'大的長方形也要算。']]}},
+ ()=>{const n=ri(2,6);return{q:`${n} × ${n} 的方格裡，<b>不是正方形</b>的長方形有幾個？`,a:tri(n)**2-sqN(n),unit:' 個',ev:`${tri(n)**2}-${sqN(n)}`,why:[`長方形：${tri(n)} × ${tri(n)} ＝ ${tri(n)**2}；正方形：${sqN(n)}。`,`${tri(n)**2} − ${sqN(n)} ＝ ${tri(n)**2-sqN(n)}。`],traps:[[tri(n)**2,'要扣掉正方形。']]}},
+ ()=>{const k=ri(1,5),h=ri(1,3);return{q:`三角形從頂點畫 ${k} 條線到底邊，再畫 ${h} 條平行底邊的橫線，一共有幾個三角形？`,a:tri(k+1)*(h+1),unit:' 個',ev:`${tri(k+1)}*(${h}+1)`,why:[`每條橫的邊（底邊和 ${h} 條橫線）上有 ${tri(k+1)} 條線段。`,`${tri(k+1)} × ${h+1} ＝ ${tri(k+1)*(h+1)}。`],traps:[[tri(k+1),'每條橫線都可以當底邊。']]}},
+ ()=>{const n=ri(2,5);return{q:`${n} × ${n} × ${n} 的大正方體裡，一共有幾個正方體（大小都算）？`,a:tri(n)**2,unit:' 個',ev:`[...Array(${n})].reduce((t,_,k)=>t+(k+1)**3,0)`,why:[`照大小分：${[...Array(n)].map((_,k)=>`${(n-k)**3}`).join(' ＋ ')}。`,`＝ ${tri(n)**2}。`],traps:[[n**3,'大的正方體也要算。']]}},
+ ()=>{const n=ri(1,4);return{q:`大三角形每邊分成 ${n} 段，畫成 ${n*n} 個小三角形，一共有幾個三角形（正的、倒的都算）？`,a:triSub(n),unit:' 個',ev:`[1,5,13,27][${n-1}]`,why:['照大小和方向分類，一類一類數。',`每邊 ${n} 段時共有 ${triSub(n)} 個。`],traps:[[n*n,'大的三角形和倒立的三角形也要算。']].filter(t=>t[0]!==triSub(n))}},
+ ()=>{const m=ri(2,5),n=ri(2,5);return{q:`${m} × ${n} 的方格裡，<b>包含左上角那一格</b>的長方形有幾個？`,a:m*n,unit:' 個',ev:`${m}*${n}`,why:['長方形的左邊和上邊一定是方格的左邊和上邊。',`右邊有 ${m} 種選法，下邊有 ${n} 種，${m} × ${n} ＝ ${m*n}。`],traps:[[tri(m)*tri(n),'這是全部的長方形。']]}},
+ ()=>{const m=ri(2,6),n=ri(2,6);return{q:`在 ${m} × ${n} 的方格裡，用 ${m+1} 條直線和 ${n+1} 條橫線，長方形的「左右兩邊」有幾種選法？`,a:tri(m),unit:' 種',ev:`${tri(m)}`,why:[`從 ${m+1} 條直線中選 2 條。`,`${[...Array(m)].map((_,i)=>m-i).join(' ＋ ')} ＝ ${tri(m)}。`]}},
+ ()=>{const n=ri(3,6);return{q:`一條長紙條分成 ${n} 格，再把每一格從中間橫切一刀（變成 2 排、每排 ${n} 格）。一共有幾個長方形？`,a:tri(n)*3,unit:' 個',ev:`${tri(n)}*3`,why:[`直線 ${n+1} 條選 2 條：${tri(n)} 種；橫線 3 條選 2 條：3 種。`,`${tri(n)} × 3 ＝ ${tri(n)*3}。`],traps:[[tri(n)*2,'跨兩排的長方形也要算。']]}},
+ ()=>{const m=ri(3,6),n=ri(2,4);return{q:`${m} × ${n}（${n} 排、每排 ${m} 格）的方格裡，<b>正方形</b>有幾個？`,a:sqMN(n,m),unit:' 個',ev:`${sqMN(n,m)}`,why:[[...Array(Math.min(m,n))].map((_,k)=>`${k+1}×${k+1}：${(m-k)*(n-k)}`).join('；'),`加起來 ${sqMN(n,m)}。`]}},
+ ()=>{const n=ri(2,4);return{q:`${n} × ${n} × ${n} 的大正方體（由 1 × 1 × 1 小正方體堆成）裡，2 × 2 × 2 的正方體有幾個？`,a:(n-1)**3,unit:' 個',ev:`(${n}-1)**3`,why:[`每個方向都有 ${n} − 2 ＋ 1 ＝ ${n-1} 個位置。`,`${n-1} × ${n-1} × ${n-1} ＝ ${(n-1)**3}。`],traps:[[(n-1)**2,'立體有三個方向。']]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'分割平面的規律',
+ lab:{t:'直線切平面',intro:'拉滑桿增加直線（任兩條都相交、沒有三條交在同一點）。每加一條新直線，它被前面的直線切成幾段，就多出幾塊區域。',tasks:['看 3 條直線分成幾塊','看 4 條直線分成幾塊','10 條直線最多把平面分成幾塊？'],
+  init(r,done){let n=0;const L=[[0.1,.4],[1.2,.55],[2.1,.45],[0.65,.6],[2.6,.5],[1.65,.42]];
+   r.innerHTML=`<label class="sl">直線 <input id="pn" type="range" min="0" max="6" value="0"><b></b></label><svg id="ps" viewBox="0 0 300 240" role="img" aria-label="直線" style="max-width:340px;display:block;margin:6px auto"></svg><div class="scroll"><table class="ptab sm" id="pt"></table></div><div id="pa"></div><p class="note" id="pm"></p>`;
+   const dr=()=>{$('#pn').nextElementSibling.textContent=n;let g='<rect x="2" y="2" width="296" height="236" rx="10" fill="none" stroke="var(--rule)" stroke-width="2"/>';
+    L.slice(0,n).forEach(([t,c],i)=>{const cx=60+c*240*(i%2?.9:1.05),cy=120+(i-2.5)*14,dx=Math.cos(t)*400,dy=Math.sin(t)*400;g+=`<line x1="${cx-dx}" y1="${cy-dy}" x2="${cx+dx}" y2="${cy+dy}" stroke="hsl(${i*55},65%,45%)" stroke-width="3.5"/>`});
+    $('#ps').innerHTML=`<clipPath id="pc"><rect x="2" y="2" width="296" height="236" rx="10"/></clipPath><g clip-path="url(#pc)">${g}</g>`;
+    $('#pt').innerHTML=`<tr><th>直線</th>${[...Array(n+1)].map((_,i)=>`<th>${i}</th>`).join('')}</tr><tr><th>區域</th>${[...Array(n+1)].map((_,i)=>`<td>${1+tri(i)}</td>`).join('')}</tr><tr><th>多出</th><td></td>${[...Array(n)].map((_,i)=>`<td>+${i+1}</td>`).join('')}</tr>`;
+    if(n===3)done(0);if(n===4)done(1)};
+   $('#pn').oninput=e=>{n=+e.target.value;dr()};
+   ansRow($('#pa'),'10 條直線：',v=>{if(v===56){done(2);$('#pm').textContent='答對了！1 ＋ (1 ＋ 2 ＋ … ＋ 10) ＝ 1 ＋ 55 ＝ 56。'}else $('#pm').textContent='提示：第 k 條直線會多出 k 塊。從 1 塊開始，一直加 1、2、3、…、10。'});dr()}},
+ rules:['n 條直線最多把平面分成 <b>1 ＋ (1 ＋ 2 ＋ … ＋ n) ＝ 1 ＋ n(n ＋ 1) ÷ 2</b> 塊：第 n 條線被前面的線切成 n 段，每段多出一塊。','n 條直線最多有 <b>n(n − 1) ÷ 2</b> 個交點（每兩條交一個點）。','n 個圓最多把平面分成 <b>n² − n ＋ 2</b> 塊：第 n 個圓和前面的圓最多交 2(n − 1) 個點，多出 2(n − 1) 塊。','平面上 n 個點（沒有三點共線）可以畫 C(n,2) 條直線、C(n,3) 個三角形；有 k 點共線時，三角形要扣掉 C(k,3)。','凸 n 邊形的對角線在內部最多有 C(n,4) 個交點（每 4 個頂點決定一個交點）。'],
+ ex:[{lv:'進階',q:'5 條直線最多把平面分成幾塊？',s:['從 1 塊開始，第 1～5 條線分別多出 1、2、3、4、5 塊。','1 ＋ 15 ＝ 16。'],a:'16 塊'},
+ {lv:'進階',q:'4 個圓最多把平面分成幾塊？',s:['1 個圓 2 塊；第 2 個多 2 塊；第 3 個多 4 塊；第 4 個多 6 塊。','2 ＋ 2 ＋ 4 ＋ 6 ＝ 14，也就是 4² − 4 ＋ 2。'],a:'14 塊'},
+ {lv:'挑戰',q:'平面上 8 個點，其中恰好 4 點在同一直線上，其他沒有三點共線。以這些點為頂點可以畫幾個三角形？',s:['任選 3 點：C(8,3) ＝ 56。','共線的 4 點中選 3 點不能成三角形：C(4,3) ＝ 4。','56 − 4 ＝ 52。'],a:'52 個'},
+ {lv:'挑戰',q:'凸八邊形的對角線在內部最多有幾個交點？',s:['每 4 個頂點連成的四邊形，兩條對角線交於一點。','C(8,4) ＝ 70。'],a:'70 個'}],
+ gen:[()=>{const n=ri(3,15);return{q:`${n} 條直線最多把平面分成幾塊？`,a:1+tri(n),unit:' 塊',ev:`1+${n}*(${n}+1)/2`,why:[`第 k 條直線最多多出 k 塊：1 ＋ (1 ＋ 2 ＋ … ＋ ${n})。`,`1 ＋ ${tri(n)} ＝ ${1+tri(n)}。`],traps:[[2*n,'直線互相交叉，不只是多 2 塊。'],[tri(n),'一開始的 1 塊也要加。']]}},
+ ()=>{const n=ri(3,15);return{q:`${n} 條直線最多有幾個交點？`,a:nCr(n,2),unit:' 個',ev:`${n}*(${n}-1)/2`,why:['每兩條直線交一個點。',`${n} × ${n-1} ÷ 2 ＝ ${nCr(n,2)}。`],traps:[[n*(n-1),'每個交點被兩條線各算一次。']]}},
+ ()=>{const n=ri(2,10);return{q:`${n} 個圓最多把平面分成幾塊？`,a:n*n-n+2,unit:' 塊',ev:`${n}*${n}-${n}+2`,why:['第 k 個圓最多和前面的圓交 2(k − 1) 個點，多出 2(k − 1) 塊。',`${n}² − ${n} ＋ 2 ＝ ${n*n-n+2}。`],traps:[[2*n,'圓和圓會相交。']]}},
+ ()=>{const n=ri(5,10),k=ri(3,n-2);return{q:`平面上 ${n} 個點，其中恰好 ${k} 點在同一直線上，其他沒有三點共線。以這些點為頂點可以畫幾個三角形？`,a:nCr(n,3)-nCr(k,3),unit:' 個',ev:`${nCr(n,3)}-${nCr(k,3)}`,why:[`任選 3 點：C(${n},3) ＝ ${nCr(n,3)}。`,`共線的 ${k} 點選 3 點不成三角形：C(${k},3) ＝ ${nCr(k,3)}，${nCr(n,3)} − ${nCr(k,3)} ＝ ${nCr(n,3)-nCr(k,3)}。`],traps:[[nCr(n,3),'共線的 3 點不能成三角形。']]}},
+ ()=>{const n=ri(5,10),k=ri(3,n-2);return{q:`平面上 ${n} 個點，其中恰好 ${k} 點在同一直線上，其他沒有三點共線。經過其中兩點可以畫幾條不同的直線？`,a:nCr(n,2)-nCr(k,2)+1,unit:' 條',ev:`${nCr(n,2)}-${nCr(k,2)}+1`,why:[`任選 2 點：C(${n},2) ＝ ${nCr(n,2)}。`,`共線的 ${k} 點只決定 1 條線，扣掉 ${nCr(k,2)} 再加 1：${nCr(n,2)-nCr(k,2)+1}。`],traps:[[nCr(n,2),'共線的點畫出的是同一條直線。'],[nCr(n,2)-nCr(k,2),'共線的那條直線還是要算 1 條。']]}},
+ ()=>{const n=ri(4,10);return{q:`凸 ${n} 邊形的對角線在內部最多有幾個交點？`,a:nCr(n,4),unit:' 個',ev:`${nCr(n,4)}`,why:['每 4 個頂點決定一個交點。',`C(${n},4) ＝ ${nCr(n,4)}。`]}},
+ ()=>{const n=ri(3,10);return{q:`一塊大披薩直直切 ${n} 刀（每刀都切穿，不能移動），最多可以切成幾塊？`,a:1+tri(n),unit:' 塊',ev:`1+${n}*(${n}+1)/2`,why:['和直線分平面一樣。',`1 ＋ (1 ＋ 2 ＋ … ＋ ${n}) ＝ ${1+tri(n)}。`],traps:[[2*n,'讓每一刀都和前面每一刀相交。']]}},
+ ()=>{const n=ri(3,8);return{q:`${n} 條直線中有 2 條互相平行，其他直線不平行，也沒有三條交於一點。這些直線把平面分成幾塊？`,a:tri(n),unit:' 塊',ev:`1+${n}*(${n}+1)/2-1`,why:[`沒有平行時是 1 ＋ ${tri(n)} 塊。`,'兩條平行線少了 1 個交點，就少 1 塊：' + tri(n) + '。'],traps:[[1+tri(n),'平行線沒有交點，會少 1 塊。']]}},
+ ()=>{const n=ri(3,8);return{q:`第 ${n} 條直線最多被前面的 ${n-1} 條直線切成幾段？`,a:n,unit:' 段',ev:`${n}`,why:[`前面 ${n-1} 條線和它最多交 ${n-1} 個點。`,`${n-1} 個點把直線切成 ${n} 段。`],traps:[[n-1,'點數加 1 才是段數。']]}},
+ ()=>{const n=ri(3,7);return{q:`${n} 個三角形最多把平面分成幾塊？（兩個三角形最多交 6 個點）`,a:3*n*n-3*n+2,unit:' 塊',ev:`(()=>{let t=2;for(let k=2;k<=${n};k++)t+=6*(k-1);return t})()`,why:['1 個三角形分成 2 塊；第 k 個三角形最多和前面交 6(k − 1) 個點，多出 6(k − 1) 塊。',`2 ＋ 6 ＋ 12 ＋ … ＝ ${3*n*n-3*n+2}。`]}}]}
+]};
+startChapter(CH);
+</script>
