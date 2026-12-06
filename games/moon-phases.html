@@ -1,0 +1,422 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>月相的成因</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: space view (Sun-Earth-Moon from above) over a first-person Taiwan sky view on the left, controls + missions on the right; stacks on phones. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;--moon:#e8e4d8;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:#05070f}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.tag .ecl{color:var(--rose);font-weight:700}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.vbtns button[aria-pressed="true"]{border-color:var(--sun);color:var(--sun)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--sun)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sun);min-width:0}
+.row output{width:84px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sun);color:#221a00;border-color:var(--sun)}
+.phase{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+#phaseIcon{width:56px;height:56px;flex:none}
+.phase .nm{font-size:22px;font-weight:900;color:var(--moon)}
+.phase .sm{font-size:12.5px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{grid-template-rows:none;display:block}
+  .view{height:52vh;min-height:300px;border-bottom:1px solid var(--rule)}
+  .view.g{height:48vh;min-height:300px}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style>
+
+<div class="app">
+  <div class="stage">
+    <div class="view" id="vS">
+      <canvas id="cvS"></canvas>
+      <div class="tag" id="tagS"></div>
+      <div class="vbtns"><button id="bTop">俯瞰</button><button id="bSide">斜看</button><button id="bEdge">側看（看傾斜）</button></div>
+    </div>
+    <div class="view g" id="vG">
+      <canvas id="cvG"></canvas>
+      <div class="tag" id="tagG"></div>
+      <div class="vbtns"><button id="bLookMoon">看月亮</button><button data-look="90">東</button><button data-look="180">南</button><button data-look="270">西</button></div>
+    </div>
+  </div>
+
+  <aside class="rail">
+    <h1>月相的<span>成因</span></h1>
+    <p class="sub">月亮為什麼會變圓又變彎？拖動農曆日期和時刻，上面從太空看太陽、地球、月球，下面站在台灣抬頭看月亮。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="row"><label for="inDay">農曆日期</label><input type="range" id="inDay" min="1" max="30" step="1"><output id="oDay"></output></div>
+      <div class="row"><label for="inTime">時刻</label><input type="range" id="inTime" min="0" max="23.75" step="0.25"><output id="oTime"></output></div>
+      <div class="row"><label for="inMon">月份</label><input type="range" id="inMon" min="1" max="12" step="1"><output id="oMon"></output></div>
+      <div class="chips">
+        <button class="chip" data-age="0">新月</button>
+        <button class="chip" data-age="7.38">上弦</button>
+        <button class="chip" data-age="14.77">滿月</button>
+        <button class="chip" data-age="22.15">下弦</button>
+        <button class="chip" data-t="6">清晨 6 點</button>
+        <button class="chip" data-t="12">中午</button>
+        <button class="chip" data-t="18">傍晚 6 點</button>
+        <button class="chip" data-t="0">半夜</button>
+      </div>
+      <div class="chips">
+        <button class="chip" id="bPlayD" aria-pressed="false">▶ 播放一天</button>
+        <button class="chip" id="bPlayM" aria-pressed="false">▶ 播放一個月</button>
+        <button class="chip" id="bSpin" aria-pressed="false">假如月球不自轉</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>從台灣（北緯 23.7°）看月亮</h2>
+      <div class="phase"><canvas id="phaseIcon" width="112" height="112" aria-hidden="true"></canvas>
+        <div><div class="nm" id="sName"></div><div class="sm" id="sNameSub"></div></div></div>
+      <dl class="stats">
+        <dt>日月夾角（從地球看）</dt><dd id="sAng"></dd>
+        <dt>被照亮的部分</dt><dd id="sFrac"></dd>
+        <dt>月出（大約）</dt><dd id="sRise"></dd>
+        <dt>月亮最高、在正南方</dt><dd id="sTransit"></dd>
+        <dt>月落（大約）</dt><dd id="sSet"></dd>
+        <dt>此刻月亮</dt><dd id="sNow"></dd>
+        <dt>此刻太陽</dt><dd id="sSunNow"></dd>
+        <dt>日食／月食</dt><dd id="sEcl"></dd>
+      </dl>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180, PHI=23.7, SYN=29.53, INC=5.14, VX=3; // VX: how much the 5° tilt is exaggerated in the drawings
+const S={day:3,time:18.5,mon:1,play:null,noSpin:false};
+
+/* ---------- astronomy (simplified: Sun on the celestial equator, Moon's daily path follows its ecliptic latitude) ---------- */
+const mod=(a,m)=>((a%m)+m)%m;
+const ageOf=s=>(s.day-1)+s.time/24;
+const elong=s=>mod(ageOf(s)/SYN*360,360);
+const nodeOf=m=>mod(90+(m-1)*30,360);              // direction of the Moon's ascending node, measured like the elongation
+const betaOf=(E,O)=>INC*Math.sin((E-O)*D2R);
+function enu(dec,ha){const h=ha*D2R,sp=Math.sin(PHI*D2R),cp=Math.cos(PHI*D2R),sd=Math.sin(dec*D2R),cd=Math.cos(dec*D2R);
+  return{e:-cd*Math.sin(h),n:sd*cp-cd*Math.cos(h)*sp,u:sp*sd+cp*cd*Math.cos(h)};}
+const altOf=v=>Math.asin(Math.max(-1,Math.min(1,v.u)))/D2R;
+const azOf=v=>mod(Math.atan2(v.e,v.n)/D2R,360);
+const DIRS=['北','東北','東','東南','南','西南','西','西北'];
+const dirName=az=>DIRS[Math.round(az/45)%8];
+function phaseName(E){if(E<10||E>=350)return'新月';if(E<80)return'眉月';if(E<100)return'上弦月';if(E<170)return'盈凸月';if(E<190)return'滿月';if(E<260)return'虧凸月';if(E<280)return'下弦月';return'殘月';}
+const PSUB={'新月':'和太陽同方向，亮面背對地球','眉月':'傍晚出現在西方的細彎月','上弦月':'右半邊亮，中午東升、半夜西落','盈凸月':'一天比一天胖','滿月':'整個圓，傍晚東升、清晨西落','虧凸月':'開始從右邊變瘦','下弦月':'左半邊亮，半夜東升、中午西落','殘月':'清晨出現在東方的細彎月'};
+const CN=['','一','二','三','四','五','六','七','八','九','十'];
+function lunarName(d){d=Math.max(1,Math.min(30,Math.floor(d)));if(d<=10)return'初'+CN[d];if(d<20)return'十'+CN[d-10];if(d===20)return'二十';if(d<30)return'廿'+CN[d-20];return'三十';}
+const clock=t=>{t=mod(t,24);let H=Math.floor(t),M=Math.round((t-H)*60);if(M===60){H=(H+1)%24;M=0;}return `${String(H).padStart(2,'0')}:${String(M).padStart(2,'0')}`;};
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  x.font='900 60px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.85)';x.strokeText(text,256,64);x.fillStyle=color;x.fillText(text,256,64);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,transparent:true}));
+  s.scale.set(4*scale,1*scale,1);return s;}
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+  g.addColorStop(0,'rgba(255,230,140,1)');g.addColorStop(.25,'rgba(255,200,80,.55)');g.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+function mkRenderer(cv){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));return r;}
+// one shader for every sunlit body: lit side follows the true sun direction, so phases come out right by themselves
+function litMat(tex,amb){return new THREE.ShaderMaterial({uniforms:{map:{value:tex},sunDir:{value:new THREE.Vector3(-1,0,0)},amb:{value:amb},ecl:{value:0}},
+  vertexShader:'varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+  fragmentShader:'uniform sampler2D map;uniform vec3 sunDir;uniform float amb;uniform float ecl;varying vec2 vUv;varying vec3 vN;void main(){vec3 c=texture2D(map,vUv).rgb;float k=smoothstep(-0.04,0.1,dot(normalize(vN),sunDir));vec3 lit=c*(amb+(1.0-amb)*k);vec3 red=c*vec3(0.62,0.2,0.1)*(0.35+0.65*k);gl_FragColor=vec4(mix(lit,red,ecl),1.0);}'});}
+function moonTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+  x.fillStyle='#c9c6bd';x.fillRect(0,0,512,256);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<160;i++){x.fillStyle=`rgba(90,88,84,${.08+rnd()*.15})`;x.beginPath();x.arc(rnd()*512,rnd()*256,2+rnd()*7,0,7);x.fill();}
+  // near side (u=0.25 faces +z): maria shaped like a face, plus a red flag spot to track
+  x.fillStyle='rgba(70,70,74,.55)';[[118,92,26,20],[146,104,22,18],[100,128,30,22],[150,140,20,16],[126,160,18,12]].forEach(([a,b,r1,r2])=>{x.beginPath();x.ellipse(a,b,r1,r2,0,0,7);x.fill();});
+  x.fillStyle='#e0303d';x.beginPath();x.arc(128,128,8,0,7);x.fill();
+  // far side: lighter, crater-only (no maria) so the difference shows
+  x.fillStyle='rgba(255,255,255,.12)';x.fillRect(300,0,170,256);
+  return new THREE.CanvasTexture(c);}
+function earthTex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),Y=l=>(90-l)/180*256,U=u=>u*512;
+  x.fillStyle='#1f5fa8';x.fillRect(0,0,512,256);x.fillStyle='#4f9a4a';
+  [[.38,45,.13,40],[.42,15,.05,22],[.33,10,.04,14],[.53,-25,.05,15],[.82,45,.07,35],[.88,-15,.045,35],[.2,5,.06,40],[.15,48,.07,22]].forEach(([u,l,ru,rl])=>{x.beginPath();x.ellipse(U(u),Y(l),ru*512,rl/180*256,0,0,7);x.fill();});
+  x.fillStyle='#eef6ff';x.fillRect(0,0,512,14);x.fillRect(0,242,512,14);
+  x.fillStyle='#ff4d6d';x.beginPath();x.arc(U(.5),Y(PHI),5,0,7);x.fill();
+  return new THREE.CanvasTexture(c);}
+
+/* ---------- space view ---------- */
+const R=9, ER=1.6, MR=0.45;
+const rS=mkRenderer($('#cvS')), scS=new THREE.Scene(), camS=new THREE.PerspectiveCamera(45,1,0.1,600);
+const ctlS=new THREE.OrbitControls(camS,rS.domElement);ctlS.enableDamping=true;ctlS.minDistance=6;ctlS.maxDistance=80;
+function camPreset(k){ctlS.target.set(-3,0,0);
+  if(k==='top')camS.position.set(-3,36,0.01);else if(k==='edge')camS.position.set(-3,1.2,30);else camS.position.set(-3,21,19);}
+camPreset('side');
+{const n=1200,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);p.set([220*r*Math.cos(a),220*u,220*r*Math.sin(a)],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scS.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xcfd8ff,size:0.7})));}
+const SUNX=-25;
+{const s=new THREE.Mesh(new THREE.SphereGeometry(3,40,24),new THREE.MeshBasicMaterial({color:0xffd34d}));s.position.x=SUNX;scS.add(s);
+ const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(16,16,1);g.position.x=SUNX;scS.add(g);
+ const l=label('太陽','#ffd34d',2.2);l.position.set(SUNX,4.6,0);scS.add(l);
+ // sunlight arrows
+ const am=new THREE.LineBasicMaterial({color:0xffe27a,transparent:true,opacity:.55});
+ [-6,-3,0,3,6].forEach(z=>{const y=0;const pts=[new THREE.Vector3(-20,y,z),new THREE.Vector3(-13,y,z),new THREE.Vector3(-13.7,y,z-.4),new THREE.Vector3(-13,y,z),new THREE.Vector3(-13.7,y,z+.4)];scS.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),am));});
+ const t=label('太陽光','#ffe27a',1.6);t.position.set(-16.5,0.9,-7.5);scS.add(t);}
+const earth=new THREE.Mesh(new THREE.SphereGeometry(ER,64,40),litMat(earthTex(),0.13));scS.add(earth);
+const twMark=new THREE.Mesh(new THREE.SphereGeometry(0.1,12,8),new THREE.MeshBasicMaterial({color:0xff4d6d}));
+twMark.position.set(Math.cos(PHI*D2R),Math.sin(PHI*D2R),0).multiplyScalar(ER*1.02);earth.add(twMark);
+const twLab=label('台灣','#ff8fa8',1.5);scS.add(twLab);
+{const ax=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,ER*2.8,8),new THREE.MeshBasicMaterial({color:0xffffff}));scS.add(ax);
+ const n=label('北極','#ffffff',1.2);n.position.y=ER*1.75;scS.add(n);}
+// ecliptic reference circle (flat) + tilted lunar orbit
+{const pts=[];for(let i=0;i<=200;i++){const a=i/200*Math.PI*2;pts.push(new THREE.Vector3(R*Math.cos(a),0,R*Math.sin(a)));}
+ const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0x6a7bb0,dashSize:.35,gapSize:.3,transparent:true,opacity:.6}));l.computeLineDistances();scS.add(l);}
+const orbit=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xc9b8ff}));scS.add(orbit);
+const nodeA=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,8),new THREE.MeshBasicMaterial({color:0xffffff})),nodeB=nodeA.clone();scS.add(nodeA,nodeB);
+const nodeLab=label('交點','#ffffff',1.2);scS.add(nodeLab);
+function moonPos(E,O){const bv=betaOf(E,O)*VX*D2R,e=E*D2R;return new THREE.Vector3(-Math.cos(e)*R*Math.cos(bv),R*Math.sin(bv),Math.sin(e)*R*Math.cos(bv));}
+[['新月',0],['上弦月',90],['滿月',180],['下弦月',270]].forEach(([t,e])=>{const s=label(t,'#e8e4d8',1.5);s.position.set(-Math.cos(e*D2R)*12.2,-0.4,Math.sin(e*D2R)*12.2);scS.add(s);});
+const moonS=new THREE.Mesh(new THREE.SphereGeometry(MR,40,24),litMat(moonTex(),0.07));scS.add(moonS);
+{const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.42,6),new THREE.MeshBasicMaterial({color:0xffffff}));pole.rotation.x=Math.PI/2;pole.position.z=MR+0.2;moonS.add(pole);
+ const flag=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.14),new THREE.MeshBasicMaterial({color:0xe0303d,side:THREE.DoubleSide}));flag.position.set(0,0.08,MR+0.33);flag.rotation.y=Math.PI/2;flag.position.x=0.11;moonS.add(flag);}
+const moonLab=label('月球','#e8e4d8',1.3);scS.add(moonLab);
+// shadows: Earth's umbra (pointing away from the Sun) and the Moon's umbra
+const shMat=new THREE.MeshBasicMaterial({color:0x2a3560,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
+const UL=16.9;
+const umbra=new THREE.Mesh(new THREE.ConeGeometry(ER,UL,40,1,true),shMat);umbra.rotation.z=-Math.PI/2;umbra.position.x=UL/2;scS.add(umbra);
+const mUmbra=new THREE.Mesh(new THREE.ConeGeometry(MR,9.6,24,1,true),shMat.clone());mUmbra.rotation.z=-Math.PI/2;scS.add(mUmbra);
+const eclSpot=new THREE.Mesh(new THREE.CircleGeometry(0.42,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.75}));scS.add(eclSpot);
+
+/* ---------- ground view: first-person, standing in Taiwan ---------- */
+const rG=mkRenderer($('#cvG')), scG=new THREE.Scene(), camG=new THREE.PerspectiveCamera(65,1,0.1,300);
+const EYE=new THREE.Vector3(0,1.6,0);camG.position.copy(EYE);
+const ctlG=new THREE.OrbitControls(camG,rG.domElement);ctlG.enableZoom=false;ctlG.enablePan=false;ctlG.rotateSpeed=-0.4;ctlG.enableDamping=true;
+ctlG.minPolarAngle=80*D2R;ctlG.maxPolarAngle=178*D2R;
+const dirV=(az,alt)=>new THREE.Vector3(Math.sin(az*D2R)*Math.cos(alt*D2R),Math.sin(alt*D2R),-Math.cos(az*D2R)*Math.cos(alt*D2R));
+function look(az,alt){camG.position.copy(EYE);ctlG.target.copy(EYE).add(dirV(az,alt).multiplyScalar(0.01));ctlG.update();}
+look(200,32);
+const toV=v=>new THREE.Vector3(v.e,v.u,-v.n);
+const gStarsMat=new THREE.PointsMaterial({color:0xffffff,size:0.9,transparent:true,opacity:1,sizeAttenuation:true});
+{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);p.set([95*r*Math.cos(a),95*u,95*r*Math.sin(a)],i*3);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scG.add(new THREE.Points(g,gStarsMat));}
+const groundMat=new THREE.MeshBasicMaterial({color:0x2c4a26});
+{const g=new THREE.Mesh(new THREE.CircleGeometry(140,64),groundMat);g.rotation.x=-Math.PI/2;scG.add(g);}
+const silMat=new THREE.MeshBasicMaterial({color:0x1d2a22});
+// Central Mountain Range to the east, town to the west
+for(let i=0;i<9;i++){const z=-50+i*12+(i%2)*4,h=10+((i*37)%9);const m=new THREE.Mesh(new THREE.ConeGeometry(14,h,5),silMat);m.position.set(82+(i%3)*6,h/2-0.5,z);scG.add(m);}
+for(let i=0;i<14;i++){const w=3+(i*13)%5,h=3+(i*29)%9,z=-40+i*6;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),silMat);b.position.set(-60-(i%3)*5,h/2,z);scG.add(b);}
+for(let i=0;i<10;i++){const a=(200+i*14)*D2R,r=55+(i%3)*8,h=2+(i%4);const t=new THREE.Mesh(new THREE.ConeGeometry(1.6,h*2,6),silMat);t.position.set(Math.sin(a)*r,h,-Math.cos(a)*r);scG.add(t);}
+[['北',0],['東',90],['南',180],['西',270],['東南',135],['西南',225]].forEach(([t,a])=>{const s=label(t,'#ffffff',t.length>1?1.9:2.4);s.position.copy(dirV(a,0).multiplyScalar(36));s.position.y=2.6;scG.add(s);});
+// sun & moon; disc sizes exaggerated ~7x so the phase is easy to see (eclipse rules use the same exaggeration)
+const GM=50, GS=60, MRG=GM*Math.tan(3.5*D2R), SRG=GS*Math.tan(3.5*D2R);
+const sunG=new THREE.Mesh(new THREE.SphereGeometry(SRG,32,20),new THREE.MeshBasicMaterial({color:0xffe066}));scG.add(sunG);
+const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sunGlow.scale.set(26,26,1);sunG.add(sunGlow);
+const moonG=new THREE.Mesh(new THREE.SphereGeometry(MRG,48,32),litMat(moonS.material.uniforms.map.value,0.05));scG.add(moonG);
+const moonPath=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:0xe8e4d8,dashSize:1.2,gapSize:1,transparent:true,opacity:.45}));scG.add(moonPath);
+const sunPath=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color:0xffd34d,dashSize:1.2,gapSize:1,transparent:true,opacity:.3}));scG.add(sunPath);
+function setPath(line,dec,rad){const pts=[];for(let h=-180;h<=180;h+=3){const v=enu(dec,h);if(v.u>-0.02)pts.push(toV(v).multiplyScalar(rad));}
+  line.geometry.dispose();line.geometry=new THREE.BufferGeometry().setFromPoints(pts.length>1?pts:[new THREE.Vector3(),new THREE.Vector3()]);line.computeLineDistances();}
+setPath(sunPath,0,GS*0.98);
+
+/* ---------- phase icon (2D, as seen from Taiwan) ---------- */
+function drawIcon(E,ecl){const c=$('#phaseIcon'),x=c.getContext('2d'),r=50,cx=56,cy=56;x.clearRect(0,0,112,112);
+  x.fillStyle=ecl?'#6b2a1c':'#2a2f40';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();if(ecl)return;
+  const k=Math.cos(E*D2R),wax=E<180;x.fillStyle='#ece7d6';x.beginPath();
+  x.arc(cx,cy,r,-Math.PI/2,Math.PI/2,!wax);           // lit limb: right side while waxing, left while waning
+  x.ellipse(cx,cy,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,(k>0)===wax);x.fill();}
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'變成滿月',goal:'拖動農曆日期和時刻，讓月亮變成「滿月」。',hint:'看太空視角：月球要跑到哪裡，從地球看過去才會整面都亮？',
+  ok:s=>s.name==='滿月',
+  got:s=>`找到了！農曆${lunarName(S.day)}，月亮 ${s.pct}% 被照亮。`,
+  q:'滿月的時候，太陽、地球、月球是怎麼排的？',
+  a:['地球在中間：月球在地球背對太陽的那一邊','月球在中間：擋在太陽和地球之間','三個排成直角'],
+  ex:'滿月時月球在地球「背對太陽」的那一邊，被照亮的半面剛好整個朝向我們。所以滿月和太陽相對：太陽下山時它從東方升起，半夜在南方最高，清晨在西方落下——整晚都看得到。'},
+ {t:'傍晚的上弦月',goal:'讓月亮變成「上弦月」，再把時刻調到傍晚（17～20 點），在下面的台灣天空找到它。',hint:'按「上弦」或把日期拖到初七、初八；地面視角按「南」或「看月亮」。',
+  ok:s=>s.name==='上弦月'&&S.time>=17&&S.time<=20&&s.mAlt>45&&s.mAz>135&&s.mAz<240,
+  got:s=>`找到了！傍晚 ${clock(S.time)}，上弦月高掛在${dirName(s.mAz)}方，高度 ${s.mAlt.toFixed(0)}°。`,
+  q:'傍晚的上弦月，亮的那一半朝哪一邊？',
+  a:['朝西（右邊），朝著剛下山的太陽','朝東（左邊）','朝正上方'],
+  ex:'月亮被照亮的一面一定朝向太陽。傍晚太陽在西方地平線，所以上弦月的亮面朝西（右半邊亮）。上弦月中午從東方升起、傍晚在南方最高、半夜從西方落下。'},
+ {t:'看不見的新月',goal:'讓月相變成「新月」，再調到白天，讓太陽和月亮同時在地平線上。',hint:'按「新月」再按「中午」。地面視角按「看月亮」，注意它離太陽有多近。',
+  ok:s=>s.name==='新月'&&s.sAlt>10&&s.mAlt>10,
+  got:s=>`找到了！月亮就在太陽旁邊，兩者只差 ${s.E>180?(360-s.E).toFixed(0):s.E.toFixed(0)}°。`,
+  q:'為什麼新月的時候看不到月亮？',
+  a:['月球被照亮的那面背對地球，而且它和太陽一起在白天的天空，被陽光淹沒','地球的影子擋住了月球','月球跑到地球後面去了'],
+  ex:'新月時月球在太陽和地球之間，亮面朝太陽、暗面朝我們，再加上它跟著太陽在白天出沒，所以看不到。很多人以為月相是「地球的影子」造成的——其實不是，月相是我們看到亮面多少的差別；地球影子遮住月球是「月食」。'},
+ {t:'永遠同一面',goal:'盯著月球上的紅色旗子，把農曆日期從頭拖到月中以上（至少走半圈、14 天）。',hint:'太空視角和地面視角都看得到紅旗。看完可以按「假如月球不自轉」比較看看。',
+  ok:s=>!S.noSpin&&s.span>=14,
+  got:()=>'月球繞了半圈，紅旗始終朝著地球！',
+  q:'為什麼我們從地球永遠只看到月球的同一面？',
+  a:['月球自轉一圈的時間，剛好等於它繞地球一圈的時間（約 27.3 天）','月球不會自轉','月球的另一面被地球擋住了'],
+  ex:'月球其實有自轉！它繞地球一圈約 27.3 天，自己也剛好轉一圈，所以永遠用同一面對著地球（叫做「同步自轉」）。按「假如月球不自轉」，你會發現紅旗會轉到背面去。月球背面一樣會被太陽照到，只是我們在地球上看不到。'},
+ {t:'日食只在新月',goal:'讓日食發生：太空視角裡，月球的影子要打到地球上。',hint:'先按「新月」，再拖「月份」滑桿。月球軌道是斜的，只有某些月份影子才落得到地球；差一點時微調時刻。',
+  ok:s=>s.solar,
+  got:s=>`日食發生了！${S.mon} 月的農曆${lunarName(S.day)}，月球剛好擋在太陽前面。`,
+  q:'為什麼日食只會發生在新月（農曆初一前後）？',
+  a:['只有新月時，月球才會跑到太陽和地球中間，擋住陽光','新月時月球最大','新月時地球的影子最大'],
+  ex:'日食是「月球擋住太陽」，月球必須正好在太陽和地球之間，這就是新月的位置。月球的影子很小，只會落在地球上一條窄窄的帶子，所以每次日食只有少數地方看得到。'},
+ {t:'月食與傾斜的軌道',goal:'讓月食發生：月球要走進地球的影子裡。',hint:'先按「滿月」，再找對月份。拖到其他月份看看：明明是滿月，月球為什麼從影子上面或下面溜過去？（按「側看」更清楚）',
+  ok:s=>s.lunar,
+  got:s=>`月食發生了！月球走進地球影子，變成${s.total?'暗紅色（月全食）':'缺了一塊（月偏食）'}。`,
+  q:'月食都發生在滿月，可是為什麼不是每次滿月都有月食？',
+  a:['月球的軌道比地球的軌道傾斜約 5°，大部分滿月時月球從地球影子的上方或下方經過','有些月份太陽比較暗','有些滿月時月球離地球太遠'],
+  ex:'月球繞地球的軌道（白道）和地球繞太陽的軌道（黃道）夾約 5°。只有當滿月剛好發生在兩條軌道的「交點」附近，月球才會穿進地球影子，一年大約只有兩個這樣的「食季」。日食也是同樣的道理。（圖上把 5° 放大成約 15° 畫，比較看得出來。）'},
+];
+const KEY='moon-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const freshSt=()=>({met:false,tries:0,done:false,lo:null,hi:null});
+const MSt=MS.map(freshSt);
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]=freshSt();renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+function ding(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(ac.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function gong(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[196,294].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.05);g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7);});}catch(e){}}
+
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經解開月相的祕密了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]=freshSt();renderM();update();};
+}
+function answer(k){const st=MSt[cur];if(st.done)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const st={};let lastEcl='';
+function update(){
+  const E=elong(S),O=nodeOf(S.mon),beta=betaOf(E,O),bv=beta*VX;
+  const dNew=E>180?E-360:E, dFull=E-180;
+  const sepNew=Math.hypot(dNew,bv), sepFull=Math.hypot(dFull,bv);
+  const solar=sepNew<7, lunar=sepFull<7, total=lunar&&sepFull<2;
+  const sunV=enu(0,(S.time-12)*15), moonV=enu(bv,(S.time-12)*15-E);
+  const name=phaseName(E), frac=(1-Math.cos(E*D2R))/2;
+  const age=ageOf(S);
+  Object.assign(st,{E,name,pct:Math.round(frac*100),solar,lunar,total,sAlt:altOf(sunV),mAlt:altOf(moonV),mAz:azOf(moonV)});
+  const ms=MSt[cur];ms.lo=ms.lo===null?age:Math.min(ms.lo,age);ms.hi=ms.hi===null?age:Math.max(ms.hi,age);st.span=ms.hi-ms.lo;
+  // controls & numbers
+  $('#inDay').value=Math.floor(S.day);$('#inTime').value=S.time;$('#inMon').value=S.mon;
+  $('#oDay').textContent=lunarName(S.day);$('#oTime').textContent=clock(S.time);$('#oMon').textContent=S.mon+' 月';
+  $('#sName').textContent=name;$('#sNameSub').textContent=PSUB[name];
+  $('#sAng').textContent=E.toFixed(0)+'°';$('#sFrac').textContent=st.pct+'%';
+  const T=12+E/15;$('#sRise').textContent=clock(T-6);$('#sTransit').textContent=clock(T);$('#sSet').textContent=clock(T+6);
+  $('#sNow').textContent=st.mAlt>0?`${dirName(st.mAz)}方 高度 ${st.mAlt.toFixed(0)}°`:'在地平線下';
+  $('#sSunNow').textContent=st.sAlt>0?`${dirName(azOf(sunV))}方 高度 ${st.sAlt.toFixed(0)}°`:'在地平線下';
+  const eclText=solar?(sepNew<2?'日全食！':'日偏食'):lunar?(total?'月全食！':'月偏食'):'沒有';
+  $('#sEcl').textContent=eclText;$('#sEcl').style.color=(solar||lunar)?'var(--rose)':'';
+  if((solar||lunar)&&lastEcl!==eclText)gong();lastEcl=(solar||lunar)?eclText:'';
+  drawIcon(E,total);
+  // space view
+  earth.rotation.y=(180+(S.time-12)*15)*D2R;earth.updateMatrixWorld(true);
+  twLab.position.copy(twMark.getWorldPosition(new THREE.Vector3())).multiplyScalar(1.45).add(new THREE.Vector3(0,0.5,0));
+  const mp=moonPos(E,O);moonS.position.copy(mp);
+  if(S.noSpin)moonS.rotation.set(0,Math.PI/2,0);else moonS.lookAt(0,0,0);
+  moonLab.position.copy(mp).add(new THREE.Vector3(0,1.15,0));
+  moonS.material.uniforms.ecl.value=lunar?Math.max(0,1-sepFull/7)*1.4:0;moonS.material.uniforms.ecl.value=Math.min(1,moonS.material.uniforms.ecl.value);
+  mUmbra.position.set(mp.x+4.8,mp.y,mp.z);mUmbra.visible=Math.cos(E*D2R)>0.2;mUmbra.material.opacity=solar?.75:.4;
+  eclSpot.visible=solar;if(solar){eclSpot.position.set(-ER*1.01*Math.cos(Math.asin(Math.min(.95,mp.y/ER))),mp.y,mp.z*0.15);eclSpot.lookAt(-30,mp.y,mp.z);}
+  if(update.ok!==S.mon){update.ok=S.mon;const pts=[];for(let i=0;i<=240;i++)pts.push(moonPos(i*1.5,O));orbit.geometry.dispose();orbit.geometry=new THREE.BufferGeometry().setFromPoints(pts);
+    nodeA.position.copy(moonPos(O,O));nodeB.position.copy(moonPos(O+180,O));nodeLab.position.copy(nodeA.position).multiplyScalar(1.18).add(new THREE.Vector3(0,0.6,0));}
+  $('#tagS').innerHTML=`<b>農曆${lunarName(S.day)} ${clock(S.time)}</b>　從北極上方看，月球逆時針繞地球${(solar||lunar)?`　<span class="ecl">${eclText}</span>`:''}`;
+  // ground view
+  const sv=toV(sunV).normalize(), mv=toV(moonV).normalize();
+  sunG.position.copy(sv).multiplyScalar(GS);moonG.position.copy(mv).multiplyScalar(GM);
+  moonG.lookAt(camG.position);if(S.noSpin)moonG.rotateY(-E*D2R);
+  moonG.material.uniforms.sunDir.value.copy(sv);
+  moonG.material.uniforms.ecl.value=moonS.material.uniforms.ecl.value;
+  if(update.pk!==bv.toFixed(2)){update.pk=bv.toFixed(2);setPath(moonPath,bv,GM*0.98);}
+  const su=sunV.u, dim=solar&&st.sAlt>0?Math.max(0.25,sepNew/7):1;
+  const day=new THREE.Color(0x4f9fe0),dusk=new THREE.Color(0xf2a36b),night=new THREE.Color(0x070c1e);
+  const sky=su>0?(su<0.2?dusk.clone().lerp(day,su/0.2):day.clone()):night.clone().lerp(dusk,Math.max(0,1+su*8)*0.55);
+  scG.background=sky.multiplyScalar(dim);
+  const light=su>0?0.55+0.45*Math.min(1,su*3):Math.max(0.18,0.55*(1+su*6));
+  groundMat.color.setRGB(0.17*light*dim,0.29*light*dim,0.15*light*dim);silMat.color.setRGB(0.11*light,0.16*light,0.13*light);
+  gStarsMat.opacity=Math.max(0,Math.min(1,(-su*5)))+(dim<1?1-dim:0);
+  $('#tagG').innerHTML=`<b>${clock(S.time)}</b>　站在台灣看天空：拖曳轉頭　${st.mAlt>0?`月亮在${dirName(st.mAz)}方 ${st.mAlt.toFixed(0)}°`:'月亮在地平線下'}`;
+  // missions
+  const m=MS[cur];
+  if(!ms.met&&m.ok(st)){ms.met=true;ms.gotText=m.got(st);ms.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms.order[i],ms.order[j]]=[ms.order[j],ms.order[i]];}ding(true);if(S.play)setPlay(null);renderM();}
+}
+
+/* ---------- input ---------- */
+$('#inDay').oninput=e=>{S.day=+e.target.value;update();};
+$('#inTime').oninput=e=>{S.time=+e.target.value;update();};
+$('#inMon').oninput=e=>{S.mon=+e.target.value;update();};
+document.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{const a=+b.dataset.age;S.day=Math.floor(a)+1;S.time=Math.round((a-Math.floor(a))*24*4)/4;update();});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{S.time=+b.dataset.t;update();});
+function setPlay(v){S.play=v;$('#bPlayD').setAttribute('aria-pressed',v==='day');$('#bPlayM').setAttribute('aria-pressed',v==='month');
+  $('#bPlayD').textContent=v==='day'?'❚❚ 暫停':'▶ 播放一天';$('#bPlayM').textContent=v==='month'?'❚❚ 暫停':'▶ 播放一個月';}
+$('#bPlayD').onclick=()=>setPlay(S.play==='day'?null:'day');
+$('#bPlayM').onclick=()=>setPlay(S.play==='month'?null:'month');
+$('#bSpin').onclick=()=>{S.noSpin=!S.noSpin;$('#bSpin').setAttribute('aria-pressed',S.noSpin);update();};
+$('#bTop').onclick=()=>camPreset('top');$('#bSide').onclick=()=>camPreset('side');$('#bEdge').onclick=()=>camPreset('edge');
+$('#bLookMoon').onclick=()=>{look(st.mAz,Math.max(st.mAlt,5));};
+document.querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>look(+b.dataset.look,30));
+
+function fit(r,cam,el,f0){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.3?Math.min(90,f0*1.3/cam.aspect):f0;cam.updateProjectionMatrix();}
+new ResizeObserver(()=>{fit(rS,camS,$('#vS'),45);fit(rG,camG,$('#vG'),65);}).observe(document.body);
+
+let tPrev=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
+  if(S.play==='day'){S.time+=dt*2.5;if(S.time>=24){S.time-=24;S.day=S.day>=30?1:S.day+1;}update();}
+  else if(S.play==='month'){S.day+=dt*1.5;if(S.day>=31)S.day-=30;update();}
+  ctlS.update();ctlG.update();rS.render(scS,camS);rG.render(scG,camG);requestAnimationFrame(loop);}
+renderM();update();fit(rS,camS,$('#vS'),45);fit(rG,camG,$('#vG'),65);requestAnimationFrame(loop);
+</script>

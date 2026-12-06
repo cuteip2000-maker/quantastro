@@ -76,6 +76,12 @@ window.ISLAND_ZONES=[
     "title": "雙子座流星雨",
     "desc": "被太陽烤裂的小行星法厄同留下碎屑帶：3D 看地球穿過去，在台中星空找輻射點、數流星",
     "url": "games/geminids.html",
+    "isNew": false
+   },
+   {
+    "title": "月相的成因",
+    "desc": "3D 太陽、地球、月球：拖農曆日期和時刻，看月亮怎麼變圓變彎，再找出日食和月食",
+    "url": "games/moon-phases.html",
     "isNew": true
    },
    {
