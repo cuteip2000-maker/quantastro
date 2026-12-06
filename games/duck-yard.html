@@ -32,6 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#bfe0f5;color:var(--in
 body.eyeon #cam{top:calc(172px + env(safe-area-inset-top,0px))}
 #cam .v{position:relative;width:200px;height:150px}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);border-radius:8px}
+#micMeter{align-self:center;width:70px;height:10px;border-radius:5px;background:#c9d2e6;overflow:hidden}#micMeter i{display:block;height:100%;width:0;background:#2f8f5b;transition:width .08s}
 #camGest{display:block;font-size:12px;line-height:1.35;padding:3px 4px 1px}
 #ctl{bottom:calc(52px + var(--low));left:50%;translate:-50%;display:grid;gap:6px;width:max-content;max-width:calc(100vw - 2*var(--gut))}
 .row{display:flex;gap:6px;justify-content:center}
@@ -43,7 +44,7 @@ button[aria-pressed=true]{background:#ffd166}
 #credit a{color:inherit;padding-block:6px}
 .tag{position:fixed;left:0;top:0;background:#fff;border-radius:9px;padding:1px 9px;font-size:14px;white-space:nowrap;pointer-events:none}
 #load,#msg{left:50%;top:50%;translate:-50% -50%;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
-#msg{top:auto;bottom:calc(174px + var(--low));translate:-50% 0;pointer-events:none}
+#msg{top:auto;bottom:calc(228px + var(--low));translate:-50% 0;pointer-events:none}
 @media(max-width:560px){
   button{padding:0 11px;font-size:15px}
   #top{width:176px;font-size:13px}#key,#perf{font-size:11px}#key{gap:6px}
@@ -66,16 +67,17 @@ button[aria-pressed=true]{background:#ffd166}
 <div id="eye" class="card" hidden><div></div><canvas id="eyeCv" width="200" height="150"></canvas><span id="eyeName"></span></div>
 <div id="ctl" class="card" hidden>
   <div class="row" id="tools" role="group" aria-label="工具">
-    <button data-tool="food">撒飼料</button><button data-tool="ball">丟球</button><button data-tool="pet">摸頭</button><button data-tool="knock">敲地面</button><button id="camBtn" aria-pressed="false">攝影機</button>
+    <button data-tool="food">撒飼料</button><button data-tool="ball">丟球</button><button data-tool="pet">摸頭</button><button data-tool="knock">敲地面</button>
   </div>
   <div class="row">
     <button id="eyeBtn" aria-pressed="false">鴨眼</button><button id="speed">1 倍速</button><button id="pause">暫停</button><button id="reset">重來</button><button id="sound" aria-pressed="false">聲音</button>
   </div>
+  <div class="row"><button id="camBtn" aria-pressed="false">攝影機手勢</button><button id="micBtn" aria-pressed="false">麥克風</button><span id="micMeter" hidden title="聲音大小"><i></i></span></div>
 </div>
 <div id="cam" class="card" hidden aria-label="攝影機畫面"><div class="v"><video id="camVid" playsinline muted></video><canvas id="camOver" width="200" height="150"></canvas></div><span id="camGest" aria-live="polite"></span></div>
 <div id="msg" class="card" role="status" hidden></div>
 <div id="credit">鴨子外型 © <a href="https://github.com/pollen-robotics/microduck_rl">Pollen Robotics</a>（<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>）<br>外型已簡化　教學用，非商業用途　<a href="duck-yard/license.html">授權</a></div>
 <div id="load" class="card" role="status">載入中…</div>
-<script type="module" src="duck-yard/app.js?v=cam1"></script>
+<script type="module" src="duck-yard/app.js?v=mic1"></script>
 </body>
 </html>

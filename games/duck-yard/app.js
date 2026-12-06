@@ -4,6 +4,7 @@ import load from './vendor/mujoco.js';
 import { Yard, Mlp, DT, POLICIES } from './sim.js?v=emo';
 import { Voice } from './voice.js';
 import { openCamera } from './camera.js?v=cam1';
+import { openMic } from './mic.js?v=mic1';
 
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -285,7 +286,60 @@ function run(yard, meta, shape) {
     feed.instanceMatrix.needsUpdate = true;
   };
   // 學習歷程：登入的學生才會記錄（qa.js 由網站載入；沒有登入或在本機時安靜略過）
-  const done = { pet: 0, scare: 0, eye: 0, hand: 0 };
+  const done = { pet: 0, scare: 0, eye: 0, hand: 0, mic: 0 };
+
+  // ---------- 麥克風：只聽聲音大小。說話 → 鴨子轉頭看你、回一聲；一直叫 → 走過來；大聲喊或拍手 → 嚇跑 ----------
+  let micOn = null, talkT = 0, quietT = 0, lookUntil = 0, muteUntil = 0, sleepy = false, micUsed = new Set();
+  const youPt = () => {                                  // 「你」在哪裡：鏡頭那一側、院子邊上的一點
+    const M = yard.meta;
+    return [clamp(cam.position.x, -M.hx + .4, M.hx - .4), clamp(cam.position.y, -M.hy + .4, M.hy - .4)];
+  };
+  const micAct = (k, t, f) => { if (ready(k, t) && f() !== false) { micUsed.add(k); done.mic = micUsed.size; } };
+  const onLevel = (db, above, dt) => {
+    $('micMeter').firstChild.style.width = clamp(above / 40, 0, 1) * 100 + '%';
+    if (performance.now() < muteUntil) return;           // 鴨子自己剛叫完：不要把喇叭的聲音當成你在說話
+    const awake = yard.ducks.filter(d => d.plan !== 'sleep' && !d.down);
+    if (above > 30 || db > -12) {                        // 很大聲：嚇一跳，往遠離你的方向跑
+      talkT = 0; quietT = 0;
+      return micAct('shout', 3, () => {
+        const you = youPt();
+        for (const d of yard.ducks) { const a = Math.atan2(d.y - you[1], d.x - you[0]); d.scare([d.x - .3 * Math.cos(a), d.y - .3 * Math.sin(a)]); }
+        done.scare++; say('📢 好大聲！鴨子嚇一跳');
+      });
+    }
+    if (above > 10) { talkT += dt; quietT = 0; sleepy = false; } else { talkT = Math.max(0, talkT - 2 * dt); quietT += above < 6 ? dt : 0; }
+    if (talkT > .3) micAct('talk', 4, () => {            // 說話：轉頭看你，其中一隻回一聲
+      if (!awake.length) return false;
+      lookUntil = performance.now() + 2500;
+      const d = awake[Math.random() * awake.length | 0]; d.reply = .4 + Math.random() * .5;
+      say('🗣️ 鴨子聽到你說話了');
+    });
+    if (talkT > 1.5) micAct('call', 8, () => {           // 一直叫：最近的一隻走過來
+      const you = youPt(), d = awake.filter(k => !['eat', 'flee', 'carry', 'fetch', 'drop'].includes(k.plan) && k.carry === null).sort((a, b) => a.dist(you) - b.dist(you))[0];
+      if (!d) return false;
+      d.start('wander', 9); d.goal = you;
+      say(`🗣️ 你一直叫，${NAMES[d.i]}走過來了`);
+    });
+    if (quietT > 60) {                                   // 安靜很久：鴨子比較想睡
+      for (const d of yard.ducks) d.energy = Math.max(0, d.energy - dt / 300);
+      if (!sleepy) { sleepy = true; micUsed.add('quiet'); done.mic = micUsed.size; say('🤫 好安靜，鴨子想睡覺了'); }
+    }
+  };
+  $('micBtn').onclick = async () => {
+    if (micOn) {
+      micOn.stop(); micOn = null; $('micMeter').hidden = true; $('micBtn').setAttribute('aria-pressed', false);
+      return say('麥克風已關閉');
+    }
+    $('micBtn').disabled = true;
+    try {
+      micOn = await openMic(onLevel);
+      $('micMeter').hidden = false; $('micBtn').setAttribute('aria-pressed', true);
+      say('🎤 對鴨子說話、叫牠、拍手試試看（只量聲音大小，不錄音也不上傳）');
+    } catch (e) {
+      say(e.name === 'NotAllowedError' ? '沒有允許使用麥克風' : e.name === 'NotFoundError' ? '找不到麥克風' : (e.message || '麥克風打不開'));
+    }
+    $('micBtn').disabled = false;
+  };
 
   // ---------- 攝影機手勢：手變成院子裡的一個「東西」，鴨子會看它、對它反應 ----------
   const GEST = {                                          // 手勢 → 顏色、說明
@@ -351,7 +405,7 @@ function run(yard, meta, shape) {
     const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), emote: new Set(yard.ducks.flatMap(d => Object.keys(d.felt))).size, ...done };
     for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
   };
-  const perf = window.perf = { yard, cam, record, voice, onHand,
+  const perf = window.perf = { yard, cam, record, voice, onHand, onLevel,
     shot: (w, h) => {                                    // 封面圖：用目前的鏡頭拍一張
       gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       sync(); gl.render(scene, cam);
@@ -374,6 +428,8 @@ function run(yard, meta, shape) {
     const t1 = performance.now();
     stat.cost += t1 - now; stat.frames++;
     sync();
+    if (lookUntil > now) yard.pointer = youPt();         // 聽到說話：轉頭看你（鏡頭那一側）
+    else if (lookUntil) { lookUntil = 0; if (!hand) yard.pointer = null; }
     if (camOn) {                                         // 手的位置：地上的圓圈，鴨子會看它
       ring.visible = !!hand;
       if (hand) { yard.pointer = hand; ring.position.set(hand[0], hand[1], .006); ring.scale.setScalar(1 + .08 * Math.sin(now / 150)); }
@@ -385,6 +441,7 @@ function run(yard, meta, shape) {
     orbit.update();
     voice.ear(cam);
     yard.ducks.forEach((d, i) => {                       // 鴨子剛剛叫了什麼，就播什麼
+      if (d.voice.length && voice.live) muteUntil = performance.now() + 900;   // 鴨子叫的時候先不聽麥克風
       while (d.voice.length) voice.quack(d.voice.shift(), i, headAt(d), speed);
       if (d.plan === 'sleep' && !paused) { if ((snoreT[i] -= dt * speed) <= 0) { snoreT[i] = 3.4; voice.snore(i, headAt(d)); } }
       else snoreT[i] = 1 + i * .7;
