@@ -766,6 +766,12 @@ window.ISLAND_ZONES=[
     "title": "資優2 速算與巧算",
     "desc": "湊十好朋友、切開長方形、基準數、平方差拼圖：16 題例題，無限練習題",
     "url": "games/math-g02.html",
+    "isNew": false
+   },
+   {
+    "title": "資優3 因數與倍數",
+    "desc": "排成長方形、因數彩虹、短除法、因數表格：16 題例題，無限練習題",
+    "url": "games/math-g03.html",
     "isNew": true
    }
   ]
