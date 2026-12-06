@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Lexend:wght@500;700&display=swap">
 <style>
-/* Layout: a sunny low-poly 3D island (drag to spin, click a district) beside a "travel guide" panel listing that district's games; stacks on phones. Single bright look by choice, with an in-scene night toggle. */
+/* Layout: a sunny low-poly 3D island (drag to spin, click a district) beside a "travel guide" panel listing that district's games; stacks on phones. Day/night follows Taiwan time (UTC+8, approximate sunrise/sunset by season); a clock board near the plaza shows the time. */
 :root{
   --sea:#8fd8ea;
   --sea-deep:#5cbfdc;
@@ -86,7 +86,6 @@ h1 .sugar{color:var(--star)}
   <div class="grid">
     <div class="map" id="map">
       <div class="mapbar">
-        <button class="mbtn" id="night">🌙 晚上</button>
         <button class="mbtn" id="home">🏝️ 看全島</button>
       </div>
       <div class="hint" id="hint">拖曳旋轉・滾輪或雙指縮放</div>
@@ -96,7 +95,7 @@ h1 .sugar{color:var(--star)}
   <p class="foot">「探索護照」只記在這台裝置的瀏覽器裡，點過的遊戲會打勾。每個遊戲是獨立的頁面，要給學生玩，記得每一頁也要從 Share 分享出去。</p>
 </div>
 
-<script>const GAME_FILES={"9cSvR6bxDDAPNnZeb8XoDb":"math-g03.html","L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","8ttK7mvJJPpzXd4jUhFt7N":"geminids.html","OUOu6cbWiFbzHZYe4ZnOBo":"moon-phases.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","XbKDCKi1maAEQT3MxQk2Be":"seasons-tilt.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","UcmvzHfQu85tZqjfsey8Ue":"submarine-buoyancy.html","k3R2pRqfiGKVioRv7BWwzD":"light-refraction.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","DuckYardQuantastroOrg1":"duck-yard.html","DuckRaceQuantastroOrg1":"duck-race.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html","pFXq4pFyDWMouKX8jDaDe7":"pendulum-lab.html","BJvXqn8Xb5XxSDuqLEwWbS":"incline-lab.html","r6nHwvQqc6h7RfELYDHegd":"cradle-lab.html","MxBkVJ95QwofTK68WhrmjU":"seesaw-lab.html","NCeY97Bbn3oNXFwfqfsE4b":"tumbler-lab.html","gpzHb0djUBOAKfaxkQVdtk":"spring-lab.html","I1xbIzEufLwxsRuYS3Qj31":"projectile-lab.html","SCholEbh92xE9rY7Mz5YcT":"pulley-lab.html","4DhGfJR77BTN6dw2Y3wG99":"math-7a1.html","E7adjZapE6R7D6CPukZAm8":"math-7a2.html","XvEtcQNqKddhEhk7ezBHxz":"math-7a3.html","Kx3JRrrEsWxSbqrzyLVTDf":"math-7b1.html","SLooNt1Z3MqBxyZ1jsVrjV":"math-7b2.html","989yyZJC1T49p47qzgJUH4":"math-7b3.html","CnzexnLQxGW1BccCnEF95x":"math-7b4.html","JEPLEc8Vp6H4U8rqqZtJoE":"math-7b5.html","SAZt4m2S8oZmPqEE4Edauz":"math-7b6.html","3333ycQyiNpXZ7nR5zS2ua":"math-8a1.html","49tua35hoo9S9Mgh475T3t":"math-8a2.html","WkGaNwReD85aRJi65Btbe1":"math-8a3.html","2emrV2s9U8PHekntrPW4uK":"math-8a4.html","6vNa4HNGntznqa3T2o9T47":"math-8a5.html","1zKhmVwAvNnM1KoGFvZMao":"math-8b1.html","FF59xGVVBTeeVL67BUP26a":"math-8b2.html","BADXzGz8pKYWhZyhLhpxFr":"math-8b3.html","1itJ1nSFgsyC8BzMqckVK1":"math-8b4.html","38pA2h6ZREbouo88hj9FXp":"math-9a1.html","78fi15QxX1768rDJnkYpdW":"math-9a2.html","R1PYXUG6RfbmkioTL7mXms":"math-9a3.html","FuBoX4jsLPWroFZo2Se5c6":"math-9b1.html","87SbhQnD1aYfb7yfBuRXTC":"math-9b2.html","SvL2S4i7YPgBrUFYA3Je18":"math-9b3.html","PxDasJxwtFXtxSNhxoYTw6":"math-g01.html","QCh7qXFtD7T8ZfkPgEqZ9c":"math-g02.html"};</script>
+<script>const GAME_FILES={"L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","8ttK7mvJJPpzXd4jUhFt7N":"geminids.html","OUOu6cbWiFbzHZYe4ZnOBo":"moon-phases.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","XbKDCKi1maAEQT3MxQk2Be":"seasons-tilt.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","UcmvzHfQu85tZqjfsey8Ue":"submarine-buoyancy.html","k3R2pRqfiGKVioRv7BWwzD":"light-refraction.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","DuckYardQuantastroOrg1":"duck-yard.html","DuckRaceQuantastroOrg1":"duck-race.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html","pFXq4pFyDWMouKX8jDaDe7":"pendulum-lab.html","BJvXqn8Xb5XxSDuqLEwWbS":"incline-lab.html","r6nHwvQqc6h7RfELYDHegd":"cradle-lab.html","MxBkVJ95QwofTK68WhrmjU":"seesaw-lab.html","NCeY97Bbn3oNXFwfqfsE4b":"tumbler-lab.html","gpzHb0djUBOAKfaxkQVdtk":"spring-lab.html","I1xbIzEufLwxsRuYS3Qj31":"projectile-lab.html","SCholEbh92xE9rY7Mz5YcT":"pulley-lab.html","4DhGfJR77BTN6dw2Y3wG99":"math-7a1.html","E7adjZapE6R7D6CPukZAm8":"math-7a2.html","XvEtcQNqKddhEhk7ezBHxz":"math-7a3.html","Kx3JRrrEsWxSbqrzyLVTDf":"math-7b1.html","SLooNt1Z3MqBxyZ1jsVrjV":"math-7b2.html","989yyZJC1T49p47qzgJUH4":"math-7b3.html","CnzexnLQxGW1BccCnEF95x":"math-7b4.html","JEPLEc8Vp6H4U8rqqZtJoE":"math-7b5.html","SAZt4m2S8oZmPqEE4Edauz":"math-7b6.html","3333ycQyiNpXZ7nR5zS2ua":"math-8a1.html","49tua35hoo9S9Mgh475T3t":"math-8a2.html","WkGaNwReD85aRJi65Btbe1":"math-8a3.html","2emrV2s9U8PHekntrPW4uK":"math-8a4.html","6vNa4HNGntznqa3T2o9T47":"math-8a5.html","1zKhmVwAvNnM1KoGFvZMao":"math-8b1.html","FF59xGVVBTeeVL67BUP26a":"math-8b2.html","BADXzGz8pKYWhZyhLhpxFr":"math-8b3.html","1itJ1nSFgsyC8BzMqckVK1":"math-8b4.html","38pA2h6ZREbouo88hj9FXp":"math-9a1.html","78fi15QxX1768rDJnkYpdW":"math-9a2.html","R1PYXUG6RfbmkioTL7mXms":"math-9a3.html","FuBoX4jsLPWroFZo2Se5c6":"math-9b1.html","87SbhQnD1aYfb7yfBuRXTC":"math-9b2.html","SvL2S4i7YPgBrUFYA3Je18":"math-9b3.html","PxDasJxwtFXtxSNhxoYTw6":"math-g01.html","QCh7qXFtD7T8ZfkPgEqZ9c":"math-g02.html","9cSvR6bxDDAPNnZeb8XoDb":"math-g03.html"};</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -578,9 +577,40 @@ function build3D(){
     flyTo(tgt,pos);};
   document.getElementById('home').onclick=()=>{flyTo(HOME.tgt.clone(),HOME.pos.clone());};
 
-  /* night */
-  let night=0,nightTo=0,nightFrom=0,nightT0=0;
-  document.getElementById('night').onclick=e=>{nightFrom=night;nightT0=performance.now();nightTo=nightTo?0:1;e.currentTarget.textContent=nightTo?'☀️ 白天':'🌙 晚上';};
+  /* night：跟著台灣時間（UTC+8）自動變化；網址加 ?time=20:30 可以測試 */
+  const testT=(new URLSearchParams(location.search).get('time')||'').match(/^(\d{1,2}):(\d{2})$/);
+  function twNow(){const d=new Date(Date.now()+8*3600e3);
+    if(testT){d.setUTCHours(+testT[1],+testT[2],0);}
+    return d;}
+  function nightAt(d){ // 0 白天 → 1 黑夜；日出日落依季節估算（台灣：夏至約 5:05／18:45，冬至約 6:35／17:10）
+    const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+    const s=Math.sin(2*Math.PI*(doy-80)/365);
+    const rise=5.83-.75*s,set=17.95+.8*s,h=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600,tw=.35;
+    const c=x=>Math.min(1,Math.max(0,x));
+    return Math.max(c((rise+tw-h)/(2*tw)),c((h-(set-tw))/(2*tw)));}
+  let night=nightAt(twNow());
+
+  /* 時間看板 */
+  const clockC=document.createElement('canvas');clockC.width=512;clockC.height=300;
+  const clockX=clockC.getContext('2d'),clockTex=new T.CanvasTexture(clockC);clockTex.encoding=T.sRGBEncoding;
+  const WEEK='日一二三四五六';let clockKey='';
+  function drawClock(d){const hh=String(d.getUTCHours()).padStart(2,'0'),mm=String(d.getUTCMinutes()).padStart(2,'0');
+    const key=hh+mm+d.getUTCDate();if(key===clockKey)return;clockKey=key;const x=clockX;
+    x.fillStyle='#fffaf0';x.fillRect(0,0,512,300);x.strokeStyle='#ff8fb1';x.lineWidth=16;x.strokeRect(8,8,496,284);
+    x.fillStyle='#27384d';x.textAlign='center';x.textBaseline='middle';
+    x.font='bold 40px "Noto Sans TC",sans-serif';x.fillText((night>.5?'🌙':'☀️')+' 台灣現在時間',256,62);
+    x.font='bold 120px "Noto Sans TC",sans-serif';x.fillText(hh+':'+mm,256,162);
+    x.font='bold 36px "Noto Sans TC",sans-serif';x.fillStyle='#5a6b80';
+    x.fillText(`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 星期${WEEK[d.getUTCDay()]}`,256,252);
+    clockTex.needsUpdate=true;}
+  const clock3=new T.Group();clock3.position.set(0.8,G,5.0);clock3.scale.setScalar(1.8);scene.add(clock3);
+  [-.85,.85].forEach(x=>mesh(new T.CylinderGeometry(.07,.08,1.9,8),M('#a0683c'),x,.95,0,clock3));
+  mesh(new T.BoxGeometry(2.1,1.3,.1),M('#ff8fb1'),0,1.75,-.04,clock3);
+  const clockMat=new T.MeshStandardMaterial({map:clockTex,emissive:'#ffffff',emissiveMap:clockTex,emissiveIntensity:.1,roughness:.9});
+  const face=new T.Mesh(new T.PlaneGeometry(1.95,1.14),clockMat);face.position.set(0,1.75,.02);clock3.add(face);
+  const back=face.clone();back.rotation.y=Math.PI;back.position.z=-.1;clock3.add(back);
+  let clockLast=0;
+  anim.push(t=>{if(t-clockLast<1&&clockKey)return;clockLast=t;const d=twNow();night=nightAt(d);clockMat.emissiveIntensity=.12+.6*night;drawClock(d);});
 
   /* resize */
   function fit(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
@@ -604,7 +634,6 @@ function build3D(){
     // hover lift
     ZONES.forEach(z=>{const g=groups[z.id],k=g.userData.hot?1.06:1;g.scale.lerp(v.set(k,k,k),.15);});
     // night lerp
-    {const f=Math.min(1,(performance.now()-nightT0)/1200);night=nightFrom+(nightTo-nightFrom)*f;}
     scene.background.copy(DAY.bg).lerp(NIGHT.bg,night);scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,night);
     sun.color.copy(DAY.sun).lerp(NIGHT.sun,night);sun.intensity=1.1-.75*night;
     hemi.color.copy(DAY.hemiS).lerp(NIGHT.hemiS,night);hemi.groundColor.copy(DAY.hemiG).lerp(NIGHT.hemiG,night);hemi.intensity=.75-.3*night;
