@@ -82,7 +82,7 @@ window.ISLAND_ZONES=[
     "title": "月相的成因",
     "desc": "3D 太陽、地球、月球：拖農曆日期和時刻，看月亮怎麼變圓變彎，再找出日食和月食",
     "url": "games/moon-phases.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "變星觀測",
@@ -261,6 +261,12 @@ window.ISLAND_ZONES=[
     "desc": "3D 開潛艇：注水排水比浮力和重力，懸停、穿環、打撈寶箱，再去死海試試沉不沉得下去",
     "url": "games/submarine-buoyancy.html",
     "isNew": false
+   },
+   {
+    "title": "光的折射",
+    "desc": "3D 雷射實驗：調入射角、換水玻璃鑽石，看光轉彎和全反射，再解開彎掉的筷子、叉中變淺的魚",
+    "url": "games/light-refraction.html",
+    "isNew": true
    }
   ]
  },

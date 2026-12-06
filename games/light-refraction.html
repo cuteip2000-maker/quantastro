@@ -1,0 +1,425 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>光的折射</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: one 3D lab view on the left (water tank cut in half, light travels in the z=0 plane), controls + readouts + missions on the right; stacks on phones. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;--laser:#ff5a5a;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.view{position:relative;min-height:0;min-width:0;overflow:hidden;background:#070b18}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.tag .tir{color:var(--rose);font-weight:700}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--sky)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sky);min-width:0}
+.row output{width:64px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .lb{font-size:12.5px;color:var(--dim);width:100%;margin-bottom:-2px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sky);color:#06213a;border-color:var(--sky);font-weight:700}
+.chip.go{background:var(--sun);color:#221a00;border-color:var(--sun);font-weight:700}
+.ck{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer}
+.ck input{accent-color:var(--sky);width:17px;height:17px}
+.law{font-family:var(--f-num);font-size:14px;text-align:center;background:#10162b;border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.law b{color:var(--sun)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.bar{height:10px;border-radius:5px;background:#2a3358;overflow:hidden;display:flex;margin:6px 0 2px}
+.bar i{display:block;height:100%}
+.bar .r{background:var(--rose)}.bar .t{background:var(--sky)}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+#shotMsg{font-size:13.5px;margin-top:6px;min-height:1.4em}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .view{height:56vh;min-height:320px;border-bottom:1px solid var(--rule)}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .tag{font-size:12px;padding:5px 9px}
+}
+</style>
+
+<div class="app">
+  <div class="view" id="vw">
+    <canvas id="cv"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="vbtns"><button id="bFront">正面看</button><button id="bTilt">斜著看</button></div>
+  </div>
+
+  <aside class="rail">
+    <h1>光的<span>折射</span></h1>
+    <p class="sub">光從空氣跑進水裡會「轉彎」。拖動角度、換介質，看光怎麼偏折、什麼時候全部反射，再解開彎掉的筷子和變淺的魚。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="chips"><span class="lb">場景</span>
+        <button class="chip" data-scene="laser">雷射實驗</button>
+        <button class="chip" data-scene="chop">水中筷子</button>
+        <button class="chip" data-scene="fish">叉魚</button>
+      </div>
+      <div class="row" style="margin-top:10px"><label for="inAng" id="lAng">入射角</label><input type="range" id="inAng" min="0" max="89" step="1"><output id="oAng"></output></div>
+      <div class="chips" id="modeRow"><span class="lb">光的方向</span>
+        <button class="chip" data-mode="in">空氣 → 介質</button>
+        <button class="chip" data-mode="out">介質 → 空氣</button>
+      </div>
+      <div class="chips"><span class="lb">下面的介質</span>
+        <button class="chip" data-med="water">水 1.33</button>
+        <button class="chip" data-med="glass">玻璃 1.50</button>
+        <button class="chip" data-med="diamond">鑽石 2.42</button>
+      </div>
+      <label class="ck" id="realRow"><input type="checkbox" id="inReal"> 顯示真實位置（和光真正走的路）</label>
+      <div id="fishCtl">
+        <div class="row" style="margin-top:8px"><label for="inAim">瞄準深度</label><input type="range" id="inAim" min="10" max="60" step="1"><output id="oAim"></output></div>
+        <div class="chips"><button class="chip go" id="bShoot">射出魚叉 🔱</button><button class="chip" id="bNewFish">換一條魚</button></div>
+        <div id="shotMsg"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="rdTitle">讀數</h2>
+      <div class="law" id="law"></div>
+      <dl class="stats" id="stats"></dl>
+      <div id="barBox"><div class="bar"><i class="r" id="barR"></i><i class="t" id="barT"></i></div>
+        <div class="hint" id="barTxt"></div></div>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180, Y=new THREE.Vector3(0,1,0);
+const MED={water:{n:1.33,nm:'水',col:0x3d8fe0,op:.28},glass:{n:1.50,nm:'玻璃',col:0x8fe3cf,op:.25},diamond:{n:2.42,nm:'鑽石',col:0xd6e8ff,op:.3}};
+const S={scene:'laser',mode:'in',med:'water',th:20,view:35,showReal:false,aim:25,fishD:45};
+const BX=8, BY=6, BZ=3;            // tank: x∈[-8,8], y∈[-6,0], z∈[-3,3]; 1 unit = 10 cm
+const CHOP_TOP=new THREE.Vector3(-4.5,3.8,0), CHOP_IN=new THREE.Vector3(-1.5,0,0), CHOP_TIP=new THREE.Vector3(1.8,-4.18,0);
+const FISH_X=-0.5;
+
+/* ---------- physics ---------- */
+const nOf=()=>MED[S.med].n;
+function snell(n1,n2,th){const s=n1*Math.sin(th*D2R)/n2;if(s>1)return null;return Math.asin(s)/D2R;}
+function fresnel(n1,n2,t1,t2){if(t2===null)return 1;const ci=Math.cos(t1*D2R),ct=Math.cos(t2*D2R);
+  const rs=(n1*ci-n2*ct)/(n1*ci+n2*ct),rp=(n1*ct-n2*ci)/(n1*ct+n2*ci);return (rs*rs+rp*rp)/2;}
+// where an underwater point P seems to be for an eye at E (both in the z=0 plane): find surface point s where the light
+// leaves the water toward the eye, then extend the air ray back to the vertical line through P.
+function apparent(P,E,n){if(P.y>=0)return {A:P.clone(),s:P.x,tw:0,ta:0};
+  const d=-P.y;let lo=Math.min(P.x,E.x),hi=Math.max(P.x,E.x);
+  const g=s=>n*Math.sin(Math.atan2(s-P.x,d))-Math.sin(Math.atan2(E.x-s,E.y));
+  for(let i=0;i<50;i++){const m=(lo+hi)/2;if(g(m)>0)hi=m;else lo=m;}
+  const s=(lo+hi)/2,tw=Math.atan2(Math.abs(s-P.x),d),ta=Math.atan2(Math.abs(E.x-s),E.y);
+  const dA=Math.abs(s-P.x)<1e-5?d/n:Math.abs(s-P.x)/Math.tan(ta);
+  return {A:new THREE.Vector3(P.x,-dA,P.z),s,tw:tw/D2R,ta:ta/D2R};}
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  const tex=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,depthTest:false,transparent:true}));
+  s.renderOrder=20;s.scale.set(4*scale,1*scale,1);
+  s.set=t=>{if(s.txt===t)return;s.txt=t;x.clearRect(0,0,512,128);x.font='900 58px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.9)';x.strokeText(t,256,64);x.fillStyle=color;x.fillText(t,256,64);tex.needsUpdate=true;};
+  s.set(text);return s;}
+function beamMesh(color,r=0.07){const g=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true}));
+  const glow=new THREE.Mesh(new THREE.CylinderGeometry(r*3,r*3,1,12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(r*4,r*9,14),new THREE.MeshBasicMaterial({color,transparent:true,depthTest:false}));cone.renderOrder=10;
+  g.add(core,glow,cone);g.core=core;g.glow=glow;g.cone=cone;g.col=new THREE.Color(color);return g;}
+function setBeam(b,a,e,k=1){const d=e.clone().sub(a),L=d.length();if(L<1e-4){b.visible=false;return;}b.visible=k>0.003;const u=d.clone().normalize(),q=new THREE.Quaternion().setFromUnitVectors(Y,u);
+  [b.core,b.glow].forEach(m=>{m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.copy(q);});
+  b.cone.position.copy(a).addScaledVector(d,.55);b.cone.quaternion.copy(q);
+  const o=Math.min(1,0.12+0.88*Math.sqrt(k));b.core.material.opacity=o;b.glow.material.opacity=.35*o;b.cone.material.opacity=Math.min(1,o*1.2);
+  b.core.material.color.copy(b.col).lerp(new THREE.Color(0xffffff),.55);}
+function rod(color,r,op=1){return new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,12),new THREE.MeshLambertMaterial({color,transparent:op<1,opacity:op,depthWrite:op>=1}));}
+function placeRod(m,a,e){const d=e.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(Y,d.normalize());}
+function dashLine(color,op=.8){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color,dashSize:.3,gapSize:.22,transparent:true,opacity:op,depthTest:false}));l.renderOrder=9;return l;}
+function setLine(l,pts){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(l.computeLineDistances)l.computeLineDistances();}
+const v2=(x,y)=>new THREE.Vector3(x,y,0);
+
+/* ---------- scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1024);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=8;ctl.maxDistance=45;
+function camPreset(k){ctl.target.set(0,-0.3,0);if(k==='tilt')cam.position.set(9,7,16);else cam.position.set(0,0.6,21);ctl.update();}
+camPreset('front');
+sc.add(new THREE.AmbientLight(0xffffff,.65));{const d=new THREE.DirectionalLight(0xffffff,.7);d.position.set(4,10,8);sc.add(d);}
+// lab table under the tank
+{const t=new THREE.Mesh(new THREE.BoxGeometry(22,0.5,9),new THREE.MeshLambertMaterial({color:0x3a2d24}));t.position.y=-BY-0.27;sc.add(t);}
+// tank (medium), its surface and edges
+const medMat=new THREE.MeshLambertMaterial({color:0x3d8fe0,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
+const tank=new THREE.Mesh(new THREE.BoxGeometry(BX*2,BY,BZ*2),medMat);tank.position.y=-BY/2;sc.add(tank);
+const surfMat=new THREE.MeshBasicMaterial({color:0x9fd4ff,transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});
+{const s=new THREE.Mesh(new THREE.PlaneGeometry(BX*2,BZ*2),surfMat);s.rotation.x=-Math.PI/2;s.position.y=0.001;sc.add(s);}
+const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(BX*2,BY,BZ*2)),new THREE.LineBasicMaterial({color:0x9fd4ff,transparent:true,opacity:.6}));edges.position.y=-BY/2;sc.add(edges);
+// the light plane (z=0): faint grid so the beams have a "screen"
+{const g=new THREE.GridHelper(16,16,0x33406e,0x222b4d);g.rotation.x=Math.PI/2;g.position.y=0;g.material.transparent=true;g.material.opacity=.35;g.scale.set(1,1,0.75);g.position.y=0.5;sc.add(g);}
+const airLab=label('空氣 n = 1.00','#cfe3ff',1.3);airLab.position.set(-5.6,0.9,0);sc.add(airLab);
+const medLab=label('水 n = 1.33','#7cc4ff',1.3);medLab.position.set(-5.6,-5.2,BZ);sc.add(medLab);
+
+// --- laser group ---
+const G1=new THREE.Group();sc.add(G1);
+const normal=dashLine(0xffffff,.85);setLine(normal,[v2(0,6.2),v2(0,-5.8)]);G1.add(normal);
+const nLab=label('法線','#ffffff',1.1);nLab.position.set(0.9,6.1,0);G1.add(nLab);
+const bIn=beamMesh(0xff3b3b),bRef=beamMesh(0xff3b3b),bOut=beamMesh(0xff3b3b);G1.add(bIn,bRef,bOut);
+const laser=new THREE.Group();{const body=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,2,20),new THREE.MeshLambertMaterial({color:0x8a93a8}));body.position.y=-1;
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.25,20),new THREE.MeshBasicMaterial({color:0xff3b3b}));cap.position.y=-0.05;laser.add(body,cap);}G1.add(laser);
+const arc1=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffd34d,depthTest:false}));arc1.renderOrder=11;
+const arc2=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7cc4ff,depthTest:false}));arc2.renderOrder=11;G1.add(arc1,arc2);
+const t1Lab=label('','#ffd34d',1.1),t2Lab=label('','#7cc4ff',1.1),inLab=label('入射光','#ffb0b0',1.05),refLab=label('反射光','#ffb0b0',1.05),outLab=label('折射光','#ffb0b0',1.05),tirLab=label('全反射！','#ff8fa8',1.6);
+G1.add(t1Lab,t2Lab,inLab,refLab,outLab,tirLab);
+
+// --- eye (shared by chopstick & fish scenes) ---
+const eye=new THREE.Group();{const w=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),new THREE.MeshLambertMaterial({color:0xffffff}));
+  const p=new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12),new THREE.MeshBasicMaterial({color:0x1a2a55}));p.position.z=0.33;eye.add(w,p);}
+const eyeLab=label('眼睛','#ffffff',1.1);
+const ray1=beamMesh(0xffd34d,0.04),ray2=beamMesh(0xffd34d,0.04);  // light: object→surface, surface→eye
+const sight=dashLine(0xffffff,.9);
+const G2=new THREE.Group();G2.add(eye,eyeLab,ray1,ray2,sight);sc.add(G2);
+// chopstick
+const GC=new THREE.Group();sc.add(GC);
+const chopTop=rod(0xd9a95b,0.12);placeRod(chopTop,CHOP_TOP,CHOP_IN);
+const chopReal=rod(0xd9a95b,0.12,.35);placeRod(chopReal,CHOP_IN,CHOP_TIP);
+const chopSeen=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshLambertMaterial({color:0xe8b86a}));
+const chopLab=label('看到的筷子','#ffe2a8',1.2),chopRLab=label('真實的筷子','#d9a95b',1.1);GC.add(chopTop,chopReal,chopSeen,chopLab,chopRLab);
+// fish
+function mkFish(op){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0xff8a3d,transparent:op<1,opacity:op,depthWrite:op>=1});
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.6,24,16),m);b.scale.set(1.25,0.62,0.42);
+  const t=new THREE.Mesh(new THREE.ConeGeometry(0.42,0.7,4),m);t.rotation.z=Math.PI/2;t.position.x=1.0;t.scale.z=0.3;
+  const e=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),new THREE.MeshBasicMaterial({color:0x111111,transparent:op<1,opacity:op}));e.position.set(-0.45,0.1,0.24);
+  g.add(b,t,e);g.tail=t;return g;}
+const GF=new THREE.Group();sc.add(GF);
+const fishSeen=mkFish(1),fishReal=mkFish(.35);
+const fishLab=label('看到的魚','#ffc48f',1.2),fishRLab=label('真正的魚','#ff8a3d',1.1);
+const spear=new THREE.Group();{const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,3,8),new THREE.MeshLambertMaterial({color:0xc9ced8}));sh.position.y=1.5;
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.45,10),new THREE.MeshLambertMaterial({color:0xe9edf5}));tip.position.y=-0.2;tip.rotation.x=Math.PI;spear.add(sh,tip);}
+const aimLine=dashLine(0xff8fa8,.7);
+GF.add(fishSeen,fishReal,fishLab,fishRLab,spear,aimLine);spear.visible=false;
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'光會轉彎',goal:'雷射實驗：讓光從空氣斜斜射進「水」裡，入射角調到 40°～60°，比較入射角和折射角。',hint:'入射角、折射角都是光線和「法線」（白色虛線）的夾角。',
+  ok:s=>S.scene==='laser'&&S.mode==='in'&&S.med==='water'&&S.th>=40&&S.th<=60,
+  got:s=>`入射角 ${S.th}°，進到水裡的折射角只剩 ${s.t2.toFixed(1)}°！`,
+  q:'光從空氣斜斜射進水裡，折射光會怎麼偏？',
+  a:['偏向法線（折射角比入射角小）','偏離法線（折射角比入射角大）','完全不偏，直直前進'],
+  ex:'光在水裡跑得比在空氣裡慢（大約只有 3/4 的速度）。斜斜進入時，光線先碰到水的那一側先變慢，整道光就轉向、靠近法線。這個規律叫「司乃耳定律」：n₁ sinθ₁ = n₂ sinθ₂。水的折射率 1.33 比空氣的 1.00 大，所以 sinθ₂ 比較小，折射角就比入射角小。'},
+ {t:'直直射進去',goal:'雷射實驗：把入射角調到 0°，讓光沿著法線直直射進介質。',hint:'把角度滑桿拉到最左邊，或按鍵盤的 ← 鍵。',
+  ok:s=>S.scene==='laser'&&S.th===0,
+  got:()=>'入射角 0°，折射角也是 0°，光直直穿過界面。',
+  q:'光垂直射進水面（沿著法線）時，會發生什麼事？',
+  a:['方向不變，但在水中速度變慢','偏折得最厲害','全部被反射回去'],
+  ex:'sin 0° = 0，所以折射角也是 0°，方向不變。光進到水裡還是變慢了，只是整道光「同時」變慢，沒有哪一側先慢，所以不轉彎。看看讀數：就算垂直射入，也還有大約 2% 的光被反射回來。'},
+ {t:'誰最會折光',goal:'雷射實驗、光從空氣射入：至少試兩種介質，最後換成「鑽石」，入射角調到 45° 以上。',hint:'同一個入射角，切換水、玻璃、鑽石，看折射角變多少。',
+  ok:s=>S.scene==='laser'&&S.mode==='in'&&S.med==='diamond'&&S.th>=45&&s.nMedia>=2,
+  got:s=>`鑽石：入射 ${S.th}°，折射角只剩 ${s.t2.toFixed(1)}°，偏得最多！`,
+  q:'入射角一樣時，哪一種介質讓光偏折得最多？',
+  a:['折射率最大的鑽石（2.42）','折射率最小的水（1.33）','三種都一樣多'],
+  ex:'折射率 n 越大，光在裡面跑得越慢、偏折得越多。光在鑽石裡的速度只有真空中的約 41%。鑽石的臨界角也只有約 24°，光進去以後很容易在裡面反射好幾次才出來，所以切割好的鑽石特別閃亮。'},
+ {t:'全反射',goal:'雷射實驗：把光的方向改成「介質 → 空氣」，慢慢加大入射角，直到折射光消失、光全部反射回來。',hint:'注意讀數裡的「臨界角」。入射角超過它會怎樣？',
+  ok:s=>S.scene==='laser'&&S.mode==='out'&&s.tir,
+  got:s=>`入射角 ${S.th}° 超過臨界角 ${s.crit.toFixed(1)}°，光全部反射回${MED[S.med].nm}裡！`,
+  q:'要發生全反射，需要哪兩個條件？',
+  a:['光從折射率大的介質射向折射率小的介質，而且入射角大於臨界角','光從空氣射進水裡，而且入射角大於 45°','光要垂直射到界面上'],
+  ex:'光從水射向空氣時，折射角比入射角大；入射角越大，折射角越接近 90°。折射角剛好 90° 時的入射角叫「臨界角」（水約 48.8°），超過它就沒有光能出去，全部反射回來。光纖就是靠全反射，把光困在細細的玻璃絲裡傳到很遠的地方。'},
+ {t:'筷子折斷了？',goal:'切到「水中筷子」，把觀看角度調到 30° 以上，再勾選「顯示真實位置」比較看到的和真實的筷子。',hint:'黃線是光真正走的路，白虛線是眼睛「以為」光來的方向。',
+  ok:s=>S.scene==='chop'&&S.view>=30&&S.showReal,
+  got:()=>'看到了！水裡那段筷子看起來往上翹，好像在水面折斷了。',
+  q:'插在水裡的筷子，為什麼看起來在水面往上折？',
+  a:['水中筷子發出的光離開水面時偏離法線，眼睛順著光進來的方向往回看，以為筷子在比較淺的地方','水的壓力把筷子壓彎了','光進到水裡時被水吸收了'],
+  ex:'筷子尖端反射的光，從水裡射到空氣時會偏離法線，然後才進入眼睛。大腦以為光一直是直線走的，就沿著進眼睛的方向往回找（白虛線），看到的「像」比真實位置淺。水裡每一點都被「抬高」，所以整根筷子看起來在水面彎折。'},
+ {t:'叉魚高手',goal:'切到「叉魚」，調整瞄準深度，按「射出魚叉」，叉中真正的魚！',hint:'讀數會告訴你魚「看起來」多深。真正的魚在看起來的位置上面還是下面？',
+  ok:s=>S.scene==='fish'&&s.hit,
+  got:()=>`叉中了！魚真正在 ${S.fishD} 公分深，看起來卻只有 ${st.seenD.toFixed(0)} 公分。`,
+  q:'站在岸邊用魚叉叉魚，應該瞄準哪裡？',
+  a:['比看到的魚更深一點（下方）','剛好瞄準看到的魚','比看到的魚更淺一點（上方）'],
+  ex:'魚身上的光射出水面時會偏折，所以魚看起來比真實位置淺。從正上方看，看起來的深度大約是真實深度 ÷ 1.33，也就是約 3/4；斜著看還會更淺。所以游泳池、溪水看起來都比實際淺，跳水或下水前一定要小心！'},
+];
+const KEY='refraction-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const freshSt=()=>({met:false,tries:0,done:false,media:new Set(),hit:false});
+const MSt=MS.map(freshSt);
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]=freshSt();renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+const actx=()=>ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+function ding(ok){try{const a=actx(),t=a.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function swish(){try{const a=actx(),t=a.currentTime,n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.4,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  n.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(2400,t+.35);const g=a.createGain();g.gain.value=.25;n.connect(f).connect(g).connect(a.destination);n.start(t);}catch(e){}}
+function plop(){try{const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(180,t+.25);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.32);}catch(e){}}
+
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經是光的折射高手了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]=freshSt();renderM();update();};
+}
+function answer(k){const st=MSt[cur];if(st.done||!st.met)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const st={};
+const f1=v=>v.toFixed(1)+'°', f3=v=>v.toFixed(3);
+function arcPts(sx,sy,a0,a1,r){const p=[];for(let i=0;i<=24;i++){const a=(a0+(a1-a0)*i/24)*D2R;p.push(v2(sx*Math.sin(a)*r,sy*Math.cos(a)*r));}return p;}
+function rayLen(dx,dy){let t=Infinity;if(dy<0)t=Math.min(t,(BY-0.15)/-dy);if(dy>0)t=Math.min(t,6.5/dy);if(Math.abs(dx)>1e-6)t=Math.min(t,(BX-0.15)/Math.abs(dx));return Math.min(t,7.5);}
+function update(){
+  const M=MED[S.med],n=M.n;
+  medMat.color.setHex(M.col);medMat.opacity=M.op;medLab.set(`${M.nm} n = ${n.toFixed(2)}`);
+  const ms=MSt[cur];if(S.scene==='laser'&&S.mode==='in')ms.media.add(S.med);
+  st.nMedia=ms.media.size;st.hit=ms.hit;st.crit=Math.asin(1/n)/D2R;
+  G1.visible=S.scene==='laser';G2.visible=S.scene!=='laser';GC.visible=S.scene==='chop';GF.visible=S.scene==='fish';
+  $('#modeRow').hidden=S.scene!=='laser';$('#realRow').hidden=S.scene==='laser';$('#fishCtl').hidden=S.scene!=='fish';$('#barBox').hidden=S.scene!=='laser';
+  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===S.scene));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));
+  document.querySelectorAll('[data-med]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.med===S.med));
+  const ang=S.scene==='laser'?S.th:S.view;$('#inAng').max=S.scene==='laser'?89:70;$('#inAng').value=ang;$('#oAng').textContent=ang+'°';
+  $('#lAng').textContent=S.scene==='laser'?'入射角':'觀看角度';
+  $('#inReal').checked=S.showReal;$('#inAim').value=S.aim;$('#oAim').textContent=S.aim+' cm';
+  if(S.scene==='laser')updLaser(n);else updEye(n);
+  const m=MS[cur];
+  if(!ms.met&&m.ok(st)){ms.met=true;ms.gotText=m.got(st);ms.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms.order[i],ms.order[j]]=[ms.order[j],ms.order[i]];}ding(true);renderM();}
+}
+function updLaser(n){
+  const out=S.mode==='out',n1=out?n:1,n2=out?1:n,t1=S.th,t2=snell(n1,n2,t1),Rf=fresnel(n1,n2,t1,t2);
+  Object.assign(st,{t1,t2,tir:t2===null,R:Rf});
+  const s1=Math.sin(t1*D2R),c1=Math.cos(t1*D2R),up=out?-1:1;     // up: which side the light comes from (+1 air above)
+  const O=v2(0,0),src=v2(-s1*(out?5.6:6.2),c1*(out?5.6:6.2)*up);
+  setBeam(bIn,src,O,1);
+  laser.position.copy(src);laser.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),src.clone().normalize());  // body points away from the hit point
+  const rl=rayLen(s1,c1*up);setBeam(bRef,O,v2(s1*rl,c1*up*rl),Rf);
+  if(t2!==null){const s2=Math.sin(t2*D2R),c2=Math.cos(t2*D2R),ol=rayLen(s2,-c2*up);setBeam(bOut,O,v2(s2*ol,-c2*up*ol),1-Rf);
+    outLab.visible=true;outLab.position.set(s2*ol*.62+1.3,-c2*up*ol*.62,0);
+    setLine(arc2,arcPts(1,-up,0,t2,1.9));arc2.visible=t2>0.5;t2Lab.visible=true;t2Lab.set(`θ₂ ${f1(t2)}`);
+    const am=(t2/2)*D2R;t2Lab.position.set(Math.sin(am)*2.9+0.9,-up*Math.cos(am)*2.7,0);}
+  else{bOut.visible=false;outLab.visible=false;arc2.visible=false;t2Lab.visible=false;}
+  setLine(arc1,arcPts(-1,up,0,t1,1.6));arc1.visible=t1>0.5;t1Lab.set(`θ₁ ${t1}°`);
+  {const am=(t1/2)*D2R;t1Lab.position.set(-Math.sin(am)*2.6-0.9,up*Math.cos(am)*2.4,0);}
+  inLab.position.copy(src).multiplyScalar(.55).add(v2(-1.3,0));
+  refLab.visible=bRef.visible&&Rf>0.01;refLab.position.set(s1*rl*.6+1.3,c1*up*rl*.6,0);
+  tirLab.visible=st.tir;tirLab.position.set(3.5,up*-1.2+(out?-2:0),0);
+  // readouts
+  const sn1=n1*s1;
+  $('#rdTitle').textContent='讀數（司乃耳定律）';
+  $('#law').innerHTML=`n₁ sinθ₁ = n₂ sinθ₂<br><b>${n1.toFixed(2)}</b> × ${f3(s1)} = ${t2===null?`<span style="color:var(--rose)">要 sinθ₂ = ${f3(sn1/n2)} &gt; 1，不可能！</span>`:`<b>${n2.toFixed(2)}</b> × ${f3(Math.sin(t2*D2R))}`}`;
+  const M=MED[S.med];
+  $('#stats').innerHTML=`<dt>入射角 θ₁</dt><dd>${t1}°</dd><dt>折射角 θ₂</dt><dd>${t2===null?'沒有（全反射）':f1(t2)}</dd>
+    <dt>反射角（＝入射角）</dt><dd>${t1}°</dd>
+    <dt>${M.nm}→空氣的臨界角</dt><dd>${f1(st.crit)}</dd>
+    <dt>光在${M.nm}中的速度</dt><dd>${Math.round(30/n*10)/10} 萬 km/s</dd>`;
+  $('#barR').style.width=(Rf*100)+'%';$('#barT').style.width=((1-Rf)*100)+'%';
+  $('#barTxt').innerHTML=`<span style="color:var(--rose)">反射 ${(Rf*100).toFixed(Rf<.1?1:0)}%</span>　<span style="color:var(--sky)">折射穿過 ${((1-Rf)*100).toFixed((1-Rf)<.1?1:0)}%</span>`;
+  $('#tag').innerHTML=`<b>入射角 ${t1}°</b>　${t2===null?'<span class="tir">全反射：光出不去！</span>':`折射角 ${f1(t2)}`}　白虛線是法線`;
+}
+function updEye(n){
+  const chop=S.scene==='chop',P=chop?CHOP_TIP.clone():v2(FISH_X,-S.fishD/10),tx=P.x;
+  const E=v2(tx+9*Math.sin(S.view*D2R),9*Math.cos(S.view*D2R));
+  eye.position.copy(E);eye.lookAt(P.x,0,0);eyeLab.position.copy(E).add(v2(0,0.95));
+  const ap=apparent(P,E,n),Sp=v2(ap.s,0);
+  st.realD=-P.y*10;st.seenD=-ap.A.y*10;
+  setBeam(ray2,Sp,E,1);const showPath=chop||S.showReal||shot.revealed;setBeam(ray1,P,Sp,showPath?1:0);ray1.visible=showPath;
+  setLine(sight,[Sp,ap.A]);
+  if(chop){const pts=[];for(let i=0;i<=20;i++){const q=CHOP_IN.clone().lerp(CHOP_TIP,i/20);pts.push(apparent(q,E,n).A);}
+    chopSeen.geometry.dispose();chopSeen.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.12,10,false);
+    chopReal.visible=S.showReal;chopRLab.visible=S.showReal;chopRLab.position.copy(CHOP_TIP).add(v2(0.4,-0.8));
+    chopLab.position.copy(ap.A).add(v2(-2.1,0.05));}
+  else{fishReal.position.copy(P);fishSeen.position.copy(ap.A);fishReal.visible=S.showReal||shot.revealed;fishRLab.visible=fishReal.visible;
+    fishLab.position.copy(ap.A).add(v2(-2.4,0.55));fishRLab.position.copy(P).add(v2(-2.4,-0.6));
+    const T=v2(FISH_X,-S.aim/10);setLine(aimLine,[E,T]);aimLine.visible=!shot.flying;}
+  $('#rdTitle').textContent='讀數（眼睛看到的）';
+  $('#law').innerHTML=`光在${MED[S.med].nm}中和法線夾 <b>${f1(ap.tw)}</b><br>出水後和法線夾 <b>${f1(ap.ta)}</b>（偏離法線）`;
+  const hideReal=!chop&&!S.showReal&&!shot.revealed;
+  $('#stats').innerHTML=`<dt>觀看角度（視線和法線的夾角）</dt><dd>${S.view}°</dd>
+    <dt>${chop?'筷子尖端':'魚'}真正的深度</dt><dd>${hideReal?'？':st.realD.toFixed(0)+' cm'}</dd>
+    <dt>${chop?'筷子尖端':'魚'}看起來的深度</dt><dd>${st.seenD.toFixed(0)} cm</dd>
+    <dt>看起來 ÷ 真正</dt><dd>${hideReal?'？':(st.seenD/st.realD).toFixed(2)}</dd>`;
+  $('#tag').innerHTML=chop?`<b>觀看角度 ${S.view}°</b>　黃線：光真正走的路　白虛線：眼睛以為的方向`:`<b>魚看起來 ${st.seenD.toFixed(0)} cm 深</b>　粉紅虛線：魚叉會走的直線`;
+}
+
+/* ---------- fish spear ---------- */
+const shot={flying:false,t:0,from:null,to:null,revealed:false};
+function shoot(){if(shot.flying||S.scene!=='fish')return;
+  shot.from=eye.position.clone();shot.to=v2(FISH_X,-S.aim/10);shot.t=0;shot.flying=true;spear.visible=true;$('#bShoot').disabled=true;$('#shotMsg').textContent='';swish();update();}
+function landShot(){shot.flying=false;$('#bShoot').disabled=false;shot.revealed=true;plop();
+  const d=S.aim-S.fishD;let msg;
+  if(Math.abs(d)<=3){msg='🎯 叉中了！看，真正的魚比看起來的位置更深。';MSt[cur].hit=true;ding(true);}
+  else if(d<0)msg=`太淺了！魚叉在 ${S.aim} cm，從魚的上方 ${-d} cm 穿過。（真正的魚已經現身）`;
+  else msg=`太深了！魚叉在 ${S.aim} cm，比魚深了 ${d} cm。`;
+  $('#shotMsg').textContent=msg;update();}
+function newFish(){S.fishD=34+Math.floor(Math.random()*19);shot.revealed=false;spear.visible=false;$('#shotMsg').textContent='';update();}
+
+/* ---------- input ---------- */
+$('#inAng').oninput=e=>{if(S.scene==='laser')S.th=+e.target.value;else S.view=+e.target.value;update();};
+$('#inAim').oninput=e=>{S.aim=+e.target.value;update();};
+$('#inReal').onchange=e=>{S.showReal=e.target.checked;update();};
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const v=b.dataset.scene;if(v!==S.scene&&v!=='laser')S.med='water';S.scene=v;if(v==='fish')newFish();camPreset('front');update();});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;update();});
+document.querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>{S.med=b.dataset.med;update();});
+$('#bShoot').onclick=shoot;$('#bNewFish').onclick=newFish;
+$('#bFront').onclick=()=>camPreset('front');$('#bTilt').onclick=()=>camPreset('tilt');
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:e.key==='ArrowRight'||e.key==='ArrowUp'?1:0;if(!k)return;e.preventDefault();
+  if(S.scene==='laser')S.th=Math.max(0,Math.min(89,S.th+k));else S.view=Math.max(0,Math.min(70,S.view+k));update();});
+
+function fit(){const el=$('#vw'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1.25?Math.min(80,45*1.25/cam.aspect):45;cam.updateProjectionMatrix();}
+new ResizeObserver(fit).observe(document.body);
+
+let tPrev=performance.now();
+function loop(t){const dt=Math.min(0.05,(t-tPrev)/1000);tPrev=t;
+  if(GF.visible){const w=Math.sin(t/220)*0.35;fishSeen.tail.rotation.y=w;fishReal.tail.rotation.y=w;}
+  if(shot.flying){shot.t=Math.min(1,shot.t+dt/0.7);const p=shot.from.clone().lerp(shot.to,shot.t),d=shot.to.clone().sub(shot.from).normalize();
+    spear.position.copy(p);spear.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),d);if(shot.t>=1)landShot();}
+  ctl.update();R.render(sc,cam);requestAnimationFrame(loop);}
+renderM();update();fit();requestAnimationFrame(loop);
+</script>
