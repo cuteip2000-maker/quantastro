@@ -266,7 +266,7 @@ window.ISLAND_ZONES=[
     "title": "光的折射",
     "desc": "3D 雷射實驗：調入射角、換水玻璃鑽石，看光轉彎和全反射，再解開彎掉的筷子、叉中變淺的魚",
     "url": "games/light-refraction.html",
-    "isNew": true
+    "isNew": false
    }
   ]
  },
@@ -687,6 +687,22 @@ window.ISLAND_ZONES=[
     "desc": "正方體的平行、垂直與歪斜，柱體、錐體的展開圖、表面積與體積，從柏拉圖、阿基米德到歐拉。",
     "url": "games/math-9b3.html",
     "isNew": false
+   }
+  ]
+ },
+ {
+  "id": "gifted",
+  "name": "國小資優數學島",
+  "tag": "競賽主題・小一到國一",
+  "color": "#b8e0ff",
+  "x": 5.6,
+  "z": 5.4,
+  "games": [
+   {
+    "title": "資優1 規律與數列",
+    "desc": "圖形接龍、差的差、高斯配對、數字三角陣：16 題例題，無限練習題",
+    "url": "games/math-g01.html",
+    "isNew": true
    }
   ]
  }
