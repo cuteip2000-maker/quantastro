@@ -3,8 +3,10 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import load from './vendor/mujoco.js';
 import { Yard, Mlp, DT, POLICIES } from './sim.js?v=emo';
 import { Voice } from './voice.js';
+import { openCamera } from './camera.js?v=cam1';
 
 const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const N = new URLSearchParams(location.search).get('n') === '1' ? 1 : 3;   // ?n=1：給慢的裝置，只養一隻
 const NAMES = ['鴨媽媽', '小黃', '小藍'], DYE = [null, 0xffd940, 0x73b3ff];
 
@@ -233,6 +235,7 @@ function run(yard, meta, shape) {
     if (eyeOn) done.eye = 1;
     $('eye').hidden = !eyeOn;
     $('eyeBtn').setAttribute('aria-pressed', eyeOn);
+    document.body.classList.toggle('eyeon', eyeOn);
   };
   const drawEye = () => {                                // 沿用這一格的影子，不重算
     const k = Math.max(0, follow);
@@ -282,14 +285,73 @@ function run(yard, meta, shape) {
     feed.instanceMatrix.needsUpdate = true;
   };
   // 學習歷程：登入的學生才會記錄（qa.js 由網站載入；沒有登入或在本機時安靜略過）
-  const done = { pet: 0, scare: 0, eye: 0 };
+  const done = { pet: 0, scare: 0, eye: 0, hand: 0 };
+
+  // ---------- 攝影機手勢：手變成院子裡的一個「東西」，鴨子會看它、對它反應 ----------
+  const GEST = {                                          // 手勢 → 顏色、說明
+    Closed_Fist: [0xd9820f, '✊ 握拳：撒飼料'], Victory: [0xff5933, '✌️ 比 YA：丟球'], Thumb_Up: [0x2f8f5b, '👍 比讚：鴨子點頭'],
+    ILoveYou: [0x7d5bd0, '🤟 鴨子好興奮'], Open_Palm: [0x2b6fd6, '🖐 張開手：放在鴨子身上摸頭，快速揮手會嚇到牠'], Pointing_Up: [0x16203f, '☝️ 鴨子會看你的手'],
+  };
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.05, .075, 32), new THREE.MeshBasicMaterial({ color: 0x16203f, transparent: true, opacity: .85, depthWrite: false }));
+  ring.visible = false; scene.add(ring);
+  const dot2 = new THREE.Mesh(new THREE.CircleGeometry(.025, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .9, depthWrite: false }));
+  ring.add(dot2);
+  let camOn = null, hand = null, handT = 0, gest = '', gestT = 0, cool = {}, used = new Set();
+  const hctx = $('camOver').getContext('2d');
+  const ready = (k, t) => { const n = performance.now(); if ((cool[k] || 0) > n) return false; cool[k] = n + t * 1000; return true; };
+  const onHand = r => {
+    const L = r.landmarks?.[0], now = performance.now();
+    hctx.clearRect(0, 0, 200, 150);
+    if (!L) { hand = null; $('camGest').textContent = '把手放到鏡頭前：✊撒飼料　✌️丟球　👍點頭　🤟興奮　🖐摸頭／揮手嚇牠'; return; }
+    hctx.fillStyle = '#ffd166';
+    for (const p of L) { hctx.beginPath(); hctx.arc(p.x * 200, p.y * 150, 2.5, 0, 7); hctx.fill(); }
+    const cx = [0, 5, 9, 13, 17].reduce((a, k) => a + L[k].x, 0) / 5, cy = [0, 5, 9, 13, 17].reduce((a, k) => a + L[k].y, 0) / 5;
+    const M = yard.meta, gx = clamp((.5 - cx) * 2.4 * M.hx, -M.hx + .08, M.hx - .08), gy = clamp((.5 - cy) * 2.6 * M.hy, -M.hy + .08, M.hy - .08);   // 鏡像：手往右，點也往右
+    const prev = hand;
+    hand = prev ? [prev[0] + (gx - prev[0]) * .45, prev[1] + (gy - prev[1]) * .45] : [gx, gy];
+    const speedH = prev ? Math.hypot(hand[0] - prev[0], hand[1] - prev[1]) / Math.max(.03, (now - handT) / 1000) : 0;
+    handT = now;
+    const g = r.gestures?.[0]?.[0], name = g && g.score > .6 && g.categoryName !== 'None' ? g.categoryName : '';
+    gestT = name === gest ? gestT + 1 : 0; gest = name;
+    $('camGest').textContent = GEST[name]?.[1] || '🫳 移動手，鴨子會看過來';
+    ring.material.color.setHex(GEST[name]?.[0] ?? 0x16203f);
+    const steady = gestT >= 3;                           // 同一個手勢連續 3 次才算，避免誤判
+    const near = (r0 = .2) => yard.ducks.filter(d => d.dist(hand) < r0).sort((a, b) => a.dist(hand) - b.dist(hand));
+    const act = (k, t, f) => { if (steady && ready(k, t) && f() !== false) { used.add(k); done.hand = used.size; } };
+    if (name === 'Closed_Fist') act('food', 2, () => { if (yard.food.length >= 40 || !yard.scatter(hand, 4, .12)) return false; say('✊ 撒飼料'); });
+    else if (name === 'Victory') act('ball', 4, () => { if (!yard.dropBall(hand)) return false; say('✌️ 丟球'); });
+    else if (name === 'Thumb_Up') act('nod', 3, () => { const ks = yard.ducks.filter(d => d.dist(hand) < 1.5 && d.feel('yes', '你比讚')); if (!ks.length) return false; say('👍 鴨子跟你點頭'); });
+    else if (name === 'ILoveYou') act('love', 3, () => { const ks = yard.ducks.filter(d => d.dist(hand) < 1.5 && d.feel('excited', '看到你很開心')); if (!ks.length) return false; say('🤟 鴨子好興奮'); });
+    else if (name === 'Open_Palm') {
+      if (speedH > 2.5 && prev) act('wave', 2, () => { yard.knock(hand); if (!yard.ducks.some(d => d.fear === 1)) return false; done.scare++; say('🖐 揮手：嚇到鴨子了'); });
+      else { const d = near()[0]; if (d) act('pet', 2, () => { d.pet(); done.pet++; say(`🖐 摸摸${NAMES[d.i]}`); }); }
+    }
+  };
+  $('camBtn').onclick = async () => {
+    if (camOn) {
+      camOn.stop(); camOn = null; hand = null; ring.visible = false;
+      $('cam').hidden = true; $('camBtn').setAttribute('aria-pressed', false); document.body.classList.remove('camon');
+      return say('攝影機已關閉');
+    }
+    $('camBtn').disabled = true;
+    try {
+      $('cam').hidden = false; document.body.classList.add('camon');
+      camOn = await openCamera($('camVid'), onHand, t => { $('camGest').textContent = t; });
+      $('camBtn').setAttribute('aria-pressed', true);
+      say('影像只在這台裝置上分析，不會上傳');
+    } catch (e) {
+      $('cam').hidden = true; document.body.classList.remove('camon');
+      say(e.name === 'NotAllowedError' ? '沒有允許使用攝影機' : e.name === 'NotFoundError' ? '找不到攝影機' : (e.message || '攝影機打不開'));
+    }
+    $('camBtn').disabled = false;
+  };
   const record = () => {
     if (!window.QA) return;
     const sum = f => yard.ducks.reduce((n, d) => n + f(d), 0);
     const now = { eat: sum(d => d.eaten), kick: sum(d => d.kicks), sleep: sum(d => d.sleeps), fetch: sum(d => d.brought), emote: new Set(yard.ducks.flatMap(d => Object.keys(d.felt))).size, ...done };
     for (const [k, v] of Object.entries(now)) if (v) QA.achieve('duck-yard', k, v);
   };
-  const perf = window.perf = { yard, cam, record, voice,
+  const perf = window.perf = { yard, cam, record, voice, onHand,
     shot: (w, h) => {                                    // 封面圖：用目前的鏡頭拍一張
       gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
       sync(); gl.render(scene, cam);
@@ -312,6 +374,10 @@ function run(yard, meta, shape) {
     const t1 = performance.now();
     stat.cost += t1 - now; stat.frames++;
     sync();
+    if (camOn) {                                         // 手的位置：地上的圓圈，鴨子會看它
+      ring.visible = !!hand;
+      if (hand) { yard.pointer = hand; ring.position.set(hand[0], hand[1], .006); ring.scale.setScalar(1 + .08 * Math.sin(now / 150)); }
+    }
     if (follow >= 0) {
       off.set(yard.ducks[follow].x, yard.ducks[follow].y, .1).sub(orbit.target).multiplyScalar(Math.min(1, dt * 5));
       orbit.target.add(off); cam.position.add(off);

@@ -23,6 +23,8 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p{margin-top:.3em}a{colo
 <p><strong>表情動作：</strong>真機內建 13 種表情（頭、身體、嘴巴的一段動作再配上聲音）。本網頁參考其中 8 種（點頭、搖頭、興奮、好奇、難過、生氣、大笑、不耐煩），動作和觸發時機都是本網頁自己設計的，不是官方的動作檔。</p>
 <h2>鴨子溜冰賽</h2>
 <p>直排輪鴨子的外型與物理模型（robot_groundcontact_rollers.xml、roller_blade／tire／rim 零件）同樣來自 microduck_rl，外型改作方式和上面相同（不可商用）。溜冰動作由官方溜冰 AI（roller.onnx）負責；跑道、森林和城市場景、方向與速度的控制規則、比賽規則是本網頁另外製作的。</p>
+<h2>攝影機手勢</h2>
+<p>按「攝影機」後，用 Google <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer">MediaPipe 手勢辨識</a>（@mediapipe/tasks-vision 0.10.14 與 gesture_recognizer 模型，Apache 2.0）辨認手的位置和手勢，程式和模型在使用時從 jsDelivr、Google 下載。<strong>攝影機影像只在這台裝置的瀏覽器裡分析，不會上傳或儲存。</strong>手勢對應的動作是本網頁自己設計的。</p>
 <h2>AI 策略</h2>
 <p><a href="https://huggingface.co/pollen-robotics/microduck-policies">microduck-policies</a>（revision 236d1835），Apache 2.0，由 ONNX 轉存為純數值，內容未變。</p>
 <h2>馬達模型</h2>
