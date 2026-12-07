@@ -30,7 +30,8 @@ window.SITE_ITEMS = [
   },
 
   /* ↓ 新內容加在這一行下面 ↓ */
-  { type:'video', title:'二十四節氣怎麼來的？', desc:'節氣不看月亮，而是跟著太陽走：地球繞太陽一圈，每 15 度一個節氣。用一幅水墨畫看完二十四節氣與四季的由來（以北半球為準）。3 分 04 秒。看完可以到好奇島「四季的祕密」玩地球繞太陽。', youtube:'jJoIGz-o3Es', series:'水墨科普', topic:'天文', isNew:true, date:'2026-12-06' },
+  { type:'video', title:'為什麼冬至白天最短？', desc:'冬至時地球反而比較靠近太陽，讓北半球變冷、白天變短的，是傾斜約 23.5 度的地軸：陽光斜射、白天變短（以北半球為準）。彩色鉛筆科普，2 分 15 秒。看完可以到好奇島「四季的祕密」玩。', youtube:'GpmrqUKXYQU', series:'彩鉛科普', topic:'天文', isNew:true, date:'2026-12-07' },
+  { type:'video', title:'二十四節氣怎麼來的？', desc:'節氣不看月亮，而是跟著太陽走：地球繞太陽一圈，每 15 度一個節氣。用一幅水墨畫看完二十四節氣與四季的由來（以北半球為準）。3 分 04 秒。看完可以到好奇島「四季的祕密」玩地球繞太陽。', youtube:'jJoIGz-o3Es', series:'水墨科普', topic:'天文', date:'2026-12-06' },
   { type:'resource', title:'無人機足球學習單', desc:'搭配「無人機足球訓練場」遊戲：推力與重力、傾斜飛行、慣性煞車、比賽規則，共 16 題加反思，可直接列印。', url:'resources/drone-soccer-worksheet.html', topic:'物理', isNew:true, date:'2026-11-26' },
   { type:'resource', title:'無人機編程學習單', desc:'搭配「無人機程式飛行」遊戲：指令順序、迴圈與轉角、感測器規則，共 16 題加反思，可直接列印。', url:'resources/drone-coding-worksheet.html', topic:'程式設計', date:'2026-11-26' },
   { type:'video', title:'雙子座流星雨從哪裡來？', desc:'每年 12 月中的雙子座流星雨，來自一顆被太陽烤裂的小行星法厄同。白板科普，2 分 52 秒。看完可以到好奇島「觀星山丘」玩雙子座流星雨遊戲。', youtube:'pqIntbQ0-O4', series:'白板科普', topic:'天文', date:'2026-12-05' },
