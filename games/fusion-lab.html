@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>核融合：把太陽搬到地球</title>
+<meta name="description" content="物理實驗室：加熱氫原子核讓它們撞在一起、用磁場關住上億度的電漿、用 E=mc² 算一杯水的氘能抵多少汽油。反應率用 Bosch–Hale 公式計算。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+.presets button{min-height:38px;padding:0 10px;border-radius:10px;border:1px solid var(--rule);background:#fff;font-size:13.5px}
+.dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-1px}
+table.rec td.v{font-family:var(--f-num);white-space:nowrap}
+.hud .s{font-size:12px;color:var(--dim)}
+@media (max-width:900px){.hud{min-width:0;max-width:62%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag" id="tag">網頁即時計算</div>
+    <div class="vbar" id="vbar"></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>核融合：把太陽搬到地球<small>實驗 13</small></h1>
+    <p class="sub">太陽為什麼會發光？我們能不能在地球上做一個小太陽？</p>
+    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <section class="card"><h2>調整</h2>
+      <div id="ctl0"></div><div id="ctl1"></div><div id="ctl2"></div>
+    </section>
+    <section class="card" id="calc" hidden><h2>一步一步算</h2>
+      <table class="rec"><tbody id="steps"></tbody></table>
+      <p class="note">用到的數字：氘在氫裡占 0.0156%（每 6420 個氫原子有 1 個是氘）；汽油每公升燃燒約放出 3.4×10⁷ 焦耳；光速 c = 3.0×10⁸ 公尺/秒。</p>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot" id="foot">反應率：Bosch &amp; Hale（1992）的公式；畫面：three.js（MIT）。這個實驗不用 MuJoCo，電力、磁力都是網頁裡自己算的。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, slider, seg, Missions, toast, chime, beep } from './physics-lab/lab.js?v=lab1';
+import { OrbitControls } from './duck-yard/vendor/OrbitControls.js';
+
+// ================= 真實的物理數字 =================
+// Bosch & Hale, Nucl. Fusion 32 (1992) 611：D + T → ⁴He + n 的反應率 <σv>（cm³/s），T 用 keV，適用 0.2～100 keV
+const BH = { BG: 34.3827, mrc2: 1124656, C: [0, 1.17302e-9, 1.51361e-2, 7.51886e-2, 4.60643e-3, 1.35e-2, -1.0675e-4, 1.366e-5] };
+function reactivity(TkeV) {
+  if (TkeV < 0.2) return 0;                                // 公式的適用範圍以下：幾乎為 0
+  const C = BH.C, T = TkeV;
+  const th = T / (1 - T * (C[2] + T * (C[4] + T * C[6])) / (1 + T * (C[3] + T * (C[5] + T * C[7]))));
+  const xi = Math.cbrt(BH.BG * BH.BG / (4 * th));
+  return C[1] * th * Math.sqrt(xi / (BH.mrc2 * T ** 3)) * Math.exp(-3 * xi);
+}
+const K_PER_KEV = 1.160451812e7, kB = 1.380649e-23, e = 1.602176634e-19, u = 1.66053906660e-27, c = 299792458;
+const mD = 2.01410177812, mT = 3.0160492779, mHe = 4.00260325413, mN = 1.00866491595;   // 原子質量（u）
+const dM = mD + mT - mHe - mN;                                                          // 每次反應少掉的質量（u）
+const E_FUS = dM * u * c * c;                                                           // 焦耳（約 17.6 MeV）
+const REF = reactivity(150e6 / K_PER_KEV);                                              // 1.5 億度時的反應率
+
+// ================= 小工具 =================
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function sci(x, d = 2) {
+  if (!x) return '0';
+  const p = Math.floor(Math.log10(Math.abs(x))), m = x / 10 ** p;
+  if (p >= -2 && p <= 4) return x.toLocaleString('zh-TW', { maximumFractionDigits: Math.max(0, d - p) });
+  return m.toFixed(d) + '×10' + String(p).split('').map(ch => SUP[ch]).join('');
+}
+const fmtT = K => K >= 1e8 ? (K / 1e8).toFixed(2) + ' 億度' : Math.round(K / 1e4).toLocaleString('zh-TW') + ' 萬度';
+const fmtSec = s => s < 60 ? s.toFixed(1) + ' 秒' : s < 3600 ? (s / 60).toFixed(0) + ' 分鐘' : s < 86400 * 2 ? (s / 3600).toFixed(1) + ' 小時' : s < 3.2e7 ? (s / 86400).toFixed(0) + ' 天' : sci(s / 3.156e7, 1) + ' 年';
+const gauss = () => { let a = 0; while (!a) a = Math.random(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * Math.random()); };
+const narrow = matchMedia('(max-width:900px)').matches;
+
+// ================= 畫面 =================
+const view = $('view'), touch = matchMedia('(pointer:coarse)').matches;
+const gl = new THREE.WebGLRenderer({ antialias: true });
+gl.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.5 : 2));
+view.prepend(gl.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, .01, 200); camera.up.set(0, 0, 1);
+const orbit = new OrbitControls(camera, gl.domElement);
+Object.assign(orbit, { enableDamping: true, enablePan: false });
+scene.add(new THREE.HemisphereLight(0xf2f8ff, 0x8a96a8, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(3, -4, 8); scene.add(sun);
+function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(view); resize();
+
+const canvasTex = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
+function label(text, col = '#16263d', sc = 1) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false }));
+  sp.renderOrder = 9;
+  sp.set = (txt, color = col) => {
+    sp.material.map && sp.material.map.dispose();
+    sp.material.map = canvasTex(512, 96, (x, w, h) => { x.fillStyle = 'rgba(255,255,255,.93)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 24); x.fill(); x.fillStyle = color; x.font = 'bold 44px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, w / 2, h / 2 + 2); });
+    sp.material.needsUpdate = true;
+  };
+  sp.set(text); sp.scale.set(.6 * sc, .1125 * sc, 1); return sp;
+}
+const glowTex = canvasTex(128, 128, (x, w) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,230,120,.9)'); g.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
+
+// ================= 任務 1：加熱原子核 =================
+const G0 = new THREE.Group(); scene.add(G0);
+const L0 = 2.2;                                                // 盒子半邊長（示意的單位）
+G0.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2 * L0, 2 * L0, 2 * L0)), new THREE.LineBasicMaterial({ color: 0x5f86b8 })));
+const nucGeo = new THREE.SphereGeometry(.075, 18, 12);
+const matP = new THREE.MeshStandardMaterial({ color: '#e5484d', roughness: .4 }), matN = new THREE.MeshStandardMaterial({ color: '#a9b4c2', roughness: .5 });
+const OFF = [[0, 0, 0], [.11, 0, 0], [.055, .095, 0], [.055, .032, .09]];
+function nucleus(np, nn) {
+  const g = new THREE.Group(), n = np + nn;
+  const cx = OFF.slice(0, n).reduce((a, o) => a.map((v, k) => v + o[k] / n), [0, 0, 0]);
+  for (let k = 0; k < n; k++) { const s = new THREE.Mesh(nucGeo, k < np ? matP : matN); s.position.set(OFF[k][0] - cx[0], OFF[k][1] - cx[1], OFF[k][2] - cx[2]); g.add(s); }
+  g.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+  G0.add(g); return g;
+}
+const KIND = { D: { np: 1, nn: 1, m: 2, q: 1 }, T: { np: 1, nn: 2, m: 3, q: 1 }, He: { np: 2, nn: 2, m: 4, q: 2 }, n: { np: 0, nn: 1, m: 1, q: 0 } };
+const KREP = .09, EPS = .03;                                  // 示意的電力常數：低溫時互相推開，高溫才靠得近
+const S0 = { logT: Math.log10(150), parts: [], flashes: [], fusions: 0, lowTime: 0, running: true, t: 0, energyMeV: 0 };
+const TMK = () => 10 ** S0.logT, kTvis = () => .012 * TMK();
+function thermalV(m) { const s = Math.sqrt(kTvis() / m); return new THREE.Vector3(gauss() * s, gauss() * s, gauss() * s); }
+function spawn(kind, p, v) {
+  const k = KIND[kind], o = { kind, m: k.m, q: k.q, p: p || new THREE.Vector3((Math.random() * 2 - 1) * L0 * .9, (Math.random() * 2 - 1) * L0 * .9, (Math.random() * 2 - 1) * L0 * .9), v: v || thermalV(k.m), mesh: nucleus(k.np, k.nn), life: 0, spin: new THREE.Vector3(gauss(), gauss(), gauss()) };
+  o.mesh.position.copy(o.p); S0.parts.push(o); return o;
+}
+function resetGas() {
+  for (const o of S0.parts) G0.remove(o.mesh);
+  for (const f of S0.flashes) G0.remove(f.sp);
+  S0.parts = []; S0.flashes = []; S0.pending = [];
+  for (let i = 0; i < 14; i++) { spawn('D'); spawn('T'); }
+}
+function fuse() {
+  let best = null, bd = 1e9;
+  const fuel = S0.parts.filter(o => o.kind === 'D' || o.kind === 'T');
+  for (const a of fuel) if (a.kind === 'D') for (const b of fuel) if (b.kind === 'T') { const d = a.p.distanceToSquared(b.p); if (d < bd) { bd = d; best = [a, b]; } }
+  if (!best) return;
+  const [a, b] = best, at = a.p.clone().add(b.p).multiplyScalar(.5);
+  S0.parts = S0.parts.filter(o => o !== a && o !== b); G0.remove(a.mesh); G0.remove(b.mesh);
+  // 生成物：氦 3.5 MeV、中子 14.1 MeV，方向相反（動量守恆：中子速度是氦的 4 倍）
+  const dir = new THREE.Vector3(gauss(), gauss(), gauss()).normalize();
+  const he = spawn('He', at.clone(), dir.clone().multiplyScalar(.9)); he.life = 3;
+  const nn = spawn('n', at.clone(), dir.clone().multiplyScalar(-3.6)); nn.life = 3;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  sp.position.copy(at); G0.add(sp); S0.flashes.push({ sp, t: 0 });
+  S0.pending.push({ t: 1.2 });
+  S0.fusions++; S0.energyMeV += E_FUS / e / 1e6;
+  beep(660, .25, .12, 'triangle'); setTimeout(() => beep(990, .3, .08), 80);
+  check();
+}
+function stepGas(dt) {
+  const n = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / n, ps = S0.parts;
+  const acc = ps.map(() => new THREE.Vector3());
+  for (let s = 0; s < n; s++) {
+    for (const a of acc) a.set(0, 0, 0);
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+      const A = ps[i], B = ps[j]; if (!A.q || !B.q) continue;
+      const dx = A.p.x - B.p.x, dy = A.p.y - B.p.y, dz = A.p.z - B.p.z, r2 = dx * dx + dy * dy + dz * dz + EPS * EPS, r = Math.sqrt(r2);
+      const f = KREP * A.q * B.q / r2 / r;
+      acc[i].x += f * dx / A.m; acc[i].y += f * dy / A.m; acc[i].z += f * dz / A.m;
+      acc[j].x -= f * dx / B.m; acc[j].y -= f * dy / B.m; acc[j].z -= f * dz / B.m;
+    }
+    ps.forEach((o, i) => {
+      const a = acc[i]; if (a.length() > 400) a.setLength(400);
+      o.v.addScaledVector(a, h); o.p.addScaledVector(o.v, h);
+      if (o.kind !== 'n') for (const ax of ['x', 'y', 'z']) { if (o.p[ax] > L0) { o.p[ax] = L0; o.v[ax] = -Math.abs(o.v[ax]); } if (o.p[ax] < -L0) { o.p[ax] = -L0; o.v[ax] = Math.abs(o.v[ax]); } }
+    });
+  }
+  // 恆溫：慢慢把燃料的速度拉回這個溫度應有的大小（電力推開時會加速，這樣溫度才不會亂跑）
+  const fuel = ps.filter(o => o.kind === 'D' || o.kind === 'T');
+  if (fuel.length) {
+    const ke = fuel.reduce((s, o) => s + .5 * o.m * o.v.lengthSq(), 0) / fuel.length, want = 1.5 * kTvis();
+    const lam = Math.sqrt(Math.max(.5, Math.min(2, 1 + dt / .3 * (want / Math.max(ke, 1e-9) - 1))));
+    for (const o of fuel) o.v.multiplyScalar(lam);
+  }
+  for (const o of ps) { if (o.life) { o.life -= dt; if (o.life <= 0 || o.p.length() > 9) { G0.remove(o.mesh); o.dead = true; } } }
+  S0.parts = ps.filter(o => !o.dead);
+  for (const q of S0.pending) { q.t -= dt; if (q.t <= 0) { spawn('D'); spawn('T'); q.done = true; } }
+  S0.pending = S0.pending.filter(q => !q.done);
+  // 核融合：發生的快慢照 Bosch–Hale 反應率，1.5 億度時畫面上平均每秒 1.5 次
+  const rate = Math.min(6, 1.5 * reactivity(TMK() * 1e6 / K_PER_KEV) / REF);
+  if (Math.random() < rate * dt) fuse();
+  const T = TMK(); if (T >= 10 && T <= 20) S0.lowTime += dt;
+  S0.t += dt;
+}
+function drawGas(dt) {
+  for (const o of S0.parts) { o.mesh.position.copy(o.p); o.mesh.rotation.x += o.spin.x * dt; o.mesh.rotation.y += o.spin.y * dt; }
+  for (const f of S0.flashes) { f.t += dt; const k = f.t / .7; f.sp.scale.setScalar(.2 + 1.6 * k); f.sp.material.opacity = Math.max(0, 1 - k); if (k >= 1) { G0.remove(f.sp); f.done = true; } }
+  S0.flashes = S0.flashes.filter(f => !f.done);
+}
+
+// ================= 任務 2：託卡馬克 =================
+const G1 = new THREE.Group(); scene.add(G1);
+const R0 = 3, A = 1, QS = 2;                                  // 大半徑 3 m、小半徑 1 m（大小和歐洲的 JET 差不多）、安全因子 2
+const VV = 5;                                                 // 畫面上的熱速度（公尺/秒，把時間放慢）
+const TK = 1e8, mDkg = mD * u;                                // 電漿溫度 1 億度的氘
+const vth = Math.sqrt(2 * kB * TK / mDkg), RHO1 = mDkg * vth / e;  // 真實的繞圈半徑 = RHO1 / B（公尺）
+const MAG = 10;                                               // 畫面把繞圈放大 10 倍
+const QM = VV / (MAG * RHO1);                                 // 畫面單位的「電荷/質量」
+const S1 = { B: 3, twist: true, parts: [], t: 0, running: false, done: false, quenched: false, quenchSeen: false, best: 0, N: 40, dt: .0004, sparks: [] };
+{
+  const vessel = new THREE.Mesh(new THREE.TorusGeometry(R0, A, 32, 120), new THREE.MeshStandardMaterial({ color: '#8fb3d9', transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false, roughness: .3 }));
+  G1.add(vessel);
+  const wire = new THREE.Mesh(new THREE.TorusGeometry(R0, A, 12, 48), new THREE.MeshBasicMaterial({ color: '#5f86b8', wireframe: true, transparent: true, opacity: .18 }));
+  G1.add(wire);
+  const coilMat = new THREE.MeshStandardMaterial({ color: '#d9822b', roughness: .45, metalness: .3 });
+  for (let k = 0; k < 16; k++) {
+    const g = new THREE.Group(); g.rotation.z = k / 16 * Math.PI * 2;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(A + .22, .055, 8, 40), coilMat); ring.rotation.x = Math.PI / 2; ring.position.x = R0;
+    g.add(ring); G1.add(g);
+  }
+  const cs = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, 2.8, 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#7d8a9c', roughness: .5 }));
+  G1.add(cs);
+}
+const fieldLines = new THREE.Group(); G1.add(fieldLines);
+function Bfield(x, y, z, out) {
+  const R = Math.hypot(x, y), cp = x / R, sp = y / R, Bp = S1.B * R0 / R;
+  out[0] = -sp * Bp; out[1] = cp * Bp; out[2] = 0;
+  if (S1.twist) { const k = S1.B / (QS * R), dR = R - R0; out[0] += -z * cp * k; out[1] += -z * sp * k; out[2] += dR * k; }
+  return out;
+}
+function drawFieldLines() {
+  fieldLines.clear();
+  const b = [0, 0, 0];
+  [[.55, '#3fd0e0'], [.3, '#79e6a0']].forEach(([r0, col]) => {
+    const pts = []; let p = [R0 + r0, 0, 0];
+    for (let i = 0; i < 2600; i++) {
+      pts.push(new THREE.Vector3(...p)); Bfield(...p, b); const m = Math.hypot(...b) || 1;
+      p = [p[0] + b[0] / m * .03, p[1] + b[1] / m * .03, p[2] + b[2] / m * .03];
+    }
+    fieldLines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .55 })));
+  });
+}
+const pGeo = new THREE.SphereGeometry(.05, 12, 8), pMat = new THREE.MeshBasicMaterial({ color: '#ffb02e' }), lostMat = new THREE.MeshBasicMaterial({ color: '#6b7685' });
+const TR = 360;
+function newRun() {
+  for (const o of S1.parts) { G1.remove(o.mesh); G1.remove(o.line); }
+  for (const s of S1.sparks) G1.remove(s.sp);
+  S1.parts = []; S1.sparks = []; S1.t = 0; S1.done = false; S1.quenched = false;
+  for (let i = 0; i < S1.N; i++) {
+    const r = .5 * Math.sqrt(Math.random()), th = Math.random() * 2 * Math.PI, ph = Math.random() * 2 * Math.PI, R = R0 + r * Math.cos(th);
+    const s = VV / Math.SQRT2, o = { x: [R * Math.cos(ph), R * Math.sin(ph), r * Math.sin(th)], v: [gauss() * s, gauss() * s, gauss() * s], lost: false, ring: new Float32Array(TR * 3), ri: 0, rn: 0, k: 0 };
+    o.mesh = new THREE.Mesh(pGeo, pMat); G1.add(o.mesh);
+    o.geo = new THREE.BufferGeometry(); o.pos = new Float32Array(TR * 3); o.geo.setAttribute('position', new THREE.BufferAttribute(o.pos, 3));
+    o.line = new THREE.Line(o.geo, new THREE.LineBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .75 })); o.line.frustumCulled = false; G1.add(o.line);
+    S1.parts.push(o);
+  }
+}
+const bb = [0, 0, 0];
+function boris(o, dt) {           // Boris 方法：只有磁場時，速度只轉方向、大小不變
+  const x = o.x, v = o.v; Bfield(x[0], x[1], x[2], bb);
+  const h = QM * dt / 2, t0 = bb[0] * h, t1 = bb[1] * h, t2 = bb[2] * h, f = 2 / (1 + t0 * t0 + t1 * t1 + t2 * t2);
+  const p0 = v[0] + (v[1] * t2 - v[2] * t1), p1 = v[1] + (v[2] * t0 - v[0] * t2), p2 = v[2] + (v[0] * t1 - v[1] * t0);
+  v[0] += (p1 * t2 - p2 * t1) * f; v[1] += (p2 * t0 - p0 * t2) * f; v[2] += (p0 * t1 - p1 * t0) * f;
+  x[0] += v[0] * dt; x[1] += v[1] * dt; x[2] += v[2] * dt;
+}
+const GOAL = 15;
+const alive = () => S1.parts.filter(o => !o.lost).length;
+function stepTok(sec) {
+  if (!S1.running || S1.done) return;
+  const n = Math.round(sec / S1.dt);
+  for (let s = 0; s < n; s++) {
+    for (const o of S1.parts) {
+      if (o.lost) continue;
+      boris(o, S1.dt);
+      const R = Math.hypot(o.x[0], o.x[1]), r = Math.hypot(R - R0, o.x[2]);
+      if (r >= A) { o.lost = true; o.mesh.material = lostMat; S1.sparks.push({ at: [...o.x], t: 0 }); }
+      if (++o.k % 4 === 0) { o.ring.set(o.x, o.ri * 3); o.ri = (o.ri + 1) % TR; o.rn = Math.min(TR, o.rn + 1); }
+    }
+    S1.t += S1.dt;
+    if (S1.t >= GOAL) break;
+  }
+  const frac = alive() / S1.N;
+  if (frac < .5) {
+    S1.done = true; S1.quenched = true; S1.quenchSeen = true;
+    toast('電漿碰到牆壁冷掉了，爐子熄了！'); beep(160, .5, .15, 'sawtooth'); check();
+  } else if (S1.t >= GOAL) {
+    S1.done = true; S1.best = Math.max(S1.best, S1.twist ? frac : 0);
+    toast(`維持了 ${GOAL} 秒！還有 ${Math.round(frac * 100)}% 的粒子在爐子裡`); chime(); check();
+  }
+}
+function drawTok(dt) {
+  for (const o of S1.parts) {
+    o.mesh.position.set(...o.x);
+    const n = o.rn, start = (o.ri - n + TR) % TR;
+    for (let i = 0; i < n; i++) { const j = ((start + i) % TR) * 3; o.pos[3 * i] = o.ring[j]; o.pos[3 * i + 1] = o.ring[j + 1]; o.pos[3 * i + 2] = o.ring[j + 2]; }
+    o.geo.setDrawRange(0, n); o.geo.attributes.position.needsUpdate = true;
+    o.line.visible = !o.lost;
+  }
+  for (const s of S1.sparks) {
+    if (!s.sp) { s.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.sp.position.set(...s.at); G1.add(s.sp); }
+    s.t += dt; const k = s.t / .6; s.sp.scale.setScalar(.15 + .8 * k); s.sp.material.opacity = Math.max(0, 1 - k);
+  }
+  S1.sparks = S1.sparks.filter(s => { if (s.t > .6) { G1.remove(s.sp); return false; } return true; });
+}
+
+// ================= 任務 3：比一比能量 =================
+const G2 = new THREE.Group(); scene.add(G2);
+const S2 = { mL: 250, guess: Math.log10(20), revealed: false, shown: 0, revealedAt: 0 };
+const GAS_J_PER_L = 3.4e7, DH = 155.76e-6, WATER_M = 18.015;
+function energy(mL) {
+  const mol = mL / WATER_M, H = 2 * mol, Dmol = H * DH / (1 + DH), N = Dmol * 6.02214076e23;
+  const Dmg = Dmol * 2.014 * 1000, dmKg = N * dM * u, J = N * E_FUS, L = J / GAS_J_PER_L;
+  return { mol, Dmol, N, Dmg, dmKg, J, L, perMeV: E_FUS / e / 1e6, frac: dM / (mD + mT) };
+}
+{
+  const table = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.4, .04), new THREE.MeshStandardMaterial({ color: '#d9c3a0', roughness: .8 }));
+  table.position.set(.25, 0, -.02); G2.add(table);
+}
+const CUP_R = .04;
+const cupMat = new THREE.MeshStandardMaterial({ color: '#dfefff', transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false, roughness: .1 });
+const cup = new THREE.Mesh(new THREE.CylinderGeometry(CUP_R + .004, CUP_R, 1, 32, 1, true).rotateX(Math.PI / 2), cupMat); G2.add(cup);
+const water = new THREE.Mesh(new THREE.CylinderGeometry(CUP_R - .001, CUP_R - .001, 1, 32).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#3d8fe0', transparent: true, opacity: .75, roughness: .1 })); G2.add(water);
+const CUPX = -.45;
+const box = new THREE.BoxGeometry(.085, .085, .085);
+const MAXC = 2000;
+const gasMesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: '#f08a24', roughness: .5 }), MAXC); G2.add(gasMesh);
+const ghostMesh = new THREE.InstancedMesh(box, new THREE.MeshStandardMaterial({ color: '#8aa4c2', transparent: true, opacity: .28, depthWrite: false }), MAXC); G2.add(ghostMesh);
+{
+  const mm = new THREE.Matrix4();
+  for (let i = 0; i < MAXC; i++) {
+    const layer = Math.floor(i / 100), k = i % 100, col = k % 10, row = Math.floor(k / 10);
+    mm.makeTranslation(-.25 + col * .1, -.45 + row * .1, .045 + layer * .1);
+    gasMesh.setMatrixAt(i, mm); ghostMesh.setMatrixAt(i, mm);
+  }
+  gasMesh.count = 0; ghostMesh.count = 0;
+}
+const cupLabel = label('', '#2f7fd1', 1); G2.add(cupLabel);
+const gasLabel = label('', '#c2410c', 1.15); G2.add(gasLabel);
+const ghostLabel = label('', '#53657e', 1.1); G2.add(ghostLabel);
+const guessL = () => { const g = 10 ** S2.guess; return g >= 10 ? Math.round(g) : Math.round(g * 10) / 10; };
+function layoutEnergy() {
+  const h = S2.mL * 1e-6 / (Math.PI * (CUP_R - .001) ** 2);
+  water.scale.set(1, 1, h); water.position.set(CUPX, 0, h / 2);
+  cup.scale.set(1, 1, h + .02); cup.position.set(CUPX, 0, (h + .02) / 2);
+  cupLabel.set(`水 ${S2.mL} 毫升`); cupLabel.position.set(CUPX, 0, h + .09);
+  const g = Math.min(MAXC, Math.max(1, Math.round(guessL())));
+  ghostMesh.count = S2.revealed ? 0 : g; ghostMesh.instanceMatrix.needsUpdate = true;
+  ghostLabel.visible = !S2.revealed; ghostLabel.set(`你猜：汽油 ${guessL()} 公升`);
+  ghostLabel.position.set(.2, 0, .1 * Math.ceil(g / 100) + .12);
+  const E = energy(S2.mL), real = Math.round(E.L);
+  gasLabel.visible = S2.revealed; gasLabel.set(`汽油 ${real} 公升`);
+  gasLabel.position.set(.2, 0, .1 * Math.ceil(Math.max(1, S2.shown) / 100) + .14);
+}
+function stepsTable() {
+  const E = energy(S2.mL);
+  const rows = [
+    ['水', `${S2.mL} 毫升 ≈ ${S2.mL} 公克`, `= ${E.mol.toFixed(1)} 莫耳的水分子`],
+    ['裡面的氫原子', `每個水分子有 2 個氫`, `${(2 * E.mol).toFixed(1)} 莫耳`],
+    ['其中的氘', `× 0.0156%`, `${sci(E.N, 2)} 顆，只有 ${E.Dmg.toFixed(1)} 毫克`],
+    ['每次反應少掉的質量', `氘 2.01410 + 氚 3.01605 → 氦 4.00260 + 中子 1.00866`, `少了 ${dM.toFixed(5)} u（約 ${(E.frac * 100).toFixed(2)}%）`],
+    ['每次反應的能量', `E = mc²`, `${E.perMeV.toFixed(1)} MeV = ${sci(E_FUS, 2)} 焦耳`],
+    ['全部的氘都反應', `少掉 ${(E.dmKg * 1e6).toFixed(3)} 毫克`, `${sci(E.J, 2)} 焦耳`],
+    ['換成汽油', `÷ 3.4×10⁷ 焦耳/公升`, S2.revealed ? `<b>約 ${Math.round(E.L)} 公升</b>` : '？（按「揭曉」）'],
+  ];
+  $('steps').innerHTML = rows.map(r => `<tr><td>${r[0]}<div class="note">${r[1]}</div></td><td class="v">${r[2]}</td></tr>`).join('');
+}
+
+// ================= 介面 =================
+const INFO = [
+  `<p>太陽會發光，是因為它的中心把<b>氫原子核</b>合在一起，變成<b>氦</b>，同時放出很多能量，這叫做<b>核融合</b>。</p>
+   <p>原子核都帶正電，同性電互相排斥，靠得越近推得越用力。只有溫度非常高、原子核跑得非常快時，才衝得夠近，再靠量子力學的「穿隧」碰在一起。</p>
+   <p>這裡用地球上最容易做到的反應：<b>氘</b>（<span class="dot" style="background:#e5484d"></span> 1 個質子 + <span class="dot" style="background:#a9b4c2"></span> 1 個中子）和<b>氚</b>（1 個質子 + 2 個中子）合成氦，放出一顆中子。拉「溫度」滑桿，看看溫度要多高，才會一直發生核融合。</p>`,
+  `<p>上億度的氣體會變成<b>電漿</b>：原子核和電子分開，全部帶電。任何牆壁碰到它都會讓它冷掉，所以要用<b>磁場</b>把它「懸」在空中，這種甜甜圈形狀的爐子叫做<b>託卡馬克</b>。</p>
+   <p>帶電的粒子在磁場裡會繞著磁力線轉圈（黃色的小螺旋）。按「點火」放進 40 顆 1 億度的氘原子核，看它們能不能在爐子裡待滿 ${GOAL} 秒。橘色的是產生磁場的線圈。</p>
+   <p>真實的圈只有幾公釐，太小看不見，所以畫面把<b>繞圈放大 ${MAG} 倍</b>、把時間放慢了很多。</p>`,
+  `<p>核融合的燃料<b>氘</b>就藏在一般的水裡：大約每 6420 個氫原子，就有 1 個是氘。</p>
+   <p>反應後，生成物的總質量比反應前少了一點點。愛因斯坦的 <b>E = mc²</b> 說，少掉的質量 m 會變成能量 E（c 是光速）。</p>
+   <p>先猜一猜，再按「揭曉」，看看一杯水裡的氘，等於燒掉多少汽油。下面的「一步一步算」會把每一步都算給你看。</p>`,
+];
+// 任務 1 的控制
+const c0 = $('ctl0');
+const sT = slider(c0, { label: '溫度', min: 0, max: Math.log10(400), step: .005, value: S0.logT, fmt: v => fmtT(10 ** v * 1e6), on: v => { S0.logT = v; } });
+const pre = document.createElement('div'); pre.className = 'presets';
+pre.innerHTML = '<button type="button" data-t="15">☀ 太陽中心 1500 萬度</button><button type="button" data-t="150">🔥 核融合爐 1.5 億度</button><button type="button" data-t="1">1 百萬度</button>';
+pre.querySelectorAll('button').forEach(b => b.onclick = () => sT.set(Math.log10(+b.dataset.t)));
+c0.appendChild(pre);
+const n0 = document.createElement('p'); n0.className = 'note';
+n0.innerHTML = '<span class="dot" style="background:#e5484d"></span> 質子　<span class="dot" style="background:#a9b4c2"></span> 中子。氘 = 1 質子 + 1 中子；氚 = 1 質子 + 2 中子；氦 = 2 質子 + 2 中子。核融合發生時會閃光，氦留下來，中子高速飛出盒子。';
+c0.appendChild(n0);
+// 任務 2 的控制
+const c1 = $('ctl1');
+const sB = slider(c1, { label: '磁場', min: .2, max: 6, step: .1, value: S1.B, fmt: v => v.toFixed(1) + ' 特斯拉', on: v => { S1.B = v; if (S1.running) newRun(); } });
+const sShape = seg(c1, '磁場形狀', [[0, '只繞圈'], [1, '繞圈＋扭轉']], 1, v => { S1.twist = !!+v; drawFieldLines(); if (S1.running) newRun(); });
+const n1 = document.createElement('p'); n1.className = 'note';
+n1.innerHTML = '「扭轉」是讓電漿自己通電流，產生繞著小圓圈的磁場，和線圈的磁場合起來，磁力線（藍綠色線）就像麻花一樣扭著繞。改了磁場會重新點火。';
+c1.appendChild(n1);
+// 任務 3 的控制
+const c2 = $('ctl2');
+const sW = slider(c2, { label: '水', min: 50, max: 1000, step: 50, value: S2.mL, fmt: v => v + ' 毫升', on: v => { S2.mL = v; if (S2.revealed) S2.shown = Math.round(energy(v).L); layoutEnergy(); stepsTable(); } });
+const sG = slider(c2, { label: '你猜', min: 0, max: Math.log10(2000), step: .01, value: S2.guess, fmt: v => { const g = 10 ** v; return (g >= 10 ? Math.round(g) : Math.round(g * 10) / 10) + ' 公升'; }, on: v => { S2.guess = v; layoutEnergy(); } });
+const n2 = document.createElement('p'); n2.className = 'note'; n2.textContent = '「你猜」是燒掉幾公升汽油，放出的能量和這杯水裡的氘全部核融合一樣多。畫面上一個小方塊代表 1 公升。'; c2.appendChild(n2);
+
+const VBAR = [
+  [['go', '暫停', () => { S0.running = !S0.running; $('go').textContent = S0.running ? '暫停' : '繼續'; }], ['reset', '重來', () => { S0.fusions = 0; S0.energyMeV = 0; resetGas(); }]],
+  [['go', '點火', () => { newRun(); S1.running = true; $('go').textContent = '重新點火'; }, 'go'], ['fast', '快轉 ×3', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); S1.speed = on ? 3 : 1; }]],
+  [['go', '揭曉', () => reveal(), 'go'], ['reset', '再猜一次', () => { S2.revealed = false; S2.shown = 0; gasMesh.count = 0; layoutEnergy(); stepsTable(); }]],
+];
+S1.speed = 1;
+const CAM = narrow
+  ? [[[4.2, -6.6, 3.2], [0, 0, -.2]], [[0, -9.2, 6.4], [0, 0, -.6]], [[.1, -2.25, 1.2], [.1, 0, .2]]]
+  : [[[4.0, -5.6, 3.0], [0, 0, 0]], [[0, -8.6, 6.0], [0, 0, -.3]], [[.15, -1.9, 1.0], [.15, 0, .2]]];
+const BG = ['#0d1526', '#0f1a2e', '#e9f3fc'];
+const TAG = ['反應率：Bosch–Hale 公式', '粒子運動：Boris 方法', '能量：E = mc²'];
+let mode = -1;
+function setMode(i) {
+  if (i === mode) return; mode = i;
+  [G0, G1, G2].forEach((g, k) => g.visible = k === i);
+  ['ctl0', 'ctl1', 'ctl2'].forEach((id, k) => $(id).hidden = k !== i);
+  $('calc').hidden = i !== 2;
+  $('info').innerHTML = INFO[i]; $('tag').textContent = TAG[i];
+  scene.background = new THREE.Color(BG[i]);
+  camera.position.set(...CAM[i][0]); orbit.target.set(...CAM[i][1]);
+  Object.assign(orbit, [{ minDistance: 2, maxDistance: 14, maxPolarAngle: Math.PI }, { minDistance: 3, maxDistance: 22, maxPolarAngle: Math.PI }, { minDistance: .5, maxDistance: 6, maxPolarAngle: 1.5 }][i]);
+  orbit.update();
+  $('vbar').innerHTML = VBAR[i].map(([id, t, , cls]) => `<button type="button" id="${id}" class="${cls || ''}" ${id === 'fast' ? 'aria-pressed="false"' : ''}>${t}</button>`).join('');
+  VBAR[i].forEach(([id, , fn]) => $(id).onclick = fn);
+  if (i === 0) $('go').textContent = S0.running ? '暫停' : '繼續';
+  if (i === 1) { $('go').textContent = S1.running ? '重新點火' : '點火'; S1.speed = 1; }
+  if (i === 2) { layoutEnergy(); stepsTable(); }
+  hud();
+}
+function reveal() {
+  if (S2.revealed) return;
+  S2.revealed = true; S2.revealedAt = performance.now(); S2.shown = 0; S2.target = Math.round(energy(S2.mL).L);
+  const g = guessL(), real = energy(S2.mL).L, ratio = g / real;
+  toast(ratio > .7 && ratio < 1.4 ? `很接近！答案是約 ${Math.round(real)} 公升` : `答案是約 ${Math.round(real)} 公升（你猜 ${g} 公升）`, 3200);
+  chime(); layoutEnergy(); stepsTable();
+  if (S2.mL === 250) S2.cupDone = true;
+  check();
+}
+
+function hud() {
+  let h = '';
+  if (mode === 0) {
+    const T = TMK() * 1e6, keV = T / K_PER_KEV, sv = reactivity(keV), rel = sv / REF, vD = Math.sqrt(3 * kB * T / (mD * u)) / 1000;
+    const rate = Math.min(6, 1.5 * rel), wait = rate > 0 ? 1 / rate : Infinity;
+    h = `<div class="r"><span>溫度</span><span><b class="big">${fmtT(T)}</b></span></div>
+      <div class="r s"><span>= ${keV.toFixed(keV < 10 ? 2 : 1)} keV</span><span>氘的速度約 ${Math.round(vD).toLocaleString('zh-TW')} 公里/秒</span></div>
+      <div class="r"><span>反應率 &lt;σv&gt;</span><span><b>${sv ? sci(sv, 2) : '幾乎 0'}</b></span></div>
+      <div class="r s"><span>單位 cm³/s</span><span>是 1.5 億度時的 ${sv ? sci(rel, 2) : '0'} 倍</span></div>
+      <div class="r"><span>畫面上</span><span>${wait === Infinity ? '等不到核融合' : wait < 60 ? `平均 ${wait.toFixed(1)} 秒一次` : `要等約 ${fmtSec(wait)} 才一次`}</span></div>
+      <div class="r"><span>已經核融合</span><span><b>${S0.fusions}</b> 次</span></div>`;
+  } else if (mode === 1) {
+    const al = alive(), rho = RHO1 / S1.B * 1000;
+    const st = !S1.running ? '還沒點火' : S1.quenched ? '熄了' : S1.done ? '成功維持！' : '燃燒中';
+    h = `<div class="r"><span>磁場</span><span><b class="big">${S1.B.toFixed(1)}</b> 特斯拉</span></div>
+      <div class="r s"><span>粒子真實的繞圈半徑</span><span>${rho < 10 ? rho.toFixed(1) + ' 毫米' : (rho / 10).toFixed(1) + ' 公分'}</span></div>
+      <div class="r"><span>還在爐子裡</span><span><b>${S1.parts.length ? al : '-'}</b> / ${S1.N}</span></div>
+      <div class="r"><span>時間</span><span><b>${S1.t.toFixed(1)}</b> / ${GOAL} 秒</span></div>
+      <div class="r"><span>狀態</span><span><b>${st}</b></span></div>`;
+  } else if (mode === 2) {
+    const E = energy(S2.mL);
+    h = `<div class="r"><span>水</span><span><b class="big">${S2.mL}</b> 毫升</span></div>
+      <div class="r"><span>裡面的氘</span><span><b>${E.Dmg.toFixed(1)}</b> 毫克</span></div>
+      <div class="r"><span>核融合的能量</span><span><b>${sci(E.J, 2)}</b> 焦耳</span></div>
+      <div class="r"><span>相當於汽油</span><span><b>${S2.revealed ? Math.round(E.L) + ' 公升' : '？'}</b></span></div>
+      ${S2.revealed ? `<div class="r s"><span>汽車加滿一次約 40 公升</span><span>= ${(E.L / 40).toFixed(1)} 次</span></div>` : ''}`;
+  }
+  $('hud').innerHTML = h;
+}
+
+// ================= 任務 =================
+const M = new Missions($('ms'), 'fusion-stars', [
+  { t: '把氫原子核撞在一起', p: '先把溫度調到<b>太陽中心（約 1500 萬度）</b>看一下，再把溫度調高，讓畫面上發生 <b>5 次核融合</b>。',
+    hint: '在 1000～2000 萬度之間待 3 秒以上；然後試試 1 億度以上。',
+    q: '為什麼要加熱到上億度，氫原子核才撞得在一起？', a: ['原子核都帶正電會互相推開，要跑得夠快才能靠得夠近', '溫度高，原子核會變大，比較容易碰到', '溫度高，原子核會變成帶負電，互相吸引'],
+    why: '兩顆氫原子核都帶正電，同性電相斥，越靠近推力越大。溫度越高，原子核跑得越快，才能衝到夠近的距離，再靠量子力學的「穿隧效應」碰在一起，變成氦，放出一顆中子和 17.6 MeV 的能量。太陽中心只有約 1500 萬度，靠的是巨大的質量、很高的密度和很長的時間；而且太陽走的是「質子—質子鏈」，一步一步把氫變成氦，不是這裡的氘—氚反應。地球上的爐子小得多，只好把溫度提高到 1 億度以上。' },
+  { t: '用磁場關住電漿', p: '① 用<b>很弱的磁場</b>點火一次，看看爐子怎麼熄掉。② 用<b>繞圈＋扭轉</b>的磁場，讓至少 <b>90%</b> 的粒子待滿 <b>' + GOAL + ' 秒</b>。',
+    hint: '磁場越強，粒子繞的圈越小，可以試試 5 特斯拉左右。也可以試試「只繞圈」的磁場，粒子會慢慢往上或往下漂走。',
+    q: '託卡馬克為什麼用磁場把電漿關起來？', a: ['電漿裡的粒子帶電，在磁場中會繞著磁力線打轉，不容易跑到牆上', '磁場可以讓電漿變冷，牆壁才不會壞掉', '磁場會讓粒子變得不帶電，就不會亂跑'],
+    why: '帶電粒子在磁場裡會被磁力推著轉圈（就是畫面上的小螺旋），沿著磁力線前進，很難橫著穿過磁力線。磁場越強，圈越小，越碰不到牆。可是只有繞著甜甜圈的磁場還不夠：彎曲的磁場外側比較弱，粒子會慢慢往上或往下漂走；所以還要讓電漿自己通電流，把磁力線扭成麻花，粒子繞上繞下，漂移就互相抵消了。正在法國建造的 ITER，磁場大約 5.3 特斯拉，是地球磁場的十萬倍左右。' },
+  { t: '比一比能量', p: '猜猜看：<b>一杯 250 毫升的水</b>裡的氘全部拿去核融合，放出的能量等於燒掉多少公升<b>汽油</b>？拉「你猜」滑桿，再按「揭曉」。',
+    hint: '水量要是 250 毫升。猜錯也沒關係，看看一步一步怎麼算。',
+    q: '核融合放出的能量是從哪裡來的？', a: ['反應後的質量比反應前少一點點，少掉的質量變成了能量（E = mc²）', '原子核像汽油一樣燒起來，放出熱', '把加熱用的電存起來，再全部放出來'],
+    why: '氘和氚合成氦和中子以後，總質量少了大約 0.38%。少掉的質量 m 乘上光速的平方 c²，就是放出的能量。光速非常大（每秒 30 萬公里），所以一點點質量就是非常多的能量：一杯水裡的氘全部反應，總共只少掉約 0.08 毫克，卻相當於 200 多公升汽油。（D–T 爐子另外需要氚，氚要在爐子裡用鋰來製造。）' },
+]);
+function check() {
+  if (S0.fusions >= 5 && S0.lowTime >= 3) M.reach(0);
+  M.setProg(0, `太陽中心的溫度：${S0.lowTime >= 3 ? '看過了 ✔' : `${S0.lowTime.toFixed(1)} / 3 秒`}　核融合：${Math.min(S0.fusions, 99)} / 5 次`);
+  if (S1.quenchSeen && S1.best >= .9) M.reach(1);
+  M.setProg(1, `① 爐子熄掉：${S1.quenchSeen ? '看過了 ✔' : '還沒'}　② 扭轉磁場維持 ${GOAL} 秒：${S1.best >= .9 ? '做到了 ✔' : S1.best ? `最好 ${Math.round(S1.best * 100)}%` : '還沒'}`);
+  if (S2.cupDone) M.reach(2);
+  M.setProg(2, S2.cupDone ? '揭曉了 ✔' : S2.revealed ? '要用 250 毫升的水揭曉喔' : '還沒揭曉');
+}
+const pick0 = M.pick.bind(M);
+M.pick = i => { pick0(i); setMode(i); };
+const reach0 = M.reach.bind(M);
+M.reach = i => { const was = M.cur; reach0(i); if (M.cur !== was) setMode(M.cur); };
+
+// ================= 開始 =================
+resetGas(); drawFieldLines(); layoutEnergy(); stepsTable();
+setMode(M.cur); check();
+let last = performance.now(), fr = 0, chk = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (mode === 0) { if (S0.running) stepGas(dt); drawGas(dt); }
+  if (mode === 1) { stepTok(dt * S1.speed); drawTok(dt); }
+  if (mode === 2 && S2.revealed && S2.shown < S2.target) {
+    S2.shown = Math.min(S2.target, Math.ceil(S2.target * Math.min(1, (now - S2.revealedAt) / 2000)));
+    gasMesh.count = Math.min(MAXC, S2.shown); gasMesh.instanceMatrix.needsUpdate = true; layoutEnergy();
+  }
+  if (mode === 2 && S2.revealed && gasMesh.count !== Math.min(MAXC, S2.shown)) { gasMesh.count = Math.min(MAXC, S2.shown); }
+  if (++fr % 4 === 0) hud();
+  if ((chk += dt) > .5) { chk = 0; check(); }
+  orbit.update(); gl.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+addEventListener('keydown', ev => { if (ev.target.closest && ev.target.closest('input,textarea')) return; if (ev.code === 'Space') { ev.preventDefault(); $('go') && $('go').click(); } });
+
+// 測試用（瀏覽器面板隱藏時畫面很慢，直接呼叫這些函式）
+window.M = M;
+window.fz = {
+  reactivity, energy, E_FUS, dM, RHO1, QM, S0, S1, S2, setMode, check,
+  setT(MK) { sT.set(Math.log10(MK)); },
+  gas(sec) { for (let t = 0; t < sec; t += 1 / 60) stepGas(1 / 60); drawGas(0); check(); hud(); return { fusions: S0.fusions, low: +S0.lowTime.toFixed(1), n: S0.parts.length }; },
+  tok(B, twist, sec = GOAL) { sB.set(B, false); S1.B = B; sShape.set(twist ? 1 : 0, false); S1.twist = twist; drawFieldLines(); newRun(); S1.running = true; for (let t = 0; t < sec + .01 && !S1.done; t += .05) stepTok(.05); drawTok(0); hud(); return { alive: alive(), t: +S1.t.toFixed(2), quenched: S1.quenched, best: S1.best }; },
+  water(mL) { sW.set(mL); return energy(mL); }, guess(L) { sG.set(Math.log10(L)); }, reveal,
+};
+</script>
+</body>
+</html>

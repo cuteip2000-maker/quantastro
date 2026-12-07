@@ -614,24 +614,30 @@ window.ISLAND_ZONES=[
     "title": "慣性與抽桌巾",
     "desc": "抽快一點還是慢一點？調速度、摩擦和杯重，把桌巾抽走杯子不倒",
     "url": "games/tablecloth-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "雲霄飛車與能量守恆",
     "desc": "看位能和動能換來換去：要從多高出發，才衝得過迴圈？",
     "url": "games/coaster-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "旋轉盤與圓周運動",
     "desc": "轉盤越轉越快，哪一顆積木先飛出去？找出向心力的祕密",
     "url": "games/turntable-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "共振：一起擺的擺",
     "desc": "五個長短不同的擺掛在一起，推的節奏對了，只有一個會大擺動",
     "url": "games/resonance-lab.html",
+    "isNew": false
+   },
+   {
+    "title": "核融合：把太陽搬到地球",
+    "desc": "加熱氫原子核讓它們撞在一起、用磁場關住上億度的電漿，算算一杯水能抵多少汽油",
+    "url": "games/fusion-lab.html",
     "isNew": true
    }
   ]
