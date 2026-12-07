@@ -272,6 +272,12 @@ window.ISLAND_ZONES=[
     "title": "凸透鏡成像",
     "desc": "3D 光學桌：移動蠟燭和紙屏、換透鏡，找出清楚的倒立實像，看懂照相機、投影機和放大鏡",
     "url": "games/convex-lens.html",
+    "isNew": false
+   },
+   {
+    "title": "凹透鏡成像",
+    "desc": "3D 光學桌：凹透鏡把光散開，找正立縮小的虛像、看平行光變大光斑，再替近視眼挑一副剛好的眼鏡",
+    "url": "games/concave-lens.html",
     "isNew": true
    }
   ]

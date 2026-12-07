@@ -1,0 +1,446 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>凹透鏡成像</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: 3D optical bench on the left (light source – concave lens – paper screen, or a model myopic eye), controls + readouts + missions on the right; stacks on phones. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;--vio:#c9b8ff;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.view{position:relative;min-height:0;min-width:0;overflow:hidden;background:#070b18}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.tag .ok{color:var(--leaf);font-weight:700}
+.tag .bad{color:var(--rose);font-weight:700}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--vio)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sky);min-width:0}
+.row output{width:70px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .lb{font-size:12.5px;color:var(--dim);width:100%;margin-bottom:-2px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sky);color:#06213a;border-color:var(--sky);font-weight:700}
+.ck{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer}
+.ck input{accent-color:var(--sky);width:17px;height:17px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.law{font-family:var(--f-num);font-size:14px;text-align:center;background:#10162b;border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.law b{color:var(--sun)}
+.scr{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.scr canvas{width:84px;height:120px;border-radius:6px;border:1px solid var(--rule);flex:none;background:#4a463e}
+.scr .cap{font-size:13px;color:var(--dim)}
+.scr .cap b{display:block;font-size:15px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.bar{height:10px;border-radius:5px;background:#2a3358;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--leaf);transition:width .15s}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .view{height:56vh;min-height:320px;border-bottom:1px solid var(--rule)}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .tag{font-size:12px;padding:5px 9px}
+}
+</style>
+
+<div class="app">
+  <div class="view" id="vw">
+    <canvas id="cv"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="vbtns"><button id="bTilt">斜著看</button><button id="bSide">側面看光線</button><button id="bScr">看紙屏</button></div>
+  </div>
+
+  <aside class="rail">
+    <h1><span>凹透鏡</span>成像</h1>
+    <p class="sub">凹透鏡中間薄、邊緣厚，會把光「散開」。用蠟燭、平行光和近視眼模型，看它成什麼樣的像，再替近視眼挑一副剛好的眼鏡。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="chips"><span class="lb">實驗</span>
+        <button class="chip" data-mode="candle">蠟燭成像</button>
+        <button class="chip" data-mode="sun">平行光（太陽光）</button>
+        <button class="chip" data-mode="eye">近視眼模型</button>
+      </div>
+      <div class="row" id="rowP" style="margin-top:10px"><label for="inP">蠟燭位置</label><input type="range" id="inP" min="5" max="60" step="1"><output id="oP"></output></div>
+      <div class="row" id="rowS"><label for="inS">紙屏位置</label><input type="range" id="inS" min="5" max="100" step="0.5"><output id="oS"></output></div>
+      <div class="hint" id="keyHint"></div>
+      <div class="chips"><span class="lb">換凹透鏡（焦距 f，負號表示凹透鏡）</span>
+        <button class="chip" data-f="10">f = −10 cm（邊緣厚）</button>
+        <button class="chip" data-f="15">f = −15 cm</button>
+        <button class="chip" data-f="20">f = −20 cm（邊緣薄）</button>
+      </div>
+      <label class="ck"><input type="checkbox" id="inRays"> 畫出光線（虛線是反向延長線）</label>
+      <div class="legend" id="legend"><span><i style="background:#ffd34d"></i>平行光軸 → 散開（延長線過焦點）</span><span><i style="background:#9be37a"></i>過光心直進</span><span><i style="background:#ff8fa8"></i>對準另一側焦點 → 平行光軸</span></div>
+      <label class="ck" id="rowV"><input type="checkbox" id="inV"> 用眼睛從透鏡右邊看（找虛像）</label>
+      <label class="ck" id="rowG"><input type="checkbox" id="inG"> 戴上凹透鏡眼鏡</label>
+    </div>
+
+    <div class="card">
+      <h2 id="rdTitle">讀數</h2>
+      <div class="law" id="law"></div>
+      <div class="scr"><canvas id="pv" width="168" height="240"></canvas>
+        <div class="cap"><b id="scrTxt"></b><span id="scrCap">紙屏上看到的（左邊小圖）</span><div class="bar"><i id="barC"></i></div><span id="clTxt"></span></div></div>
+      <dl class="stats" id="stats"></dl>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const Y=new THREE.Vector3(0,1,0);
+// physics in cm; 3D world: 1 unit = 5 cm. Concave lens at x=0, optical axis y=0, light travels in the z=0 plane.
+const U=0.2, W=(x,y,z=0)=>new THREE.Vector3(x*U,y*U,z*U);
+const H=8, LR=10, BENCH=-27, YMAX=30;      // flame tip height, lens radius, bench top, ray clip height (cm)
+const SCW=28, SCH=40, PX=12;               // paper screen size (cm) and canvas pixels per cm
+// model myopic eye: crystalline lens (convex, FE) 3 cm behind the glasses, retina RET behind it.
+// Without glasses it focuses only up to 18 cm in front of the lens (far point); the −20 cm glasses fix far objects.
+const DE=3, FE=10, RET=22.5, AE=3, XR=DE+RET, EYE_SC=0.6;
+const S={mode:'candle',fa:10,p:30,s:30,rays:true,showV:false,glasses:false};
+
+/* ---------- physics ---------- */
+const fOf=()=>-S.fa;
+function optics(){const f=fOf(),{p,s}=S;
+  if(S.mode==='sun'){const R=LR*(1+s/S.fa);return {mode:'sun',R,sharp:false};}
+  if(S.mode==='eye'){let u2,m1=1,v1=null;
+    if(S.glasses){v1=1/(1/f-1/p);m1=-v1/p;u2=DE-v1;}else u2=p+DE;
+    const iv2=1/FE-1/u2,v2=1/iv2,r=AE*Math.abs(1-RET*iv2);
+    return {mode:'eye',v1,m1,u2,v2,r,k:-m1*RET/u2,sharp:r<=0.5};}
+  const invq=1/f-1/p,q=1/invq,r=LR*Math.abs(1-s*invq);
+  return {mode:'candle',invq,q,m:-q/p,r,k:-s/p,sharp:false};}
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  const tex=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,depthTest:false,transparent:true}));
+  s.renderOrder=20;s.scale.set(4*scale,1*scale,1);
+  s.set=t=>{if(s.txt===t)return;s.txt=t;x.clearRect(0,0,512,128);x.font='900 58px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.9)';x.strokeText(t,256,64);x.fillStyle=color;x.fillText(t,256,64);tex.needsUpdate=true;};
+  s.set(text);return s;}
+function beamMesh(color,r=0.035){const g=new THREE.Group();
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,8),new THREE.MeshBasicMaterial({color,transparent:true,depthTest:false}));core.renderOrder=8;
+  const glow=new THREE.Mesh(new THREE.CylinderGeometry(r*3,r*3,1,10),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(r*4,r*10,12),new THREE.MeshBasicMaterial({color,depthTest:false}));cone.renderOrder=10;
+  g.add(core,glow,cone);g.core=core;g.glow=glow;g.cone=cone;return g;}
+function setBeam(b,a,e){const d=e.clone().sub(a),L=d.length();if(L<1e-4){b.visible=false;return;}b.visible=true;const q=new THREE.Quaternion().setFromUnitVectors(Y,d.clone().normalize());
+  [b.core,b.glow].forEach(m=>{m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.copy(q);});
+  b.cone.position.copy(a).addScaledVector(d,.5);b.cone.quaternion.copy(q);b.cone.visible=L>0.8;}
+function dashLine(color,op=.8){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color,dashSize:.25,gapSize:.18,transparent:true,opacity:op,depthTest:false}));l.renderOrder=9;return l;}
+function setLine(l,pts){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(l.computeLineDistances)l.computeLineDistances();}
+function post(x,top,z=0){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,1,10),new THREE.MeshLambertMaterial({color:0x6c7590}));
+  const h=(top-BENCH)*U;m.scale.y=h;m.position.set(x*U,BENCH*U+h/2,z*U);return m;}
+// lens outline for LatheGeometry (revolved about Y, then the mesh is turned so the axis is X)
+function lensGeo(halfT){const pts=[];for(let i=0;i<=16;i++){const r=LR*i/16;pts.push(new THREE.Vector2(r*U,halfT(r)*U+0.0001));}
+  for(let i=16;i>=0;i--){const r=LR*i/16;pts.push(new THREE.Vector2(r*U,-halfT(r)*U-0.0001));}return new THREE.LatheGeometry(pts,48);}
+
+/* ---------- scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1024);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=5;ctl.maxDistance=60;
+let view='tilt',goal=null;
+const scrX=()=>S.mode==='eye'?XR:S.s;
+// camera presets frame the part of the bench in use; dragging the view stops the auto-framing
+function camPreset(k){view=k;if(k!=='free')frame(true);}
+function frame(jump){if(view==='free')return;let tgt,pos;
+  if(view==='scr'){const x=scrX()*U;tgt=new THREE.Vector3(x,0,0);pos=new THREE.Vector3(x-(S.mode==='eye'?5:7),1.2,3);}
+  else{const xl=S.mode==='sun'?-56:-S.p-12,xr=S.mode==='eye'?XR+18:S.s+8;
+    const cx=(xl+xr)/2*U,half=(xr-xl)/2*U,t=Math.tan(cam.fov*Math.PI/360),d=Math.max(half/(t*cam.aspect),5.6/t)*1.08;
+    tgt=new THREE.Vector3(cx,-0.6,0);const dir=view==='side'?new THREE.Vector3(0,0.02,1):new THREE.Vector3(-0.32,0.36,1);
+    pos=tgt.clone().addScaledVector(dir.normalize(),d);}
+  goal={tgt,pos};if(jump){ctl.target.copy(tgt);cam.position.copy(pos);ctl.update();}}
+ctl.addEventListener('start',()=>{view='free';goal=null;});
+sc.add(new THREE.AmbientLight(0xffffff,.55));{const d=new THREE.DirectionalLight(0xffffff,.55);d.position.set(4,10,8);sc.add(d);}
+// optical bench rail with a ruler (0 at the concave lens)
+{const b=new THREE.Mesh(new THREE.BoxGeometry(172*U,0.5,9*U),new THREE.MeshLambertMaterial({color:0x3a2d24}));b.position.set(20*U,BENCH*U-0.25,0);sc.add(b);
+  const tm=new THREE.MeshBasicMaterial({color:0xd8c9a8});
+  for(let x=-60;x<=100;x+=10){const t=new THREE.Mesh(new THREE.BoxGeometry(0.04,0.02,x%50===0?0.7:0.4),tm);t.position.set(x*U,BENCH*U+0.01,0.45);sc.add(t);
+    if(x%20===0){const l=label(`${Math.abs(x)}`,'#d8c9a8',.6);l.position.set(x*U,BENCH*U-0.5,1.3);sc.add(l);}}}
+const axis=dashLine(0x8090c0,.5);setLine(axis,[W(-65,0),W(105,0)]);sc.add(axis);
+const lensPlane=dashLine(0xc9b8ff,.3);setLine(lensPlane,[W(0,-YMAX),W(0,YMAX)]);sc.add(lensPlane);
+// candle (object)
+function mkCandle(op){const g=new THREE.Group(),tr=op<1;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(1.2*U,1.3*U,8*U,20),new THREE.MeshLambertMaterial({color:0xf2e6d0,transparent:tr,opacity:op,depthWrite:!tr}));
+  const wick=new THREE.Mesh(new THREE.CylinderGeometry(0.15*U,0.15*U,1*U,6),new THREE.MeshBasicMaterial({color:0x222222,transparent:tr,opacity:op}));wick.position.y=4.5*U;
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(1*U,16,12),new THREE.MeshBasicMaterial({color:0xffb43a,transparent:true,opacity:op*.95,depthWrite:false}));fl.scale.y=2;fl.position.y=6*U;
+  const core=new THREE.Mesh(new THREE.SphereGeometry(0.5*U,12,8),new THREE.MeshBasicMaterial({color:0xfff3c0,transparent:true,opacity:op,depthWrite:false}));core.scale.y=2;core.position.y=5.6*U;
+  g.add(body,wick,fl,core);g.flame=fl;return g;}
+const candle=mkCandle(1);sc.add(candle);
+const cPost=post(0,-4);sc.add(cPost);
+const fLight=new THREE.PointLight(0xffb060,.9,14);sc.add(fLight);
+const candleLab=label('蠟燭（物體）','#ffd9a0',1.1);sc.add(candleLab);
+// "sun": a lamp panel giving parallel light
+const lamp=new THREE.Group();{const pn=new THREE.Mesh(new THREE.BoxGeometry(0.3,LR*2.2*U,LR*2.2*U),new THREE.MeshBasicMaterial({color:0xfff1b0}));lamp.add(pn);lamp.position.copy(W(-45,0));}
+const lampPost=post(-45,-LR*1.1);sc.add(lamp,lampPost);
+const lampLab=label('平行光（像太陽光）','#ffe9a0',1.3);lampLab.position.copy(W(-45,LR*1.1+4));sc.add(lampLab);
+// concave lens (the glasses in eye mode)
+const lensMat=new THREE.MeshPhongMaterial({color:0xc9b8ff,transparent:true,opacity:.38,shininess:90,specular:0xffffff,depthWrite:false,side:THREE.DoubleSide});
+const lens=new THREE.Mesh(new THREE.BufferGeometry(),lensMat);lens.rotation.z=Math.PI/2;
+const ring=new THREE.Mesh(new THREE.TorusGeometry(LR*U,0.06,8,48),new THREE.MeshLambertMaterial({color:0x8a93a8}));ring.rotation.y=Math.PI/2;
+const lensG=new THREE.Group();lensG.add(lens,ring,post(0,-LR));sc.add(lensG);
+const lensLab=label('凹透鏡','#c9b8ff',1.1);lensLab.position.set(0,(LR+2.5)*U,0);sc.add(lensLab);
+function buildLens(fa){const a=9/fa;lens.geometry.dispose();lens.geometry=lensGeo(r=>0.35+a*(r/LR)**2);}
+// focal points (virtual focus F on the light's side)
+const FP=[],FL=[];
+[['F',-1],["F'",1],['2F',-2],["2F'",2]].forEach(([n,k])=>{const s=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,8),new THREE.MeshBasicMaterial({color:Math.abs(k)===1?0xffd34d:0xff8fa8,depthTest:false}));s.renderOrder=12;s.k=k;
+  const l=label(n,Math.abs(k)===1?'#ffd34d':'#ff8fa8',.8);l.k=k;FP.push(s);FL.push(l);sc.add(s,l);});
+// model eye: crystalline lens + eyeball, the paper screen becomes the retina
+const eyeG=new THREE.Group();sc.add(eyeG);
+{const ball=new THREE.Mesh(new THREE.SphereGeometry(14*U,40,28),new THREE.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));ball.position.copy(W(DE+RET/2+0.5,0));
+  const el=new THREE.Mesh(lensGeo(r=>1.6*(1-(r/LR)**2)),new THREE.MeshPhongMaterial({color:0x9fd4ff,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}));el.rotation.z=Math.PI/2;el.scale.set(EYE_SC,1,EYE_SC);el.position.copy(W(DE,0));
+  const iris=new THREE.Mesh(new THREE.RingGeometry(AE*1.6*U,LR*EYE_SC*U,40),new THREE.MeshLambertMaterial({color:0x5a3a22,side:THREE.DoubleSide,transparent:true,opacity:.5}));iris.rotation.y=Math.PI/2;iris.position.copy(W(DE-0.3,0));
+  eyeG.add(ball,el,iris,post(DE,-14));
+  const l1=label('水晶體（凸透鏡）','#9fd4ff',1.2);l1.position.copy(W(DE+2,-12));const l2=label('近視眼模型','#ffffff',1.2);l2.position.copy(W(DE+RET/2+3,22));eyeG.add(l1,l2);}
+// paper screen / retina
+const scrCv=document.createElement('canvas');scrCv.width=SCW*PX;scrCv.height=SCH*PX;const sx=scrCv.getContext('2d');
+const scrTex=new THREE.CanvasTexture(scrCv);
+const screen=new THREE.Group();sc.add(screen);
+{const face=new THREE.Mesh(new THREE.PlaneGeometry(SCW*U,SCH*U),new THREE.MeshBasicMaterial({map:scrTex}));face.rotation.y=-Math.PI/2;face.position.x=-0.01;
+  const back=new THREE.Mesh(new THREE.BoxGeometry(0.2,SCH*U+0.2,SCW*U+0.2),new THREE.MeshLambertMaterial({color:0x2b3150}));back.position.x=0.1;
+  screen.add(face,back);}
+const sPost=post(0,-SCH/2);sc.add(sPost);
+const scrLab=label('紙屏','#e8e2d0',1.1);sc.add(scrLab);
+// rays: up to 5, each up to 3 solid segments plus one dashed backward extension
+const RC=[0xffd34d,0x9be37a,0xff8fa8,0xffe08a,0xffe08a];
+const RAYS=RC.map(c=>({seg:[beamMesh(c),beamMesh(c),beamMesh(c)],dash:dashLine(c,.85)}));
+const GR=new THREE.Group();RAYS.forEach(r=>{r.seg.forEach(b=>GR.add(b));GR.add(r.dash);});sc.add(GR);
+const imgDot=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,8),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false}));imgDot.renderOrder=13;GR.add(imgDot);
+// virtual image + eye
+const ghost=mkCandle(.45);sc.add(ghost);
+const ghostLab=label('虛像（正立縮小）','#c9b8ff',1.3);sc.add(ghostLab);
+const eye=new THREE.Group();{const w=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),new THREE.MeshLambertMaterial({color:0xffffff}));
+  const p=new THREE.Mesh(new THREE.SphereGeometry(0.22,16,12),new THREE.MeshBasicMaterial({color:0x1a2a55}));p.position.x=-0.33;eye.add(w,p);}
+const eyeLab=label('眼睛','#ffffff',1);sc.add(eye,eyeLab);
+
+// trace a paraxial ray through thin lenses [{x,f}], stop at xEnd (or the edge of the drawing); back: x to extend the last part backwards to
+function traceRay(ray,x0,y0,sl,lenses,xEnd,back){let x=x0,y=y0;const pts=[[x,y]];
+  for(const L of lenses){y+=sl*(L.x-x);x=L.x;pts.push([x,y]);sl-=y/L.f;}
+  let xe=xEnd,ye=y+sl*(xe-x);if(Math.abs(ye)>YMAX){xe=x+(Math.sign(ye)*YMAX-y)/sl;ye=y+sl*(xe-x);}pts.push([xe,ye]);
+  ray.seg.forEach((b,i)=>{if(i<pts.length-1)setBeam(b,W(...pts[i]),W(...pts[i+1]));else b.visible=false;});
+  ray.dash.visible=back!=null;if(back!=null)setLine(ray.dash,[W(x,y),W(back,y+sl*(back-x))]);}
+const hideRay=r=>{r.seg.forEach(b=>b.visible=false);r.dash.visible=false;};
+
+/* ---------- paper screen picture ---------- */
+const canFilter='filter' in sx;
+function candleShape(x,k,dz,dy){x.setTransform(k*PX,0,0,-k*PX,SCW*PX/2+dz*PX,SCH*PX/2-dy*PX);
+  x.fillStyle='#b5703e';x.fillRect(-1.2,-4,2.4,8);
+  x.fillStyle='#ffc24a';x.beginPath();x.ellipse(0,6,1,2,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#fff4c8';x.beginPath();x.ellipse(0,5.6,.5,1,0,0,Math.PI*2);x.fill();}
+function drawScreen(o){const x=sx;x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.filter='none';
+  x.fillStyle=o.mode==='eye'?'#5a3238':'#4a463e';x.fillRect(0,0,scrCv.width,scrCv.height);
+  x.globalCompositeOperation='lighter';
+  if(o.mode==='sun'){const cx=SCW*PX/2,cy=SCH*PX/2,rp=o.R*PX,g=x.createRadialGradient(cx,cy,0,cx,cy,rp);const a=Math.min(.95,1.6*(LR/o.R)**2);
+    g.addColorStop(0,`rgba(255,240,180,${a})`);g.addColorStop(.92,`rgba(255,240,180,${a*.9})`);g.addColorStop(1,'rgba(255,240,180,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,rp,0,Math.PI*2);x.fill();}
+  else{const r=Math.min(o.r,80),k=o.k,dim=Math.min(1,1.15/Math.pow(Math.max(Math.abs(k),.35),.55))*Math.min(1,3/(3+r));
+    if(canFilter){x.filter=r*PX>0.6?`blur(${(r*PX*0.55).toFixed(1)}px)`:'none';x.globalAlpha=dim;candleShape(x,k,0,0);}
+    else{const pts=[[0,0]];for(let i=0;i<8;i++)pts.push([Math.cos(i*Math.PI/4)*r*.5,Math.sin(i*Math.PI/4)*r*.5]);for(let i=0;i<12;i++)pts.push([Math.cos(i*Math.PI/6+.2)*r,Math.sin(i*Math.PI/6+.2)*r]);
+      x.globalAlpha=dim/pts.length*1.6;pts.forEach(([a,b])=>candleShape(x,k,a,b));}}
+  x.setTransform(1,0,0,1,0,0);x.filter='none';x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  scrTex.needsUpdate=true;
+  $('#pv').getContext('2d').drawImage(scrCv,0,0,168,240);}
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'屏上找像',goal:'「蠟燭成像」：前後移動紙屏（試 3 個以上差很遠的位置），也可以移動蠟燭，看看紙屏上能不能接到清楚的像。',hint:'看左邊小圖和清晰度。凸透鏡可以接到像，凹透鏡呢？',
+  ok:o=>S.mode==='candle'&&MSt[cur].bins.size>=3,
+  got:()=>'紙屏放在哪裡，都只有一大片模糊的光斑！',
+  q:'為什麼凹透鏡沒辦法在紙屏上形成清楚的像？',
+  a:['光穿過凹透鏡後會散開，不會會聚到一點','凹透鏡把光全部吸收了','紙屏放得不夠遠，放到 1 公尺外就接得到'],
+  ex:'凹透鏡中間薄、邊緣厚，光穿過後會往外「散開」，所以叫「發散透鏡」。散開的光永遠不會再聚在一起，紙屏放在哪裡都只接到一片光斑。能用紙屏接到的「實像」，一定要光真的會聚才行。'},
+ {t:'透過鏡片看',goal:'「蠟燭成像」：勾選「用眼睛從透鏡右邊看」，找到蠟燭的像。',hint:'虛線是折射光的「反向延長線」，它們交在哪裡，眼睛就以為光從哪裡來。',
+  ok:o=>S.mode==='candle'&&S.showV,
+  got:o=>`找到了！像在蠟燭同一側 ${(-o.q).toFixed(1)} cm 處，只有原來的 ${o.m.toFixed(2)} 倍大。`,
+  q:'透過凹透鏡看蠟燭，看到的是什麼像？',
+  a:['正立、縮小的虛像','倒立、放大的實像','正立、放大的虛像'],
+  ex:'散開的光進入眼睛，眼睛順著光反方向往回找，好像光是從一個比較小、比較近的蠟燭發出來的。這個像是正立、縮小的「虛像」，光沒有真的到那裡，所以紙屏接不到。透鏡公式 1/p + 1/q = 1/f 裡，凹透鏡的 f 要用負數，算出來的 q 也是負的，表示像在物體同一側。'},
+ {t:'像跑不出焦點',goal:'「蠟燭成像」並開著「用眼睛看」：把蠟燭移到很近（10 cm 以內），再移到很遠（50 cm 以上），觀察虛像的位置和大小。',hint:'注意虛像和黃色焦點 F 的位置。',
+  ok:o=>S.mode==='candle'&&MSt[cur].near&&MSt[cur].far,
+  got:o=>`不管蠟燭多遠，像都在透鏡和焦點 F（${S.fa} cm）之間！`,
+  q:'把物體從凹透鏡旁邊慢慢移到很遠的地方，像會怎樣變化？',
+  a:['像一直在透鏡和焦點之間，物體越遠，像越小、越靠近焦點','像會越來越大，最後跑到焦點外面','像會從正立變成倒立'],
+  ex:'凹透鏡成的像永遠是正立、縮小的虛像，而且一定落在透鏡和同側焦點之間。物體很近時，像也靠近透鏡、大小接近原物；物體越遠，像越小、越靠近焦點。這和凸透鏡不同：凸透鏡的像會隨物距變成放大、縮小、正立或倒立。'},
+ {t:'平行光散開',goal:'切到「平行光（太陽光）」，把紙屏移到 50 cm 以外，看看光斑變得多大。',hint:'打開「畫出光線」，看折射光的反向延長線（虛線）交在哪一點。',
+  ok:o=>S.mode==='sun'&&S.s>=50,
+  got:o=>`光斑直徑 ${(2*o.R).toFixed(0)} cm，比透鏡（20 cm）大了好多！`,
+  q:'平行光（例如太陽光）穿過凹透鏡後會怎樣？',
+  a:['向外散開，反向延長線好像都從同側的焦點發出','會聚在另一側的焦點上，可以點燃紙','完全不偏，直直穿過'],
+  ex:'平行光穿過凹透鏡後向外散開，把散開的光反向延長，會交在透鏡前方（光來的那一側）的一點，這就是凹透鏡的焦點。它是「虛焦點」，光沒有真的經過那裡。所以凹透鏡沒辦法像放大鏡一樣把陽光聚起來點火。'},
+ {t:'誰散得厲害',goal:'「平行光」實驗：先後換上 f = −10 cm 和 f = −20 cm 兩片凹透鏡，比較紙屏上的光斑大小。',hint:'紙屏位置不要動，只換透鏡。看看哪一片的邊緣比較厚。',
+  ok:o=>S.mode==='sun'&&MSt[cur].lens.has(10)&&MSt[cur].lens.has(20),
+  got:o=>`比完了！現在（f = −${S.fa} cm）光斑直徑 ${(2*o.R).toFixed(0)} cm。`,
+  q:'哪一片凹透鏡讓光散得最厲害？',
+  a:['焦距最短（邊緣最厚）的 f = −10 cm','焦距最長（邊緣最薄）的 f = −20 cm','兩片一樣，凹透鏡只要是凹的就一樣'],
+  ex:'凹透鏡中間和邊緣的厚度差越多，光偏折得越厲害，焦點就離透鏡越近（焦距越短），光也散得越開。近視度數越深的眼鏡，鏡片邊緣通常越厚，就是這個道理。'},
+ {t:'近視眼鏡',goal:'切到「近視眼模型」，把蠟燭移到 50 cm 以外。先不戴眼鏡看看視網膜，再戴上凹透鏡眼鏡，換一片剛好的鏡片，讓視網膜上的像變清楚。',hint:'近視眼看遠處時，像落在視網膜「前面」。哪一片凹透鏡能把像剛好往後推到視網膜上？',
+  ok:o=>S.mode==='eye'&&S.glasses&&S.p>=50&&o.sharp,
+  got:()=>`f = −${S.fa} cm 的眼鏡剛好！遠處的蠟燭在視網膜上清楚了。`,
+  q:'近視的人為什麼要戴凹透鏡眼鏡？',
+  a:['近視眼把遠處的像成在視網膜前面，凹透鏡先讓光散開一點，像就往後移到視網膜上','凹透鏡可以把東西放大，讓眼睛看得更清楚','凹透鏡會把光會聚得更快，讓像往前移'],
+  ex:'近視的眼睛（水晶體太凸或眼球太長）會把遠處物體的像成在視網膜前面，所以看遠處模糊、看近處清楚。在眼睛前面放一片凹透鏡，光先散開一些，再進到眼睛裡，像就往後移到視網膜上。度數要剛好：太弱看不清楚，太強也會模糊。'},
+];
+const KEY='concavelens-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const freshSt=()=>({met:false,tries:0,done:false,bins:new Set(),lens:new Set(),near:false,far:false});
+const MSt=MS.map(freshSt);
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]=freshSt();renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+const actx=()=>ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+function ding(ok){try{const a=actx(),t=a.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function tick(){try{const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=1500;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.08);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.1);}catch(e){}}
+
+function progText(){const st=MSt[cur];
+  if(cur===0)return `紙屏已試了 ${st.bins.size} 個位置。`;
+  if(cur===2)return `近處（10 cm 內）${st.near?'✓':'—'}　遠處（50 cm 外）${st.far?'✓':'—'}`;
+  if(cur===4)return `已試：${[...st.lens].sort((a,b)=>a-b).map(v=>'−'+v).join('、')||'還沒有'}`;
+  return '';}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(!st.met&&progText())h+=`<div class="hint" id="progTxt">${progText()}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經是凹透鏡高手了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]=freshSt();renderM();update();};
+}
+function answer(k){const st=MSt[cur];if(st.done||!st.met)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const f1=v=>(Math.round(v*10)/10).toString();
+let lastF=0,lastSharp=false;
+function update(){
+  const {fa,p,s,mode}=S,f=-fa,o=optics(),eyeM=mode==='eye',sun=mode==='sun';
+  if(fa!==lastF){buildLens(fa);lastF=fa;FP.forEach((m,i)=>{m.position.copy(W(m.k*fa,0));FL[i].position.copy(W(m.k*fa,-3.2));});}
+  // what is on the bench
+  candle.visible=cPost.visible=candleLab.visible=!sun;fLight.visible=!sun;lamp.visible=lampPost.visible=lampLab.visible=sun;
+  candle.position.copy(W(-p,0));cPost.position.x=-p*U;fLight.position.copy(W(-p,8,4));candleLab.position.copy(W(-p,15));
+  const lensOn=!eyeM||S.glasses;lensG.visible=lensLab.visible=lensPlane.visible=lensOn;lensLab.set(eyeM?'凹透鏡眼鏡':'凹透鏡');
+  FP.forEach((m,i)=>m.visible=FL[i].visible=lensOn&&(Math.abs(m.k)===1||!eyeM));
+  eyeG.visible=eyeM;
+  const xs=scrX();screen.position.copy(W(xs,0));screen.scale.setScalar(eyeM?EYE_SC:1);
+  sPost.position.x=xs*U;sPost.scale.y=eyeM?(-SCH*EYE_SC/2-BENCH)*U:(-SCH/2-BENCH)*U;sPost.position.y=BENCH*U+sPost.scale.y/2;
+  scrLab.set(eyeM?'視網膜':'紙屏');scrLab.position.copy(W(xs+(eyeM?4:0),(eyeM?SCH*EYE_SC:SCH)/2+3));
+  // rays
+  GR.visible=S.rays;RAYS.forEach(hideRay);imgDot.visible=false;
+  const L1={x:0,f},LE={x:DE,f:FE};
+  if(sun){[-8,-4,0,4,8].forEach((y,i)=>traceRay(RAYS[i],-45,y,0,[L1],s,y===0?null:-fa));}
+  else if(eyeM){const lens=S.glasses?[L1,LE]:[LE],xL=S.glasses?0:DE,fl=S.glasses?f:FE;
+    const sl=[0,-H/(p+xL),-H/(p+xL-fl)];   // parallel, through the centre, through (or toward) the first lens's focal point
+    sl.forEach((v,i)=>{const yl=H+v*(p+xL);if(Math.abs(p+xL-fl)<1.5&&i===2||Math.abs(yl)>YMAX)return;traceRay(RAYS[i],-p,H,v,lens,XR,null);});}
+  else{const back=S.showV?o.q:null;[0,-H/p,-H/(p+fa)].forEach((v,i)=>traceRay(RAYS[i],-p,H,v,[L1],s,back));
+    if(S.showV){imgDot.visible=true;imgDot.position.copy(W(o.q,o.m*H));}}
+  // virtual image seen through the lens
+  const showG=mode==='candle'&&S.showV;ghost.visible=ghostLab.visible=eye.visible=eyeLab.visible=showG;
+  if(showG){ghost.position.copy(W(o.q,0));ghost.scale.setScalar(o.m);ghostLab.position.copy(W(o.q-5,-6));
+    eye.position.copy(W(Math.min(s-4,30),2));eyeLab.position.copy(W(Math.min(s-4,30),6.5));}
+  drawScreen(o);
+  // readouts
+  let law,stats,scr,tag,cl=0;
+  if(sun){law=`平行光 → 凹透鏡 → 散開<br>延長線交在焦點 F（透鏡左邊 <b>${fa}</b> cm）`;
+    stats=`<dt>焦距 f</dt><dd>−${fa} cm</dd><dt>紙屏到透鏡</dt><dd>${s} cm</dd><dt>透鏡直徑</dt><dd>${2*LR} cm</dd><dt>光斑直徑</dt><dd>${f1(2*o.R)} cm</dd>`;
+    scr='一大片光斑，紙屏越遠越大';tag=`<b>平行光穿過凹透鏡</b>　光斑直徑 ${f1(2*o.R)} cm`;}
+  else if(eyeM){const where=o.sharp?'剛好在視網膜上 ✓':o.v2>RET?`在視網膜後面 ${f1(o.v2-RET)} cm`:`在視網膜前面 ${f1(RET-o.v2)} cm`;cl=Math.max(0,1-o.r/2);
+    law=S.glasses?`眼鏡：1/${p} + 1/q₁ = 1/(<b>−${fa}</b>) → q₁ = ${f1(o.v1)} cm<br>水晶體再成像，像${where}`:`沒戴眼鏡：水晶體 f = ${FE} cm<br>像${where}`;
+    stats=`<dt>蠟燭到眼鏡位置</dt><dd>${p} cm</dd><dt>眼鏡</dt><dd>${S.glasses?`凹透鏡 −${fa} cm`:'沒戴'}</dd><dt>沒戴眼鏡能看清的最遠距離</dt><dd>${18-DE} cm</dd><dt>像在哪裡</dt><dd style="font-family:var(--f-body)">${where}</dd>`;
+    scr=o.sharp?'視網膜上清楚！':o.v2<RET?'模糊：像在視網膜前面':'模糊：像在視網膜後面';
+    tag=`<b>近視眼看 ${p} cm 外的蠟燭</b>　${S.glasses?`戴 −${fa} cm 眼鏡`:'沒戴眼鏡'}　${o.sharp?'<span class="ok">清楚 ✓</span>':'<span class="bad">模糊</span>'}`;}
+  else{law=`1/p + 1/q = 1/f<br>1/<b>${p}</b> + 1/q = 1/(<b>−${fa}</b>)　→　q = <b>${f1(o.q)} cm</b>`;
+    stats=`<dt>焦距 f</dt><dd>−${fa} cm</dd><dt>物距 p（蠟燭到透鏡）</dt><dd>${p} cm</dd><dt>像距 q（負＝同側虛像）</dt><dd>${f1(o.q)} cm</dd><dt>紙屏到透鏡</dt><dd>${s} cm</dd>
+      <dt>放大率 |q| ÷ p</dt><dd>${o.m.toFixed(2)} 倍</dd><dt>像的性質</dt><dd style="font-family:var(--f-body)">正立、縮小的虛像</dd>`;
+    scr='模糊光斑（虛像接不到）';tag=`<b>蠟燭 ${p} cm</b>　紙屏 ${s} cm　<span class="bad">屏上接不到像</span>${S.showV?`　虛像在左邊 ${f1(-o.q)} cm`:''}`;}
+  $('#rdTitle').textContent=sun?'讀數（平行光）':eyeM?'讀數（近視眼）':'讀數（透鏡公式）';
+  $('#law').innerHTML=law;$('#stats').innerHTML=stats;$('#tag').innerHTML=tag;
+  $('#scrTxt').textContent=scr;$('#scrCap').textContent=eyeM?'視網膜上看到的（左邊小圖）':'紙屏上看到的（左邊小圖）';
+  $('#barC').style.width=(cl*100)+'%';$('#clTxt').textContent=`清晰度 ${Math.round(cl*100)}%`;
+  document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===fa));
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  $('#rowP').hidden=sun;$('#rowS').hidden=eyeM;$('#rowV').hidden=mode!=='candle';$('#rowG').hidden=!eyeM;$('#legend').hidden=sun;
+  $('#keyHint').textContent=sun?'距離從透鏡量起。鍵盤：↑ ↓ 移紙屏。':eyeM?'蠟燭距離從眼鏡位置量起。鍵盤：← → 移蠟燭。':'兩個距離都從透鏡量起（蠟燭在左、紙屏在右）。鍵盤：← → 移蠟燭，↑ ↓ 移紙屏。';
+  $('#inP').value=p;$('#oP').textContent=p+' cm';$('#inS').value=s;$('#oS').textContent=s+' cm';
+  $('#inRays').checked=S.rays;$('#inV').checked=S.showV;$('#inG').checked=S.glasses;
+  if(o.sharp&&!lastSharp)tick();lastSharp=o.sharp;
+  frame(false);
+  // missions
+  const ms=MSt[cur];
+  if(mode==='candle')ms.bins.add(Math.floor(s/15));
+  if(mode==='candle'&&S.showV){if(p<=10)ms.near=true;if(p>=50)ms.far=true;}
+  if(sun)ms.lens.add(fa);
+  const pt=$('#progTxt');if(pt)pt.textContent=progText();
+  const m=MS[cur];
+  if(!ms.met&&m.ok(o)){ms.met=true;ms.gotText=m.got(o);ms.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms.order[i],ms.order[j]]=[ms.order[j],ms.order[i]];}ding(true);renderM();}
+}
+
+/* ---------- input ---------- */
+$('#inP').oninput=e=>{S.p=+e.target.value;update();};
+$('#inS').oninput=e=>{S.s=+e.target.value;update();};
+$('#inRays').onchange=e=>{S.rays=e.target.checked;update();};
+$('#inV').onchange=e=>{S.showV=e.target.checked;update();};
+$('#inG').onchange=e=>{S.glasses=e.target.checked;update();};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.fa=+b.dataset.f;update();});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;if(view==='free')view='tilt';update();frame(true);});
+$('#bTilt').onclick=()=>camPreset('tilt');$('#bSide').onclick=()=>camPreset('side');$('#bScr').onclick=()=>camPreset('scr');
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const kp=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0,ks=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!kp&&!ks)return;e.preventDefault();
+  if(kp&&S.mode!=='sun')S.p=Math.max(5,Math.min(60,S.p+kp));if(ks&&S.mode!=='eye')S.s=Math.max(5,Math.min(100,S.s+ks*0.5));update();});
+
+function fit(){const el=$('#vw'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame(true);}
+new ResizeObserver(fit).observe(document.body);
+
+function loop(t){const fl=1+Math.sin(t/90)*.06+Math.sin(t/37)*.04;candle.flame.scale.set(1/fl,2*fl,1/fl);fLight.intensity=.8+.15*Math.sin(t/60);
+  if(goal){cam.position.lerp(goal.pos,.12);ctl.target.lerp(goal.tgt,.12);}
+  ctl.update();R.render(sc,cam);requestAnimationFrame(loop);}
+camPreset('tilt');renderM();update();fit();requestAnimationFrame(loop);
+</script>
