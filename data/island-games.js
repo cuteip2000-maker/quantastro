@@ -284,6 +284,12 @@ window.ISLAND_ZONES=[
     "title": "電磁鐵大力士",
     "desc": "3D 實驗桌：電線繞鐵釘接上電池，調圈數、電流和鐵芯比誰吸起最多迴紋針，再用指南針和右手定則找出 N 極",
     "url": "games/electromagnet.html",
+    "isNew": false
+   },
+   {
+    "title": "自製發電機",
+    "desc": "3D 實驗桌：把磁鐵推進拉出線圈讓檢流計指針左右擺，再搖動手搖發電機點亮燈泡，看懂電磁感應和交流電",
+    "url": "games/diy-generator.html",
     "isNew": true
    }
   ]
