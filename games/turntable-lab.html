@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>旋轉盤與圓周運動</title>
+<meta name="description" content="物理實驗室：調整旋轉盤的轉速、積木離中心的距離和表面摩擦，看哪一顆積木先飛出去。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.fb{display:grid;grid-template-columns:1.2em 1fr 3.2em;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.fb i{display:block;height:9px;border-radius:5px;background:#e3ebf4;overflow:hidden;position:relative}
+.fb i b{display:block;height:100%;width:0;border-radius:5px}
+.fb em{font-style:normal;font-family:var(--f-num);text-align:right}
+@media (max-width:900px){.hud{min-width:165px}}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">開始轉</button><button type="button" id="reset">放回積木</button><button type="button" id="slow" aria-pressed="false">慢動作</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>旋轉盤與圓周運動<small>實驗 11</small></h1>
+    <p class="sub">轉盤越轉越快，哪一顆積木會先飛出去？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>積木放在轉盤上跟著轉圈。轉圈的東西一直在改變方向，需要一個<b>指向圓心的力</b>拉著它，這個力叫做<b>向心力</b>。在這裡，向心力是由轉盤表面的<b>摩擦力</b>提供的。</p>
+      <p>轉得越快、離中心越遠，需要的向心力越大。摩擦力有上限，不夠拉住時，積木就會滑出去。</p>
+      <p>按「開始轉」，轉盤會慢慢加速到你設定的轉速（轉速可以邊轉邊調）。左上角的長條是「需要的力 ÷ 最大摩擦力」，到 100% 就會滑。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>積木</th><th>距離</th><th>摩擦</th><th>開始滑的轉速</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：按「開始轉」，把轉速調高試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。轉盤半徑 60 公分，每秒最多加速約 10 rpm；每顆積木 0.2 公斤。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, seg, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches;
+const lab = await start($('view'), { cam: narrow ? [1.1, -1.9, 1.5] : [.9, -1.55, 1.15], target: [0, 0, .08], shadow: 2, minD: .6, maxD: 6 });
+const g = 9.81, TOP = .12, R = .6, HB = .035, RPM = 60 / (2 * Math.PI), ALPHA = 1.0;
+const COL = ['#d6343e', '#e0a100', '#2f8f5b'], NAME = ['紅', '黃', '綠'];
+const P = { mode: 'three', r: .3, mu: .4, rpm: 60 };
+let blocks = [], trials = [], wCmd = 0, wPrev = 0, started = false, sj = 0;
+
+function xml() {
+  const list = P.mode === 'three' ? [[.15, 0], [.3, 120], [.45, 240]] : [[P.r, 0]];
+  const c = HB - .006, corners = [];
+  for (const x of [-c, c]) for (const y of [-c, c]) for (const z of [-c, c]) corners.push(`<geom type="sphere" size=".006" pos="${x} ${y} ${z}" mass=".025" friction=".01 .005 .0001" rgba="0 0 0 0"/>`);
+  const bodies = list.map(([r, a], k) => {
+    const th = a * Math.PI / 180, col = new THREE.Color(P.mode === 'three' ? COL[k] : COL[0]);
+    return `<body name="b${k}" pos="${(r * Math.cos(th)).toFixed(4)} ${(r * Math.sin(th)).toFixed(4)} ${TOP + HB + .001}" euler="0 0 ${a}">
+  <freejoint/>${corners.join('')}
+  <geom name="v${k}" type="box" size="${HB} ${HB} ${HB}" mass="0" contype="0" conaffinity="0" rgba="${col.r.toFixed(3)} ${col.g.toFixed(3)} ${col.b.toFixed(3)} 1"/>
+ </body>`;
+  }).join('\n ');
+  return `<mujoco><option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10"/>
+<default><geom solref=".003 1"/></default>
+<worldbody>
+ <geom name="floor" type="plane" size="6 6 .1" friction=".6 .005 .0001" rgba="0 0 0 0"/>
+ <geom name="base" type="cylinder" size=".16 .05" pos="0 0 .05" contype="0" conaffinity="0" rgba=".45 .5 .58 1"/>
+ <body name="disk" pos="0 0 ${TOP - .02}">
+  <joint name="spin" type="hinge" axis="0 0 1" damping=".5"/>
+  <geom name="disk" type="cylinder" size="${R} .02" mass="5" friction="${P.mu} .005 .0001" rgba=".9 .9 .9 1"/>
+ </body>
+ ${bodies}
+</worldbody>
+<equality>${list.map((_, k) => `<weld body1="b${k}" body2="disk"/>`).join('')}</equality>
+<actuator><velocity name="spin" joint="spin" kv="300"/></actuator></mujoco>`;
+}
+
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const DISK = canvasTex(1024, 1024, (x, w) => {
+  const c = w / 2, k = c / R;
+  for (let i = 0; i < 16; i++) { x.fillStyle = i % 2 ? '#f2f5f9' : '#dce6f2'; x.beginPath(); x.moveTo(c, c); x.arc(c, c, c, i * Math.PI / 8, (i + 1) * Math.PI / 8); x.fill(); }
+  x.strokeStyle = '#7d8da3'; x.lineWidth = 4; x.fillStyle = '#53657e'; x.font = 'bold 30px system-ui,sans-serif'; x.textAlign = 'center';
+  for (const r of [.1, .2, .3, .4, .5]) { x.beginPath(); x.arc(c, c, r * k, 0, 2 * Math.PI); x.stroke(); x.fillText(Math.round(r * 100) + '', c, c - r * k + 34); }
+  x.lineWidth = 10; x.strokeStyle = '#2f7fd1'; x.beginPath(); x.arc(c, c, c - 6, 0, 2 * Math.PI); x.stroke();
+});
+const style = name => name === 'disk' ? { map: DISK, color: '#ffffff', rough: .6, seg: 64 } : null;
+
+// 每顆積木下面的「需要的力」小箭頭（指向圓心）
+const arrows = new THREE.Group(); lab.extra.add(arrows);
+
+function reset() {
+  lab.load(xml(), style);
+  const m = lab.m;
+  sj = m.jnt_dofadr[lab.id('JOINT', 'spin')];
+  blocks = [];
+  for (let k = 0; k < (P.mode === 'three' ? 3 : 1); k++) {
+    const j = m.body_jntadr[lab.id('BODY', 'b' + k)], q = m.jnt_qposadr[j];
+    const p = lab.qpos.slice(q, q + 3);
+    blocks.push({ k, q, r0: Math.hypot(p[0], p[1]), r: Math.hypot(p[0], p[1]), slipRpm: null, flew: false, flewT: null, color: P.mode === 'three' ? COL[k] : COL[0], name: P.mode === 'three' ? NAME[k] : '紅' });
+  }
+  arrows.clear();
+  for (const b of blocks) { const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), .1, b.color, .035, .025); b.arrow = a; arrows.add(a); }
+  lab.running = false; started = false; wCmd = 0; wPrev = 0; run = null;
+  $('go').textContent = '開始轉'; placeArrows(); hud();
+}
+let run = null;
+const omega = () => lab.d ? lab.d.qvel[sj] : 0;
+lab.onStep = () => {
+  const d = lab.d, wT = P.rpm / RPM, dw = ALPHA * lab.dt;
+  wCmd = wCmd < wT ? Math.min(wT, wCmd + dw) : Math.max(wT, wCmd - dw);
+  d.ctrl[0] = wCmd;
+  const w = omega(), al = (w - wPrev) / lab.dt; wPrev = w;
+  for (const b of blocks) {
+    const x = d.qpos[b.q], y = d.qpos[b.q + 1], z = d.qpos[b.q + 2];
+    b.r = Math.hypot(x, y);
+    // 靜摩擦：需要的力沒超過最大靜摩擦力，積木就「黏」在轉盤上；超過了就放開，之後的滑動由 MuJoCo 的摩擦計算
+    if (b.slipRpm === null && Math.hypot(w * w * b.r, al * b.r) > P.mu * g) { d.eq_active[b.k] = 0; b.slipRpm = Math.abs(w) * RPM; toast(`${b.name}色積木在 ${Math.round(b.slipRpm)} rpm 開始滑了！`); beep(330, .15, .12, 'triangle'); }
+    if (!b.flew && z < TOP - .03) { b.flew = true; b.flewT = lab.t; beep(200, .3, .14, 'triangle'); log(b); }
+  }
+  // 一顆積木穩穩地跟著轉的時間
+  if (run) {
+    const b0 = blocks[0];
+    run.hold = b0.slipRpm === null && Math.abs(w) * RPM >= 40 && P.mode === 'one' ? run.hold + lab.dt : 0;
+    if (run.hold > 3 && !run.held) { run.held = true; run.heldR = b0.r0; toast(`轉速 ${Math.round(Math.abs(w) * RPM)} rpm，積木還穩穩地跟著轉！`); check(); }
+  }
+};
+function log(b) {
+  trials.unshift({ mode: P.mode, name: b.name, color: b.color, r: b.r0, mu: P.mu, slip: b.slipRpm, flew: true, order: blocks.filter(o => o.flew).length });
+  trials.length = Math.min(trials.length, 14);
+  if (P.mode === 'three' && blocks.every(o => o.flew)) {
+    const ord = [...blocks].sort((a, c) => a.flewT - c.flewT).map(o => o.k);
+    run.order = ord; toast(`飛出去的順序：${ord.map(k => NAME[k]).join(' → ')}`, 3000);
+  } else toast(`${b.name}色積木飛出去了！（距離中心 ${Math.round(b.r0 * 100)} 公分）`);
+  table(); check();
+}
+function table() {
+  $('rec').innerHTML = trials.map(t => `<tr><td><span class="dot" style="background:${t.color}"></span></td><td>${Math.round(t.r * 100)} cm</td><td>${t.mu.toFixed(2)}</td><td>${t.slip != null ? Math.round(t.slip) + ' rpm' : '—'}</td><td>飛出去</td></tr>`).join('') ||
+    '<tr><td colspan="5" class="note">還沒有紀錄。</td></tr>';
+}
+function placeArrows() {
+  const w = omega();
+  for (const b of blocks) {
+    const q = b.q, x = lab.qpos[q], y = lab.qpos[q + 1], z = lab.qpos[q + 2];
+    const need = w * w * b.r, ok = !b.flew && z > TOP;
+    b.arrow.visible = ok && need > .05 && b.r > .02;
+    if (!b.arrow.visible) continue;
+    const L = Math.min(.25, .03 + need * .03);
+    b.arrow.position.set(x, y, z + HB + .02); b.arrow.setDirection(new THREE.Vector3(-x, -y, 0).normalize()); b.arrow.setLength(L, .035, .025);
+  }
+}
+function hud() {
+  const w = Math.abs(omega());
+  const rows = blocks.map(b => {
+    const ratio = b.flew ? 0 : w * w * b.r / (P.mu * g), p = Math.min(100, ratio * 100);
+    return `<div class="fb"><span class="dot" style="background:${b.color}"></span><i><b style="width:${p}%;background:${ratio >= .97 ? '#d6343e' : b.color}"></b></i><em>${b.flew ? '飛了' : Math.round(ratio * 100) + '%'}</em></div>`;
+  }).join('');
+  $('hud').innerHTML = `<div class="r"><span>轉速</span><span><b class="big">${Math.round(w * RPM)}</b> rpm</span></div>
+    <div class="r note" style="margin:-4px 0 2px"><span>目標 ${P.rpm} rpm</span><span>每秒 ${(w / (2 * Math.PI)).toFixed(2)} 圈</span></div>${rows}`;
+}
+let fr = 0;
+lab.onFrame = () => { placeArrows(); if (++fr % 3 === 0) hud(); };
+
+const ctl = $('ctl');
+const sMode = seg(ctl, '積木', [['three', '三顆比賽'], ['one', '一顆']], P.mode, v => { P.mode = v; sR.el.hidden = v !== 'one'; reset(); });
+const sR = slider(ctl, { label: '離中心', min: .1, max: .5, step: .01, value: P.r, fmt: v => Math.round(v * 100) + ' cm', on: v => { P.r = v; reset(); } });
+sR.el.hidden = true;
+const sW = slider(ctl, { label: '目標轉速', min: 0, max: 90, step: 1, value: P.rpm, fmt: v => v + ' rpm', on: v => { P.rpm = v; } });
+const sU = slider(ctl, { label: '表面摩擦', min: .2, max: .8, step: .05, value: P.mu, fmt: v => v.toFixed(2), on: v => { P.mu = v; reset(); } });
+const n1 = document.createElement('p'); n1.className = 'note'; n1.textContent = '三顆積木分別離中心 15、30、45 公分。選「一顆」可以自己決定距離。'; ctl.appendChild(n1);
+
+const M = new Missions($('ms'), 'turntable-stars', [
+  { t: '誰先飛出去？', p: '選「三顆比賽」，把轉速調高，讓三顆積木<b>全部</b>飛出去，看看順序。',
+    hint: '目標轉速調到 70 rpm 以上。',
+    q: '為什麼離中心最遠的積木最先飛出去？', a: ['離中心越遠，轉一圈要走的路越長、速度越快，需要的向心力越大', '外面的積木比較重', '外面的表面比較滑'],
+    why: '三顆積木轉一圈的時間一樣，可是外面的那顆要繞比較大的圈，跑得比較快。轉得越快、圈越大，需要的向心力越大。摩擦力的上限對三顆都一樣，所以外面那顆最先撐不住。' },
+  { t: '穩穩地跟著轉', p: '選「一顆」，把積木放在離中心 <b>30 公分以上</b>，讓它在 <b>40 rpm 以上</b>穩穩地跟著轉 3 秒，不滑動。',
+    hint: '什麼表面比較「黏」？',
+    q: '積木跟著轉圈時，是什麼力把它拉向圓心？', a: ['轉盤表面的摩擦力', '一個把它往外推的「離心力」', '積木的重力'],
+    why: '積木沒有被繩子綁住，唯一能拉住它的就是轉盤表面的靜摩擦力，方向指向圓心（畫面上的小箭頭）。摩擦越大，能提供的向心力越大，就可以轉得更快不滑。' },
+  { t: '距離變 4 倍', p: '選「一顆」，摩擦不變，分別把積木放在 <b>10～12 公分</b>和 <b>40 公分以上</b>，各量一次「開始滑的轉速」。',
+    hint: '目標轉速調高，讓轉盤慢慢加速，紀錄表會記下開始滑的轉速。',
+    q: '距離中心變成 4 倍，開始滑的轉速大約變成多少？', a: ['大約變成一半', '變成 4 分之 1', '差不多一樣'],
+    why: '需要的向心力和「距離 × 轉速的平方」成正比。距離變 4 倍，轉速只要變成一半，平方後是 4 分之 1，剛好抵消，所以在一半的轉速就會滑。這也是為什麼遊樂園的旋轉咖啡杯，坐外圈的人感覺被甩得最厲害。' },
+]);
+function check() {
+  if (trials.length && run && run.order && run.order.join() === '2,1,0') M.reach(0);
+  M.setProg(0, run && run.order ? `順序：${run.order.map(k => NAME[k]).join(' → ')}` : `已經飛出去 ${blocks.filter(b => b.flew).length} 顆`);
+  if (run && run.held && run.heldR >= .3 - 1e-9) M.reach(1);
+  const one = trials.filter(t => t.mode === 'one' && t.slip != null);
+  if (one.some(a => a.r <= .12 + 1e-9 && one.some(b => b.r >= .4 - 1e-9 && b.mu === a.mu))) M.reach(2);
+  M.setProg(2, one.length ? '已量到：' + one.slice(0, 4).map(t => `${Math.round(t.r * 100)} cm → ${Math.round(t.slip)} rpm`).join('、') : '還沒有量到開始滑的轉速');
+}
+check();
+
+$('go').onclick = () => {
+  if (!run) run = { hold: 0 };
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+};
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .25 : 1; };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, get trials() { return trials; }, get blocks() { return blocks; }, get run() { return run; }, omega: () => omega() * RPM,
+  set(o) { if ('mode' in o) sMode.set(o.mode); if ('r' in o) sR.set(o.r); if ('mu' in o) sU.set(o.mu); if ('rpm' in o) sW.set(o.rpm); },
+  sim(o, sec) { this.set(o); reset(); $('go').click(); lab.advance(sec); lab.running = false; return blocks.map(b => ({ r: b.r0, slip: b.slipRpm, flew: b.flew })); } };
+</script>
+</body>
+</html>

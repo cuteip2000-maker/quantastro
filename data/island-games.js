@@ -584,24 +584,48 @@ window.ISLAND_ZONES=[
     "title": "重心與不倒翁",
     "desc": "把配重搬高搬低，推一下：重心在哪裡，不倒翁才推不倒？",
     "url": "games/tumbler-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "彈簧與虎克定律",
     "desc": "掛砝碼、換軟硬彈簧：伸長量和重量有什麼關係？",
     "url": "games/spring-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "拋體運動與投射角",
     "desc": "調角度和速度丟球打靶，看見拋物線，找出幾度丟最遠",
     "url": "games/projectile-lab.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "滑輪與省力",
     "desc": "定滑輪、動滑輪、滑輪組：省了力，繩子要多拉多少？",
     "url": "games/pulley-lab.html",
+    "isNew": false
+   },
+   {
+    "title": "慣性與抽桌巾",
+    "desc": "抽快一點還是慢一點？調速度、摩擦和杯重，把桌巾抽走杯子不倒",
+    "url": "games/tablecloth-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "雲霄飛車與能量守恆",
+    "desc": "看位能和動能換來換去：要從多高出發，才衝得過迴圈？",
+    "url": "games/coaster-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "旋轉盤與圓周運動",
+    "desc": "轉盤越轉越快，哪一顆積木先飛出去？找出向心力的祕密",
+    "url": "games/turntable-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "共振：一起擺的擺",
+    "desc": "五個長短不同的擺掛在一起，推的節奏對了，只有一個會大擺動",
+    "url": "games/resonance-lab.html",
     "isNew": true
    }
   ]

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>慣性與抽桌巾</title>
+<meta name="description" content="物理實驗室：調整抽桌巾的速度、桌巾的摩擦和杯子的重量，看杯子會留在桌上還是被拖走。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">抽！</button><button type="button" id="reset">重來</button><button type="button" id="slow" aria-pressed="false">慢動作</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>慣性與抽桌巾<small>實驗 9</small></h1>
+    <p class="sub">魔術師一抽，桌巾不見了，杯子還在原地。你也做得到嗎？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>杯子放在桌巾上。抽桌巾的時候，桌巾和杯底之間的<b>摩擦力</b>會把杯子往前拖。</p>
+      <p>但是杯子有<b>慣性</b>：本來靜止的東西，會想要保持靜止。要讓它動起來需要時間。抽得越快，摩擦力能拖杯子的時間就越短。</p>
+      <p>調好抽的速度、桌巾的摩擦和杯子的重量，按「抽！」。桌子邊緣在杯子右邊 50 公分。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>速度 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note"><span style="color:#8a94a3">■</span> 桌巾　<span style="color:#2f7fd1">■</span> 杯子。兩條線分開，代表杯子在桌巾上「滑」。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>抽的速度</th><th>摩擦</th><th>杯重</th><th>杯子移動</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="5" class="note">還沒有紀錄：按「抽！」試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。桌面和杯底的摩擦係數 0.5；桌巾抽出 1 公尺。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, Plot, Missions, toast, beep } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches;
+const lab = await start($('view'), { cam: narrow ? [.55, -1.75, 1.3] : [.7, -1.85, 1.35], target: narrow ? [.3, 0, .72] : [.25, 0, .72], shadow: 2, minD: .6, maxD: 6 });
+const P = { v: 3, mu: .3, m: .3 };
+const TOP = .75, CT = .002, CX0 = -.4, CLEN = 1.2, EDGE = .5, PULL = 1.0, HW = .045, HH = .05;
+let res = null, trials = [], pulled = 0, cupOff = false, endT = null, x0 = 0, cq = 0, cv = 0, jq = 0, jv = 0;
+
+function xml() {
+  const leg = (x, y) => `<geom type="box" size=".03 .03 ${(TOP - .04) / 2}" pos="${x} ${y} ${(TOP - .04) / 2}" contype="0" conaffinity="0" rgba=".55 .36 .2 1"/>`;
+  return `<mujoco><option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10"/>
+<worldbody>
+ <geom name="floor" type="plane" size="6 6 .1" contype="1" conaffinity="1" friction=".5 .005 .0001" rgba="0 0 0 0"/>
+ <geom name="table" type="box" size=".5 .35 .02" pos="0 0 ${TOP - .02}" contype="1" conaffinity="1" friction=".5 .005 .0001" rgba=".72 .5 .3 1"/>
+ ${leg(.44, .29)}${leg(-.44, .29)}${leg(.44, -.29)}${leg(-.44, -.29)}
+ <body name="cloth" pos="0 0 ${TOP + CT}">
+  <joint name="pull" type="slide" axis="1 0 0"/>
+  <geom name="cloth" type="box" size="${CLEN / 2} .3 ${CT}" pos="${CX0 + CLEN / 2} 0 0" mass=".1" contype="2" conaffinity="2" friction="${P.mu} .005 .0001" rgba="0 0 0 0"/>
+ </body>
+ <body name="cup" pos="0 0 ${TOP + 2 * CT + HH + .001}">
+  <freejoint/>
+  <geom name="cupbox" type="box" size="${HW} ${HW} ${HH}" mass="${P.m}" contype="3" conaffinity="3" friction=".01 .005 .0001" rgba="0 0 0 0"/>
+  <geom name="cup" type="cylinder" size=".05 ${HH}" mass="0" contype="0" conaffinity="0" rgba=".93 .55 .2 1"/>
+  <geom name="water" type="cylinder" size=".043 .002" pos="0 0 ${HH - .012}" mass="0" contype="0" conaffinity="0" rgba=".45 .72 .95 1"/>
+ </body>
+</worldbody>
+<actuator><velocity name="pull" joint="pull" kv="300"/></actuator></mujoco>`;
+}
+
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const WOOD = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#b77a46'; x.fillRect(0, 0, w, h); for (let i = 0; i < 50; i++) { x.strokeStyle = `rgba(90,50,20,${.1 + Math.random() * .2})`; x.lineWidth = 1 + Math.random() * 2; const y = Math.random() * h; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w / 3, y + 8, w * 2 / 3, y - 8, w, y + 3); x.stroke(); } });
+const CHECK = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(214,52,62,.85)'; for (let i = 0; i < 8; i++) { x.fillRect(i * 32 + 8, 0, 14, h); x.fillRect(0, i * 32 + 8, w, 14); } });
+CHECK.wrapS = CHECK.wrapT = THREE.RepeatWrapping; CHECK.repeat.set(4, 2);
+const style = name => {
+  if (name === 'table') return { map: WOOD, color: '#ffffff', rough: .7 };
+  if (name === 'cup') return { rough: .35, seg: 40 };
+  return null;
+};
+
+// 桌巾的樣子：桌面上平平的，超過桌邊的部分斜斜往下垂到手上（物理上只算桌面上那一段）
+const NS = 60;
+const clothGeo = new THREE.PlaneGeometry(1, .6, NS, 1);
+const cloth = new THREE.Mesh(clothGeo, new THREE.MeshStandardMaterial({ map: CHECK, side: THREE.DoubleSide, roughness: .9 }));
+cloth.castShadow = true; cloth.receiveShadow = true; lab.extra.add(cloth);
+const hand = new THREE.Mesh(new THREE.SphereGeometry(.05, 20, 14), new THREE.MeshStandardMaterial({ color: '#f1c7a0', roughness: .7 }));
+hand.castShadow = true; lab.extra.add(hand);
+function drawCloth(off) {
+  const p = clothGeo.attributes.position, z0 = TOP + 2 * CT + .0005;
+  let hx = 0, hz = 0;
+  for (let i = 0; i <= NS; i++) {
+    const x = CX0 + off + CLEN * i / NS, s = Math.max(0, x - EDGE);
+    const wx = s > 0 ? EDGE + .87 * s : x, wz = s > 0 ? z0 - .5 * s : z0;
+    for (const j of [0, 1]) { const k = j * (NS + 1) + i; p.setX(k, wx); p.setY(k, j ? -.3 : .3); p.setZ(k, wz); }
+    hx = wx; hz = wz;
+  }
+  p.needsUpdate = true; clothGeo.computeVertexNormals(); clothGeo.computeBoundingSphere();
+  hand.position.set(hx + .03, 0, hz - .02);
+}
+
+const plot = new Plot($('plot'), { span: 3, ymin: 0, ymax: 4, ylabel: 'm/s', zero: false, series: [{ color: '#2f7fd1' }, { color: '#8a94a3' }] });
+
+function reset() {
+  lab.load(xml(), style);
+  const m = lab.m, j = m.body_jntadr[lab.id('BODY', 'cup')];
+  cq = m.jnt_qposadr[j]; cv = m.jnt_dofadr[j];
+  jq = m.jnt_qposadr[lab.id('JOINT', 'pull')]; jv = m.jnt_dofadr[lab.id('JOINT', 'pull')];
+  x0 = lab.qpos[cq];
+  lab.running = false; res = null; pulled = 0; cupOff = false; endT = null;
+  plot.ymax = Math.max(1, Math.ceil(P.v)); plot.clear();
+  $('go').textContent = '抽！'; drawCloth(0); hud();
+}
+function setCloth(on) {
+  const g = lab.id('GEOM', 'cloth');
+  lab.m.geom_contype[g] = on ? 2 : 0; lab.m.geom_conaffinity[g] = on ? 2 : 0;
+}
+const cupX = () => lab.qpos[cq] - x0, cupZ = () => lab.qpos[cq + 2];
+const cupV = () => Math.hypot(lab.qvel[cv], lab.qvel[cv + 1], lab.qvel[cv + 2]);
+
+lab.onStep = () => {
+  const t = lab.t, d = lab.d;
+  pulled = d.qpos[jq];
+  // 抽的速度：0.03 秒內加到設定的速度，抽出 1 公尺就停
+  d.ctrl[0] = pulled >= PULL ? 0 : P.v * Math.min(1, t / .03 + .05);
+  // 杯子被拖過桌邊：桌巾在那裡是往下垂的，撐不住杯子
+  if (!cupOff && (lab.qpos[cq] > EDGE || pulled >= PULL)) { cupOff = true; setCloth(false); }
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 8 === 0) { plot.push(0, t, cupV()); plot.push(1, t, Math.abs(d.qvel[jv])); }
+  if (endT === null) {
+    const fell = cupZ() < TOP - .2;
+    if ((pulled >= PULL && cupV() < .01 && !fell) || (fell && cupZ() < HH + .02 && cupV() < .05) || t > 12) { endT = t; finish(fell); }
+  } else if (t > endT + .4) { $('go').textContent = '抽！'; return false; }
+};
+function finish(fell) {
+  const dx = cupX();
+  res = { v: P.v, mu: P.mu, m: P.m, dx, fell, stay: !fell && cupZ() > TOP };
+  trials.unshift(res); trials.length = Math.min(trials.length, 12);
+  if (fell) { toast('杯子被拖下桌子，掉到地上了！', 2600); beep(180, .3, .15, 'triangle'); }
+  else toast(`杯子留在桌上，只移動了 ${(dx * 100).toFixed(1)} 公分`, 2600);
+  table(); check();
+}
+function table() {
+  $('rec').innerHTML = trials.map(r => `<tr><td>${r.v.toFixed(1)} m/s</td><td>${r.mu.toFixed(2)}</td><td>${r.m.toFixed(1)} kg</td><td>${r.fell ? '—' : (r.dx * 100).toFixed(1) + ' cm'}</td><td>${r.fell ? '掉下桌' : '留在桌上'}</td></tr>`).join('');
+}
+function hud() {
+  const fell = lab.m && cupZ() < TOP - .05;
+  $('hud').innerHTML = `<div class="r"><span>抽的速度</span><span><b>${P.v.toFixed(1)}</b> m/s</span></div>
+    <div class="r"><span>桌巾抽出</span><span><b>${Math.round(Math.min(pulled, PULL) * 100)}</b> cm</span></div>
+    <div class="r"><span>杯子移動</span><span><b class="big">${fell ? '掉了' : (cupX() * 100).toFixed(1)}</b>${fell ? '' : ' cm'}</span></div>`;
+}
+let fr = 0;
+lab.onFrame = () => { drawCloth(Math.max(0, pulled)); if (++fr % 3 === 0) { hud(); plot.draw(); } };
+
+const ctl = $('ctl');
+const MAT = mu => mu < .2 ? '像絲巾' : mu < .45 ? '像棉布' : '像止滑墊';
+const sV = slider(ctl, { label: '抽的速度', min: .2, max: 6, step: .1, value: P.v, fmt: v => v.toFixed(1) + ' m/s', on: v => { P.v = v; reset(); } });
+const sU = slider(ctl, { label: '桌巾摩擦', min: .1, max: .8, step: .05, value: P.mu, fmt: v => v.toFixed(2), on: v => { P.mu = v; reset(); } });
+const sM = slider(ctl, { label: '杯子重量', min: .1, max: 1.5, step: .1, value: P.m, fmt: v => v.toFixed(1) + ' kg', on: v => { P.m = v; reset(); } });
+const matNote = document.createElement('p'); matNote.className = 'note'; ctl.appendChild(matNote);
+const note = () => matNote.textContent = `摩擦 ${P.mu.toFixed(2)}：${MAT(P.mu)}。摩擦越大，桌巾越「黏」杯子。`;
+note(); sU.el.querySelector('input').addEventListener('input', note);
+
+const M = new Missions($('ms'), 'tablecloth-stars', [
+  { t: '魔術師的一抽', p: '把桌巾抽走，讓杯子留在桌上，而且移動<b>不到 5 公分</b>。',
+    hint: '抽快一點，或換一條比較滑的桌巾。',
+    q: '為什麼抽得很快，杯子幾乎不會動？', a: ['杯子有慣性，摩擦力拖它的時間太短，來不及讓它動起來', '抽得快的時候，摩擦力就消失了', '抽得快會讓杯子變重'],
+    why: '摩擦力還是有的，只是桌巾一下子就從杯底溜走了。靜止的杯子有慣性，被拖的時間越短，得到的速度就越小，所以幾乎留在原地。' },
+  { t: '杯子被拖走了', p: '慢慢抽，讓杯子跟著桌巾一起被拖到桌子外面、掉下去。',
+    hint: '把速度調到 1 m/s 以下。',
+    q: '慢慢抽的時候，是什麼力把杯子拖走？', a: ['桌巾對杯底的摩擦力', '杯子的慣性', '空氣把杯子往前推'],
+    why: '慢慢抽時，桌巾和杯底之間的靜摩擦力足夠讓杯子跟著桌巾一起動，兩個一起走，杯子就被帶到桌邊掉下去。看看速度圖：慢抽時兩條線疊在一起。' },
+  { t: '重杯子比較穩嗎？', p: '速度和摩擦都不變，用一個 <b>0.3 kg 以下</b>和一個 <b>1.3 kg 以上</b>的杯子各抽一次，比一比杯子移動的距離。',
+    hint: '只動「杯子重量」那一條滑桿。',
+    q: '杯子變重以後，移動的距離怎麼樣？', a: ['差不多一樣', '重的杯子移動比較多', '輕的杯子完全不會動'],
+    why: '杯子越重，壓在桌巾上越緊，摩擦力越大；可是杯子越重也越難推動（慣性越大）。兩個效果剛好抵消，所以杯子得到的加速度一樣，移動的距離也差不多。真正決定結果的是抽的速度和摩擦。' },
+]);
+function check() {
+  if (trials.some(r => r.stay && r.dx < .05)) M.reach(0);
+  const best = trials.filter(r => r.stay).map(r => r.dx);
+  M.setProg(0, best.length ? `留在桌上時最少移動 ${(Math.min(...best) * 100).toFixed(1)} 公分` : '杯子還沒有留在桌上過');
+  if (trials.some(r => r.fell)) M.reach(1);
+  M.setProg(1, trials.some(r => r.fell) ? '杯子掉下去了' : '杯子還沒有被拖下桌');
+  const pair = trials.some(a => a.m <= .3 + 1e-9 && trials.some(b => b.m >= 1.3 - 1e-9 && b.v === a.v && b.mu === a.mu));
+  if (pair) M.reach(2);
+  M.setProg(2, `已做過：${[...new Set(trials.map(r => r.m.toFixed(1) + ' kg'))].join('、') || '—'}`);
+}
+check();
+
+$('go').onclick = () => {
+  if (endT !== null || res) reset();
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+};
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .2 : 1; };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, get trials() { return trials; }, get res() { return res; },
+  run(o = {}) { if ('v' in o) sV.set(o.v); if ('mu' in o) sU.set(o.mu); if ('m' in o) sM.set(o.m); reset(); lab.running = true; let n = 0; while (endT === null && n++ < 200) lab.advance(.1); lab.advance(.5); lab.running = false; return res; } };
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <body>
 <p><a href="../../island/#lab">回好奇島・物理實驗室</a></p>
 <h1>來源與授權</h1>
-<p><strong>物理實驗室的八個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
+<p><strong>物理實驗室的十二個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
 <ul>
 <li><a href="../pendulum-lab.html">單擺的週期</a></li>
 <li><a href="../incline-lab.html">斜面滾球與摩擦</a></li>
@@ -23,13 +23,17 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li><a href="../spring-lab.html">彈簧與虎克定律</a></li>
 <li><a href="../projectile-lab.html">拋體運動與投射角</a></li>
 <li><a href="../pulley-lab.html">滑輪與省力</a></li>
+<li><a href="../tablecloth-lab.html">慣性與抽桌巾</a></li>
+<li><a href="../coaster-lab.html">雲霄飛車與能量守恆</a></li>
+<li><a href="../turntable-lab.html">旋轉盤與圓周運動</a></li>
+<li><a href="../resonance-lab.html">共振：一起擺的擺</a></li>
 </ul>
 <h2>物理引擎</h2>
-<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
+<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪、桌巾、雲霄飛車、旋轉盤、共振擺的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
 <h2>畫面</h2>
 <p><a href="https://github.com/mrdoob/three.js">three.js</a> r180，© three.js authors，<a href="../duck-yard/vendor/three-LICENSE.txt">MIT License</a>，未修改（含 OrbitControls）。</p>
 <h2>本網頁自己製作的部分</h2>
-<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離、重心、伸長量、射程、拉力）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
+<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離、重心、伸長量、射程、拉力、杯子移動距離、能量、開始滑的轉速、擺幅）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
 <h2>簡化的地方</h2>
 <ul>
 <li>單擺的繩子幾乎沒有重量，也沒有空氣阻力，所以會一直擺下去。</li>
@@ -40,6 +44,10 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li>彈簧本身的重量不計，掛勾的重量已經扣掉（歸零）；有一點點阻力，讓砝碼最後會停下來。</li>
 <li>拋體的球從地面發射，物理上的半徑是 12 公分（畫面上畫得比較大，比較容易看見）。打開空氣阻力時，用 MuJoCo 內建的簡單空氣阻力模型（空氣密度 1.2 kg/m³），球重 0.5 公斤。</li>
 <li>滑輪和繩子的重量、摩擦都不計，繩子幾乎不會伸長；彈簧秤讀的是繩子的張力。</li>
+<li>桌巾是一片很薄、用固定速度抽出 1 公尺的板子；超過桌邊的部分只是畫成往下垂，物理上只計算桌面上的那一段。杯子和桌面的摩擦係數是 0.5。</li>
+<li>雲霄飛車的車子當作一顆不會轉動的 1 公斤小球。軌道的支撐力用很硬的彈簧力計算（避免一段一段的軌道接縫偷走能量），摩擦力等於「摩擦係數 × 支撐力」，車子怎麼動由 MuJoCo 計算。沒有摩擦時，「熱」偶爾會顯示 1～4%，那是電腦計算的小誤差。迴圈的入口和出口在畫面上重疊，計算時會自動切換；迴圈沒有安全輪。</li>
+<li>旋轉盤的靜摩擦用「黏住」的方式計算：需要的力沒有超過最大靜摩擦力時，積木和轉盤連在一起；超過了才放開，之後的滑動和飛出去由 MuJoCo 的摩擦計算。</li>
+<li>共振實驗的桿子由馬達用固定的幅度左右推動；每個擺都有一點點阻力，所以擺幅不會無限變大。擺幅是用擺錘的位置和速度一起算的。</li>
 </ul>
 <p>本頁與 Google DeepMind、three.js 沒有從屬或合作關係。</p>
 </body>

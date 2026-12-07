@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>共振：一起擺的擺</title>
+<meta name="description" content="物理實驗室：五個長短不同的擺掛在同一根桿子上，調整推桿子的頻率，看哪一個擺得最大。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.ab{display:grid;grid-template-columns:1.2em 1fr 3.4em;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.ab i{display:block;height:9px;border-radius:5px;background:#e3ebf4;overflow:hidden}
+.ab i b{display:block;height:100%;width:0;border-radius:5px}
+.ab em{font-style:normal;font-family:var(--f-num);text-align:right}
+@media (max-width:900px){.hud{min-width:165px}}
+.ab span{font-weight:700;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">開始推</button><button type="button" id="reset">停下來</button><button type="button" id="fast" aria-pressed="false">快轉 ×3</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>共振：一起擺的擺<small>實驗 12</small></h1>
+    <p class="sub">同一根桿子推來推去，為什麼只有一個擺擺得特別大？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>每個擺都有自己喜歡的擺動快慢，叫做<b>自然頻率</b>（每秒來回幾次）。擺越長，自己擺得越慢。</p>
+      <p>五個擺掛在同一根桿子上，桿子被馬達左右推動，每次只推 1 公分左右。調整<b>推的頻率</b>：當推的節奏和某個擺的自然頻率一樣時，每一次推都推在剛好的時機，那個擺就會越擺越大，這叫做<b>共振</b>。</p>
+      <p>按「開始推」。擺要一段時間才會慢慢擺大（約 10～20 秒），可以按「快轉」。左上角是每個擺的擺幅。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>擺錘的位置 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note" id="legend"></p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>推的頻率</th><th>擺得最大的</th><th>擺幅</th></tr></thead><tbody id="rec"><tr><td colspan="3" class="note">還沒有紀錄：讓某一個擺明顯擺得最大，就會記下來。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。擺錘各 0.2 公斤，繩子幾乎沒有重量；每個擺有一點點阻力，所以不會無限擺大。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, Plot, Missions, toast, chime } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches;
+const lab = await start($('view'), { cam: narrow ? [3.0, -4.6, 1.3] : [2.5, -2.8, 1.6], target: narrow ? [-.5, -.35, .85] : [0, 0, 1.0], shadow: 3, minD: 1, maxD: 9 });
+const g = 9.81, TOPZ = 1.75, QF = 8, M0 = .2;
+const LS = [1.4, .9, .6, .4, .25], YS = [-.8, -.4, 0, .4, .8];
+const COL = ['#2f7fd1', '#2f8f5b', '#e0a100', '#e0731f', '#d6343e'];
+const F0 = LS.map(L => Math.sqrt(g / L) / (2 * Math.PI)), W0 = LS.map(L => Math.sqrt(g / L));
+const P = { f: .5, A: 1 };
+let phase = 0, amps = LS.map(() => 0), qa = [], va = [], pushing = false, rampT = 0, trials = [], lead = { k: -1, t: 0, logged: false }, sinceF = 0;
+
+function xml() {
+  const pend = LS.map((L, k) => {
+    const w0 = Math.sqrt(g / L), b = M0 * L * L * w0 / QF, c = new THREE.Color(COL[k]);
+    return `<body name="p${k}" pos="0 ${YS[k]} 0">
+    <joint name="h${k}" type="hinge" axis="0 1 0" damping="${b.toFixed(5)}"/>
+    <geom type="capsule" fromto="0 0 0 0 0 ${-L + .045}" size=".005" mass=".002" contype="0" conaffinity="0" rgba=".35 .38 .42 1"/>
+    <geom name="bob${k}" type="sphere" size=".045" pos="0 0 ${-L}" mass="${M0}" contype="0" conaffinity="0" rgba="${c.r.toFixed(3)} ${c.g.toFixed(3)} ${c.b.toFixed(3)} 1"/>
+   </body>`;
+  }).join('\n   ');
+  return `<mujoco><option timestep="0.001" integrator="implicitfast"/>
+<worldbody>
+ <geom type="box" size=".04 .04 ${TOPZ / 2 + .05}" pos="0 -1.08 ${TOPZ / 2 + .05}" contype="0" conaffinity="0" rgba=".7 .76 .84 1"/>
+ <geom type="box" size=".04 .04 ${TOPZ / 2 + .05}" pos="0 1.08 ${TOPZ / 2 + .05}" contype="0" conaffinity="0" rgba=".7 .76 .84 1"/>
+ <geom type="box" size=".3 .25 .02" pos="0 -1.08 .02" contype="0" conaffinity="0" rgba=".6 .66 .74 1"/>
+ <geom type="box" size=".3 .25 .02" pos="0 1.08 .02" contype="0" conaffinity="0" rgba=".6 .66 .74 1"/>
+ <body name="bar" pos="0 0 ${TOPZ}">
+  <joint name="drive" type="slide" axis="1 0 0"/>
+  <geom name="bar" type="box" size=".025 1.04 .025" mass="3" contype="0" conaffinity="0" rgba=".42 .48 .56 1"/>
+   ${pend}
+ </body>
+</worldbody>
+<actuator><position name="drive" joint="drive" kp="20000" kv="500"/></actuator></mujoco>`;
+}
+
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+function label(text, col) {
+  const t = canvasTex(256, 96, (x, w, h) => { x.fillStyle = 'rgba(255,255,255,.93)'; x.beginPath(); x.roundRect(4, 4, w - 8, h - 8, 22); x.fill(); x.fillStyle = col; x.font = 'bold 46px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2 + 2); });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(.42, .16, 1); return sp;
+}
+// 擺的編號和長度、推桿子的馬達（轉輪＋連桿）
+const deco = new THREE.Group(); lab.extra.add(deco);
+LS.forEach((L, k) => { const sp = label(`${k + 1}號 ${Math.round(L * 100)}cm`, COL[k]); sp.position.set(0, YS[k], TOPZ + .17); deco.add(sp); });
+const wheel = new THREE.Group(); wheel.position.set(-.14, -1.08, TOPZ + .0); lab.extra.add(wheel);
+{
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .03, 32), new THREE.MeshStandardMaterial({ color: '#53657e', roughness: .5 }));
+  disc.position.y = -.07; wheel.add(disc);
+  const pin = new THREE.Mesh(new THREE.SphereGeometry(.02, 12, 8), new THREE.MeshStandardMaterial({ color: '#ffd04d' })); pin.position.set(.07, -.09, 0); pin.name = 'pin'; wheel.add(pin);
+}
+
+const plot = new Plot($('plot'), { span: 8, ymin: -25, ymax: 25, ylabel: 'cm', series: COL.map(c => ({ color: c })) });
+$('legend').innerHTML = LS.map((L, k) => `<span style="color:${COL[k]}">■</span> ${k + 1}號`).join('　') + '。線上下擺動越大，代表擺得越大。';
+
+function reset() {
+  lab.load(xml(), () => null);
+  qa = LS.map((_, k) => lab.m.jnt_qposadr[lab.id('JOINT', 'h' + k)]); va = LS.map((_, k) => lab.m.jnt_dofadr[lab.id('JOINT', 'h' + k)]);
+  phase = 0; amps = LS.map(() => 0); rampT = 0; lead = { k: -1, t: 0, logged: false }; sinceF = 0;
+  lab.running = pushing; plot.clear(); hud();
+}
+lab.onStep = () => {
+  const dt = lab.dt;
+  if (pushing) { phase += 2 * Math.PI * P.f * dt; rampT += dt; }
+  const A = pushing ? P.A / 100 * Math.min(1, rampT / 2) : 0;
+  lab.d.ctrl[0] = A * Math.sin(phase);
+  // 擺幅：用位置和速度一起算（像能量一樣），不會一下大一下小
+  LS.forEach((L, k) => { const th = lab.qpos[qa[k]], w = lab.qvel[va[k]] / W0[k]; amps[k] = L * Math.sqrt(th * th + w * w) * 100; });
+  sinceF += dt;
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 20 === 0) LS.forEach((L, k) => plot.push(k, lab.t, L * Math.sin(lab.qpos[qa[k]]) * 100));
+  if (lab.stepN % 100 === 0) judge();
+};
+// 有一個擺明顯擺得最大（≥ 6 cm，而且是其他每一個的 2 倍以上）並且維持 2 秒，就記下來（頻率要先維持 8 秒）
+function judge() {
+  let k = 0; amps.forEach((a, i) => { if (a > amps[k]) k = i; });
+  const others = Math.max(...amps.filter((_, i) => i !== k));
+  const clear = pushing && sinceF > 8 && amps[k] >= 6 && amps[k] >= 2 * others;   // 頻率剛改過的前 8 秒不算（舊的擺動還沒停）
+  if (!clear) { lead = { k: -1, t: 0, logged: false }; return; }
+  if (lead.k !== k) lead = { k, t: 0, logged: false, max: 0 };
+  lead.t += .1; lead.max = Math.max(lead.max, amps[k]);
+  if (lead.t >= 2 && !lead.logged) {
+    lead.logged = true;
+    if (trials[0] && trials[0].k === k && trials[0].f === P.f) trials[0].amp = Math.max(trials[0].amp, amps[k]);
+    else { trials.unshift({ f: P.f, A: P.A, k, amp: amps[k] }); trials.length = Math.min(trials.length, 12); }
+    toast(`${k + 1}號擺（${Math.round(LS[k] * 100)} 公分）共振了！擺幅 ${amps[k].toFixed(0)} 公分`); chime();
+    table(); check();
+  } else if (lead.logged && trials[0] && trials[0].k === k && amps[k] > trials[0].amp) { trials[0].amp = amps[k]; table(); check(); }
+}
+function table() {
+  $('rec').innerHTML = trials.map(r => `<tr><td>${r.f.toFixed(2)} Hz</td><td><span style="color:${COL[r.k]}">■</span> ${r.k + 1}號（${Math.round(LS[r.k] * 100)} cm）</td><td>${r.amp.toFixed(1)} cm</td></tr>`).join('');
+}
+function hud() {
+  const mx = Math.max(15, ...amps);
+  $('hud').innerHTML = `<div class="r"><span>推的頻率</span><span><b class="big">${P.f.toFixed(2)}</b> Hz</span></div>
+    <div class="r note" style="margin:-4px 0 2px"><span>每 ${(1 / P.f).toFixed(2)} 秒推一次</span><span>${pushing ? '推動中' : '停止'}</span></div>` +
+    amps.map((a, k) => `<div class="ab"><span style="color:${COL[k]}">${k + 1}</span><i><b style="width:${Math.min(100, a / mx * 100)}%;background:${COL[k]}"></b></i><em>${a.toFixed(1)}cm</em></div>`).join('');
+}
+let fr = 0;
+lab.onFrame = () => {
+  const pin = wheel.getObjectByName('pin'); pin.position.set(.07 * Math.sin(phase), -.09, .07 * Math.cos(phase));
+  if (++fr % 3 === 0) { hud(); plot.draw(); }
+};
+
+const ctl = $('ctl');
+const sF = slider(ctl, { label: '推的頻率', min: .3, max: 1.2, step: .01, value: P.f, fmt: v => v.toFixed(2) + ' Hz', on: v => { P.f = v; sinceF = 0; lead = { k: -1, t: 0, logged: false }; } });
+const sA = slider(ctl, { label: '推的幅度', min: .5, max: 2, step: .1, value: P.A, fmt: v => v.toFixed(1) + ' cm', on: v => { P.A = v; } });
+const n1 = document.createElement('p'); n1.className = 'note'; n1.textContent = '頻率 0.50 Hz 的意思是每秒推 0.5 次（2 秒推一次）。頻率可以邊推邊調，調完要等擺慢慢反應。'; ctl.appendChild(n1);
+
+const M = new Missions($('ms'), 'resonance-stars', [
+  { t: '讓最長的擺動起來', p: '找到一個推的頻率，讓 <b>1 號擺（最長，140 cm）</b>擺得最大。',
+    hint: '長的擺自己擺得慢。從最低的頻率開始試。',
+    q: '想讓長的擺共振，推的頻率要怎麼調？', a: ['調低一點（推得慢）', '調高一點（推得快）', '頻率沒有關係，用力推就好'],
+    why: '擺越長，自己來回一次的時間越久，自然頻率越低。推的頻率要配合它，推得慢一點，每一次推都剛好在擺盪回來的時候，擺幅就會一直累積變大。' },
+  { t: '換最短的擺', p: '改變推的頻率，讓 <b>5 號擺（最短，25 cm）</b>擺得最大。',
+    hint: '短的擺自己擺得快。',
+    q: '短的擺，自然頻率比長的擺怎麼樣？', a: ['比較高（擺得比較快）', '比較低（擺得比較慢）', '一樣'],
+    why: '擺的自然頻率只和擺長有關（擺長越短越快），和擺錘多重無關。25 公分的擺每秒大約來回 1 次，140 公分的只有大約 0.4 次。' },
+  { t: '大大的共振', p: '讓 <b>3 號擺（60 cm）</b>共振，而且擺幅超過 <b>11 公分</b>。',
+    hint: '頻率對準之後，把「推的幅度」也調大一點。',
+    q: '下面哪一個最符合「共振」的意思？', a: ['推的頻率和物體的自然頻率一樣時，小小的推動也能讓擺動越來越大', '只要推得夠用力，就一定會共振', '東西壞掉時發出的聲音'],
+    why: '共振的關鍵是「節奏對了」，而不是力氣大：桿子每次只推 1～2 公分，卻能讓頻率對上的擺擺動十幾公分。盪鞦韆時配合節奏推、樂器的共鳴箱、甚至橋梁被風吹到搖晃，都和共振有關。' },
+]);
+function check() {
+  if (trials.some(r => r.k === 0)) M.reach(0);
+  if (trials.some(r => r.k === 4)) M.reach(1);
+  if (trials.some(r => r.k === 2 && r.amp >= 11)) M.reach(2);
+  const done = [...new Set(trials.map(r => r.k + 1))].sort();
+  [0, 1].forEach(i => M.setProg(i, done.length ? `已經共振過：${done.map(n => n + '號').join('、')}` : '還沒有哪個擺明顯擺得最大'));
+  const t3 = trials.filter(r => r.k === 2).map(r => r.amp);
+  M.setProg(2, t3.length ? `3 號擺最大擺幅 ${Math.max(...t3).toFixed(1)} 公分` : '3 號擺還沒有共振');
+}
+check();
+
+$('go').onclick = () => { pushing = !pushing; lab.running = true; $('go').textContent = pushing ? '暫停推' : '開始推'; };
+$('reset').onclick = () => { pushing = false; $('go').textContent = '開始推'; reset(); };
+$('fast').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? 3 : 1; };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset(); lab.running = true;
+window.lab = lab; window.M = M;
+window.exp = { P, reset, F0, get amps() { return amps; }, get trials() { return trials; },
+  sim(o, sec) { if ('f' in o && o.f !== P.f) sF.set(o.f); if ('A' in o) sA.set(o.A); if (!pushing) $('go').click(); lab.advance(sec); return amps.map(a => +a.toFixed(1)); } };
+</script>
+</body>
+</html>

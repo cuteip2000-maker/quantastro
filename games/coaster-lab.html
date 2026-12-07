@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雲霄飛車與能量守恆</title>
+<meta name="description" content="物理實驗室：調整雲霄飛車的起點高度、軌道形狀和摩擦，看位能和動能互相轉換，找出最低要從多高出發才能過迴圈。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.eb{display:grid;grid-template-columns:2.6em 1fr 2.6em;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.eb i{display:block;height:9px;border-radius:5px;background:#e3ebf4;overflow:hidden}
+.eb i b{display:block;height:100%;width:0;border-radius:5px}
+.eb em{font-style:normal;font-family:var(--f-num);text-align:right}
+@media (max-width:900px){.hud{min-width:165px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">出發</button><button type="button" id="reset">回起點</button><button type="button" id="slow" aria-pressed="false">慢動作</button><button type="button" id="follow" aria-pressed="false">跟著車</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>雲霄飛車與能量守恆<small>實驗 10</small></h1>
+    <p class="sub">從多高出發，才衝得過迴圈？能量跑到哪裡去了？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>車子在高的地方有<b>位能</b>（高度越高越多），跑得快就有<b>動能</b>（速度越快越多）。往下衝時，位能變成動能；往上爬時，動能又變回位能。</p>
+      <p>如果沒有摩擦，位能加動能的總和一直不變，這叫做<b>能量守恆</b>。有摩擦時，一部分能量會變成<b>熱</b>，車子就爬不回原來的高度。</p>
+      <p>左上角的長條圖即時顯示三種能量。注意：迴圈這一段沒有「安全輪」，速度不夠就會掉下來。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>能量 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note"><span style="color:#2f7fd1">■</span> 位能　<span style="color:#e0731f">■</span> 動能　<span style="color:#d6343e">■</span> 變成熱。用起點的總能量當作 100%。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>軌道</th><th>起點</th><th>摩擦</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="4" class="note">還沒有紀錄：按「出發」試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。車子當作 1 公斤、不會轉動的小球在軌道上滑；迴圈直徑 1.6 公尺。沒有摩擦時，「熱」偶爾會出現 1～4%，那是電腦計算的小誤差。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, seg, Plot, Missions, toast, beep, chime } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches || $('view').clientWidth < 1.3 * $('view').clientHeight;   // 畫面不夠寬：鏡頭跟著車
+const lab = await start($('view'), { cam: narrow ? [-4, -6.4, 2.3] : [.6, -14.5, 3.4], target: narrow ? [-4, 0, 1.3] : [.6, 0, 1.7], shadow: 9, minD: 2, maxD: 26 });
+lab.camera.far = 120; lab.camera.updateProjectionMatrix();
+if (!narrow) { const asp = $('view').clientWidth / $('view').clientHeight, dd = Math.max(14.5, 8.4 / (Math.tan(20 * Math.PI / 180) * asp)); lab.camera.position.set(.6, -dd, 3.4 * dd / 14.5); lab.orbit.maxDistance = Math.max(26, dd * 1.5); }
+const g = 9.81, RB = .1, XC = 2.2, RL = .8, X0 = -7.2, X1 = 8.4, DX = .005, DS = .06, KS = 2e5, KD = 60;
+const SHAPE = { hill: '一個坡', two: '兩個坡', loop: '迴圈' };
+const P = { shape: 'hill', H: 3, mu: 0 };
+let track = [], loopPts = [], GX = null, GZ = null, mode = 'L', bx0 = 0, bz0 = 0, E0 = 1, run = null, trials = [], heat = 0, Nf = 0, nrm = new THREE.Vector3(0, 0, 1), touchN = null;
+
+const bump = (x, c, w, h) => Math.abs(x - c) < w ? h * (1 + Math.cos(Math.PI * (x - c) / w)) / 2 : 0;
+function f(x) {
+  let z = x < -2 ? 4.5 * ((-2 - x) / 5) ** 2 : x > 6 ? 4.5 * ((x - 6) / 2.4) ** 2 : 0;
+  if (P.shape === 'hill') z += bump(x, 2, 2.6, 1.8);
+  if (P.shape === 'two') z += bump(x, .4, 1.9, 1.3) + bump(x, 3.8, 2.1, 2.2);
+  return z;
+}
+const df = x => (f(x + 1e-4) - f(x - 1e-4)) / 2e-4;
+function build() {
+  track = []; loopPts = [];
+  for (let x = X0; x <= X1 + 1e-9;) { const s = df(x), L = Math.hypot(1, s); track.push({ x, z: f(x), nx: -s / L, nz: 1 / L, g: 'g' }); x += DS / L; }
+  if (P.shape === 'loop') {
+    const n = Math.ceil(2 * Math.PI * RL / DS);
+    for (let k = 0; k <= n; k++) { const th = -Math.PI / 2 + 2 * Math.PI * k / n, c = Math.cos(th), s = Math.sin(th); loopPts.push({ x: XC + RL * c, z: RL + RL * s, nx: -c, nz: -s }); }
+  }
+  // 計算支撐力用的細密軌道（每 0.5 公分一點）
+  const n = Math.round((X1 - X0) / DX) + 1; GX = new Float64Array(n); GZ = new Float64Array(n);
+  for (let i = 0; i < n; i++) { GX[i] = X0 + i * DX; GZ[i] = f(GX[i]); }
+}
+// 球心到地面軌道的「有號距離」s（軌道上方為正）和方向
+function groundSD(x, z) {
+  const i0 = Math.max(0, Math.floor((x - X0) / DX) - 60), i1 = Math.min(GX.length - 2, i0 + 120);
+  let best = 1e9, qx = 0, qz = 0, snx = 0, snz = 1;
+  for (let i = i0; i <= i1; i++) {
+    const ax = GX[i], az = GZ[i], ex = GX[i + 1] - ax, ez = GZ[i + 1] - az, L2 = ex * ex + ez * ez;
+    let t = ((x - ax) * ex + (z - az) * ez) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const px = ax + t * ex, pz = az + t * ez, d2 = (x - px) ** 2 + (z - pz) ** 2;
+    if (d2 < best) { best = d2; qx = px; qz = pz; const L = Math.sqrt(L2); snx = -ez / L; snz = ex / L; }
+  }
+  const d = Math.sqrt(best), sg = (x - qx) * snx + (z - qz) * snz >= 0 ? 1 : -1;
+  return d > 1e-9 ? { s: sg * d, nx: sg * (x - qx) / d, nz: sg * (z - qz) / d } : { s: 0, nx: snx, nz: snz };
+}
+// 軌道的支撐力：像很硬的彈簧（沒有摩擦時不會損失能量），MuJoCo 負責算車子怎麼動
+function trackForce() {
+  const d = lab.d, x = bx0 + d.qpos[0], z = bz0 + d.qpos[1], vx = d.qvel[0], vz = d.qvel[1];
+  let fx = 0, fz = 0, N = 0, tn = null, tf = 0;
+  const push = (pen, nx, nz) => {
+    const vn = vx * nx + vz * nz, F = Math.max(0, KS * pen - (vn < 0 ? KD * vn : 0));
+    fx += F * nx; fz += F * nz; N += F; if (F >= tf) { tf = F; tn = [nx, nz]; }
+  };
+  const gr = groundSD(x, z);
+  if (gr.s < RB && gr.s > -.3) push(RB - gr.s, gr.nx, gr.nz);
+  if (P.shape !== 'loop' && x > -1.8 && x < 6 && gr.s > RB + .003 && gr.s < RB + .3) push(gr.s - RB - .003, -gr.nx, -gr.nz);   // 坡頂的安全輪
+  if (P.shape === 'loop') {
+    const r = Math.hypot(x - XC, z - RL), th = Math.atan2(z - RL, x - XC);
+    const q1 = th >= -Math.PI / 2 && th <= 0, q4 = th < -Math.PI / 2;
+    const on = !(mode === 'L' && q4) && !(mode === 'R' && q1), s = RL - r;
+    if (on && r > 1e-6 && s < RB && s > -.05) push(RB - s, (XC - x) / r, (RL - z) / r);
+  }
+  if (P.mu > 0 && N > 0) {                                  // 摩擦力：和車子貼著軌道滑動的方向相反，大小 = 摩擦係數 × 支撐力
+    const [nx, nz] = tn, vn = vx * nx + vz * nz, tx = vx - vn * nx, tz = vz - vn * nz, vt = Math.hypot(tx, tz);
+    if (vt > 1e-6) { const F = P.mu * N * Math.tanh(vt / .02); fx -= F * tx / vt; fz -= F * tz / vt; }
+  }
+  d.qfrc_applied[0] = fx; d.qfrc_applied[1] = fz; Nf = N;
+  touchN = tn || (gr.s < RB + .06 ? [gr.nx, gr.nz] : null);
+}
+function xml() {
+  build();
+  const s = start0(); bx0 = s[0]; bz0 = s[1];
+  return `<mujoco><option timestep="0.0005"/>
+<worldbody>
+ <body name="car" pos="${bx0.toFixed(4)} 0 ${bz0.toFixed(4)}">
+  <joint name="jx" type="slide" axis="1 0 0"/><joint name="jz" type="slide" axis="0 0 1"/>
+  <geom name="ball" type="sphere" size="${RB}" mass="1" contype="0" conaffinity="0" rgba="0 0 0 0"/>
+ </body>
+</worldbody></mujoco>`;
+}
+// 起點：左邊斜坡上高度 H 的地方
+function start0() {
+  const x = -2 - 5 * Math.sqrt(P.H / 4.5), s = df(x), L = Math.hypot(1, s);
+  return [x + (-s / L) * RB, f(x) + RB / L];
+}
+
+// ---------- 軌道的樣子 ----------
+const deco = new THREE.Group(); lab.extra.add(deco);
+const railMat = new THREE.MeshStandardMaterial({ color: '#d6343e', roughness: .4, metalness: .3 });
+const tieMat = new THREE.MeshStandardMaterial({ color: '#5b6573', roughness: .7 });
+const postMat = new THREE.MeshStandardMaterial({ color: '#c9d3df', roughness: .6 });
+function drawTrack() {
+  deco.traverse(o => { if (o.geometry) o.geometry.dispose(); }); deco.clear();
+  const rails = (pts, closed) => {
+    for (const y of [-.13, .13]) {
+      const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p.x - p.nx * .01, y, p.z - p.nz * .01)));
+      const m = new THREE.Mesh(new THREE.TubeGeometry(c, pts.length * 2, .025, 6, closed), railMat); m.castShadow = true; deco.add(m);
+    }
+    const tie = new THREE.BoxGeometry(.05, .3, .03);
+    for (let i = 0; i < pts.length; i += 3) {
+      const p = pts[i], m = new THREE.Mesh(tie, tieMat);
+      m.position.set(p.x - p.nx * .03, 0, p.z - p.nz * .03); m.rotation.y = -Math.atan2(p.nx, p.nz); deco.add(m);
+    }
+  };
+  rails(track); if (loopPts.length) rails(loopPts);
+  const post = new THREE.CylinderGeometry(.03, .03, 1, 8).rotateX(Math.PI / 2);
+  for (let i = 0; i < track.length; i += 12) {
+    const p = track[i]; if (p.z < .25) continue;
+    const m = new THREE.Mesh(post, postMat); m.scale.z = p.z - .04; m.position.set(p.x, 0, (p.z - .04) / 2); m.castShadow = true; deco.add(m);
+  }
+  if (loopPts.length) {                                        // 迴圈兩側的支架
+    for (const sx of [-1, 1]) { const m = new THREE.Mesh(post, postMat); m.scale.z = RL; m.position.set(XC + sx * RL * 1.06, .25, RL / 2); deco.add(m); }
+  }
+  // 起點旗子
+  const s = start0(), flag = new THREE.Mesh(new THREE.ConeGeometry(.08, .22, 3).rotateZ(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#e0a100' }));
+  flag.position.set(s[0], .3, s[1] + .25); deco.add(flag);
+}
+// 車廂
+const car = new THREE.Group(); lab.extra.add(car);
+{
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.38, .26, .13), new THREE.MeshStandardMaterial({ color: '#2f7fd1', roughness: .45 }));
+  body.position.z = .11; body.castShadow = true; car.add(body);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(.08, .26, .2), new THREE.MeshStandardMaterial({ color: '#ffd04d', roughness: .5 }));
+  nose.position.set(.17, 0, .14); nose.castShadow = true; car.add(nose);
+  const wheel = new THREE.CylinderGeometry(.04, .04, .03, 14), wm = new THREE.MeshStandardMaterial({ color: '#222' });
+  for (const x of [-.12, .12]) for (const y of [-.13, .13]) { const w = new THREE.Mesh(wheel, wm); w.position.set(x, y, .04); car.add(w); }
+}
+const up = new THREE.Vector3(), fw = new THREE.Vector3(), side = new THREE.Vector3(0, 1, 0), basis = new THREE.Matrix4();
+function placeCar() {
+  const x = bx0 + lab.qpos[0], z = bz0 + lab.qpos[1];
+  if (touchN) nrm.lerp(new THREE.Vector3(touchN[0], 0, touchN[1]), .35).normalize();
+  up.copy(nrm); fw.set(nrm.z, 0, -nrm.x);
+  basis.makeBasis(fw, side, up); car.setRotationFromMatrix(basis);
+  car.position.set(x - nrm.x * RB, 0, z - nrm.z * RB);
+  return [x, z];
+}
+
+const plot = new Plot($('plot'), { span: 10, ymin: 0, ymax: 100, ylabel: '%', zero: false, series: [{ color: '#2f7fd1' }, { color: '#e0731f' }, { color: '#d6343e' }] });
+
+function setMode(m) { mode = m; }
+function reset() {
+  lab.load(xml(), () => null);
+  mode = 'L'; touchN = null; trackForce();
+  E0 = g * (bz0 - RB); heat = 0;
+  lab.running = false; run = null;
+  nrm.set(0, 0, 1); $('go').textContent = '出發'; drawTrack(); plot.clear(); placeCar(); hud();
+}
+function energies() {
+  const z = bz0 + lab.qpos[1], v2 = lab.qvel[0] ** 2 + lab.qvel[1] ** 2;
+  const pe = g * (z - RB), ke = .5 * v2;
+  return { pe, ke, heat: Math.max(0, E0 - pe - ke), v: Math.sqrt(v2), z };
+}
+lab.onStep = () => {
+  trackForce();
+  const x = bx0 + lab.qpos[0], z = bz0 + lab.qpos[1], vx = lab.qvel[0], t = lab.t;
+  if (P.shape === 'loop') {
+    if (z < .35 && Math.abs(x - XC) > .6) setMode(x < XC ? 'L' : 'R');
+    else if (z > RL) setMode(x < XC ? 'R' : 'L');
+    if (Math.abs(x - XC) < .3 && z > 2 * RL - RB - .06) run.top = true;
+    run.air = z > RL && Nf === 0 ? (run.air || 0) + lab.dt : 0;
+    if (!run.fell && !run.passed && run.air > .04) { run.fell = true; toast('速度不夠，車子掉下來了！', 2600); beep(170, .35, .15, 'triangle'); record(); }
+    if (run.top && !run.fell && !run.passed && x > XC + 1 && z < .35) { run.passed = true; toast('成功衝過迴圈！'); chime(); record(); }
+  } else {
+    if (x > 6) { run.right = Math.max(run.right, z - RB); if (vx < 0 && run.lastVx >= 0 && !run.turned) { run.turned = true; toast(`在另一邊爬到 ${run.right.toFixed(2)} m 高（起點 ${(bz0 - RB).toFixed(2)} m）`, 2600); record(); } }
+  }
+  run.lastVx = vx;
+  const e = energies(); heat = e.heat;
+  if (P.mu > 0 && e.v < .02 && t > 2) { run.still = (run.still || 0) + lab.dt; if (run.still > 1 && !run.stopped) { run.stopped = true; toast('車子停下來了：能量都變成熱了'); record(); } } else run.still = 0;
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 25 === 0 && E0 > 0) { plot.push(0, t, e.pe / E0 * 100); plot.push(1, t, e.ke / E0 * 100); plot.push(2, t, e.heat / E0 * 100); }
+};
+function record() {
+  const r = run;
+  r.text = r.fell ? '迴圈裡掉下來' : r.passed ? '衝過迴圈' : r.turned ? `另一邊爬到 ${r.right.toFixed(2)} m` : r.stopped ? '停在半路' : '還在跑';
+  if (r.stopped && r.turned) r.text += '，最後停下';
+  r.heatFrac = heat / E0;
+  if (!trials.includes(r)) { trials.unshift(r); trials.length = Math.min(trials.length, 12); }
+  table(); check();
+}
+function table() {
+  $('rec').innerHTML = trials.map(r => `<tr><td>${SHAPE[r.shape]}</td><td>${r.H.toFixed(1)} m</td><td>${r.mu.toFixed(2)}</td><td>${r.text}</td></tr>`).join('');
+}
+function hud() {
+  const e = lab.m ? energies() : { pe: 0, ke: 0, heat: 0, v: 0, z: 0 };
+  const bar = (name, val, col) => { const p = Math.max(0, Math.min(100, val / E0 * 100)); return `<div class="eb"><span>${name}</span><i><b style="width:${p}%;background:${col}"></b></i><em>${Math.round(p)}%</em></div>`; };
+  $('hud').innerHTML = `<div class="r"><span>速度</span><span><b class="big">${e.v.toFixed(1)}</b> m/s</span></div>
+    <div class="r"><span>高度</span><span><b>${Math.max(0, e.z - RB).toFixed(2)}</b> m</span></div>
+    ${bar('位能', e.pe, '#2f7fd1')}${bar('動能', e.ke, '#e0731f')}${bar('熱', e.heat, '#d6343e')}`;
+}
+let fr = 0, follow = narrow;
+$('follow').setAttribute('aria-pressed', follow);
+lab.onFrame = () => {
+  const [x] = placeCar();
+  if (follow) { const dx = (x - lab.orbit.target.x) * .08; lab.orbit.target.x += dx; lab.camera.position.x += dx; }
+  if (++fr % 3 === 0) { hud(); plot.draw(); }
+};
+
+const ctl = $('ctl');
+const sS = seg(ctl, '軌道', [['hill', '一個坡'], ['two', '兩個坡'], ['loop', '迴圈']], P.shape, v => { P.shape = v; reset(); });
+const sH = slider(ctl, { label: '起點高度', min: 1, max: 4.2, step: .1, value: P.H, fmt: v => v.toFixed(1) + ' m', on: v => { P.H = v; reset(); } });
+const sU = slider(ctl, { label: '摩擦', min: 0, max: .1, step: .01, value: P.mu, fmt: v => v ? v.toFixed(2) : '沒有', on: v => { P.mu = v; reset(); } });
+const info = document.createElement('p'); info.className = 'note'; ctl.appendChild(info);
+const showInfo = () => info.textContent = P.shape === 'loop' ? '迴圈最高點離地 1.6 m。' : P.shape === 'hill' ? '坡頂高 1.8 m。' : '第一個坡 1.3 m，第二個坡 2.2 m。';
+showInfo(); sS.el.addEventListener('click', showInfo);
+
+const M = new Missions($('ms'), 'coaster-stars', [
+  { t: '能量換來換去', p: '選「一個坡」或「兩個坡」、<b>沒有摩擦</b>，讓車子越過坡頂，衝到最右邊的斜坡上。',
+    hint: '起點要比坡頂高。看長條圖：位能和動能加起來一直是 100%。',
+    q: '沒有摩擦時，車子在右邊的斜坡最高能爬到多高？', a: ['和起點差不多高', '比起點更高', '只有起點的一半'],
+    why: '沒有摩擦時，能量不會變成熱。衝下去時位能變成動能，爬上去時動能又全部變回位能，所以剛好爬回和起點一樣的高度，不會更高。' },
+  { t: '衝過迴圈', p: '選「迴圈」、<b>沒有摩擦</b>，用<b>不超過 2.0 m</b> 的起點高度衝過迴圈。',
+    hint: '迴圈頂端是 1.6 m。先試 1.6 m，再慢慢加高。',
+    q: '起點高度剛好等於迴圈頂端（1.6 m），為什麼過不去？', a: ['車子到頂端前速度就不夠，貼不住軌道會掉下來', '車子太重', '迴圈的軌道太滑'],
+    why: '在迴圈頂端，車子是倒過來的，一定還要有足夠的速度，才能一邊轉彎一邊貼著軌道（需要向心力）。如果起點只有 1.6 m，爬到頂端時動能幾乎用光，速度不夠就掉下來了。所以起點一定要比迴圈頂端更高一些。' },
+  { t: '摩擦偷走能量', p: '把摩擦調到 <b>0.03 以上</b>，讓車子跑到有一半以上的能量變成熱。',
+    hint: '讓車子來回多跑幾趟，看紅色的「熱」越來越多。',
+    q: '有摩擦時，不見的那些能量跑到哪裡去了？', a: ['變成熱（軌道和車輪變熱）', '能量直接消失了', '變成更多的位能'],
+    why: '能量不會憑空消失，摩擦把動能變成熱（還有一點聲音）。總能量仍然守恆，只是熱散到空氣裡，車子用不回來，所以每一趟都爬得比上一趟低，最後停下來。' },
+]);
+function check() {
+  if (trials.some(r => r.shape !== 'loop' && r.mu === 0 && r.turned && r.right >= .95 * r.h0)) M.reach(0);
+  const b0 = trials.filter(r => r.shape !== 'loop' && r.mu === 0 && r.turned);
+  M.setProg(0, b0.length ? `另一邊最高爬到起點的 ${Math.round(Math.max(...b0.map(r => r.right / r.h0)) * 100)}%` : '車子還沒有衝到右邊的斜坡');
+  if (trials.some(r => r.shape === 'loop' && r.mu === 0 && r.passed && r.H <= 2 + 1e-9)) M.reach(1);
+  const ok = trials.filter(r => r.shape === 'loop' && r.passed).map(r => r.H), bad = trials.filter(r => r.shape === 'loop' && r.fell).map(r => r.H);
+  M.setProg(1, `過得去的最低起點：${ok.length ? Math.min(...ok).toFixed(1) + ' m' : '—'}；掉下來的最高起點：${bad.length ? Math.max(...bad).toFixed(1) + ' m' : '—'}`);
+  if (trials.some(r => r.mu >= .03 - 1e-9 && r.heatFrac >= .5)) M.reach(2);
+  M.setProg(2, P.mu >= .03 - 1e-9 && E0 ? `現在已經有 ${Math.round(heat / E0 * 100)}% 變成熱` : '摩擦還不到 0.03');
+}
+check();
+setInterval(() => { if (lab.running && run && P.mu >= .03 - 1e-9) { M.setProg(2, `現在已經有 ${Math.round(heat / E0 * 100)}% 變成熱`); if (heat / E0 >= .5 && !run.hot) { run.hot = true; record(); } } }, 500);
+
+function go() {
+  if (!run) { run = { shape: P.shape, H: P.H, mu: P.mu, h0: bz0 - RB, right: 0, lastVx: 0, text: '還在跑' }; }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+$('go').onclick = go;
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .25 : 1; };
+$('follow').onclick = e => { follow = !follow; e.currentTarget.setAttribute('aria-pressed', follow); };
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); $('go').click(); } });
+reset();
+window.lab = lab; window.M = M;
+window.exp = { P, reset, go, get trials() { return trials; }, get run() { return run; }, energies, get mode() { return mode; },
+  set(o) { if ('shape' in o) sS.set(o.shape); if ('H' in o) sH.set(o.H); if ('mu' in o) sU.set(o.mu); },
+  sim(o, sec) { this.set(o); reset(); go(); for (let k = 0; k < sec * 10; k++) { lab.advance(.1); if (P.mu >= .03 && heat / E0 >= .5 && !run.hot) { run.hot = true; record(); } } lab.running = false; return { ...run, ...energies(), heatFrac: heat / E0 }; } };
+</script>
+</body>
+</html>
