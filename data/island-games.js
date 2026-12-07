@@ -638,6 +638,12 @@ window.ISLAND_ZONES=[
     "title": "核融合：把太陽搬到地球",
     "desc": "加熱氫原子核讓它們撞在一起、用磁場關住上億度的電漿，算算一杯水能抵多少汽油",
     "url": "games/fusion-lab.html",
+    "isNew": false
+   },
+   {
+    "title": "降落傘與空氣阻力",
+    "desc": "鐵球和羽毛在地球、月球上誰先落地？用無人機空投貨物，調降落傘大小找出終端速度",
+    "url": "games/parachute-lab.html",
     "isNew": true
    }
   ]

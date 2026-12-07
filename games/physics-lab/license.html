@@ -13,7 +13,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <body>
 <p><a href="../../island/#lab">回好奇島・物理實驗室</a></p>
 <h1>來源與授權</h1>
-<p><strong>物理實驗室的十三個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
+<p><strong>物理實驗室的十四個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
 <ul>
 <li><a href="../pendulum-lab.html">單擺的週期</a></li>
 <li><a href="../incline-lab.html">斜面滾球與摩擦</a></li>
@@ -28,9 +28,10 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li><a href="../turntable-lab.html">旋轉盤與圓周運動</a></li>
 <li><a href="../resonance-lab.html">共振：一起擺的擺</a></li>
 <li><a href="../fusion-lab.html">核融合：把太陽搬到地球</a></li>
+<li><a href="../parachute-lab.html">降落傘與空氣阻力</a></li>
 </ul>
 <h2>物理引擎</h2>
-<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪、桌巾、雲霄飛車、旋轉盤、共振擺的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
+<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪、桌巾、雲霄飛車、旋轉盤、共振擺、降落傘的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
 <h2>核融合實驗用到的公式與資料</h2>
 <p>「核融合：把太陽搬到地球」不使用 MuJoCo（MuJoCo 不計算電力和磁力），所有計算都在網頁裡用下面公開發表的方法自己寫：</p>
 <ul>
@@ -41,7 +42,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <h2>畫面</h2>
 <p><a href="https://github.com/mrdoob/three.js">three.js</a> r180，© three.js authors，<a href="../duck-yard/vendor/three-LICENSE.txt">MIT License</a>，未修改（含 OrbitControls）。</p>
 <h2>本網頁自己製作的部分</h2>
-<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離、重心、伸長量、射程、拉力、杯子移動距離、能量、開始滑的轉速、擺幅）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
+<p>實驗的設計、場景、說明文字、任務與問題、量測方式（週期、速度、碰撞角度、重量 × 距離、重心、伸長量、射程、拉力、杯子移動距離、能量、開始滑的轉速、擺幅、落地時間與速度）、音效（用瀏覽器的 Web Audio 即時合成，沒有錄音檔）。沒有使用任何別人的圖片、模型或聲音。</p>
 <h2>簡化的地方</h2>
 <ul>
 <li>單擺的繩子幾乎沒有重量，也沒有空氣阻力，所以會一直擺下去。</li>
@@ -58,6 +59,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li>核融合實驗的盒子裡，原子核的速度和互相推開的力是示意的（照溫度變快變慢，但不是真實的大小）；核融合發生的快慢則照 Bosch–Hale 的真實反應率等比例調整：1.5 億度時畫面上平均每秒 1.5 次，其他溫度照反應率的比例增減（最多每秒 6 次）。</li>
 <li>託卡馬克的磁場用簡化的解析式：繞著甜甜圈的磁場和半徑成反比，「扭轉」的磁場來自電漿電流，安全因子固定為 2；爐子大半徑 3 公尺、小半徑 1 公尺。沒有用平衡計算程式（例如 FreeGS）。粒子是 1 億度的氘原子核，粒子之間不互相影響。真實的繞圈半徑只有幾公釐，畫面放大 10 倍並把時間放慢，所以「多強的磁場才關得住」只適用於這個放大的模型。</li>
 <li>「一杯水」的計算假設水裡的氘全部和氚反應（氚要另外用鋰製造），不計算爐子的效率。</li>
+<li>降落傘實驗只計算上下的運動。空氣阻力用「½ × 空氣密度 × 阻力係數 × 面積 × 速度²」每一步加在物體上（空氣密度 1.2 kg/m³；鐵球的阻力係數 0.47；羽毛當作在地球上最快約每秒 0.6 公尺；箱子 1.05；降落傘 1.3），移動由 MuJoCo 計算。降落傘在放開 0.5 秒後用 1.5 秒平順地打開，不計算傘的晃動、風和傘本身的重量。「4～6 m/s」是本實驗自訂的安全範圍。</li>
 <li>共振實驗的桿子由馬達用固定的幅度左右推動；每個擺都有一點點阻力，所以擺幅不會無限變大。擺幅是用擺錘的位置和速度一起算的。</li>
 </ul>
 <p>本頁與 Google DeepMind、three.js、WarpX、Bosch 與 Hale 的論文作者沒有從屬或合作關係。</p>

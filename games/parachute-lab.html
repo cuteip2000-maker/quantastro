@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>降落傘與空氣阻力</title>
+<meta name="description" content="物理實驗室：鐵球和羽毛在地球和月球上誰先落地？用無人機空投貨物，調降落傘大小，找出終端速度。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.plotc{width:100%;height:150px;display:block}
+.fbar{height:8px;border-radius:4px;background:#e3ebf4;overflow:hidden;margin-top:3px;width:120px}
+.fbar i{display:block;height:100%;background:#2f7fd1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">放手</button><button type="button" id="again">重來</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>降落傘與空氣阻力<small>實驗 14</small></h1>
+    <p class="sub">重的東西一定掉得比較快嗎？降落傘為什麼能讓人慢慢落地？</p>
+    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <section class="card" data-mode="0"><h2>調整</h2><div id="ctl0"></div>
+      <p class="note">鐵球：半徑 5 公分、4.1 公斤。羽毛：約 0.1 公克。兩個都從 3 公尺高放手。</p>
+    </section>
+    <section class="card" data-mode="1"><h2>調整</h2><div id="ctl1"></div>
+      <p class="note">空氣阻力 ＝ ½ × 空氣密度（1.2 kg/m³）× 阻力係數 × 面積 × 速度²。降落傘的阻力係數用 1.3，箱子（邊長 50 公分）用 1.05。</p>
+    </section>
+    <section class="card" data-mode="1"><h2>速度圖</h2><canvas class="plotc" id="plot"></canvas>
+      <p class="note">藍線是這一次，灰線是上一次。橫軸是時間（秒），縱軸是往下掉的速度（每秒幾公尺）。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead id="rech"></thead><tbody id="rec"></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, beep, chime, clack } from './physics-lab/lab.js?v=lab1';
+
+const RHO = 1.2;                                    // 空氣密度 kg/m³
+const H0 = 3, RB = .05, MB = 4.12;                  // 任務 1：放手高度、鐵球半徑與質量
+const KB = .5 * RHO * .47 * Math.PI * RB * RB;      // 鐵球：½ρ·Cd·A（球的 Cd 0.47）
+const MF = 1e-4, VF = .6, KF = MF * 9.81 / (VF * VF); // 羽毛：0.1 g，在地球上最快約 0.6 m/s
+const H1 = 100, CDB = 1.05, AB = .25, CDC = 1.3;    // 任務 2、3：空投高度、箱子、降落傘
+const T_OPEN = .5, T_FULL = 1.5;                    // 放開 0.5 秒後開傘，1.5 秒完全張開
+const SAFE = [4, 6];
+
+const lab = await start($('view'), { cam: [1, -6, 1.8], target: [0, 0, 1.6], fov: 40, shadow: 6, minD: 1.5, maxD: 60, floor: false });
+lab.camera.far = 600; lab.camera.updateProjectionMatrix();
+const P = { planet: 0, m: 10, A: 5, speed: 2 };
+let mode = -1, flying = false;
+const recs0 = [], recs1 = [];
+let c0 = null, c1 = null;                           // 這一次的紀錄
+const S = { earth: false, moon: false };
+
+// ---------- 小工具 ----------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o });
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); }
+  return t;
+}
+function label(text, h = .5, col = '#26364d') {
+  const t = canvasTex(256, 96, (x, w, hh) => { x.font = 'bold 56px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(text, w / 2, hh / 2); x.fillStyle = col; x.fillText(text, w / 2, hh / 2); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(h * 256 / 96, h, 1); s.renderOrder = 5; return s;
+}
+
+// ---------- 任務 1 的場景：放手台 ----------
+const G0 = new THREE.Group(); lab.extra.add(G0);
+const floorE = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat('#fff', { map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#f4f7fb'; x.fillRect(0, 0, w, h); x.strokeStyle = '#d6e1ee'; x.lineWidth = 4; x.strokeRect(0, 0, w, h); }, 60), roughness: .9 }));
+floorE.receiveShadow = true; G0.add(floorE);
+const floorM = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), mat('#fff', { map: canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#8d8d8d'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const r = Math.random() * 10 + 1; x.fillStyle = `rgba(${Math.random() < .5 ? '60,60,60' : '170,170,170'},${Math.random() * .35})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, r, 0, 7); x.fill(); } }, 10), roughness: 1 }));
+floorM.receiveShadow = true; G0.add(floorM);
+const stars = (() => { const n = 600, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 7, r = 200; p[3 * i] = r * Math.sqrt(1 - u * u) * Math.cos(a); p[3 * i + 1] = r * Math.sqrt(1 - u * u) * Math.sin(a); p[3 * i + 2] = Math.abs(u) * r; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff', size: 1.2, sizeAttenuation: false })); })();
+G0.add(stars);
+const earthBall = new THREE.Mesh(new THREE.SphereGeometry(6, 32, 20), new THREE.MeshBasicMaterial({ map: canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#2f6fc0'; x.fillRect(0, 0, w, h); x.fillStyle = '#5b9a4a'; for (let i = 0; i < 14; i++) { x.beginPath(); x.ellipse(Math.random() * w, 20 + Math.random() * (h - 40), 8 + Math.random() * 22, 6 + Math.random() * 12, 0, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 20; i++) x.fillRect(Math.random() * w, Math.random() * h, 20, 3); }) }));
+earthBall.position.set(-40, 120, 45); G0.add(earthBall);
+// 刻度板
+const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, map: canvasTex(480, 680, (x, w, h) => {
+  x.fillStyle = '#eef5fc'; x.fillRect(0, 0, w, h); x.strokeStyle = '#b9cbe0'; x.lineWidth = 3; x.fillStyle = '#6d809a'; x.font = 'bold 26px system-ui,sans-serif';
+  for (let z = 0; z <= 3.4; z += .5) { const y = h - z / 3.4 * h; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); if (z > 0) x.fillText(z.toFixed(1) + ' m', 8, y + 28); } }) }));
+board.rotation.x = Math.PI / 2; board.position.set(0, .5, 1.7); G0.add(board);
+// 夾子：放手前抓著
+const arm = new THREE.Mesh(new THREE.BoxGeometry(1.6, .08, .06), mat('#56657a', { metalness: .3 })); arm.position.set(0, 0, H0 + .2); arm.castShadow = true; G0.add(arm);
+const post = new THREE.Mesh(new THREE.CylinderGeometry(.04, .05, H0 + .25, 12).rotateX(Math.PI / 2), mat('#56657a', { metalness: .3 })); post.position.set(.85, 0, (H0 + .25) / 2); post.castShadow = true; G0.add(post);
+const claws = [-.4, .4].map(x => { const c = new THREE.Mesh(new THREE.BoxGeometry(.14, .1, .1), mat('#e0592a')); c.position.set(x, 0, H0 + .14); G0.add(c); return c; });
+const ball = new THREE.Mesh(new THREE.SphereGeometry(RB, 28, 18), mat('#4b5563', { metalness: .7, roughness: .3 })); ball.castShadow = true; G0.add(ball);
+const feather = new THREE.Group(); G0.add(feather);
+{ const vane = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12).scale(.035, .004, .1), mat('#fff7e6', { roughness: .9 })); vane.position.z = .02; vane.castShadow = true; feather.add(vane);
+  const quill = new THREE.Mesh(new THREE.CylinderGeometry(.002, .003, .17, 6).rotateX(Math.PI / 2), mat('#c9a66b')); feather.add(quill); }
+const lb0 = label('鐵球', .16), lf0 = label('羽毛', .16); G0.add(lb0, lf0);
+
+// ---------- 任務 2、3 的場景：無人機空投 ----------
+const G1 = new THREE.Group(); lab.extra.add(G1);
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), mat('#fff', { map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#8fc97a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { x.fillStyle = Math.random() < .5 ? '#86c071' : '#9bd386'; x.fillRect(Math.random() * w, Math.random() * h, 6, 6); } }, 160), roughness: 1 }));
+grass.receiveShadow = true; G1.add(grass);
+const pad = new THREE.Group(); G1.add(pad);
+[[3, '#ffffff'], [2.4, '#e0592a'], [1.2, '#ffffff']].forEach(([r, c], i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat(c, { roughness: .9 })); m.position.z = .01 + i * .005; m.receiveShadow = true; pad.add(m); });
+// 高度尺：每 10 公尺一個標記
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, H1 + 4, 8).rotateX(Math.PI / 2), mat('#ffffff')); pole.position.set(-4, 0, (H1 + 4) / 2); G1.add(pole);
+for (let z = 10; z <= H1; z += 10) {
+  const t = new THREE.Mesh(new THREE.BoxGeometry(.7, .08, .08), mat(z % 50 ? '#9aa8b8' : '#e0592a')); t.position.set(-4, 0, z); G1.add(t);
+  const l = label(z + ' m', .9); l.position.set(-5.4, 0, z); G1.add(l);
+}
+// 遠方的樹，讓人感覺得到高度
+for (let i = 0; i < 60; i++) {
+  const a = Math.random() * 7, r = 25 + Math.random() * 120, tr = new THREE.Group(); tr.position.set(r * Math.cos(a), Math.abs(r * Math.sin(a)) + 15, 0);
+  const s = 1 + Math.random() * 1.5;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.15 * s, .2 * s, 1.5 * s, 6).rotateX(Math.PI / 2), mat('#8a6a48')); trunk.position.z = .75 * s; tr.add(trunk);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(1.1 * s, 3 * s, 8).rotateX(Math.PI / 2), mat('#4f9a52')); top.position.z = 2.8 * s; tr.add(top);
+  G1.add(tr);
+}
+// 雲
+for (let i = 0; i < 14; i++) {
+  const c = new THREE.Group(), a = Math.random() * 7, r = 40 + Math.random() * 120;
+  c.position.set(r * Math.cos(a), Math.abs(r * Math.sin(a)) + 30, 60 + Math.random() * 70);
+  for (let k = 0; k < 4; k++) { const p = new THREE.Mesh(new THREE.SphereGeometry(4 + Math.random() * 3, 12, 8), new THREE.MeshLambertMaterial({ color: '#ffffff' })); p.position.set(k * 4 - 6, 0, Math.random() * 2); p.scale.z = .55; c.add(p); }
+  G1.add(c);
+}
+// 無人機
+const drone = new THREE.Group(); drone.position.set(0, 0, H1 + .9); G1.add(drone);
+{ const body = new THREE.Mesh(new THREE.BoxGeometry(.7, .7, .2), mat('#2b3442', { metalness: .3 })); drone.add(body);
+  for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const armM = new THREE.Mesh(new THREE.BoxGeometry(.9, .08, .06), mat('#2b3442')); armM.position.set(x * .4, y * .4, .05); armM.rotation.z = Math.atan2(y, x); drone.add(armM);
+    const rot = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .02, 24).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#9fd4ff', transparent: true, opacity: .45 })); rot.position.set(x * .75, y * .75, .14); drone.add(rot);
+  }
+  const hook = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .4, 6).rotateX(Math.PI / 2), mat('#999')); hook.position.z = -.3; drone.add(hook); }
+// 貨物箱
+const box = new THREE.Group(); G1.add(box);
+const boxM = new THREE.Mesh(new THREE.BoxGeometry(.5, .5, .5), mat('#fff', { map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#c08a4f'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8d3a8'; x.fillRect(w / 2 - 8, 0, 16, h); x.fillRect(0, h / 2 - 8, w, 16); x.strokeStyle = '#8a5d2e'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, h - 6); }) }));
+boxM.position.z = .25; boxM.castShadow = true; box.add(boxM);
+const boxLbl = label('10 kg', .35); boxLbl.position.set(.65, 0, .3); box.add(boxLbl);
+// 降落傘：半球 + 繩子
+const chute = new THREE.Group(); box.add(chute);
+const canopy = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2),
+  new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .7, map: canvasTex(512, 8, (x, w, h) => { for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#e0592a'; x.fillRect(i * w / 12, 0, w / 12 + 1, h); } }) }));
+canopy.castShadow = true; chute.add(canopy);
+const lineGeo = new THREE.BufferGeometry(); lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16 * 6), 3));
+const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: '#6b7280' })); chute.add(lines);
+const shadowDot = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .18 })); shadowDot.position.z = .02; G1.add(shadowDot);
+const chuteR = A => Math.sqrt(A / Math.PI);
+function setChute(A, open) {                          // open：0～1，傘張開的程度
+  chute.visible = A > 0 && open > 0;
+  if (!chute.visible) return;
+  const R = chuteR(A), r = Math.max(.15, R * (.15 + .85 * open)), hgt = .5 + Math.max(2, R * 1.4), dome = r * (.35 + .4 * (1 - open) + .25);
+  canopy.position.z = hgt; canopy.scale.set(r, r, dome);
+  const p = lineGeo.attributes.position.array;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; p.set([Math.cos(a) * r, Math.sin(a) * r, hgt, 0, 0, .5], i * 6); }
+  lineGeo.attributes.position.needsUpdate = true; lineGeo.computeBoundingSphere();
+}
+
+// ---------- 物理模型 ----------
+function xml() {
+  if (mode === 0) {
+    const g = P.planet ? 1.62 : 9.81;
+    return `<mujoco><option timestep="0.0005" gravity="0 0 -${g}" density="0" integrator="RK4"/><worldbody>
+ <body name="ball" pos="-.4 0 0"><joint type="slide" axis="0 0 1"/><geom type="sphere" size="${RB}" pos="0 0 ${RB}" mass="${MB}" contype="0" conaffinity="0"/></body>
+ <body name="feather" pos=".4 0 0"><joint type="slide" axis="0 0 1"/><geom type="sphere" size=".02" pos="0 0 .02" mass="${MF}" contype="0" conaffinity="0"/></body>
+</worldbody></mujoco>`;
+  }
+  return `<mujoco><option timestep="0.002" gravity="0 0 -9.81" density="0" integrator="RK4"/><worldbody>
+ <body name="box"><joint type="slide" axis="0 0 1"/><geom type="box" size=".25 .25 .25" pos="0 0 .25" mass="${P.m}" contype="0" conaffinity="0"/></body>
+</worldbody></mujoco>`;
+}
+const openAt = t => { const s = Math.min(1, Math.max(0, (t - T_OPEN) / T_FULL)); return s * s * (3 - 2 * s); };
+const kOf = (A, op) => .5 * RHO * (CDB * AB + CDC * A * op);   // 阻力 = k·v²
+
+function reset() {
+  flying = false; lab.running = false;
+  lab.load(xml(), () => ({ hide: true }));
+  const q = lab.qpos;
+  if (mode === 0) { q[0] = H0; q[1] = H0; c0 = null; }
+  else { q[0] = H1 - .6; c1 = null; boxLbl.material.map.dispose(); const nl = label(P.m + ' kg', .35); boxLbl.material = nl.material; setChute(P.A, 0); box.rotation.set(0, 0, 0); box.scale.set(1, 1, 1); }
+  lab.forward(); place(); hud();
+}
+function drop() {
+  if (flying) return;
+  reset();
+  lab.speed = mode === 0 ? 1 : P.speed;
+  if (mode === 0) c0 = { planet: P.planet, tl: [null, null] };
+  else { c1 = { m: P.m, A: P.A, t: [], v: [], steady: 0, terminal: false, top: 0, drag: 0, vPrev: 0, next: 0 }; plot.data[1] = plot.data[0]; plot.data[0] = []; }
+  flying = true; lab.running = true; clack(.3); beep(mode === 0 ? 520 : 330, .1, .08, 'triangle');
+}
+lab.onStep = l => {
+  if (!flying) return;
+  const q = l.qpos, v = l.qvel, f = l.d.qfrc_applied;
+  if (mode === 0) {
+    const rho = c0.planet ? 0 : RHO, K = [KB * rho / RHO, KF * rho / RHO];
+    for (let k = 0; k < 2; k++) {
+      if (c0.tl[k] != null) { q[k] = 0; v[k] = 0; f[k] = 0; continue; }
+      f[k] = -K[k] * Math.abs(v[k]) * v[k];
+      if (q[k] <= 0) { c0.tl[k] = l.t + (-q[k]) / (v[k] || -1); q[k] = 0; v[k] = 0; f[k] = 0; clack(k ? .05 : .4); }
+    }
+    if (c0.tl[0] != null && c0.tl[1] != null) { land0(); return false; }
+    if (l.t > 20) { flying = false; return false; }
+    return;
+  }
+  const op = c1.A > 0 ? openAt(l.t) : 0, k = kOf(c1.A, op), vz = v[0];
+  f[0] = -k * Math.abs(vz) * vz; c1.drag = k * vz * vz; c1.op = op;
+  const a = (vz - c1.vPrev) / l.dt; c1.vPrev = vz;
+  if (op >= 1 && Math.abs(a) < .3) c1.steady += l.dt; else c1.steady = 0;
+  if (c1.steady >= 1.5) c1.terminal = true;
+  c1.top = Math.max(c1.top, -vz);
+  if (l.t >= c1.next - 1e-9) { plot.push(0, l.t, -vz); c1.next += .05; }
+  if (q[0] <= 0) { land1(-vz, l.t); return false; }
+};
+function land0() {
+  flying = false; lab.running = false;
+  const [tb, tf] = c0.tl, r = { planet: c0.planet, tb, tf };
+  recs0.unshift(r); recs0.length = Math.min(recs0.length, 12);
+  if (!r.planet && tf - tb > 1) S.earth = true;
+  if (r.planet && Math.abs(tf - tb) < .01) S.moon = true;
+  toast(Math.abs(tf - tb) < .01 ? `同時落地！都是 ${tb.toFixed(2)} 秒` : `鐵球 ${tb.toFixed(2)} 秒落地，羽毛慢了 ${(tf - tb).toFixed(1)} 秒`);
+  table(); check(); hud();
+}
+function land1(vl, t) {
+  flying = false; lab.running = false;
+  const r = { m: c1.m, A: c1.A, v: vl, t, safe: vl >= SAFE[0] && vl <= SAFE[1], fast: vl > SAFE[1], terminal: c1.terminal };
+  recs1.unshift(r); recs1.length = Math.min(recs1.length, 20);
+  lab.qpos[0] = 0; lab.forward();
+  if (r.fast) { toast(`砰！落地速度 ${vl.toFixed(1)} m/s，太快，貨物摔壞了`); clack(.6); beep(150, .3, .15, 'square'); box.rotation.set(.25, -.15, .4); box.scale.set(1.15, 1.15, .7); }
+  else if (r.safe) { toast(`安全落地！落地速度 ${vl.toFixed(1)} m/s`); chime(); }
+  else toast(`落地速度 ${vl.toFixed(1)} m/s，很安全，但傘太大，飄了 ${t.toFixed(0)} 秒，容易被風吹走`);
+  setChute(c1.A, 0); plot.draw(); table(); check(); hud();
+}
+
+// ---------- 畫面 ----------
+function place() {
+  const q = lab.qpos, t = lab.t;
+  if (mode === 0) {
+    ball.position.set(-.4, 0, q[0] + RB);
+    const air = c0 && c0.tl[1] == null && flying && !P.planet;
+    feather.position.set(.4 + (air ? .06 * Math.sin(t * 3.1) : 0), 0, q[1] + .055);
+    feather.rotation.set(0, air ? .7 * Math.sin(t * 4.3) : 0, 0);
+    lb0.position.set(-.4, -.05, q[0] + .25); lf0.position.set(.4, -.05, q[1] + .3);
+    const open = flying || (c0 && c0.tl[0] != null);
+    claws[0].position.x = open ? -.52 : -.4; claws[1].position.x = open ? .52 : .4;
+  } else {
+    box.position.set(0, 0, Math.max(0, q[0]));
+    if (flying) setChute(c1.A, c1.op || 0);
+    const hz = Math.max(0, q[0]); shadowDot.scale.setScalar(Math.max(.4, 1.4 - hz / 40)); shadowDot.material.opacity = Math.max(.05, .25 - hz / 400);
+  }
+}
+let followT = new THREE.Vector3();
+function fit0() {
+  const c = lab.camera, a = c.aspect, vf = c.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * a);
+  const d = Math.max(2.15 / Math.tan(vf), 1.6 / Math.tan(hf)) + (a < 1.3 ? 1.6 : .6);   // 手機：留位置給左上角的資訊
+  c.position.set(.9, -d, 2.1); lab.orbit.target.set(0, 0, a < 1.3 ? 1.95 : 1.7); lab.orbit.update();
+}
+function follow(jump) {                             // 任務 2、3：鏡頭跟著貨物
+  const z = Math.max(0, lab.qpos[0]), R = chuteR(P.A), tz = z + 1 + (chute.visible ? R * .7 : 0);
+  const T = new THREE.Vector3(0, 0, Math.max(1.2, tz));
+  if (jump) {
+    const d = Math.max(7, R * 4.2 + 5) * (lab.camera.aspect < 1 ? 1.5 : 1);
+    lab.camera.position.set(d * .45, -d, T.z + d * .12); lab.orbit.target.copy(T); lab.orbit.update();
+  } else { const dv = T.clone().sub(lab.orbit.target); lab.camera.position.add(dv); lab.orbit.target.copy(T); }
+  followT = T;
+}
+function table() {
+  if (mode === 0) {
+    $('rech').innerHTML = '<tr><th>地點</th><th>鐵球落地</th><th>羽毛落地</th></tr>';
+    $('rec').innerHTML = recs0.length ? recs0.map(r => `<tr><td>${r.planet ? '月球' : '地球'}</td><td>${r.tb.toFixed(2)} 秒</td><td>${r.tf.toFixed(2)} 秒</td></tr>`).join('') : '<tr><td colspan="3" class="note">還沒有紀錄：按「放手」。</td></tr>';
+  } else {
+    $('rech').innerHTML = '<tr><th>貨物</th><th>傘面積</th><th>落地速度</th><th>時間</th></tr>';
+    $('rec').innerHTML = recs1.length ? recs1.slice(0, 10).map(r => `<tr${r.safe ? ' style="background:#e3f4ea"' : r.fast ? ' style="background:#fde8e4"' : ''}><td>${r.m} kg</td><td>${r.A ? r.A + ' m²' : '不開傘'}</td><td>${r.v.toFixed(1)} m/s${r.safe ? ' ✔' : r.fast ? ' ✘' : ''}</td><td>${r.t.toFixed(1)} 秒</td></tr>`).join('') : '<tr><td colspan="4" class="note">還沒有紀錄：按「丟下去」。</td></tr>';
+  }
+}
+function hud() {
+  if (mode === 0) {
+    const g = P.planet ? 1.62 : 9.81, r = recs0[0];
+    $('hud').innerHTML = `<div class="r"><span>地點</span><b>${P.planet ? '月球（沒有空氣）' : '地球'}</b></div><div class="r"><span>重力加速度</span><b>${g} m/s²</b></div>` +
+      (flying ? `<div class="r"><span>時間</span><b class="big">${lab.t.toFixed(2)} 秒</b></div>` : r ? `<div class="r"><span>鐵球・羽毛</span><b>${r.tb.toFixed(2)}・${r.tf.toFixed(2)} 秒</b></div>` : '');
+    return;
+  }
+  const z = Math.max(0, lab.qpos[0]), v = flying ? -lab.qvel[0] : recs1[0] && c1 === null ? 0 : (c1 ? -lab.qvel[0] : 0), W = P.m * 9.81;
+  const D = flying ? c1.drag : 0, ratio = Math.min(1.5, D / W);
+  $('hud').innerHTML = `<div class="r"><span>高度</span><b>${z.toFixed(1)} m</b></div><div class="r"><span>速度</span><b class="big">${Math.max(0, v).toFixed(1)} m/s</b></div>` +
+    `<div class="r"><span></span><b>${(Math.max(0, v) * 3.6).toFixed(0)} 公里/小時</b></div>` +
+    `<div class="r"><span>重量</span><b>${W.toFixed(0)} N</b></div><div class="r"><span>空氣阻力</span><b>${D.toFixed(0)} N</b></div>` +
+    `<div class="fbar" title="空氣阻力 ÷ 重量"><i style="width:${(ratio / 1.5 * 100).toFixed(0)}%;background:${ratio > .97 && ratio < 1.03 ? '#2f8f5b' : ratio > 1 ? '#e0592a' : '#2f7fd1'}"></i></div>`;
+}
+let fr = 0;
+lab.onFrame = () => {
+  if (!lab.m) return;
+  place();
+  if (mode === 1) { follow(false); if (flying && fr % 3 === 0) plot.draw(); drone.children.forEach((c, i) => { if (c.geometry.type === 'CylinderGeometry' && c.position.z > .1) c.rotation.z += .9; }); }
+  if (++fr % 4 === 0 && flying) hud();
+};
+new ResizeObserver(() => { if (mode === 0) fit0(); else if (mode === 1) follow(true); }).observe($('view'));
+
+// ---------- 操作 ----------
+const INFO = [
+  `<p>東西往下掉時，地球的重力會讓它越掉越快。可是在空氣裡，空氣會擋住往下掉的東西，這叫做<b>空氣阻力</b>。</p>
+   <p>按「放手」，夾子會同時放開<b>鐵球</b>和<b>羽毛</b>。誰先落地？再把「地點」換到<b>月球</b>試試看。月球的重力只有地球的六分之一，而且<b>沒有空氣</b>。</p>`,
+  `<p>空氣阻力跟兩件事有關：<b>速度越快，阻力越大</b>（快 2 倍，阻力變 4 倍）；<b>面積越大，阻力越大</b>。降落傘就是一大片面積。</p>
+   <p>按「丟下去」，無人機從 100 公尺高放開貨物，0.5 秒後降落傘開始打開。左上角的長條是「空氣阻力 ÷ 重量」：變成綠色時，兩個力一樣大。看速度圖：速度最後會停在一個數字不再變，這叫做<b>終端速度</b>。</p>`];
+const s0 = seg($('ctl0'), '地點', [[0, '🌍 地球'], [1, '🌕 月球']], P.planet, v => { P.planet = +v; if (mode === 0) { scenery(); reset(); } });
+const sm = seg($('ctl1'), '貨物重量', [[10, '10 kg'], [20, '20 kg'], [40, '40 kg']], P.m, v => { P.m = +v; if (!flying) reset(); });
+const sA = slider($('ctl1'), { label: '降落傘', min: 0, max: 30, step: .5, value: P.A, fmt: v => v ? `${v} m²（直徑 ${(2 * chuteR(v)).toFixed(1)} m）` : '不開傘', on: v => { P.A = v; if (!flying) { setChute(v, 0); follow(true); } } });
+const sSp = seg($('ctl1'), '播放速度', [[1, '1 倍'], [2, '2 倍'], [4, '4 倍']], P.speed, v => { P.speed = +v; if (flying) lab.speed = P.speed; });
+const plot = {                                      // 速度圖：整趟從 0 秒畫起，每 5 秒一格
+  data: [[], []], cols: ['#2f7fd1', '#b8c7d8'],
+  push(k, t, y) { this.data[k].push(t, y); },
+  draw() {
+    const c = $('plot'), r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (!W) return;
+    if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+    const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
+    let tm = 20; for (const a of this.data) if (a.length) tm = Math.max(tm, a[a.length - 2]); tm = Math.ceil(tm / 5) * 5;
+    const L = 30, B = 18, X = t => L + t / tm * (W - L - 8), Y = v => 6 + (1 - Math.min(40, v) / 40) * (H - 6 - B);
+    x.font = '11px system-ui,sans-serif'; x.lineWidth = 1;
+    for (let t = 0; t <= tm; t += 5) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(X(t), 6); x.lineTo(X(t), H - B); x.stroke(); x.fillStyle = '#53657e'; x.fillText(t + 's', X(t) - 6, H - 4); }
+    for (let v = 0; v <= 40; v += 10) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W - 8, Y(v)); x.stroke(); x.fillStyle = '#53657e'; x.fillText(String(v), 4, Y(v) + 4); }
+    [1, 0].forEach(k => { const a = this.data[k]; if (a.length < 4) return; x.strokeStyle = this.cols[k]; x.lineWidth = 2; x.beginPath();
+      for (let i = 0; i < a.length; i += 2) i ? x.lineTo(X(a[i]), Y(a[i + 1])) : x.moveTo(X(a[i]), Y(a[i + 1])); x.stroke(); });
+  } };
+
+function scenery() {
+  G0.visible = mode === 0; G1.visible = mode === 1;
+  floorE.visible = !P.planet; floorM.visible = !!P.planet; stars.visible = earthBall.visible = !!P.planet;
+  lab.scene.background = new THREE.Color(mode === 1 ? '#a9d4fb' : P.planet ? '#06080f' : '#e9f3fc');
+}
+function setMode(i) {
+  const m = i === 0 ? 0 : 1;
+  if (m === mode) return;
+  mode = m; flying = false;
+  document.querySelectorAll('[data-mode]').forEach(e => e.hidden = +e.dataset.mode !== m);
+  $('info').innerHTML = INFO[m]; $('go').textContent = m ? '丟下去' : '放手';
+  scenery(); reset(); table();
+  if (m === 0) fit0(); else { setChute(P.A, 0); follow(true); plot.draw(); }
+}
+$('go').onclick = drop;
+$('again').onclick = () => { reset(); if (mode === 1) follow(true); };
+
+const M = new Missions($('ms'), 'parachute-stars', [
+  { t: '鐵球和羽毛誰先落地', p: '在<b>地球</b>上讓鐵球和羽毛同時從 3 公尺高落下，再到<b>月球</b>上做一次。',
+    hint: '「調整」裡的「地點」可以換到月球。',
+    q: '在月球上，鐵球和羽毛為什麼會同時落地？', a: ['月球上沒有空氣，沒有空氣阻力', '月球的重力比較小', '鐵球和羽毛在月球上一樣重'],
+    why: '重力讓所有東西往下掉時越來越快，而且不管輕重，快起來的程度都一樣。在地球上，羽毛很輕又很蓬，空氣阻力很快就和它的重量一樣大，所以飄得很慢；鐵球很重，空氣阻力的影響很小。月球上沒有空氣，所以鐵球和羽毛一起落地。1971 年，阿波羅 15 號的太空人 David Scott 真的在月球上用一把鐵鎚和一根羽毛做過這個實驗。' },
+  { t: '找出終端速度', p: '用無人機把貨物從 100 公尺高丟下去：先<b>不開傘</b>丟一次，再<b>開傘</b>丟一次，比一比速度圖。',
+    hint: '把「降落傘」滑桿拉到最左邊就是不開傘。開傘那次要等速度圖變平。',
+    q: '開傘以後，速度不再變快、也不再變慢時，空氣阻力和重量哪一個大？', a: ['一樣大', '空氣阻力比較大', '重量比較大'],
+    why: '剛放手時速度很慢，空氣阻力很小，重量比較大，所以越掉越快。越快，空氣阻力就越大，一直到空氣阻力和重量一樣大，兩個力抵消，速度就不再改變，這就是<b>終端速度</b>。降落傘剛打開時，空氣阻力比重量大，所以貨物會減速。跳傘的人還沒開傘時，終端速度大約每小時 200 公里；開傘以後只剩每小時十幾公里。' },
+  { t: '安全空投救援物資', p: '救援物資的落地速度要在 <b>4～6 m/s</b>：太快會摔壞，太慢代表傘太大，會被風吹走。幫 <b>10 公斤</b>和 <b>40 公斤</b>的貨物各找一個剛好的降落傘。',
+    hint: '先用 10 公斤找出剛好的傘，記下面積，再換 40 公斤。可以把播放速度調快。',
+    q: '貨物的重量變成 4 倍，降落傘的面積大約也要變成幾倍，才能一樣慢地落地？', a: ['4 倍', '2 倍', '16 倍'],
+    why: '用一樣的速度落地時，空氣阻力要等於重量。速度一樣時，空氣阻力和傘的面積成正比，所以重量變 4 倍，面積也要差不多變 4 倍（傘的直徑只要變 2 倍）。真正的空投也是這樣：越重的貨物，要用越大的傘，或是好幾頂傘一起用。' },
+]);
+function check() {
+  if (S.earth && S.moon) M.reach(0);
+  if (recs1.some(r => r.A === 0) && recs1.some(r => r.A > 0 && r.terminal)) M.reach(1);
+  const ok = m => recs1.some(r => r.m === m && r.A > 0 && r.safe);
+  if (ok(10) && ok(40)) M.reach(2);
+  M.setProg(0, `地球 ${S.earth ? '✔' : '—'}　月球 ${S.moon ? '✔' : '—'}`);
+  M.setProg(1, `不開傘 ${recs1.some(r => r.A === 0) ? '✔' : '—'}　開傘並達到終端速度 ${recs1.some(r => r.A > 0 && r.terminal) ? '✔' : '—'}`);
+  M.setProg(2, `10 公斤 ${ok(10) ? '✔' : '—'}　40 公斤 ${ok(40) ? '✔' : '—'}`);
+}
+const pick0 = M.pick.bind(M);
+M.pick = i => { pick0(i); setMode(i); };
+const reach0 = M.reach.bind(M);
+M.reach = i => { const was = M.cur; reach0(i); if (M.cur !== was) setMode(M.cur); };
+setMode(M.cur); check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); drop(); } });
+
+// 測試用
+window.lab = lab; window.M = M;
+window.pc = { P, S, drop, reset, setMode, check, recs0, recs1, setPlanet: v => s0.set(v), setM: v => sm.set(v), setA: v => sA.set(v),
+  run(sec = 60) { drop(); lab.advance(sec); place(); hud(); return mode === 0 ? recs0[0] : recs1[0]; } };
+</script>
+</body>
+</html>
