@@ -1,0 +1,304 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然1 科學方法與實驗設計</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 1 單元：科學方法與實驗設計（四關：低年級／中年級／高年級／國一挑戰） */
+const CH={id:'n01',book:'國小資優自然',num:1,word:'單元',title:'科學方法與實驗設計',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'觀察、測量與分類',
+ lab:{t:'小小觀察家',intro:'科學家先用感官觀察，再用工具測量，最後把東西分類。先點一個東西，再點它該放的格子。',tasks:['完成第 1 組：用哪個感官','完成第 2 組：用哪個工具','完成第 3 組：生物和非生物'],
+  init(r,done){sortLab(r,done,[
+   {q:'要知道這些事，要用身體的哪個部位觀察？',bins:['眼睛看','耳朵聽','手摸','鼻子聞'],items:[['花的顏色',0],['鳥叫聲',1],['樹皮粗不粗',2],['花香不香',3],['雲的形狀',0],['水流聲',1],['石頭冰不冰',2]]},
+   {q:'要量出這些，要用哪一種工具？',bins:['尺','秤','溫度計','量杯'],items:[['鉛筆多長',0],['蘋果多重',1],['水有多熱',2],['果汁有多少',3],['書桌多寬',0],['書包多重',1],['今天氣溫',2]]},
+   {q:'哪些是生物（會長大、需要養分、會繁殖），哪些不是？',bins:['生物','非生物'],items:[['小狗',0],['香菇',0,'香菇是真菌，也是生物。'],['石頭',1],['樹',0],['雲',1,'雲會變大，但它不吃東西、不會繁殖。'],['蝸牛',0],['機器人',1,'機器人會動，但不會長大和繁殖。'],['種子',0,'種子裡有活的胚，會發芽長大。']]}])}},
+ rules:['<b>觀察</b>用五種感官：眼看、耳聽、手摸、鼻聞，在實驗室<b>不可以用嘴巴嚐</b>。','<b>測量</b>要用工具：長度用尺、重量用秤、溫度用溫度計、液體多少用量杯。','測量要寫<b>數字和單位</b>，例如「12 公分」，只寫 12 別人看不懂。','<b>分類</b>要先定一個標準（例如「會不會浮」），同一個標準才能把東西分清楚。','<b>生物</b>會長大、需要養分和水、會繁殖；只會動不一定是生物。'],
+ ex:[{lv:'基礎',q:'想知道兩杯水哪一杯比較熱，最好的方法是什麼？',s:['用手摸只能感覺「熱熱的」，說不出差多少，而且可能燙傷。','用<b>溫度計</b>量兩杯水，比較數字。'],a:'用溫度計量'},
+ {lv:'基礎',q:'鉛筆的長度是 6 個迴紋針，每個迴紋針長 3 公分。鉛筆長幾公分？',s:['一個迴紋針 3 公分，6 個就是 6 × 3。','6 × 3 ＝ 18。'],a:'18 公分'},
+ {lv:'進階',q:'小明說：「這塊石頭很重。」小華說：「這塊石頭重 350 公克。」誰的說法比較科學？',s:['「很重」每個人感覺不一樣。','有數字和單位，別人才能比較和檢查。'],a:'小華'},
+ {lv:'應用',q:'把「鐵釘、木塊、塑膠球、銅板」分成兩類，有人分成「鐵釘、銅板」和「木塊、塑膠球」。他用的標準可能是什麼？',s:['鐵釘、銅板都是金屬。','木塊、塑膠球不是金屬。'],a:'是不是金屬'}],
+ gen:[bk(mc('想知道花香不香，要用什麼感官？','鼻子聞',[['眼睛看','顏色看得到，香味看不到。'],['嘴巴嚐','不認識的東西不可以吃。']],['氣味用鼻子聞。']),mc('想知道鈴鐺的聲音高不高，要用什麼感官？','耳朵聽',[['手摸','手摸得到振動，但聲音高低要用聽的。'],['眼睛看','聲音看不到。']],['聲音用耳朵聽。']),mc('想知道葉子表面是光滑還是粗糙，要用什麼感官？','手摸',[['鼻子聞','聞不出光不光滑。'],['耳朵聽','聽不出光不光滑。']],['粗細、軟硬、冷熱用手摸。'])),
+ bk(mc('要量一杯牛奶有多少毫升，要用哪種工具？','量杯',[['尺','尺量長度。'],['溫度計','溫度計量冷熱。']],['液體的體積用量杯（或量筒）。']),mc('要知道一顆西瓜多重，要用哪種工具？','秤',[['尺','尺量長度，不能量重量。'],['量杯','量杯量液體的多少。']],['重量用秤。']),mc('要知道教室有多長，最適合用哪種工具？','捲尺',[['溫度計','溫度計量冷熱。'],['秤','秤量重量。']],['長度用尺，長的東西用捲尺。'])),
+ ()=>{const n=ri(3,9),u=pick([2,3,4,5]),T=pick(['鉛筆','課本','鞋子','筆盒']);return{q:`${T}的長度是 ${n} 個迴紋針，每個迴紋針長 ${u} 公分。${T}長幾公分？`,a:n*u,unit:' 公分',ev:`${n}*${u}`,why:[`一個 ${u} 公分，${n} 個就是 ${n} × ${u}。`,`＝ ${n*u} 公分。`],traps:[[n+u,'是 '+n+' 個 '+u+' 公分，要用乘的。'],[n,'這是迴紋針的個數，不是公分。']]}},
+ ()=>{const p=shuf(['小明','小華','小美','小強']).slice(0,3),h=shuf([12,15,18,21,24,9]).slice(0,3),m=h.indexOf(Math.max(...h));return{q:`三人種的豆苗高度：${p.map((x,i)=>`${x} ${h[i]} 公分`).join('、')}。誰的豆苗最高？`,ch:[p[m],...p.filter((_,i)=>i!==m).map(x=>[x,'比一比數字，最大的才是最高。'])],why:['比較三個數字。',`${Math.max(...h)} 最大，是${p[m]}的。`]}},
+ bk(mc('在實驗室裡看到一杯不知道是什麼的透明液體，可以怎麼做？','問老師，不可以聞或嚐',[['喝一口看看是不是水','實驗室的液體可能有毒。'],['直接用鼻子用力聞','要聞也只能用手搧過來，最好先問老師。']],['不知道的東西不可以嚐，也不要直接用力聞。']),mc('做實驗時，下面哪一個是安全的做法？','加熱時試管口不朝向別人',[['用嘴巴嚐藥品','實驗室不可以嚐東西。'],['把玻璃碎片丟進一般垃圾桶','碎玻璃要另外收，以免割傷。']],['加熱時液體可能噴出，管口不能對人。'])),
+ bk(mc('「小狗、香菇、松樹」和「石頭、雲、機器人」是用什麼標準分類？','是不是生物',[['會不會動','松樹、香菇不會走動，機器人卻會動。'],['是不是硬的','小狗不硬，石頭很硬，卻分在不同組的不只是硬度。']],['第一組都會長大、會繁殖，是生物。']),mc('「鐵釘、迴紋針」和「橡皮擦、木筷」是用什麼標準分類？','會不會被磁鐵吸住',[['大小','兩組都有大有小。'],['顏色','顏色不是這樣分的。']],['鐵做的東西會被磁鐵吸住。'])),
+ bk(mc('下面哪一個是生物？','香菇',[['雲','雲不吃東西、不會繁殖。'],['火','火會變大，但不是生物。']],['香菇是真菌，會長大、會繁殖。']),mc('下面哪一個不是生物？','機器人',[['種子','種子裡有活的胚，會發芽。'],['蚯蚓','蚯蚓是動物。']],['機器人會動，但不會長大也不會繁殖。'])),
+ bk(mc('哪一句是用數字和單位描述的？','這條魚長 25 公分',[['這條魚好大','「好大」每個人感覺不同。'],['這條魚很長','沒有數字，別人沒辦法比較。']],['科學描述要有數字和單位。']),mc('哪一句是比較好的觀察紀錄？','水在 3 分鐘後開始冒泡',[['水好像快好了','說不出發生什麼。'],['水變得很奇怪','「奇怪」看不出是什麼變化。']],['寫清楚時間和看到的現象。'])),
+ ()=>{const a=ri(18,30),b=a+ri(-6,6);if(a===b)return{q:`早上量氣溫是 ${a} 度，中午量也是 ${b} 度。中午比早上高幾度？`,a:0,unit:' 度',ev:'0',why:['兩個溫度一樣。','相差 0 度。']};const d=b-a;return{q:`早上量氣溫是 ${a} 度，中午量是 ${b} 度。中午比早上${d>0?'高':'低'}幾度？`,a:Math.abs(d),unit:' 度',ev:`Math.abs(${b}-${a})`,why:['比較高低，用大的減小的。',`${Math.max(a,b)} − ${Math.min(a,b)} ＝ ${Math.abs(d)}。`],traps:[[a+b,'是相差多少，要用減的。']]}},
+ ()=>{const n=ri(4,9),k=ri(2,4);return{q:`用同一個小杯子舀水，舀 ${n} 杯剛好裝滿大碗；舀 ${n*k} 杯剛好裝滿水桶。水桶的水是大碗的幾倍？`,a:k,unit:' 倍',ev:`${n*k}/${n}`,why:['用同一個杯子當單位，可以比較多少。',`${n*k} ÷ ${n} ＝ ${k}。`],traps:[[n*k-n,'這是多幾杯，不是幾倍。']]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'變因與公平測試',
+ lab:{t:'滾球公平測試',intro:'想知道「什麼會讓球滾得比較遠」。設定 A、B 兩組實驗，<b>只能有一個條件不同</b>，才是公平測試。按「比一比」看結果。',tasks:['做出測試「坡的高度」的公平實驗','做出測試「地面材質」的公平實驗','做出測試「球的種類」的公平實驗'],
+  init(r,done){const V=[['坡的高度',['低','高']],['地面',['地毯','木地板']],['球',['網球','玻璃彈珠']]],S=[[0,0,0],[0,0,0]];
+   r.innerHTML=`${[0,1].map(g=>`<div class="setup"><h3>實驗 ${'AB'[g]}</h3>${V.map(([n,o],v)=>`<div class="tog"><span style="min-width:5.5em">${n}</span>${o.map((t,i)=>`<button class="btn" data-g="${g}" data-v="${v}" data-i="${i}">${t}</button>`).join('')}</div>`).join('')}</div>`).join('')}<button class="btn pri" id="go">比一比</button><svg viewBox="0 0 400 120" id="sv"></svg><p class="note" id="fm"></p>`;
+   const dist=s=>[60,110][s[0]]*[0.6,1][s[1]]*[1,0.85][s[2]];
+   const dr=()=>{$$('[data-g]',r).forEach(b=>b.classList.toggle('sel',S[+b.dataset.g][+b.dataset.v]===+b.dataset.i))};
+   $$('[data-g]',r).forEach(b=>b.onclick=()=>{S[+b.dataset.g][+b.dataset.v]=+b.dataset.i;dr()});
+   $('#go',r).onclick=()=>{const d=V.map((_,v)=>S[0][v]!==S[1][v]),n=d.filter(x=>x).length,A=dist(S[0]),B=dist(S[1]);
+    $('#sv',r).innerHTML=[0,1].map(g=>{const y=30+g*55,x=40+[A,B][g]*3;return`<text x="4" y="${y+5}" class="s">${'AB'[g]}</text><line x1="30" x2="390" y1="${y}" y2="${y}" stroke="var(--rule)" stroke-dasharray="4 4"/><circle cx="${x}" cy="${y}" r="9" fill="${g?'#2f6fb0':'#e0533d'}"/><text x="${Math.min(x+14,340)}" y="${y-12}" class="s">${Math.round([A,B][g])} 公分</text>`}).join('');
+    if(n===0)$('#fm',r).textContent='兩組完全一樣，沒有在測試任何東西。改一個條件吧！';
+    else if(n>1)$('#fm',r).textContent=`有 ${n} 個條件不同，球滾得不一樣遠，不知道是哪一個造成的。這不是公平測試。`;
+    else{const v=d.indexOf(true);$('#fm',r).textContent=`公平測試！只有「${V[v][0]}」不同，所以距離的差別就是「${V[v][0]}」造成的。`;done(v)}};
+   dr();r._auto=async()=>{for(let v=0;v<3;v++){[0,1].forEach(g=>[0,1,2].forEach(w=>$(`[data-g="${g}"][data-v="${w}"][data-i="${w===v?g:0}"]`,r).click()));$('#go',r).click()}}}},
+ rules:['<b>操縱變因</b>：實驗中<b>故意改變</b>的那一個條件（例如坡的高度）。','<b>應變變因</b>：跟著改變、要<b>測量</b>的結果（例如球滾多遠）。','<b>控制變因</b>：其他所有條件都要<b>保持一樣</b>（同一顆球、同一種地面……）。','<b>公平測試</b>：一次只改一個條件。改兩個以上，就不知道結果是誰造成的。','同一個實驗最好<b>重複做幾次</b>，結果才可靠。'],
+ ex:[{lv:'基礎',q:'想知道「水量多少會不會影響綠豆長高」。哪一個是操縱變因？',s:['故意改變的是水量。','綠豆長多高是要測量的結果（應變變因）。'],a:'水量'},
+ {lv:'基礎',q:'接上題，下列哪些要保持一樣：綠豆的種類、陽光、土壤、每天澆的水量？',s:['水量是故意改變的，不能一樣。','其他三個都要一樣，才公平。'],a:'綠豆種類、陽光、土壤'},
+ {lv:'進階',q:'小明比較兩種紙飛機誰飛得遠：A 用厚紙、自己丟；B 用薄紙、請力氣大的哥哥丟。這個比較公平嗎？',s:['紙的厚薄不同，丟的人也不同，有兩個條件改變。','B 飛得遠，可能是紙比較薄，也可能是哥哥力氣大。'],a:'不公平，應該由同一個人丟'},
+ {lv:'應用',q:'測量球滾的距離三次：32、35、29 公分。要報告哪個數字比較好？',s:['每次結果會有一點不同，取平均比較可靠。','(32 ＋ 35 ＋ 29) ÷ 3 ＝ 96 ÷ 3 ＝ 32。'],a:'平均 32 公分'}],
+ gen:[bk(...[['坡的高度會不會影響球滾多遠','坡的高度','球滾多遠'],['水溫會不會影響方糖溶解的快慢','水溫','溶解的時間'],['光照時間會不會影響豆苗長高','光照時間','豆苗的高度'],['擺錘的長度會不會影響擺動快慢','擺錘的長度','擺一次的時間'],['肥料多少會不會影響番茄結果','肥料的多少','番茄的數量']].map(([t,m,y])=>mc(`實驗：「${t}」。<b>操縱變因</b>是什麼？`,m,[[y,'這是要測量的結果，是應變變因。'],['實驗的地點','地點應該保持一樣。']],['操縱變因是故意改變的那一個條件。',`這個實驗故意改變${m}。`]))),
+ bk(...[['坡的高度會不會影響球滾多遠','坡的高度','球滾多遠'],['水溫會不會影響方糖溶解的快慢','水溫','溶解的時間'],['光照時間會不會影響豆苗長高','光照時間','豆苗的高度'],['擺錘的長度會不會影響擺動快慢','擺錘的長度','擺一次的時間']].map(([t,m,y])=>mc(`實驗：「${t}」。<b>應變變因</b>（要測量的結果）是什麼？`,y,[[m,'這是故意改變的條件，是操縱變因。'],['用的器材','器材要保持一樣，是控制變因。']],['應變變因是跟著改變、要測量的結果。',`要測量的是${y}。`]))),
+ bk(mc('想比較「不同的水溫，方糖溶解快不快」。哪一個<b>不需要</b>保持一樣？','水的溫度',[['方糖的大小','方糖大小不同也會影響溶解快慢，要一樣。'],['水的多少','水量也會影響，要一樣。'],['攪拌的方式','攪拌會讓溶解變快，要一樣。']],['水溫是故意改變的操縱變因。','其他會影響結果的條件都要保持一樣。']),mc('想比較「坡的高度和球滾多遠」。哪一個<b>不需要</b>保持一樣？','坡的高度',[['同一顆球','換球也會影響滾多遠。'],['同一種地面','地面材質也會影響。'],['球放開的方式','用推的會比較遠，要一樣。']],['坡的高度是要改變的。','其他條件都要一樣。'])),
+ bk(mc('比較兩種肥料：A 盆用甲肥料放在窗邊，B 盆用乙肥料放在櫃子裡。哪裡不公平？','陽光也不一樣',[['肥料不一樣','肥料就是要比較的，可以不同。'],['沒有不公平','陽光不同也會影響植物。']],['除了肥料，連陽光也不同。','要把兩盆放在同一個地方。']),mc('比較兩種球的彈性：A 從 1 公尺丟下，B 從 2 公尺丟下。哪裡不公平？','丟下的高度不同',[['球的種類不同','球的種類就是要比較的。'],['沒有不公平','從更高的地方丟，彈得也會更高。']],['要從同樣高度放開。'])),
+ ()=>{const a=ri(20,40),b=a+ri(-4,4),c=a+ri(-4,4),s=a+b+c,av=s/3;if(s%3)return{q:`量了三次：${a}、${b}、${c} 公分。三次的總和是多少公分？`,a:s,unit:' 公分',ev:`${a}+${b}+${c}`,why:['三個數加起來。',`${a} ＋ ${b} ＋ ${c} ＝ ${s}。`]};return{q:`球滾的距離量了三次：${a}、${b}、${c} 公分。平均是幾公分？`,a:av,unit:' 公分',ev:`(${a}+${b}+${c})/3`,why:['平均 ＝ 總和 ÷ 次數。',`(${a} ＋ ${b} ＋ ${c}) ÷ 3 ＝ ${s} ÷ 3 ＝ ${av}。`],traps:[[s,'這是總和，還要除以 3。']]}},
+ bk(mc('為什麼同一個實驗最好做好幾次？','每次有一點誤差，多做幾次比較可靠',[['因為第一次一定錯','第一次不一定錯，只是可能有誤差。'],['做越多次球會滾越遠','重複做是為了可靠，不是為了變遠。']],['每次測量都會有一點不同。','多做幾次取平均，結果比較可信。']),mc('三次測量是 30、31、58 公分，最可能發生了什麼事？','58 可能做錯了，要檢查再重做',[['平均是 39.67，直接報告','58 和其他差太多，可能做錯了，要先檢查。'],['球越滾越遠','中間 31 並沒有變遠很多。']],['和其他差很多的數字，可能是操作錯誤。','檢查原因再重做一次。'])),
+ ()=>{const ch=[['只有坡的高度不同','公平：只改了一個條件。'],['坡的高度和球都不同','改了兩個條件。'],['坡的高度和地面都不同','改了兩個條件。'],['三個條件都不同','改了三個條件。']];return{q:'想知道「坡的高度」會不會影響球滾多遠。哪一組實驗是<b>公平測試</b>？',ch:[ch[0][0],...ch.slice(1)],why:['公平測試一次只改一個條件。','只有坡的高度不同，其他都一樣。']}},
+ bk(...[['水量多少會不會影響綠豆發芽','綠豆種類、溫度、光線'],['不同材質的杯子保溫效果如何','水的多少、開始的水溫、放的地方'],['不同紙巾吸水能力的比較','紙巾大小、水的多少、浸泡時間']].map(([t,c])=>mc(`實驗：「${t}」。下面哪一組是<b>控制變因</b>？`,c,[['只有實驗結果','結果是應變變因。'],['故意改變的條件','那是操縱變因。']],['控制變因是要保持一樣的其他條件。',`這裡是：${c}。`]))),
+ ()=>{const h=ri(2,4);return{q:`做公平測試時，實驗中有 ${h+1} 個條件會影響結果。如果只想測試其中 1 個，其他要保持一樣的有幾個？`,a:h,unit:' 個',ev:`${h+1}-1`,why:['只改 1 個條件（操縱變因）。',`其他 ${h+1} − 1 ＝ ${h} 個都要保持一樣。`],traps:[[h+1,'要改的那一個不用保持一樣。']]}},
+ bk(mc('小華說：「我的紙飛機飛最遠，所以紙越厚飛越遠。」他只做了一次，也沒有比較。這個結論可靠嗎？','不可靠，要做公平比較、多做幾次',[['可靠，飛最遠就是證據','只有一次而且沒有比較，不能下結論。'],['可靠，因為他很認真','認真不等於實驗設計正確。']],['結論要有公平的比較。','還要重複做幾次。']),mc('想知道「鹽水會不會讓雞蛋浮起來」，最好的做法是？','一杯清水、一杯鹽水，放同樣的雞蛋比較',[['只放一杯鹽水看','沒有清水比較，不知道是不是鹽的關係。'],['用兩顆大小不同的雞蛋','雞蛋要一樣才公平。']],['要有比較的對象（清水）。','其他條件都要一樣。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'數據、圖表與平均',
+ lab:{t:'讀懂折線圖',intro:'一杯熱水放在桌上慢慢變冷，每 2 分鐘量一次溫度。拖動滑桿移動紅線，讀出圖上的溫度，回答下面三題。',tasks:['讀出第 4 分鐘的溫度','找出降到 50 度的時間','預測第 14 分鐘的溫度'],
+  init(r,done){const D=[[0,90],[2,76],[4,65],[6,57],[8,50],[10,45],[12,41]],X=t=>40+t*24,Y=v=>200-(v-30)*2.6;
+   r.innerHTML=`<svg viewBox="0 0 400 230" id="gr"></svg>${sl('tt','時間',0,14,1,0,' 分')}<p>讀數：<span class="rd" id="rv"></span></p><div id="nq"></div>`;
+   let g=`<line x1="40" x2="390" y1="200" y2="200" stroke="var(--ink)"/><line x1="40" x2="40" y1="10" y2="200" stroke="var(--ink)"/>`;for(let v=30;v<=90;v+=10)g+=`<text x="34" y="${Y(v)+5}" text-anchor="end" class="s">${v}</text><line x1="40" x2="390" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>`;for(let t=0;t<=14;t+=2)g+=`<text x="${X(t)}" y="218" text-anchor="middle" class="s">${t}</text>`;
+   g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${D.map(([t,v])=>X(t)+','+Y(v)).join(' ')}"/>${D.map(([t,v])=>`<circle cx="${X(t)}" cy="${Y(v)}" r="4" fill="var(--acc)"/>`).join('')}<text x="44" y="22" class="s">溫度（度）</text><text x="388" y="190" text-anchor="end" class="s">時間（分）</text><line id="cu" y1="10" y2="200" stroke="#e0533d" stroke-width="2"/>`;
+   $('#gr',r).innerHTML=g;
+   bindSl(r,['tt'],()=>{const t=+$('#tt',r).value,p=D.find(d=>d[0]===t);$('#cu',r).setAttribute('x1',X(t));$('#cu',r).setAttribute('x2',X(t));$('#rv',r).textContent=p?`第 ${t} 分鐘：${p[1]} 度`:t>12?`第 ${t} 分鐘還沒量，要用趨勢預測`:`第 ${t} 分鐘沒有量（在兩個點之間）`});
+   numQuiz($('#nq',r),[{q:'第 4 分鐘時，水溫是幾度？',a:65,hint:'把滑桿拉到 4，看紅線碰到折線的地方。'},{q:'第幾分鐘時水溫降到 50 度？',a:8,hint:'沿著折線找 50 度的點，再往下看時間。'},{q:'照這個趨勢，第 14 分鐘大約幾度？（每 2 分鐘降得越來越少：−5、−4，下一次大約 −3）',a:38,tol:1,hint:'第 12 分鐘是 41 度，最近每 2 分鐘降 5、4 度，下一次大約降 3 度。'}],done);
+   r._auto=async()=>{setSl(r,'tt',4);await $('#nq',r)._auto()}}},
+ rules:['<b>平均數</b> ＝ 全部加起來 ÷ 個數。','<b>長條圖</b>適合比較不同類別（例如各班人數）；<b>折線圖</b>適合看<b>隨時間的變化</b>（例如氣溫）。','讀圖先看<b>兩個軸代表什麼、單位是什麼</b>，再讀點的數值。','兩個點之間沒有量，可以用前後兩點<b>估計</b>（內插）；超出範圍要照<b>趨勢</b>預測（外插），比較不準。','和其他差很多的數值可能是測錯了，要檢查、重做，不能隨便刪掉或改掉。'],
+ ex:[{lv:'基礎',q:'五天的最高氣溫是 28、30、31、29、32 度，平均是幾度？',s:['總和：28 ＋ 30 ＋ 31 ＋ 29 ＋ 32 ＝ 150。','150 ÷ 5 ＝ 30。'],a:'30 度'},
+ {lv:'基礎',q:'要畫出「一週內每天的氣溫變化」，用長條圖還是折線圖比較好？',s:['資料是隨著時間在變化。','折線圖可以清楚看到上升和下降。'],a:'折線圖'},
+ {lv:'進階',q:'彈簧掛 1 個砝碼長 12 公分、掛 3 個砝碼長 16 公分。掛 2 個大約多長？',s:['2 個在 1 個和 3 個的正中間。','長度也取中間：(12 ＋ 16) ÷ 2 ＝ 14。'],a:'約 14 公分'},
+ {lv:'應用',q:'四次考試平均 85 分，第五次要考幾分，五次平均才會是 87 分？',s:['五次總分要 87 × 5 ＝ 435。','前四次總分 85 × 4 ＝ 340。','435 − 340 ＝ 95。'],a:'95 分'}],
+ gen:[()=>{const n=ri(4,6),av=ri(20,35),d=[...Array(n-1)].map(()=>ri(-3,3));d.push(-sum(d));const v=d.map(x=>av+x),s=sum(v);return{q:`${n} 天的最高氣溫是 ${v.join('、')} 度，平均是幾度？`,a:s/n,unit:' 度',ev:`(${v.join('+')})/${n}`,why:[`總和 ${v.join(' ＋ ')} ＝ ${s}。`,`${s} ÷ ${n} ＝ ${s/n}。`],traps:[[s,'還要除以天數。']]}},
+ ()=>{const n=ri(3,5),av=ri(70,90),t=ri(av+2,Math.min(av+3*(n),100));const need=t*(n+1)-av*n;if(need>100||need<0)return{q:`${n} 次測驗平均 ${av} 分，${n} 次的總分是多少？`,a:av*n,unit:' 分',ev:`${av}*${n}`,why:['總分 ＝ 平均 × 次數。',`${av} × ${n} ＝ ${av*n}。`]};return{q:`${n} 次測驗平均 ${av} 分，第 ${n+1} 次要考幾分，${n+1} 次的平均才會是 ${t} 分？`,a:need,unit:' 分',ev:`${t}*${n+1}-${av}*${n}`,why:[`${n+1} 次總分要 ${t} × ${n+1} ＝ ${t*(n+1)}。`,`前 ${n} 次總分 ${av} × ${n} ＝ ${av*n}。`,`${t*(n+1)} − ${av*n} ＝ ${need}。`],traps:[[t,'平均要提高，這次要考得比平均更高。']]}},
+ bk(mc('要比較「全班最喜歡的水果各有幾人」，用哪一種圖最好？','長條圖',[['折線圖','折線圖適合看隨時間的變化，水果種類之間沒有先後順序。']],['不同類別比多少，用長條圖。']),mc('要記錄「一棵豆苗 10 天內每天的高度」，用哪一種圖最好？','折線圖',[['長條圖','長條圖也可以，但看隨時間的變化，折線圖最清楚。']],['隨時間變化，用折線圖。']),mc('要表示「一天的時間花在睡覺、上學、玩各佔多少」，用哪一種圖最好？','圓形圖',[['折線圖','這不是隨時間的變化。'],['長條圖','可以比多少，但看「各佔全部的幾分之幾」用圓形圖最清楚。']],['看部分佔全部的比例，用圓形圖。'])),
+ ()=>{const a=ri(8,15),k=ri(2,4),x1=ri(1,3),x2=x1+2,y1=a+k*x1,y2=a+k*x2;return{q:`彈簧掛 ${x1} 個砝碼長 ${y1} 公分、掛 ${x2} 個長 ${y2} 公分。掛 ${x1+1} 個大約多長？`,a:(y1+y2)/2,unit:' 公分',ev:`(${y1}+${y2})/2`,why:[`${x1+1} 個在 ${x1} 個和 ${x2} 個的正中間。`,`長度取中間：(${y1} ＋ ${y2}) ÷ 2 ＝ ${(y1+y2)/2}。`],traps:[[y1+y2,'要取中間，記得除以 2。']]}},
+ ()=>{const a=ri(8,15),k=ri(2,4),n=ri(5,8);return{q:`彈簧沒掛東西時長 ${a} 公分，每多掛 1 個砝碼就伸長 ${k} 公分。掛 ${n} 個砝碼時長幾公分？`,a:a+k*n,unit:' 公分',ev:`${a}+${k}*${n}`,why:[`伸長了 ${k} × ${n} ＝ ${k*n} 公分。`,`${a} ＋ ${k*n} ＝ ${a+k*n}。`],traps:[[k*n,'還要加上原來的長度。'],[a*n,'原來的長度不會跟著變好幾倍。']]}},
+ ()=>{const v=[ri(30,34),ri(30,34),ri(30,34)],o=ri(55,70);const all=shuf([...v,o]);return{q:`量了四次：${all.join('、')} 秒。哪一個數字最可能是測錯了？`,ch:[String(o),...v.filter((x,i)=>v.indexOf(x)===i).map(x=>[String(x),'這個和其他數字差不多。'])],why:['其他三個都很接近。',`${o} 和其他差很多，可能是操作錯誤，要檢查重做。`]}},
+ bk(mc('讀折線圖時，第一步要先看什麼？','兩個軸代表什麼、單位是什麼',[['線最高的地方','不知道軸代表什麼，就不知道最高代表什麼。'],['線是什麼顏色','顏色不是重點。']],['先看清楚橫軸、直軸和單位。']),mc('實驗數據和預期不一樣，應該怎麼做？','照實記錄，再找原因或重做',[['改成預期的數字','改數據是作假。'],['把那筆數據刪掉不說','不說也是不誠實，應該記錄並找原因。']],['科學要誠實記錄。'])),
+ ()=>{const d=[ri(2,5)];for(let j=0;j<3;j++)d.push(d[j]+ri(2,6));const inc=[0,1,2].map(j=>d[j+1]-d[j]);if(new Set(inc).size<3)return{q:`豆苗第 1 天 ${d[0]} 公分，第 4 天 ${d[3]} 公分。這三天共長高幾公分？`,a:d[3]-d[0],unit:' 公分',ev:`${d[3]}-${d[0]}`,why:['長高多少 ＝ 後來 − 原來。',`${d[3]} − ${d[0]} ＝ ${d[3]-d[0]}。`],traps:[[d[3]+d[0],'要用減的。']]};const big=inc.indexOf(Math.max(...inc));return{q:`豆苗每天的高度：${d.map((x,j)=>`第 ${j+1} 天 ${x} 公分`).join('、')}。<b>哪兩天之間</b>長得最多？`,ch:[`第 ${big+1} 天到第 ${big+2} 天`,...[0,1,2].filter(j=>j!==big).map(j=>[`第 ${j+1} 天到第 ${j+2} 天`,`這兩天之間只長了 ${inc[j]} 公分。`])],why:['算出每兩天之間的差。',`${inc.map((x,j)=>`第 ${j+1}→${j+2} 天長 ${x}`).join('、')} 公分，第 ${big+1}→${big+2} 天最多。`]}},
+ ()=>{const n=ri(20,35),p=pick([10,20,25,40,50]);return{q:`全班 ${n*4} 人，其中 ${p}% 喜歡籃球。喜歡籃球的有幾人？`,a:n*4*p/100,unit:' 人',ev:`${n*4}*${p}/100`,why:[`${p}% 就是 ${p}/100。`,`${n*4} × ${p} ÷ 100 ＝ ${n*4*p/100}。`]}},
+ ()=>{const a=ri(5,9)*10,b=a-ri(1,4)*5;return{q:`熱水第 0 分鐘 ${a} 度，第 10 分鐘 ${b} 度。這 10 分鐘平均每分鐘降幾度？`,a:(a-b)/10,unit:' 度',ev:`(${a}-${b})/10`,why:[`共降了 ${a} − ${b} ＝ ${a-b} 度。`,`${a-b} ÷ 10 ＝ ${(a-b)/10}。`],traps:[[a-b,'這是 10 分鐘降的，還要除以 10。']]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'假設、對照組與結論',
+ lab:{t:'科學偵探分類',intro:'把每一句話放進正確的格子。分清楚「看到的事實」和「自己的想法」，是做科學的第一步。',tasks:['完成第 1 組：觀察還是推論','完成第 2 組：好的假設','完成第 3 組：實驗組和對照組'],
+  init(r,done){sortLab(r,done,[
+   {q:'這句話是直接<b>觀察</b>到的，還是根據觀察<b>推論</b>出來的？',bins:['觀察','推論'],items:[['地上是濕的',0],['剛才下過雨',1,'也可能是有人灑水。'],['小狗在搖尾巴',0],['小狗很高興',1],['葉子變黃了',0],['植物可能缺水',1],['溫度計顯示 30 度',0]]},
+   {q:'哪些是可以用實驗檢驗的<b>好假設</b>？',bins:['可以用實驗檢驗','不能用實驗檢驗'],items:[['如果水溫越高，方糖溶解越快',0],['紅色是最漂亮的顏色',1,'漂亮不漂亮是個人喜好。'],['如果光照越多，豆苗長得越高',0],['小貓比小狗可愛',1],['如果擺錘越長，擺動越慢',0],['外星人一定存在',1,'目前沒有辦法設計實驗檢驗。']]},
+   {q:'想知道「肥料會不會讓番茄長得更好」。這些盆栽屬於哪一組？',bins:['實驗組','對照組'],items:[['加肥料的番茄',0],['不加肥料、其他都一樣的番茄',1,'對照組用來比較，除了肥料其他都一樣。'],['加兩倍肥料的番茄',0,'有加肥料，都是實驗組。'],['加一半肥料的番茄',0]]}])}},
+ rules:['<b>觀察</b>是直接看到、量到的事實；<b>推論</b>是根據觀察的解釋，可能會錯。','<b>假設</b>要能被實驗檢驗，常寫成「<b>如果……，那麼……</b>」。','<b>對照組</b>：沒有接受處理（例如不加肥料），其他條件和<b>實驗組</b>完全一樣，用來比較。','<b>結論</b>只能說數據有支持的事；只有一次實驗、樣本太少，結論不可靠。','兩件事一起變化（相關）不一定是誰造成誰（因果），要用控制變因的實驗才能確認。'],
+ ex:[{lv:'進階',q:'「冰淇淋賣得多的日子，溺水的人也多，所以吃冰淇淋會害人溺水。」這個推論哪裡錯了？',s:['兩件事同時增加，不代表一個造成另一個。','天氣熱時，吃冰淇淋的人多，去游泳的人也多。'],a:'天氣熱才是共同原因'},
+ {lv:'進階',q:'把「光照越多，豆苗長得越高」寫成一個好的假設。',s:['用「如果……，那麼……」的句型。','要寫出操縱變因和應變變因。'],a:'如果光照時間越長，那麼豆苗長得越高'},
+ {lv:'挑戰',q:'測試新肥料：A 組 10 株加肥料，B 組 10 株不加。結果 A 組平均高 32 公分，B 組平均高 25 公分。A 組比 B 組平均高出百分之幾？',s:['高出 32 − 25 ＝ 7 公分。','和對照組比：7 ÷ 25 ＝ 0.28 ＝ 28%。'],a:'28%'},
+ {lv:'挑戰',q:'只種 1 株加肥料、1 株不加，加肥料的長得比較高。可以說肥料有效嗎？',s:['只有 1 株，可能剛好那株種子比較好。','要多種幾株、多做幾次，比較平均，結論才可靠。'],a:'還不能確定，樣本太少'}],
+ gen:[bk(...[['地上濕濕的','剛剛下過雨'],['小明滿頭大汗','小明剛剛去跑步'],['葉子邊緣變黃','這棵植物缺水'],['燈泡不亮','電池沒電了']].map(([o,i])=>mc(`「${o}」和「${i}」，哪一句是<b>觀察</b>（不是推論）？`,o,[[i,'這是猜測原因，是推論，也可能是別的原因。']],['觀察是直接看到的事實。','推論是自己的解釋。']))),
+ bk(mc('下面哪一個是可以用實驗檢驗的假設？','如果水越熱，糖溶解得越快',[['糖是最好吃的調味料','好不好吃是喜好，不能用實驗檢驗。'],['糖應該少吃','這是建議，不是可檢驗的假設。']],['好假設寫成「如果……，那麼……」，而且可以測量。']),mc('關於斜坡和車子，下面哪一個是可以用實驗檢驗的假設？','如果坡越陡，車子滑得越快',[['陡的坡比較好看','好不好看是喜好。'],['車子是好東西','這不是可以測量的。']],['要能設計實驗、測量結果。'])),
+ bk(mc('想知道「音樂會不會讓植物長更好」：一組播音樂，另一組怎麼安排？','不播音樂，其他條件全部一樣',[['不播音樂，放在比較暗的地方','光線也不同，就不公平了。'],['播更大聲的音樂','這也是實驗組，沒有對照。']],['對照組只差在「沒有接受處理」。']),mc('測試洗手乳殺菌：實驗組用洗手乳洗手。對照組應該怎麼做？','只用清水洗，其他步驟一樣',[['不洗手也不採樣','沒有採樣就無法比較。'],['用兩倍洗手乳','這仍然是實驗組。']],['對照組不加洗手乳，其他步驟都一樣。'])),
+ ()=>{const b=pick([20,25,40,50]),pct=pick([10,20,30,40,50]),a=b*(1+pct/100);return{q:`對照組平均高 ${b} 公分，加肥料的實驗組平均高 ${a} 公分。實驗組比對照組高出百分之幾？`,a:pct,unit:' %',ev:`(${a}-${b})/${b}*100`,why:[`高出 ${a} − ${b} ＝ ${a-b} 公分。`,`和對照組比：${a-b} ÷ ${b} ＝ ${pct/100} ＝ ${pct}%。`],traps:[[a-b,'這是高出幾公分，要換成百分比。'],[r2((a-b)/a*100),'要和對照組（原來的）比，除以 '+b+'。']]}},
+ bk(mc('「冰淇淋賣得多的日子，溺水的人也多。」最合理的解釋是？','天氣熱，兩件事都增加',[['吃冰淇淋會害人溺水','兩件事一起變化，不代表一個造成另一個。'],['溺水的人喜歡吃冰淇淋','沒有證據。']],['相關不等於因果。','天氣熱是共同原因。']),mc('「家裡書多的小孩，成績比較好。」能確定「多買書就會成績好」嗎？','不能，可能有其他共同原因',[['能，數據很清楚','一起變化不等於因果。'],['能，因為書是知識','這是推測，不是實驗證據。']],['家裡重視閱讀、家人陪伴等都可能同時影響兩者。'])),
+ bk(mc('只用 1 株植物做實驗，發現加肥料長得比較高。最好的下一步是？','多種幾株、重複實驗',[['馬上下結論：肥料有效','樣本太少，可能是巧合。'],['換一種肥料','還沒確定這種有沒有效。']],['樣本越多、重複越多，結論越可靠。']),mc('調查「全國小學生最愛的運動」，只問自己班上 5 個人，可以嗎？','不行，樣本太少也不夠代表全國',[['可以，5 個人夠了','5 個人太少。'],['可以，只要問最會運動的','這樣更偏，不能代表大家。']],['樣本要夠多，也要有代表性。'])),
+ ()=>{const n=ri(3,5),m=ri(2,4);return{q:`一個實驗有 ${n} 種不同的水溫，每種水溫都重複做 ${m} 次。一共要做幾次實驗？`,a:n*m,unit:' 次',ev:`${n}*${m}`,why:[`每種水溫 ${m} 次。`,`${n} × ${m} ＝ ${n*m}。`],traps:[[n+m,'每一種都要做 '+m+' 次，用乘的。']]}},
+ bk(mc('實驗結果和自己的假設不一樣，代表什麼？','假設可能需要修改，這也是有價值的發現',[['實驗失敗了，不能報告','和假設不同的結果也很有價值。'],['一定是儀器壞了','要先檢查，但不能直接假設儀器壞了。']],['科學就是用實驗檢驗假設，被推翻也是進步。']),mc('科學家怎麼讓別人相信他的發現？','公開方法，讓別人重做也得到一樣的結果',[['說自己是專家','科學靠證據，不靠身分。'],['只公布結果不公布方法','別人無法檢查。']],['可以被別人重複驗證，才可信。'])),
+ ()=>{const t=pick([[10,15,20],[20,30,40],[2,4,6]]),k=pick([2,3]);const tt=pick(['擺長','坡高']);return{q:`三組實驗的${tt}是 ${t.join('、')}，其他條件都一樣。這個實驗有幾個操縱變因？`,a:1,unit:' 個',ev:'1',why:[`故意改變的只有${tt}這一個條件。`,`改成三種數值，仍然只有 1 個操縱變因。`],traps:[[3,'有三種數值，但改變的只是同一個條件。']]}},
+ ()=>{const N=pick([20,25,40,50]),g=ri(Math.floor(N*.5)+1,N-1),c=ri(Math.floor(N*.2),Math.floor(N*.5));return{q:`種子發芽實驗：實驗組 ${N} 顆有 ${g} 顆發芽，對照組 ${N} 顆有 ${c} 顆發芽。實驗組的發芽率比對照組高幾個百分點？`,a:r2((g-c)/N*100),unit:' 個百分點',ev:`${g}/${N}*100-${c}/${N}*100`,why:[`實驗組發芽率 ${g} ÷ ${N} ＝ ${r2(g/N*100)}%。`,`對照組 ${c} ÷ ${N} ＝ ${r2(c/N*100)}%。`,`相差 ${r2((g-c)/N*100)} 個百分點。`],traps:[[g-c,'這是相差的顆數，要換成百分比。']]}}]}
+]};
+startChapter(CH);
+</script>

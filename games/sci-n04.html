@@ -1,0 +1,310 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然4 光與影</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 4 單元：光與影 */
+const CH={id:'n04',book:'國小資優自然',num:4,word:'單元',title:'光與影',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'影子的祕密',
+ lab:{t:'手電筒和影子',intro:'拉滑桿移動手電筒，看看小熊的影子怎麼變。光被擋住的地方就有影子。',tasks:['讓影子變得很長（超過 150）','讓影子變得很短（不到 60）','讓影子跑到小熊的左邊'],
+  init(r,done){r.innerHTML=`${sl('lx','手電筒左右',-160,160,10,-100)}${sl('ly','手電筒高低',40,180,10,100)}<svg viewBox="0 0 400 210" id="lv"></svg><p class="note" id="lm"></p>`;
+   bindSl(r,['lx','ly'],()=>{const x=200+ +$('#lx',r).value,y=200-+$('#ly',r).value,H=50,B=200,top=150;// 小熊在 x=200，高 50
+    const k=(200-x)/(150-y),L=(200-y)>0&&y<150?Math.abs((200-x)*50/(150-y)):999,dir=x<200?1:-1,len=Math.min(L,400);
+    let g=`<rect x="0" y="200" width="400" height="10" fill="var(--dim)"/>`;
+    if(y<150)g+=`<polygon points="200,${top} ${200+dir*len},200 200,200" fill="#33333366"/><line x1="${x}" y1="${y}" x2="${200+dir*Math.min(len,300)}" y2="200" stroke="#f2c94c" stroke-dasharray="4 4"/>`;
+    g+=`<circle cx="200" cy="172" r="16" fill="#b9773f"/><circle cx="200" cy="158" r="11" fill="#b9773f"/><circle cx="192" cy="149" r="4" fill="#b9773f"/><circle cx="208" cy="149" r="4" fill="#b9773f"/><circle cx="${x}" cy="${y}" r="10" fill="#f2c94c" stroke="var(--ink)"/>`;
+    $('#lv',r).innerHTML=g;const S=Math.round(len);$('#lm',r).textContent=y>=150?'手電筒比小熊還低，影子拉得很長很長，超出畫面了。':`影子長度約 ${S}，在小熊的${dir>0?'右':'左'}邊。光從${dir>0?'左':'右'}邊照過來，影子就在另一邊。`;
+    if(y<150&&S>150)done(0);if(y<150&&S<60)done(1);if(dir<0&&y<150&&S>5)done(2)});
+   r._auto=async()=>{setSl(r,'ly',80);setSl(r,'lx',-120);setSl(r,'ly',180);setSl(r,'lx',-20);setSl(r,'lx',100)}}},
+ rules:['光走<b>直線</b>，被東西擋住，後面照不到光的地方就是<b>影子</b>。','影子在<b>光源的另一邊</b>：光從左邊來，影子在右邊。','光源<b>越低</b>（越斜），影子<b>越長</b>；光源越高，影子越短。','早上和傍晚太陽低，影子長；中午太陽高，影子最短。','透明的玻璃擋不住光，影子很淡；不透明的木板擋住光，影子很清楚。'],
+ ex:[{lv:'基礎',q:'早上太陽從東邊升起，你的影子在哪一邊？',s:['影子在光源的另一邊。','太陽在東邊，影子就在西邊。'],a:'西邊'},
+ {lv:'基礎',q:'一天之中，什麼時候影子最短？',s:['太陽越高，影子越短。','中午太陽最高。'],a:'中午'},
+ {lv:'進階',q:'手電筒照著玩偶，把手電筒放低一點，影子會怎樣？',s:['光源越低，光線越斜。','影子會變長。'],a:'變長'},
+ {lv:'應用',q:'玻璃杯、木板、描圖紙，哪一個的影子最清楚？',s:['完全擋住光的東西影子最清楚。','木板不透明。'],a:'木板'}],
+ gen:[bk(...[['東','西'],['西','東'],['南','北']].map(([a,b])=>mc(`太陽在${a}邊，你的影子會在哪一邊？`,`${b}邊`,[[`${a}邊`,'影子在光源的另一邊。'],['正下方','只有光從正上方照時才會在正下方。']],['光被擋住，影子在光源的另一邊。',`太陽在${a}，影子在${b}。`]))),
+ bk(mc('一天之中，什麼時候影子最短？','中午',[['早上','早上太陽低，影子長。'],['傍晚','傍晚太陽低，影子長。']],['太陽越高，影子越短。']),mc('一天之中，什麼時候影子比較長？','早上和傍晚',[['中午','中午太陽高，影子短。'],['影子一整天都一樣長','影子會隨太陽高度改變。']],['太陽低的時候影子長。'])),
+ bk(mc('手電筒照著玩偶，手電筒放低一點，影子會？','變長',[['變短','光源越低，影子越長。'],['不變','光源高度會改變影子長度。']],['光源越低，影子越長。']),mc('手電筒照著玩偶，手電筒拿高一點，影子會？','變短',[['變長','光源越高，影子越短。'],['消失','還是有影子。']],['光源越高，影子越短。'])),
+ bk(mc('哪一個東西的影子最清楚？','木板',[['透明玻璃','透明的東西讓光穿過去。'],['描圖紙','半透明的只擋住一部分光。']],['不透明的東西完全擋住光，影子最清楚。']),mc('哪一個東西幾乎沒有影子？','透明的玻璃片',[['書本','書本不透明。'],['手掌','手掌不透明。']],['透明的東西讓大部分的光通過。'])),
+ bk(mc('為什麼會有影子？','光走直線，被東西擋住',[['光會轉彎繞到後面','光是走直線的。'],['東西會吸走地上的顏色','影子是光照不到的地方。']],['光走直線，擋住的後面照不到光。']),mc('影子的形狀和什麼最像？','擋住光的東西的輪廓',[['光源的形狀','影子是東西擋出來的。'],['地板的形狀','影子形狀看擋光的東西。']],['影子是東西的外形擋出來的。'])),
+ ()=>{const h=ri(2,5),k=pick([1,2,3]);return{q:`同一時間、同一個地方，${h} 公尺高的竿子影子長 ${h*k} 公尺。旁邊 1 公尺高的小朋友，影子長幾公尺？`,a:k,unit:' 公尺',ev:`${h*k}/${h}`,why:[`影子是竿子高度的 ${h*k} ÷ ${h} ＝ ${k} 倍。`,`1 公尺的小朋友影子是 1 × ${k} ＝ ${k}。`]}},
+ bk(mc('皮影戲的燈放在哪裡？','布幕後面，戲偶在燈和布幕中間',[['觀眾的位置','燈要從後面照，影子才會落在布幕上。'],['布幕和觀眾中間','這樣觀眾看不到影子。']],['燈 → 戲偶 → 布幕 → 觀眾。']),mc('皮影戲的戲偶離布幕越近，影子會？','越小越清楚',[['越大越模糊','離燈越近才會變大。'],['消失','還是會有影子。']],['戲偶靠近布幕，影子接近原本大小、邊緣清楚。'])),
+ ()=>{const t=pick([['早上 8 點','長，在西邊'],['中午 12 點','最短'],['下午 5 點','長，在東邊']]);return{q:`在臺灣，${t[0]}站在操場上，影子大概怎樣？`,ch:[t[1],...[['早上 8 點','長，在西邊'],['中午 12 點','最短'],['下午 5 點','長，在東邊']].filter(x=>x[0]!==t[0]).map(x=>[x[1],`這是${x[0]}的情形。`])],why:['早上太陽在東邊，影子在西邊；傍晚太陽在西邊，影子在東邊。','中午太陽最高，影子最短。']}},
+ bk(mc('用手在燈光前做出小狗的影子，手離燈越近，影子會？','越大',[['越小','離光源越近，擋住的光越多。'],['不變','距離改變，影子大小也變。']],['物體靠近光源，影子變大。']),mc('用手在燈光前做影子，手離牆越近，影子會？','越小、越清楚',[['越大','靠近牆才是變小。'],['消失','還是有影子。']],['靠近牆，影子接近手的大小。'])),
+ ()=>{const n=ri(2,4);return{q:`房間裡開了 ${n} 盞從不同方向照過來的燈，一個玩偶站在中間，地上大約會有幾個影子？`,a:n,unit:' 個',ev:`${n}`,why:['每一個光源都會產生一個影子。',`${n} 盞燈，大約 ${n} 個影子。`],traps:[[1,'不同方向的燈各自產生一個影子。']]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'光的反射與鏡子',
+ lab:{t:'鏡子打靶',intro:'雷射從左邊射到鏡子上。拉滑桿轉動鏡子，讓反射光打中目標。記住：<b>入射角 ＝ 反射角</b>。',tasks:['打中目標 1','打中目標 2','打中目標 3'],
+  init(r,done){const T=[[346,40],[211,40],[157,40]];let k=0;
+   r.innerHTML=`<div class="row" id="pk"></div>${sl('ma','鏡子角度',-40,40,5,0,'°')}<svg viewBox="0 0 400 220" id="mv"></svg><p class="note" id="mm"></p>`;
+   const dr=()=>{picker($('#pk',r),T.map((_,i)=>`目標 ${i+1}`),k,i=>{k=i;dr()});const a=+$('#ma',r).value*Math.PI/180,M=[200,190],S=[20,60];
+    const d=[M[0]-S[0],M[1]-S[1]],L=Math.hypot(...d),u=[d[0]/L,d[1]/L],n=[Math.sin(a),-Math.cos(a)],dot=u[0]*n[0]+u[1]*n[1],v=[u[0]-2*dot*n[0],u[1]-2*dot*n[1]];
+    let t=1e9;if(v[1]<0)t=(M[1]-10)/-v[1];if(v[0]>0)t=Math.min(t,(395-M[0])/v[0]);if(v[0]<0)t=Math.min(t,(M[0]-5)/-v[0]);const E=[M[0]+v[0]*Math.min(t,500),M[1]+v[1]*Math.min(t,500)];const[tx,ty]=T[k];
+    const dist=Math.abs((tx-M[0])*v[1]-(ty-M[1])*v[0]),hit=v[1]<0&&dist<16&&((tx-M[0])*v[0]+(ty-M[1])*v[1])>0;
+    $('#mv',r).innerHTML=`<circle cx="${tx}" cy="${ty}" r="16" fill="none" stroke="#e0533d" stroke-width="3"/><circle cx="${tx}" cy="${ty}" r="5" fill="#e0533d"/><line x1="${M[0]-60*Math.cos(a)}" y1="${M[1]-60*Math.sin(a)}" x2="${M[0]+60*Math.cos(a)}" y2="${M[1]+60*Math.sin(a)}" stroke="#7fb4d8" stroke-width="6"/><line x1="${M[0]}" y1="${M[1]}" x2="${M[0]+n[0]*60}" y2="${M[1]+n[1]*60}" stroke="var(--dim)" stroke-dasharray="3 3"/><line x1="${S[0]}" y1="${S[1]}" x2="${M[0]}" y2="${M[1]}" stroke="#e0533d" stroke-width="2.5"/><line x1="${M[0]}" y1="${M[1]}" x2="${E[0]}" y2="${E[1]}" stroke="#e0533d" stroke-width="2.5"/><rect x="6" y="52" width="18" height="14" fill="var(--ink)"/>`;
+    const inc=Math.round(Math.acos(Math.min(1,Math.abs(dot)))*180/Math.PI);$('#mm',r).textContent=hit?`打中了！入射角 ＝ 反射角 ＝ ${inc}°。`:`入射角 ${inc}°，反射角也是 ${inc}°。`;if(hit)done(k)};
+   bindSl(r,['ma'],dr);r._auto=async()=>{for(k=0;k<3;k++){for(let a=-40;a<=40;a+=5){setSl(r,'ma',a);if($('#mm',r).textContent.startsWith('打中'))break}}}}},
+ rules:['光碰到光滑的表面會<b>反射</b>，像球彈回來一樣。','<b>入射角 ＝ 反射角</b>（都從垂直鏡面的「法線」量起）。','平面鏡的像：<b>大小一樣、左右相反</b>，像和鏡子的距離 ＝ 物體和鏡子的距離。','我們看得到東西，是因為東西的光（或反射的光）<b>進入眼睛</b>。','表面粗糙會往四面八方反射（漫射），所以看不到像，但每個方向都看得到那個東西。'],
+ ex:[{lv:'基礎',q:'光射到平面鏡，入射角是 35 度，反射角是幾度？',s:['入射角 ＝ 反射角。'],a:'35 度'},
+ {lv:'基礎',q:'站在鏡子前 2 公尺，鏡子裡的你離你本人幾公尺？',s:['像在鏡子後面 2 公尺。','你到像：2 ＋ 2 ＝ 4。'],a:'4 公尺'},
+ {lv:'進階',q:'在鏡子前舉起右手，鏡子裡的人舉的是哪一隻手？',s:['平面鏡的像左右相反。','看起來像是舉左手。'],a:'看起來是左手'},
+ {lv:'應用',q:'救護車車頭上的「救護車」三個字為什麼要左右反著寫？',s:['前車司機是從後照鏡看到救護車。','鏡子會左右相反，反著寫，在鏡子裡就變成正的。'],a:'讓前車從後照鏡看到正的字'}],
+ gen:[()=>{const a=ri(10,80);return{q:`光射到平面鏡，入射角是 ${a} 度，反射角是幾度？`,a,unit:' 度',ev:`${a}`,why:['入射角 ＝ 反射角。',`反射角 ＝ ${a} 度。`],traps:[[90-a,'角度從法線量，入射角等於反射角。'],[180-a,'入射角等於反射角。']]}},
+ ()=>{const a=ri(10,80);return{q:`光射到平面鏡，入射光和反射光的夾角是 ${2*a} 度。入射角是幾度？`,a,unit:' 度',ev:`${2*a}/2`,why:['入射角 ＝ 反射角，兩個加起來就是夾角。',`${2*a} ÷ 2 ＝ ${a}。`],traps:[[2*a,'夾角是入射角加反射角。']]}},
+ ()=>{const a=ri(10,80);return{q:`光和鏡面的夾角是 ${a} 度。入射角（和法線的夾角）是幾度？`,a:90-a,unit:' 度',ev:`90-${a}`,why:['法線和鏡面垂直（90 度）。',`入射角 ＝ 90 − ${a} ＝ ${90-a}。`],traps:[[a,'入射角是和法線的夾角，不是和鏡面的。']].filter(t=>t[0]!==90-a)}},
+ ()=>{const d=r1(ri(5,40)/10);return{q:`站在平面鏡前 ${d} 公尺，鏡子裡的像離你本人幾公尺？`,a:r1(2*d),unit:' 公尺',ev:`${d}*2`,why:[`像在鏡子後面 ${d} 公尺。`,`${d} ＋ ${d} ＝ ${r1(2*d)}。`],traps:[[d,'這是像到鏡子的距離。']]}},
+ ()=>{const d=ri(2,6),m=ri(1,d-1);return{q:`站在鏡子前 ${d} 公尺，往鏡子走近 ${m} 公尺後，你和像相距幾公尺？`,a:2*(d-m),unit:' 公尺',ev:`2*(${d}-${m})`,why:[`現在離鏡子 ${d} − ${m} ＝ ${d-m} 公尺。`,`和像相距 ${d-m} × 2 ＝ ${2*(d-m)}。`],traps:[[d-m,'這是到鏡子的距離。'],[2*d-m,'像也會一起靠近。']]}},
+ bk(mc('在鏡子前舉起右手，鏡子裡的人看起來舉哪一隻手？','左手',[['右手','平面鏡的像左右相反。'],['兩隻手','只舉了一隻手。']],['平面鏡左右相反。']),mc('救護車車頭的字為什麼要左右反寫？','讓前車從後照鏡看到正的字',[['比較好看','是為了鏡子。'],['因為是外國字','是左右相反的中文字。']],['鏡子會再左右反一次，就變正了。'])),
+ bk(mc('我們為什麼看得到一本不會發光的書？','書反射的光進入眼睛',[['眼睛發出光照到書','眼睛不會發光。'],['書自己會發光','書不會發光。']],['光源 → 書 → 反射 → 眼睛。']),mc('在完全沒有光的房間裡，看得到白色的紙嗎？','看不到',[['看得到，因為紙是白的','沒有光就沒有反射。'],['看得到，眼睛會適應','完全沒有光就看不到。']],['看見東西需要光進入眼睛。'])),
+ bk(mc('為什麼平靜的湖面像鏡子，起風的湖面就照不出倒影？','水面變粗糙，光往四面八方反射',[['起風時水變混濁','主要是表面不平。'],['風把光吹走了','光不會被風吹走。']],['粗糙表面造成漫射，看不到清楚的像。']),mc('黑板太亮、看不清楚字（反光），原因是？','表面太光滑，把燈光直接反射到眼睛',[['粉筆太白','是黑板反光。'],['燈不夠亮','是光太強地反射到眼睛。']],['光滑表面像鏡子，會把光集中反射。'])),
+ ()=>{const n=pick([2,3,4,6]);return{q:`兩面鏡子夾角 ${360/(n+1)} 度，中間放一個玩具，總共可以看到幾個像？（公式：360 ÷ 夾角 − 1）`,a:n,unit:' 個',ev:`360/${360/(n+1)}-1`,why:[`360 ÷ ${360/(n+1)} ＝ ${n+1}。`,`${n+1} − 1 ＝ ${n}（減掉玩具本身）。`],traps:[[n+1,'要減掉玩具本身。']]}},
+ bk(mc('潛望鏡裡面用了什麼？','兩面平面鏡',[['兩個凸透鏡','簡單的潛望鏡用平面鏡反射。'],['一個燈泡','潛望鏡不用自己發光。']],['兩面鏡子各轉 90 度，讓光從上面繞進眼睛。']),mc('萬花筒裡面主要靠什麼產生很多圖案？','幾面鏡子互相反射',[['透鏡放大','萬花筒靠鏡子。'],['燈光','萬花筒不用燈。']],['鏡子互相反射，產生很多對稱的像。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'折射、透鏡與色光',
+ lab:{t:'放大鏡成像',intro:'拉滑桿移動蠟燭和凸透鏡的距離（焦距 10 公分）。看看像在哪裡、是正的還是倒的、放大還是縮小。',tasks:['做出倒立、縮小的實像（像照相機）','做出倒立、放大的實像（像投影機）','做出正立、放大的虛像（像放大鏡）'],
+  init(r,done){r.innerHTML=`${sl('ud','蠟燭到透鏡',4,40,1,30,' 公分')}<svg viewBox="0 0 400 200" id="cv"></svg><p class="note" id="cm"></p>`;
+   bindSl(r,['ud'],()=>{const u=+$('#ud',r).value,f=10,X=x=>200+x*4.5,H=30;let g=`<line x1="0" x2="400" y1="110" y2="110" stroke="var(--rule)"/><ellipse cx="200" cy="110" rx="7" ry="70" fill="#8fc7ef" opacity=".6" stroke="var(--acc)"/>`;
+    [-f,f,-2*f,2*f].forEach(x=>g+=`<circle cx="${X(x)}" cy="110" r="3" fill="var(--ink)"/>`);g+=`<text x="${X(f)}" y="128" text-anchor="middle" class="s">F</text><text x="${X(-f)}" y="128" text-anchor="middle" class="s">F</text>`;
+    g+=`<line x1="${X(-u)}" y1="110" x2="${X(-u)}" y2="${110-H}" stroke="#f2a65a" stroke-width="6"/><circle cx="${X(-u)}" cy="${104-H}" r="5" fill="#f2c94c"/>`;
+    let m,t;if(u===f){t='蠟燭放在焦點上：光變成平行，<b>不會成像</b>。'}else{const v=u*f/(u-f),mg=v/u;m=mg;
+     if(v>0){const hh=-H*mg;if(X(v)<400)g+=`<line x1="${X(v)}" y1="110" x2="${X(v)}" y2="${110-hh}" stroke="#e0533d" stroke-width="5" opacity=".8"/>`;t=`像在透鏡另一邊 ${r1(v)} 公分，<b>倒立${mg>1?'、放大':mg<1?'、縮小':'、一樣大'}的實像</b>（放大 ${r1(mg)} 倍）。`;if(mg<1)done(0);if(mg>1)done(1)}
+     else{const hh=-H*mg;g+=`<line x1="${X(v)}" y1="110" x2="${X(v)}" y2="${110-hh}" stroke="#e0533d" stroke-width="5" stroke-dasharray="4 3" opacity=".7"/>`;t=`像和蠟燭在同一邊，<b>正立、放大的虛像</b>（放大 ${r1(-mg)} 倍），從透鏡另一邊看進去才看得到。`;done(2)}}
+    $('#cv',r).innerHTML=g;$('#cm',r).innerHTML=`蠟燭離透鏡 ${u} 公分（${u>2*f?'超過 2 倍焦距':u>f?'1 倍到 2 倍焦距之間':u<f?'焦距以內':'剛好在焦點'}）：${t}`});
+   r._auto=async()=>{setSl(r,'ud',30);setSl(r,'ud',15);setSl(r,'ud',6)}}},
+ rules:['光從一種物質斜斜地進入另一種物質（空氣 → 水），會<b>偏折</b>，叫做<b>折射</b>。所以筷子插進水裡看起來斷掉。','<b>凸透鏡</b>中間厚，會把光<b>聚在一起</b>（會聚），聚光的點叫<b>焦點</b>；凹透鏡中間薄，會把光<b>分散</b>。','凸透鏡成像：物體在 <b>2 倍焦距外</b> → 倒立縮小實像（相機）；<b>1～2 倍焦距</b> → 倒立放大實像（投影機）；<b>焦距內</b> → 正立放大虛像（放大鏡）。','白光通過三稜鏡會分成<b>紅、橙、黃、綠、藍、靛、紫</b>，叫做色散；彩虹就是陽光被水滴色散。','東西的顏色是它<b>反射</b>的色光：紅色的蘋果反射紅光、吸收其他顏色的光。'],
+ ex:[{lv:'基礎',q:'筷子斜斜插進一杯水裡，從旁邊看，筷子好像在水面折斷了。這是什麼現象？',s:['光從水進入空氣時方向改變。'],a:'光的折射'},
+ {lv:'進階',q:'凸透鏡焦距 10 公分，蠟燭放在 30 公分處，會成什麼像？',s:['30 公分超過 2 倍焦距（20 公分）。','成倒立、縮小的實像。'],a:'倒立縮小的實像'},
+ {lv:'進階',q:'放大鏡看螞蟻時，螞蟻要放在離放大鏡多遠的地方？',s:['放大鏡要成正立、放大的虛像。','螞蟻要在焦距以內。'],a:'焦距以內'},
+ {lv:'應用',q:'在只有紅光照射的房間裡，綠色的葉子看起來是什麼顏色？',s:['綠葉只反射綠光，會吸收紅光。','沒有綠光可以反射，看起來是黑色。'],a:'黑色（很暗）'}],
+ gen:[()=>{const f=pick([5,8,10,12,15]),k=pick([['a',ri(5,8)/2],['b',r1(ri(12,18)/10)],['c',r1(ri(3,8)/10)]]),u=r1(f*k[1]),t=k[0]==='a'?'倒立、縮小的實像':k[0]==='b'?'倒立、放大的實像':'正立、放大的虛像';return{q:`凸透鏡焦距 ${f} 公分，物體放在離透鏡 ${u} 公分處，會成什麼像？`,ch:[t,...['倒立、縮小的實像','倒立、放大的實像','正立、放大的虛像'].filter(x=>x!==t).map(x=>[x,'先比一比物距和 1 倍、2 倍焦距。'])],why:[`1 倍焦距 ${f}、2 倍焦距 ${2*f}。`,`${u} 公分${k[0]==='a'?'超過 2 倍焦距':k[0]==='b'?'在 1 到 2 倍焦距之間':'在焦距以內'}，${t}。`]}},
+ bk(mc('照相機的鏡頭成什麼像？','倒立、縮小的實像',[['正立、放大的虛像','那是放大鏡。'],['倒立、放大的實像','那是投影機。']],['景物離鏡頭很遠（超過 2 倍焦距）。']),mc('投影機（幻燈機）成什麼像？','倒立、放大的實像',[['倒立、縮小的實像','那是照相機。'],['正立、放大的虛像','虛像不能投在銀幕上。']],['底片在 1～2 倍焦距之間，所以底片要倒著放。']),mc('放大鏡看字成什麼像？','正立、放大的虛像',[['倒立、放大的實像','字在焦距以內時是正立的。'],['倒立、縮小的實像','放大鏡是放大。']],['物體在焦距內，成正立放大虛像。'])),
+ bk(mc('筷子插入水中看起來在水面「折斷」，是因為？','光的折射',[['光的反射','反射是光彈回去。'],['筷子真的彎了','拿出來還是直的。']],['光從水進入空氣，方向改變。']),mc('游泳池的水看起來比實際淺，是因為？','光的折射',[['水太清澈','清澈不會讓深度改變。'],['光的直線前進','是因為光在水面偏折。']],['池底的光到水面偏折，看起來位置變高。'])),
+ bk(mc('白光通過三稜鏡，分成好幾種顏色，這叫做？','色散',[['反射','反射是光彈回去。'],['影子','影子是光被擋住。']],['不同顏色的光折射程度不同，就分開了。']),mc('彩虹的形成和下面哪一個最像？','陽光通過三稜鏡分成七色',[['鏡子照出倒影','那是反射成像。'],['燈光照出影子','影子是擋住光。']],['小水滴像三稜鏡，把陽光色散。'])),
+ bk(mc('在只有紅光的房間裡，白紙看起來是什麼顏色？','紅色',[['白色','白紙反射所有照到的光，但現在只有紅光。'],['黑色','白紙會反射紅光。']],['白紙把照到的紅光反射回來。']),mc('在只有紅光的房間裡，綠葉看起來是什麼顏色？','黑色（很暗）',[['綠色','沒有綠光可以反射。'],['紅色','綠葉會吸收紅光。']],['綠葉只反射綠光，紅光被吸收。']),mc('紅色的蘋果為什麼看起來是紅色？','它反射紅光，吸收其他色光',[['它吸收紅光','吸收的顏色是看不到的。'],['它自己會發紅光','蘋果不會發光。']],['看到的顏色是反射的色光。'])),
+ bk(mc('凸透鏡對光有什麼作用？','把光聚在一起',[['把光分散開','那是凹透鏡。'],['讓光停下來','透鏡讓光通過。']],['凸透鏡中間厚，會聚光線。']),mc('遠視眼（老花眼）要戴哪一種鏡片？','凸透鏡',[['凹透鏡','近視才戴凹透鏡。'],['平面鏡','平面鏡是反射用的。']],['凸透鏡幫忙聚光。']),mc('近視眼要戴哪一種鏡片？','凹透鏡',[['凸透鏡','遠視才戴凸透鏡。'],['三稜鏡','三稜鏡用來分光。']],['近視的光聚得太前面，用凹透鏡分散一點。'])),
+ ()=>{const f=pick([5,8,10,15,20]);return{q:`用凸透鏡把太陽光聚成最小、最亮的一點，量到這一點離透鏡 ${f} 公分。這個透鏡的焦距是多少？`,a:f,unit:' 公分',ev:`${f}`,why:['平行的太陽光經過凸透鏡會聚在焦點。',`焦距 ＝ ${f} 公分。`],traps:[[2*f,'聚光點就是焦點，不用乘 2。']]}},
+ ()=>{const f=pick([5,10,15,20]);return{q:`凸透鏡焦距 ${f} 公分，要成「倒立、和物體一樣大」的實像，物體要放在離透鏡幾公分處？`,a:2*f,unit:' 公分',ev:`2*${f}`,why:['物體在 2 倍焦距時，像也在 2 倍焦距，一樣大。',`2 × ${f} ＝ ${2*f}。`],traps:[[f,'在焦點上不會成像。']]}},
+ bk(mc('用放大鏡聚太陽光，可以把黑紙燒出洞，是因為？','光和熱聚在一點',[['放大鏡會發熱','是陽光被聚起來。'],['黑紙會自己燒起來','是聚光的熱量。']],['凸透鏡把陽光的能量聚在焦點。']),mc('為什麼不可以把裝水的透明寶特瓶放在車子裡曬太陽？','水瓶像凸透鏡，會聚光，可能引起火災',[['水會變成冰','曬太陽不會結冰。'],['水會變顏色','重點是聚光。']],['圓圓的水瓶會聚光，像放大鏡。'])),
+ bk(mc('光的三原色是哪三種？','紅、綠、藍',[['紅、黃、藍','這是顏料的傳統三原色。'],['黑、白、灰','這不是色光。']],['紅、綠、藍光混合可以調出各種顏色。']),mc('紅光加綠光混合，會變成什麼顏色的光？','黃光',[['褐色','色光混合和顏料不一樣。'],['白光','還要加藍光才是白光。']],['色光：紅 ＋ 綠 ＝ 黃。']),mc('紅、綠、藍三種光一樣強，混合起來會變成？','白光',[['黑色','色光越混越亮。'],['紫色','紅＋藍才是洋紅（紫紅）。']],['三原色光混合成白光。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'影子幾何與光速',
+ lab:{t:'用影子量樹高',intro:'同一個時間，太陽光是平行的，所以「高度 ÷ 影長」都一樣。拉滑桿讀出竿子和樹的影長，算出樹高。',tasks:['讀出竿子的高度和影長比','算出大樹有多高','算出旗桿有多高'],
+  init(r,done){r.innerHTML=`${sl('sa','太陽高度角',20,70,5,45,'°')}<svg viewBox="0 0 400 180" id="tv"></svg><p class="note" id="tm"></p><div id="tq"></div>`;
+   let rat=1;bindSl(r,['sa'],()=>{const a=+$('#sa',r).value,k=Math.tan(a*Math.PI/180);rat=k;const P=1,Ps=P/k,X=x=>20+x*30;
+    $('#tv',r).innerHTML=`<rect x="0" y="160" width="400" height="8" fill="var(--dim)"/><line x1="${X(0)}" y1="160" x2="${X(0)}" y2="${160-P*30}" stroke="var(--ink)" stroke-width="4"/><line x1="${X(0)}" y1="160" x2="${X(Ps)}" y2="160" stroke="#333" stroke-width="6" opacity=".5"/><line x1="${X(0)}" y1="${160-P*30}" x2="${X(Ps)}" y2="160" stroke="#f2c94c" stroke-dasharray="4 3"/><text x="${X(0)+4}" y="${150-P*30}" class="s">竿 1 公尺</text>`;
+    $('#tm',r).textContent=`太陽高度角 ${a}°：1 公尺的竿子影長 ${r2(Ps)} 公尺。`});
+   numQuiz($('#tq',r),[{q:'把太陽高度角調成 45°。1 公尺的竿子影子長幾公尺？',a:1,hint:'把滑桿拉到 45 度，讀出影長。'},{q:'同一時間（竿子 1 公尺、影長 1 公尺），大樹的影子長 6.5 公尺，樹高幾公尺？',a:6.5,hint:'高度 ÷ 影長都一樣：1 ÷ 1，所以樹高 ＝ 影長。'},{q:'另一天，2 公尺的竿子影長 3 公尺，旗桿影長 15 公尺。旗桿高幾公尺？',a:10,hint:'2 ÷ 3 ＝ 旗桿高 ÷ 15。'}],done);
+   r._auto=async()=>{setSl(r,'sa',45);await $('#tq',r)._auto()}}},
+ rules:['同一時間太陽光是<b>平行光</b>，所有直立物體的 <b>高度 ÷ 影長</b> 都相等（相似三角形）。','點光源（燈泡）照物體：<b>影子大小 ÷ 物體大小 ＝ 光源到屏幕距離 ÷ 光源到物體距離</b>。','<b>針孔成像</b>：倒立的實像，像高 ÷ 物高 ＝ 像距 ÷ 物距。','光速約每秒 <b>30 萬公里</b>，比聲速（每秒約 340 公尺）快很多，所以先看到閃電再聽到雷聲。','光從太陽到地球約 <b>8 分 20 秒</b>；光一年走的距離叫<b>光年</b>，是距離單位，不是時間單位。'],
+ ex:[{lv:'挑戰',q:'同一時間，1.5 公尺的竿子影長 2 公尺，大樹影長 12 公尺。樹高多少？',s:['高度 ÷ 影長相等：1.5 ÷ 2 ＝ 樹高 ÷ 12。','樹高 ＝ 12 × 0.75 ＝ 9。'],a:'9 公尺'},
+ {lv:'挑戰',q:'燈泡離紙板 20 公分，紙板離牆 60 公分。紙板上有一個 4 公分的圓，牆上的影子直徑多大？',s:['燈泡到牆 20 ＋ 60 ＝ 80 公分。','放大 80 ÷ 20 ＝ 4 倍：4 × 4 ＝ 16。'],a:'16 公分'},
+ {lv:'挑戰',q:'針孔相機：蠟燭高 6 公分，離針孔 30 公分；屏幕離針孔 10 公分。像高多少？',s:['像高 ÷ 物高 ＝ 像距 ÷ 物距。','像高 ＝ 6 × 10 ÷ 30 ＝ 2，倒立。'],a:'2 公分，倒立'},
+ {lv:'挑戰',q:'看到閃電後 6 秒才聽到雷聲，打雷的地方大約多遠？（聲速 340 公尺／秒）',s:['光幾乎瞬間到達，可以忽略。','340 × 6 ＝ 2040 公尺。'],a:'約 2040 公尺'}],
+ gen:[()=>{let h,s,S;do{h=pick([1,1.2,1.5,2]);s=pick([0.5,0.8,1,1.5,2,2.5,3]);S=pick([4,5,6,8,10,12,15])}while(Math.abs(h/s*S*100-Math.round(h/s*S*100))>1e-6);return{q:`同一時間，${h} 公尺的竿子影長 ${s} 公尺，大樹影長 ${S} 公尺。大樹高幾公尺？`,a:r2(h/s*S),unit:' 公尺',ev:`${h}/${s}*${S}`,why:[`高度 ÷ 影長相等：${h} ÷ ${s} ＝ 樹高 ÷ ${S}。`,`樹高 ＝ ${S} × ${h} ÷ ${s} ＝ ${r2(h/s*S)}。`],traps:[[r2(s/h*S),'弄反了：是高度 ÷ 影長。']].filter(t=>t[0]!==r2(h/s*S))}},
+ ()=>{let a,b,d;do{a=pick([10,20,25,30]);b=pick([10,20,30,40,60]);d=pick([2,3,4,5])}while(Math.abs(d*(a+b)/a*100-Math.round(d*(a+b)/a*100))>1e-6);return{q:`燈泡離紙板 ${a} 公分，紙板離牆 ${b} 公分。紙板上的小洞（或圖案）寬 ${d} 公分，牆上的影子寬幾公分？`,a:r2(d*(a+b)/a),unit:' 公分',ev:`${d}*(${a}+${b})/${a}`,why:[`燈到牆 ${a} ＋ ${b} ＝ ${a+b}。`,`放大 ${a+b} ÷ ${a} 倍：${d} × ${a+b} ÷ ${a} ＝ ${r2(d*(a+b)/a)}。`],traps:[[r2(d*b/a),`要用燈到牆的距離 ${a+b}，不是 ${b}。`]]}},
+ ()=>{let H,u,v;do{H=pick([4,6,8,9,12]);u=pick([20,30,40,60]);v=pick([5,10,15,20])}while(Math.abs(H*v/u*100-Math.round(H*v/u*100))>1e-6||v>=u);return{q:`針孔相機：物體高 ${H} 公分，離針孔 ${u} 公分；屏幕離針孔 ${v} 公分。像高幾公分？`,a:r2(H*v/u),unit:' 公分',ev:`${H}*${v}/${u}`,why:['像高 ÷ 物高 ＝ 像距 ÷ 物距。',`像高 ＝ ${H} × ${v} ÷ ${u} ＝ ${r2(H*v/u)}（倒立）。`],traps:[[r2(H*u/v),'弄反了：像距 ÷ 物距。']]}},
+ bk(mc('針孔相機看到的像是怎樣的？','倒立的實像',[['正立的虛像','光走直線穿過小孔後上下交叉。'],['看不到像','可以在屏幕上看到。']],['光走直線，上面的光穿過小孔到下面。']),mc('針孔相機的小孔變大一點，像會？','變亮但比較模糊',[['變暗但更清楚','孔大進來的光多，但會模糊。'],['完全不見','還是有像。']],['孔大 → 光多 → 亮；但每點變成一小片，比較模糊。'])),
+ ()=>{const t=ri(2,10);return{q:`看到閃電後 ${t} 秒才聽到雷聲，打雷的地方大約離你幾公尺？（聲速 340 公尺／秒）`,a:340*t,unit:' 公尺',ev:`340*${t}`,why:['光很快，幾乎立刻看到。',`聲音走 ${t} 秒：340 × ${t} ＝ ${340*t}。`],traps:[[340,'要乘上秒數。']]}},
+ ()=>{const d=pick([300000,600000,900000,1500000]);return{q:`光每秒走約 30 萬公里。光走 ${big(d)} 公里要幾秒？`,a:d/300000,unit:' 秒',ev:`${d}/300000`,why:['時間 ＝ 距離 ÷ 速度。',`${big(d)} ÷ 300,000 ＝ ${d/300000}。`]}},
+ bk(mc('「光年」是什麼的單位？','距離',[['時間','光年是光走一年的距離。'],['亮度','和亮度無關。']],['光一年走的距離，約 9.5 兆公里。']),mc('為什麼總是先看到閃電，後聽到雷聲？','光速比聲速快很多',[['雷聲比閃電晚發生','兩者同時發生。'],['耳朵比眼睛慢','是傳播速度的差別。']],['光每秒 30 萬公里，聲音每秒約 340 公尺。'])),
+ ()=>{const m=pick([1,2,3]);return{q:`太陽光到地球約 8 分 20 秒。換算成秒是幾秒？`,a:500,unit:' 秒',ev:'8*60+20',why:['8 分 ＝ 8 × 60 ＝ 480 秒。','480 ＋ 20 ＝ 500。'],traps:[[820,'1 分鐘是 60 秒，不是 100 秒。']]}},
+ ()=>{let h,a,b;do{h=pick([1.5,1.6,1.8]);a=pick([2,3,4]);b=pick([1,2,3])}while(0);const s=r2(h*b/(a-h));if(a<=h+0.1||Math.abs(h*b/(a-h)*100-Math.round(h*b/(a-h)*100))>1e-6)return{q:`同一時間，身高 ${h} 公尺的人影長 ${h} 公尺。太陽高度角是幾度？`,a:45,unit:' 度',ev:'45',why:['高度 ＝ 影長，表示是等腰直角三角形。','太陽高度角 45 度。']};return{q:`路燈高 ${a} 公尺，身高 ${h} 公尺的人站在離燈柱 ${b} 公尺的地方，影長幾公尺？`,a:s,unit:' 公尺',ev:`${h}*${b}/(${a}-${h})`,why:['設影長 x：燈高 ÷ (b ＋ x) ＝ 人高 ÷ x。',`${a}x ＝ ${h}(${b} ＋ x)，${r2(a-h)}x ＝ ${r2(h*b)}，x ＝ ${s}。`]}},
+ ()=>{const k=pick([2,3,4]),d=pick([1,2,3]);return{q:`燈泡照一個玩具，影子在牆上。燈泡到玩具 ${d} 公尺，到牆 ${d*k} 公尺。影子的高度是玩具的幾倍？`,a:k,unit:' 倍',ev:`${d*k}/${d}`,why:['影子 ÷ 物體 ＝ 光源到牆 ÷ 光源到物體。',`${d*k} ÷ ${d} ＝ ${k}。`],traps:[[k-1,'用光源到牆的距離比，不是玩具到牆。']]}}]}
+]};
+startChapter(CH);
+</script>

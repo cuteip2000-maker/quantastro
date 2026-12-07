@@ -877,5 +877,99 @@ window.ISLAND_ZONES=[
     "isNew": true
    }
   ]
+ },
+ {
+  "id": "gnature",
+  "name": "國小資優自然島",
+  "tag": "科展・競賽主題・小一到國一",
+  "color": "#c4f0b4",
+  "x": -0.4,
+  "z": 4.85,
+  "games": [
+   {
+    "title": "資優自然1 科學方法與實驗設計",
+    "desc": "感官分類、滾球公平測試、讀折線圖、找出假設和對照組：16 題例題，無限練習題",
+    "url": "games/sci-n01.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然2 槓桿與簡單機械",
+    "desc": "翹翹板放積木、找支點、三種槓桿、滑輪實驗台：16 題例題，無限練習題",
+    "url": "games/sci-n02.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然3 浮沉與密度",
+    "desc": "浮或沉、量筒排水法、彈簧秤量浮力、調出會懸浮的液體：16 題例題，無限練習題",
+    "url": "games/sci-n03.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然4 光與影",
+    "desc": "手電筒和影子、鏡子打靶、凸透鏡成像、用影子量樹高：16 題例題，無限練習題",
+    "url": "games/sci-n04.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然5 聲音與振動",
+    "desc": "誰在振動、調琴弦、山谷回音、波浪機：16 題例題，無限練習題",
+    "url": "games/sci-n05.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然6 電路與電磁",
+    "desc": "導電測試器、串聯並聯電路、電磁鐵、歐姆定律：16 題例題，無限練習題",
+    "url": "games/sci-n06.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然7 熱與溫度",
+    "desc": "熱的傳播、蠟珠導熱、混合水溫、水和沙子誰熱得快：16 題例題，無限練習題",
+    "url": "games/sci-n07.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然8 物質三態與溶解",
+    "desc": "三態變化、溶解實驗杯、調鹽水濃度、溶解度曲線：16 題例題，無限練習題",
+    "url": "games/sci-n08.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然9 酸鹼與水溶液",
+    "desc": "酸鹼分類、三杯神祕液體、中和滴定、pH 排排站：16 題例題，無限練習題",
+    "url": "games/sci-n09.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然10 植物的構造與生長",
+    "desc": "植物部位、種子發芽實驗、水蘊草冒氣泡、單子葉和雙子葉：16 題例題，無限練習題",
+    "url": "games/sci-n10.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然11 動物分類與生態",
+    "desc": "動物身體和寶寶、脊椎動物五大類、食物鏈、池塘捉放法：16 題例題，無限練習題",
+    "url": "games/sci-n11.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然12 人體與健康",
+    "desc": "五官和好習慣、食物的旅行、脈搏測量站、健康午餐配配看：16 題例題，無限練習題",
+    "url": "games/sci-n12.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然13 地球：天氣、水循環與岩石",
+    "desc": "天氣和四季、水循環大旅行、風向觀測站、岩石和地層：16 題例題，無限練習題",
+    "url": "games/sci-n13.html",
+    "isNew": false
+   },
+   {
+    "title": "資優自然14 天文：太陽、月亮與星星",
+    "desc": "太陽和月亮、月相轉盤、太陽系八大行星、正午太陽高度計：16 題例題，無限練習題",
+    "url": "games/sci-n14.html",
+    "isNew": true
+   }
+  ]
  }
 ];

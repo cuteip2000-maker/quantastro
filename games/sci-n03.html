@@ -1,0 +1,307 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然3 浮沉與密度</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 3 單元：浮沉與密度 */
+const CH={id:'n03',book:'國小資優自然',num:3,word:'單元',title:'浮沉與密度',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'浮起來還是沉下去',
+ lab:{t:'浮沉大預測',intro:'先猜猜看，再把東西放進對的格子。放對了會告訴你為什麼。',tasks:['完成第 1 組：放進清水','完成第 2 組：改變形狀','完成第 3 組：清水和濃鹽水'],
+  init(r,done){sortLab(r,done,[
+   {q:'把這些東西放進一盆清水，會浮起來還是沉下去？',bins:['浮起來','沉下去'],items:[['木塊',0],['鐵釘',1],['乒乓球',0],['石頭',1],['迴紋針',1,'迴紋針是鐵做的，比水重。'],['冰塊',0,'冰比水輕一點，所以浮在水面。'],['塑膠瓶蓋',0],['硬幣',1]]},
+   {q:'同樣的材料，換一個形狀，會浮還是會沉？',bins:['浮起來','沉下去'],items:[['揉成一團的黏土',1],['捏成小船的黏土',0,'船的形狀排開很多水，浮力變大。'],['鋁箔摺成的小船',0],['捏得很緊的鋁箔球',1,'壓緊以後排開的水很少。'],['蓋緊蓋子的空塑膠瓶',0],['裝滿水的塑膠瓶',1,'裝滿水的瓶子會往下沉，瓶口幾乎貼著水面。']]},
+   {q:'在清水和濃鹽水裡分別會怎樣？',bins:['清水沉、鹽水浮','兩種都浮','兩種都沉'],items:[['生雞蛋',0,'鹽水比清水重，浮力比較大，雞蛋就浮起來了。'],['木塊',1],['鐵釘',2],['保麗龍',1],['石頭',2]]}])}},
+ rules:['放進水裡，有的東西<b>浮</b>在水面，有的東西<b>沉</b>到水底。','東西浮不浮，<b>不是只看大小或輕重</b>：大木頭會浮，小鐵釘會沉。','同樣的材料改變<b>形狀</b>，可能從沉變成浮：黏土捏成船就能浮。','<b>鹽水</b>比清水更能把東西托起來：雞蛋在清水會沉，在濃鹽水會浮。','水會把東西往上推，這個往上推的力叫做<b>浮力</b>。'],
+ ex:[{lv:'基礎',q:'一根大木頭和一根小鐵釘放進水裡，哪一個會浮起來？',s:['浮不浮不是看大小。','木頭比同樣大小的水輕，會浮；鐵比同樣大小的水重，會沉。'],a:'大木頭'},
+ {lv:'基礎',q:'黏土揉成一團會沉，要怎麼讓它浮起來？',s:['改變形狀，捏成中間凹下去的小船。','小船排開很多水，浮力變大。'],a:'捏成小船'},
+ {lv:'進階',q:'雞蛋放進清水裡沉下去，加什麼進水裡，可以讓雞蛋浮起來？',s:['在水裡加很多鹽，攪拌溶解。','鹽水比清水重，浮力變大。'],a:'加很多鹽'},
+ {lv:'應用',q:'在泳池裡，為什麼人會覺得自己變輕了？',s:['水會把人往上推。','這個往上推的力是浮力，抵掉一部分的重量。'],a:'因為水有浮力'}],
+ gen:[bk(...[['木塊','會浮',['會沉','木頭比同樣大小的水輕。']],['鐵釘','會沉',['會浮','鐵比同樣大小的水重很多。']],['乒乓球','會浮',['會沉','乒乓球裡面是空氣，很輕。']],['石頭','會沉',['會浮','石頭比同樣大小的水重。']],['冰塊','會浮',['會沉','冰比同樣大小的水輕一點。']],['硬幣','會沉',['會浮','金屬比水重很多。']]].map(([t,a,w])=>mc(`把${t}放進清水裡，會怎樣？`,a,[w],[`${t}${a}。`,'浮或沉要看它和同樣大小的水比，誰比較重。']))),
+ bk(mc('一大塊木頭和一小顆石頭，放進水裡會怎樣？','木頭浮，石頭沉',[['兩個都沉，因為木頭比較重','浮沉不是看總重量。'],['木頭沉，石頭浮','剛好相反。']],['浮沉要看材料，不是看大小。']),mc('一大塊保麗龍和一小根迴紋針，放進水裡會怎樣？','保麗龍浮，迴紋針沉',[['兩個都浮，因為迴紋針很小','小不一定會浮。'],['兩個都沉','保麗龍很輕。']],['浮沉要看材料，不是看大小。'])),
+ bk(mc('黏土揉成一團放進水裡會沉。怎麼做可以讓它浮起來？','捏成中間凹下去的小船',[['捏成更小的球','還是一團，會沉。'],['捏成長條','一樣會沉。']],['船形可以排開很多水，得到更大的浮力。']),mc('鋁箔紙怎樣放進水裡比較容易浮？','摺成小船',[['捏成很緊的小球','排開的水很少，容易沉。'],['揉成一團再壓扁','排開的水也很少。']],['形狀讓它排開更多水，浮力就更大。'])),
+ bk(mc('雞蛋在清水中沉下去。怎麼讓它浮起來？','在水裡加很多鹽',[['在水裡加很多冰塊','冰塊不能讓水托得更起來。'],['把水換成熱水','熱水不會讓雞蛋浮起來。']],['濃鹽水的浮力比清水大。']),mc('為什麼在海裡游泳比在游泳池裡容易浮起來？','海水有鹽，浮力比較大',[['海裡有浪','浪不是主要原因。'],['海水比較冷','溫度不是主要原因。']],['鹽水比清水重，同樣大小的鹽水可以托起更重的東西。'])),
+ bk(mc('水把東西往上推的力叫做什麼？','浮力',[['重力','重力是把東西往下拉的力。'],['磁力','磁力是磁鐵的力。']],['水往上推的力叫浮力。']),mc('拿著一顆球壓進水裡，手會感覺到什麼？','球被水往上推',[['球被水往下拉','水是往上推的。'],['什麼都感覺不到','可以感覺到浮力。']],['水的浮力把球往上推。'])),
+ ()=>{const n=ri(3,8),m=ri(2,5);return{q:`一艘紙船最多可以載 ${n} 個硬幣不沉。做一艘底部大 ${m} 倍的紙船，大約可以載幾個硬幣？`,a:n*m,unit:' 個',ev:`${n}*${m}`,why:['底部越大，能排開的水越多，浮力越大。',`大約 ${n} × ${m} ＝ ${n*m} 個。`],traps:[[n+m,'是幾倍，要用乘的。']]}},
+ bk(mc('救生衣為什麼能讓人浮起來？','裡面有很輕的材料，增加浮力',[['因為救生衣是橘色的','顏色和浮力無關。'],['因為救生衣很重','重反而會沉。']],['救生衣裡是泡棉或空氣，又大又輕。']),mc('潛水的人身上會綁鉛塊，是為了？','讓自己比較容易沉下去',[['讓自己浮起來','鉛很重，會往下沉。'],['保持溫暖','鉛塊不是保暖用的。']],['人在水裡有浮力，綁鉛塊才沉得下去。'])),
+ ()=>{const a=ri(2,6),b=ri(2,6);return{q:`在清水裡，木塊可以浮起來。把木塊放進一個裝了 ${a} 杯水的大碗，和放進裝了 ${a+b} 杯水的大盆，哪一個浮得起來？`,ch:['兩個都浮得起來',[`只有 ${a+b} 杯水的會浮`,'水夠深就好，不用更多。'],[`只有 ${a} 杯水的會浮`,'兩個都可以。']],why:['只要水夠深，木塊就能浮。','浮不浮看材料，不是看水有多少。']}},
+ bk(mc('把一顆柳橙放進水裡會浮。剝掉皮以後再放進去，會怎樣？','會沉下去',[['還是會浮','果皮裡有很多小氣室，剝掉以後浮力變小。'],['會浮得更高','皮剝掉以後反而容易沉。']],['柳橙皮裡有許多充滿空氣的小孔，像救生衣。']),mc('一杯清水裡放冰塊，冰塊會怎樣？','浮在水面，大部分在水面下',[['沉到杯底','冰比水輕一點。'],['完全浮在水面上','冰大部分在水面下。']],['冰比同樣大小的水輕一點點，所以浮著，但大約 9 成在水面下。'])),
+ ()=>{const n=ri(2,5);return{q:`把 ${n} 顆一樣的木塊黏在一起，放進水裡，會怎樣？`,ch:['還是會浮',['會沉，因為變重了','材料沒變，大小變大，排開的水也變多。'],['一半浮一半沉','木塊黏在一起，整塊一起浮。']],why:['黏在一起，重量變大，但排開的水也一樣變大。','還是會浮。']}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'密度：一樣大，誰比較重',
+ lab:{t:'量量看密度',intro:'點一個東西，把它放進量筒（排水法量體積），再看秤上的重量。算出每立方公分有幾公克，就是<b>密度</b>。',tasks:['算出石頭的密度','算出鐵塊的密度','算出橡皮擦的密度'],
+  init(r,done){const O=[['石頭',54,20],['鐵塊',79,10],['橡皮擦',18,12]];let o=-1;
+   r.innerHTML=`<div class="row" id="ob"></div><svg viewBox="0 0 400 200" id="mv"></svg><p id="mr" class="note"></p><div id="mq"></div>`;
+   const dr=()=>{$('#ob',r).innerHTML=O.map(([n],i)=>`<button class="btn ${i===o?'sel':''}" data-o="${i}">放入${n}</button>`).join('');$$('#ob [data-o]',r).forEach(b=>b.onclick=()=>{o=+b.dataset.o;dr()});
+    const V=o<0?0:O[o][2],lv=50+V,Y=v=>180-v*1.6;let g=`<rect x="60" y="30" width="70" height="150" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="61" y="${Y(lv)}" width="68" height="${180-Y(lv)}" fill="#8fc7ef" opacity=".7"/>`;
+    for(let v=0;v<=90;v+=10)g+=`<line x1="60" x2="72" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ink)"/><text x="54" y="${Y(v)+5}" text-anchor="end" class="s">${v}</text>`;
+    if(o>=0)g+=`<rect x="80" y="${174-V*1.2}" width="30" height="${V*1.2}" rx="4" fill="${['#9a8f84','#6b7380','#f19bb4'][o]}"/>`;
+    g+=`<text x="95" y="20" text-anchor="middle" class="s">量筒（毫升）</text><rect x="220" y="140" width="140" height="26" rx="5" fill="var(--soft)" stroke="var(--ink)"/><rect x="260" y="166" width="60" height="14" fill="var(--dim)"/><text x="290" y="158" text-anchor="middle" class="s">${o<0?'0':O[o][1]} 公克</text><text x="290" y="128" text-anchor="middle" class="s">電子秤</text>`;$('#mv',r).innerHTML=g;
+    $('#mr',r).innerHTML=o<0?'量筒裡原本有 50 毫升的水。':`${O[o][0]}：水面從 50 升到 ${lv} 毫升，體積 ＝ ${lv} − 50 ＝ ${V} 立方公分；重 ${O[o][1]} 公克。`};dr();
+   numQuiz($('#mq',r),O.map(([n,m,v])=>({q:`${n}的密度是每立方公分幾公克？（重量 ÷ 體積）`,a:m/v,hint:`先放入${n}，讀出體積和重量，再用重量 ÷ 體積。`})),done);
+   r._auto=async()=>{for(let i=0;i<3;i++){o=i;dr()}await $('#mq',r)._auto()}}},
+ rules:['<b>密度</b> ＝ 質量（重量）÷ 體積，單位常用「公克／立方公分」。','密度表示「<b>一樣大的時候，誰比較重</b>」：鐵的密度大，木頭的密度小。','<b>水的密度是 1</b>：1 立方公分的水重 1 公克，1 毫升 ＝ 1 立方公分。','形狀不規則的東西用<b>排水法</b>量體積：放進去以後水面升高多少毫升，體積就是多少立方公分。','同一種材料切成大塊或小塊，<b>密度都一樣</b>；密度可以用來分辨是什麼材料。'],
+ ex:[{lv:'基礎',q:'一塊金屬重 78 公克、體積 10 立方公分，密度是多少？',s:['密度 ＝ 重量 ÷ 體積。','78 ÷ 10 ＝ 7.8。'],a:'7.8 公克／立方公分'},
+ {lv:'基礎',q:'量筒原本有 40 毫升水，放入石頭後水面升到 65 毫升，石頭的體積是多少？',s:['水面升高的量就是石頭的體積。','65 − 40 ＝ 25 毫升 ＝ 25 立方公分。'],a:'25 立方公分'},
+ {lv:'進階',q:'一塊木頭的密度是 0.6，體積 50 立方公分，它重多少公克？',s:['重量 ＝ 密度 × 體積。','0.6 × 50 ＝ 30。'],a:'30 公克'},
+ {lv:'應用',q:'把一塊鐵切成兩半，每一半的密度會變成多少？（原本 7.9）',s:['重量變一半，體積也變一半。','重量 ÷ 體積不變。'],a:'還是 7.9'}],
+ gen:[()=>{let d,v;do{d=pick([0.5,0.6,0.8,1.2,2.5,2.7,7.8,8.9,11.3]);v=pick([10,20,25,30,40,50])}while(Math.abs(d*v*100-Math.round(d*v*100))>1e-6);const m=r2(d*v);return{q:`一個東西重 ${m} 公克、體積 ${v} 立方公分，密度是每立方公分幾公克？`,a:d,unit:' 公克／立方公分',ev:`${m}/${v}`,why:['密度 ＝ 重量 ÷ 體積。',`${m} ÷ ${v} ＝ ${d}。`],traps:[[r2(v/m),'是重量 ÷ 體積，不是體積 ÷ 重量。']].filter(t=>t[0]!==d)}},
+ ()=>{const a=pick([30,40,50,60]),v=ri(5,30);return{q:`量筒原本有 ${a} 毫升的水，放入一顆石頭後，水面升到 ${a+v} 毫升。石頭的體積是幾立方公分？`,a:v,unit:' 立方公分',ev:`${a+v}-${a}`,why:['水面升高多少，就是石頭的體積。',`${a+v} − ${a} ＝ ${v}。`],traps:[[a+v,'要減掉原本的水。']]}},
+ ()=>{const d=pick([0.6,0.8,2.5,2.7,7.9]),v=pick([10,20,30,50]);return{q:`某種材料的密度是 ${d} 公克／立方公分，取 ${v} 立方公分，重幾公克？`,a:r2(d*v),unit:' 公克',ev:`${d}*${v}`,why:['重量 ＝ 密度 × 體積。',`${d} × ${v} ＝ ${r2(d*v)}。`],traps:[[r2(v/d),'要用乘的。']].filter(t=>Number.isFinite(t[0]))}},
+ ()=>{let d,m;do{d=pick([0.5,0.8,2,2.5,4,5]);m=pick([20,40,50,60,100,120])}while(Math.abs(m/d*100-Math.round(m/d*100))>1e-6);return{q:`一塊材料的密度是 ${d}，重 ${m} 公克，體積是幾立方公分？`,a:r2(m/d),unit:' 立方公分',ev:`${m}/${d}`,why:['體積 ＝ 重量 ÷ 密度。',`${m} ÷ ${d} ＝ ${r2(m/d)}。`],traps:[[r2(m*d),'要用除的。']]}},
+ ()=>{const v=pick([50,100,200,250,500]);return{q:`${v} 毫升的水重幾公克？`,a:v,unit:' 公克',ev:`${v}*1`,why:['水的密度是 1。',`${v} 毫升 ＝ ${v} 立方公分，重 ${v} 公克。`]}},
+ bk(mc('一塊鐵切成兩半，每一半的密度會怎樣？','不變',[['變成一半','重量和體積都變一半，相除不變。'],['變成兩倍','密度不會因為切開變大。']],['同一種材料，密度一樣。']),mc('一大塊和一小塊同樣的木頭，密度怎麼比？','一樣',[['大塊的比較大','大塊的重，但體積也大。'],['小塊的比較大','密度不看大小。']],['同一種材料，密度相同。'])),
+ bk(mc('「鐵比木頭重」這句話，用密度來說應該怎麼說才精確？','同樣體積的鐵比木頭重',[['一根鐵釘比一棵樹重','一棵樹比鐵釘重多了。'],['所有鐵都比所有木頭重','大木頭比小鐵釘重。']],['密度比的是一樣大的時候誰比較重。']),mc('1 公斤的棉花和 1 公斤的鐵，哪一個比較重？','一樣重',[['鐵比較重','都是 1 公斤。'],['棉花比較重','都是 1 公斤。']],['重量一樣；但棉花的體積大很多，因為密度小。'])),
+ ()=>{const M=[['鋁',2.7],['鐵',7.9],['銅',8.9],['鉛',11.3]],[n,d]=pick(M),v=pick([10,20]),m=r2(d*v);return{q:`一塊銀灰色金屬重 ${m} 公克、體積 ${v} 立方公分。查表：鋁 2.7、鐵 7.9、銅 8.9、鉛 11.3。它最可能是什麼？`,ch:[n,...M.filter(x=>x[0]!==n).map(x=>[x[0],`${x[0]}的密度是 ${x[1]}。`])],why:[`密度 ＝ ${m} ÷ ${v} ＝ ${d}。`,`和${n}一樣。`]}},
+ ()=>{const a=pick([20,30,40]),n=ri(2,5),v=ri(2,6);return{q:`量筒原本有 ${a} 毫升的水，放入 ${n} 顆一樣的彈珠後，水面升到 ${a+n*v} 毫升。每顆彈珠的體積是幾立方公分？`,a:v,unit:' 立方公分',ev:`(${a+n*v}-${a})/${n}`,why:[`${n} 顆共 ${a+n*v} − ${a} ＝ ${n*v}。`,`每顆 ${n*v} ÷ ${n} ＝ ${v}。`],traps:[[n*v,'這是全部彈珠的體積。']]}},
+ ()=>{const d1=pick([0.8,0.9]),d2=pick([2.7,7.9]),v=pick([10,20,50]);return{q:`同樣是 ${v} 立方公分，密度 ${d1} 的油和密度 ${d2} 的金屬，金屬比油重幾公克？`,a:r2((d2-d1)*v),unit:' 公克',ev:`${d2}*${v}-${d1}*${v}`,why:[`金屬 ${d2} × ${v} ＝ ${r2(d2*v)}，油 ${d1} × ${v} ＝ ${r2(d1*v)}。`,`相差 ${r2((d2-d1)*v)}。`]}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'浮力有多大',
+ lab:{t:'彈簧秤量浮力',intro:'用彈簧秤吊著東西，先在空氣中量，再整個放進水裡量。<b>變輕了多少，浮力就是多少</b>。',tasks:['量出鋁塊受到的浮力','量出鐵塊受到的浮力','量出石頭受到的浮力'],
+  init(r,done){const O=[['鋁塊',54,20],['鐵塊',79,10],['石頭',60,25]];let o=0,w=0;
+   r.innerHTML=`<div class="row" id="ob"></div><button class="btn" id="dip">放進水裡</button><svg viewBox="0 0 400 220" id="bv"></svg><p>彈簧秤讀數：<span class="rd" id="br"></span></p><div id="bq"></div>`;
+   const dr=()=>{$('#ob',r).innerHTML=O.map(([n],i)=>`<button class="btn ${i===o?'sel':''}" data-o="${i}">${n}</button>`).join('');$$('#ob [data-o]',r).forEach(b=>b.onclick=()=>{o=+b.dataset.o;w=0;dr()});$('#dip',r).textContent=w?'拿出水面':'放進水裡';
+    const[n,m,v]=O[o],rd=w?m-v:m,y=w?120:60;$('#br',r).textContent=`${rd} 公克重${w?`（在空氣中 ${m}，變輕了 ${m-rd}）`:''}`;
+    $('#bv',r).innerHTML=`<line x1="200" y1="0" x2="200" y2="20" stroke="var(--ink)" stroke-width="2"/><rect x="186" y="20" width="28" height="${y-30}" rx="4" fill="var(--soft)" stroke="var(--ink)"/><text x="222" y="40" class="s">彈簧秤 ${rd}</text><line x1="200" y1="${y-10}" x2="200" y2="${y}" stroke="var(--ink)"/><rect x="180" y="${y}" width="40" height="${Math.max(20,v*1.4)}" rx="4" fill="${['#c9ced6','#6b7380','#9a8f84'][o]}"/><rect x="100" y="100" width="200" height="110" fill="#8fc7ef" opacity=".45" stroke="var(--ink)"/><text x="105" y="205" class="s">水</text>`};
+   $('#dip',r).onclick=()=>{w=1-w;dr()};dr();
+   numQuiz($('#bq',r),O.map(([n,m,v])=>({q:`${n}在水中受到的浮力是幾公克重？`,a:v,hint:`浮力 ＝ 空氣中的讀數 − 水中的讀數。先選${n}，再按「放進水裡」。`,ok:`浮力剛好等於它排開的 ${v} 立方公分水重 ${v} 公克重。`})),done);
+   r._auto=async()=>{for(let i=0;i<3;i++){o=i;w=1;dr()}await $('#bq',r)._auto()}}},
+ rules:['<b>浮力 ＝ 在空氣中的重量 − 在水中的重量</b>（用彈簧秤量）。','<b>阿基米德原理</b>：浮力等於物體<b>排開的液體重量</b>。','在水裡：排開 1 立方公分的水，就得到 <b>1 公克重</b>的浮力。','完全沉在水裡的東西，浮力 ＝ 它的體積（立方公分）× 1 公克重，和它是什麼材料<b>無關</b>。','<b>浮在水面</b>的東西：浮力 ＝ 它自己的重量。'],
+ ex:[{lv:'基礎',q:'石頭在空氣中重 80 公克重，放進水裡讀數變成 50 公克重，浮力是多少？',s:['浮力 ＝ 空氣中 − 水中。','80 − 50 ＝ 30。'],a:'30 公克重'},
+ {lv:'基礎',q:'一塊鐵體積 15 立方公分，完全沉在水中，受到多少浮力？',s:['排開 15 立方公分的水。','15 立方公分的水重 15 公克重。'],a:'15 公克重'},
+ {lv:'進階',q:'一艘玩具船重 200 公克，浮在水面上。它排開了多少毫升的水？',s:['浮在水面：浮力 ＝ 船的重量 ＝ 200 公克重。','排開的水重 200 公克 ＝ 200 毫升。'],a:'200 毫升'},
+ {lv:'應用',q:'同樣體積的鐵塊和鋁塊都沉在水裡，誰受到的浮力比較大？',s:['浮力只看排開多少水。','體積一樣，排開的水一樣。'],a:'一樣大'}],
+ gen:[()=>{const m=ri(40,150),b=ri(5,Math.min(60,m-5));return{q:`一個東西在空氣中用彈簧秤量是 ${m} 公克重，放進水裡變成 ${m-b} 公克重。它受到的浮力是多少？`,a:b,unit:' 公克重',ev:`${m}-${m-b}`,why:['浮力 ＝ 空氣中 − 水中。',`${m} − ${m-b} ＝ ${b}。`],traps:[[m-b,'這是水中的讀數，不是浮力。']]}},
+ ()=>{const v=ri(5,60);return{q:`一塊體積 ${v} 立方公分的金屬完全沉在水裡，受到的浮力是多少？`,a:v,unit:' 公克重',ev:`${v}*1`,why:[`排開 ${v} 立方公分的水。`,`水重 ${v} 公克重，浮力就是 ${v} 公克重。`]}},
+ ()=>{const m=ri(50,150),v=ri(5,Math.floor(m/2));return{q:`一塊重 ${m} 公克重、體積 ${v} 立方公分的石頭，用彈簧秤吊著完全放進水裡，讀數是多少？`,a:m-v,unit:' 公克重',ev:`${m}-${v}`,why:[`浮力 ＝ 排開的水 ＝ ${v} 公克重。`,`讀數 ＝ ${m} − ${v} ＝ ${m-v}。`],traps:[[m,'水裡有浮力，讀數會變小。'],[v,'這是浮力。']]}},
+ ()=>{const m=pick([50,80,120,150,200,300]);return{q:`一艘重 ${m} 公克的玩具船浮在水面上。它排開了多少毫升的水？`,a:m,unit:' 毫升',ev:`${m}`,why:[`浮在水面：浮力 ＝ 船重 ＝ ${m} 公克重。`,`排開的水重 ${m} 公克，就是 ${m} 毫升。`]}},
+ bk(mc('同樣體積的鐵球和鋁球都沉在水中，浮力怎麼比？','一樣大',[['鐵球比較大','浮力和材料無關，只看排開多少水。'],['鋁球比較大','體積一樣，排開的水一樣多。']],['浮力 ＝ 排開的水重。']),mc('一個鐵球從水面下 10 公分沉到 50 公分深，浮力會怎樣？','差不多不變',[['變大很多','只要完全在水中，排開的水一樣多。'],['變成 0','沉到底也還有浮力。']],['浮力看排開的水量，和深度無關。'])),
+ bk(mc('把一塊木頭慢慢壓進水裡，越壓越深，手覺得怎樣？','越來越吃力，因為浮力變大',[['越來越輕鬆','排開的水越來越多，浮力越來越大。'],['都一樣','浸入越多，浮力越大。']],['浸在水裡的部分越多，浮力越大，直到完全浸沒。']),mc('木塊浮在水面上靜止不動，浮力和木塊重量的關係是？','一樣大',[['浮力比較大','浮力比較大的話，木塊會一直往上衝。'],['浮力比較小','浮力比較小就會往下沉。']],['浮著不動，兩個力平衡。'])),
+ ()=>{const m=ri(30,100),k=pick([2,3,4,5]),v=m*k;return{q:`一個重 ${m} 公克重的空心球，體積 ${v} 立方公分。把它壓到完全沒入水中，浮力是多少？放手後會怎樣？`,ch:[`浮力 ${v} 公克重，會浮上來`,[`浮力 ${m} 公克重，會停住`,'完全沒入時，浮力是排開的水重。'],[`浮力 ${v} 公克重，會沉下去`,`浮力 ${v} 大於重量 ${m}，會往上。`]],why:[`排開 ${v} 立方公分水，浮力 ${v} 公克重。`,`浮力大於重量 ${m}，放手會浮上來。`]}},
+ ()=>{const a=pick([200,300,500]),b=ri(20,80);return{q:`一杯水裝滿到杯口，放進一塊重 ${b+20} 公克、會浮的木塊，溢出 ${b+20} 毫升的水。如果換成同樣大小、會沉下去的鐵塊（體積 ${b+30} 立方公分），會溢出幾毫升？`,a:b+30,unit:' 毫升',ev:`${b+30}`,why:['沉下去的東西會整塊排開水。',`溢出的水 ＝ 鐵塊體積 ＝ ${b+30} 毫升。`]}},
+ ()=>{const v=ri(10,40),m=ri(v+5,v*4);return{q:`一個東西重 ${m} 公克、體積 ${v} 立方公分。完全放進水裡時的浮力是多少？它會浮還是沉？`,ch:[`浮力 ${v} 公克重，會沉`,[`浮力 ${m} 公克重，會浮`,`浮力只有 ${v}，比 ${m} 小。`],[`浮力 ${v} 公克重，會浮`,`浮力 ${v} 小於重量 ${m}，會沉。`]],why:[`浮力 ＝ 排開的水 ＝ ${v} 公克重。`,`${v} < ${m}，會沉。`]}},
+ bk(mc('船為什麼是用很重的鋼鐵做的，卻能浮起來？','船身是空心的，排開很多水，浮力很大',[['因為海水很深','深不深不是原因。'],['因為鋼鐵會浮','實心鋼鐵會沉。']],['空心的船體積很大，排開的水多，浮力就大。']),mc('貨船裝了很多貨以後，吃水會怎樣？','變深，船身沉得比較多',[['變淺','貨越重，要排開更多水才夠浮。'],['不會改變','重量變了，排開的水也要變。']],['浮力 ＝ 船和貨的總重，排開的水要更多。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'密度決定浮沉',
+ lab:{t:'浮沉調配室',intro:'拉滑桿改變方塊的密度，再選一種液體。看看方塊是浮、懸浮（停在水中）還是沉，以及浮著的時候有幾成泡在液體裡。',tasks:['讓方塊在清水中浮著，剛好一半在水面下','讓方塊在清水中懸浮（不浮也不沉）','找一個在清水中沉、在濃鹽水中浮的密度'],
+  init(r,done){const Lq=[['油',0.9],['清水',1],['濃鹽水',1.2]];let q=1;const seen={};
+   r.innerHTML=`${sl('dd','方塊密度',0.3,1.5,0.05,0.5)}<div class="row" id="lb"></div><svg viewBox="0 0 400 200" id="fv"></svg><p class="note" id="fm"></p>`;
+   const dr=()=>{$('#lb',r).innerHTML=Lq.map(([n],i)=>`<button class="btn ${i===q?'sel':''}" data-q="${i}">${n}</button>`).join('');$$('#lb [data-q]',r).forEach(b=>b.onclick=()=>{q=+b.dataset.q;dr()});
+    const d=r2(+$('#dd',r).value),L=Lq[q][1],f=d/L;let y,st;if(f<1-1e-9){y=70-50+f*50;st=`浮著，有 ${Math.round(f*100)}% 泡在${Lq[q][0]}裡`}else if(Math.abs(f-1)<1e-9){y=100;st='懸浮：停在液體中間，不浮也不沉'}else{y=140;st='沉到底'}
+    $('#fv',r).innerHTML=`<rect x="80" y="70" width="240" height="120" fill="${['#f3d36b','#8fc7ef','#b9d8f0'][q]}" opacity=".55" stroke="var(--ink)"/><rect x="170" y="${y}" width="60" height="50" rx="4" fill="#f2a65a" stroke="#7a4a1a" stroke-width="1.5"/><text x="200" y="${y+30}" text-anchor="middle" class="s" style="fill:#222">${d}</text><text x="86" y="186" class="s">${Lq[q][0]}（密度 ${L}）</text>`;
+    $('#fm',r).textContent=`方塊密度 ${d}，${Lq[q][0]}密度 ${L}：${st}。`;seen[q]=f;
+    if(q===1&&Math.abs(d-0.5)<1e-9)done(0);if(q===1&&Math.abs(d-1)<1e-9)done(1);if(d>1&&d<1.2){if(q===1)seen.w=d;if(q===2&&seen.w===d)done(2)}};
+   bindSl(r,['dd'],dr,{dd:v=>r2(v)});r._auto=async()=>{q=1;setSl(r,'dd',0.5);setSl(r,'dd',1);setSl(r,'dd',1.1);q=2;dr()}}},
+ rules:['物體密度 <b>小於</b>液體密度 → <b>浮</b>；<b>等於</b> → <b>懸浮</b>；<b>大於</b> → <b>沉</b>。','浮著的時候，<b>泡在液體裡的比例 ＝ 物體密度 ÷ 液體密度</b>。例如冰 0.9、水 1，約 9 成在水下。','鹽水密度比清水大，所以同一個雞蛋在鹽水中可能浮起來。','空心物體看的是<b>整體的平均密度</b> ＝ 總質量 ÷ 總體積，所以鋼鐵船能浮。','潛水艇靠著<b>吸水、排水</b>改變平均密度，來決定上浮或下潛。'],
+ ex:[{lv:'挑戰',q:'密度 0.6 的木塊浮在清水上，有幾成泡在水裡？',s:['泡在水中的比例 ＝ 0.6 ÷ 1。','＝ 0.6，也就是 6 成。'],a:'6 成（60%）'},
+ {lv:'挑戰',q:'冰的密度約 0.9，海水約 1.03。冰山在海水中，水面下的比例大約是多少？',s:['0.9 ÷ 1.03 ≈ 0.87。','約 87% 在水面下，只露出一小角。'],a:'約 87%'},
+ {lv:'挑戰',q:'一個空心球質量 80 公克、總體積 100 立方公分，放進水裡會浮還是沉？',s:['平均密度 ＝ 80 ÷ 100 ＝ 0.8。','0.8 < 1，會浮。'],a:'會浮'},
+ {lv:'挑戰',q:'一塊木頭在水中有 3/4 泡在水裡。它的密度是多少？',s:['泡在水中的比例 ＝ 物體密度 ÷ 水的密度。','物體密度 ＝ 3/4 × 1 ＝ 0.75。'],a:'0.75 公克／立方公分'}],
+ gen:[()=>{const d=pick([0.2,0.4,0.5,0.6,0.75,0.8,0.9]);return{q:`密度 ${d} 的木塊浮在清水上，有百分之幾泡在水裡？`,a:r2(d*100),unit:' %',ev:`${d}/1*100`,why:['泡在水中的比例 ＝ 物體密度 ÷ 水的密度。',`${d} ÷ 1 ＝ ${d} ＝ ${r2(d*100)}%。`],traps:[[r2(100-d*100),'這是露出水面的部分。']].filter(t=>t[0]!==r2(d*100))}},
+ ()=>{const p=pick([25,40,50,60,75,80]);return{q:`一塊木頭浮在清水上，有 ${p}% 泡在水裡。它的密度是多少？`,a:p/100,unit:' 公克／立方公分',ev:`${p}/100*1`,why:['泡在水中的比例 ＝ 物體密度 ÷ 水的密度。',`密度 ＝ ${p/100} × 1 ＝ ${p/100}。`]}},
+ ()=>{const d=pick([0.6,0.8,0.9]),L=pick([1.2,1.5]);const f=r2(d/L*100);if(Math.abs(d/L*100-f)>1e-6)return{q:`密度 ${d} 的方塊放進密度 ${L} 的液體，會浮還是沉？`,ch:['浮',['沉',`${d} 比 ${L} 小。`],['懸浮','密度要相等才懸浮。']],why:[`${d} < ${L}，會浮。`]};return{q:`密度 ${d} 的方塊浮在密度 ${L} 的液體上，有百分之幾泡在液體裡？`,a:f,unit:' %',ev:`${d}/${L}*100`,why:['比例 ＝ 物體密度 ÷ 液體密度。',`${d} ÷ ${L} ＝ ${f}%。`],traps:[[r2(d*100),'要除以液體的密度 '+L+'，不是水的 1。']]}},
+ ()=>{const d=pick([0.5,0.8,0.9,1,1.1,2.7,7.9]),L=pick([[`清水`,1],[`濃鹽水`,1.2],[`沙拉油`,0.9]]);const st=d<L[1]?'浮':d>L[1]?'沉':'懸浮';return{q:`密度 ${d} 的東西放進${L[0]}（密度 ${L[1]}），會怎樣？`,ch:[st,...['浮','沉','懸浮'].filter(x=>x!==st).map(x=>[x,`比一比：${d} 和 ${L[1]}。`])],why:['物體密度小於液體 → 浮；等於 → 懸浮；大於 → 沉。',`${d} ${d<L[1]?'<':d>L[1]?'>':'＝'} ${L[1]}，${st}。`]}},
+ ()=>{let m,v;do{m=ri(30,200);v=pick([40,50,80,100,120,150,200])}while(m===v||Math.abs(m/v*100-Math.round(m/v*100))>1e-6);const d=r2(m/v);return{q:`一個密封的空心球質量 ${m} 公克、總體積 ${v} 立方公分。它的平均密度是多少？放進水裡會浮還是沉？`,ch:[`${d}，${d<1?'浮':'沉'}`,[`${d}，${d<1?'沉':'浮'}`,`${d} 和水的 1 比一比。`],[`${r2(v/m)}，${v/m<1?'浮':'沉'}`,'密度是質量 ÷ 體積。']].filter((x,i,a)=>i===0||(Array.isArray(x)&&x[0]!==a[0])),why:[`平均密度 ＝ ${m} ÷ ${v} ＝ ${d}。`,`${d} ${d<1?'< 1，會浮':'> 1，會沉'}。`]}},
+ bk(mc('潛水艇怎麼從水面潛到水下？','把海水吸進水艙，讓平均密度變大',[['把水艙裡的水排出去','排水會讓它浮起來。'],['把引擎關掉','關引擎不會讓它下沉。']],['吸水 → 變重，平均密度大於海水 → 下沉。']),mc('魚的魚鰾充氣變大時，魚會怎樣？','比較容易往上浮',[['比較容易往下沉','體積變大，平均密度變小。'],['不會有影響','魚鰾就是用來調整浮沉的。']],['魚鰾變大 → 體積變大 → 平均密度變小 → 上浮。'])),
+ ()=>{const p=pick([60,70,80,90]),L=pick([1,1.2]);return{q:`一個東西浮在密度 ${L} 的液體中，有 ${p}% 泡在液體裡。它的密度是多少？`,a:r2(p/100*L),unit:' 公克／立方公分',ev:`${p}/100*${L}`,why:['物體密度 ＝ 泡在液體中的比例 × 液體密度。',`${p/100} × ${L} ＝ ${r2(p/100*L)}。`],traps:[[p/100,'要乘上液體密度 '+L+'。']].filter(t=>t[0]!==r2(p/100*L))}},
+ bk(mc('同一艘船從河裡（淡水）開到海裡（鹽水），船身會？','浮高一點',[['沉低一點','海水密度比較大，排開比較少的水就夠了。'],['不變','液體密度不同，吃水也不同。']],['海水密度大，需要排開的體積比較小。']),mc('同一個雞蛋，在清水中沉、在濃鹽水中浮。如果把清水和濃鹽水慢慢混合，雞蛋可能？','懸浮在水中',[['一定沉','密度剛好相等時會懸浮。'],['一定浮到水面','混合後密度變小，不一定浮到水面。']],['調到液體密度和雞蛋相等，就會懸浮。'])),
+ ()=>{const V=pick([100,200,500,1000]),d=pick([0.6,0.7,0.8,0.9]);return{q:`體積 ${V} 立方公分、密度 ${d} 的木塊浮在清水上，水面下的體積是幾立方公分？`,a:r2(V*d),unit:' 立方公分',ev:`${V}*${d}/1`,why:[`水面下的比例 ＝ ${d} ÷ 1 ＝ ${d}。`,`${V} × ${d} ＝ ${r2(V*d)}。`],traps:[[r2(V*(1-d)),'這是露出水面的體積。']]}},
+ ()=>{const m=pick([120,180,240,300]),d=pick([1.2,1.5]);return{q:`一個重 ${m} 公克的玩具浮在密度 ${d} 的鹽水上。它排開了幾立方公分的鹽水？`,a:r2(m/d),unit:' 立方公分',ev:`${m}/${d}`,why:[`浮著：浮力 ＝ 重量 ＝ ${m} 公克重，所以排開的鹽水重 ${m} 公克。`,`體積 ＝ ${m} ÷ ${d} ＝ ${r2(m/d)}。`],traps:[[m,`鹽水的密度是 ${d}，不是 1。`]]}}]}
+]};
+startChapter(CH);
+</script>

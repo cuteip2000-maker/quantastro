@@ -1,0 +1,311 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然6 電路與電磁</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 6 單元：電路與電磁 */
+const bulb=(x,y,b,on=1)=>`<circle cx="${x}" cy="${y}" r="16" fill="${on&&b>0?`rgba(255,${200-Math.min(1,b)*40},40,${0.25+Math.min(1,b)*0.75})`:'var(--card)'}" stroke="var(--ink)" stroke-width="2"/>${on&&b>0?`<circle cx="${x}" cy="${y}" r="${16+Math.min(1.5,b)*12}" fill="#ffd54a" opacity=".25"/>`:''}<path d="M${x-6} ${y+4} l3 -8 l3 8 l3 -8" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+const batt=(x,y)=>`<rect x="${x-22}" y="${y-10}" width="44" height="20" rx="3" fill="#6fa8dc" stroke="var(--ink)"/><rect x="${x+22}" y="${y-5}" width="5" height="10" fill="var(--ink)"/><text x="${x}" y="${y+5}" text-anchor="middle" class="s" style="fill:#fff">＋　−</text>`;
+const CH={id:'n06',book:'國小資優自然',num:6,word:'單元',title:'電路與電磁',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'讓燈泡亮起來',
+ lab:{t:'導電測試器',intro:'電路中間有一個缺口。點一個東西放進缺口，看看燈泡會不會亮。會讓燈亮的東西叫<b>導體</b>，不會的叫<b>絕緣體</b>。',tasks:['找到一個導體','找到一個絕緣體','六樣東西全部測過'],
+  init(r,done){const O=[['鐵釘',1],['塑膠尺',0],['鋁箔',1],['橡皮擦',0],['鉛筆芯',1],['木筷',0]],seen=new Set();let o=-1;
+   r.innerHTML=`<div class="row" id="ob"></div><svg viewBox="0 0 400 170" id="cv"></svg><p class="note" id="cm">先點一個東西。</p>`;
+   const dr=()=>{$('#ob',r).innerHTML=O.map(([n],i)=>`<button class="btn ${i===o?'sel':''}" data-o="${i}">${n}</button>`).join('');$$('#ob [data-o]',r).forEach(b=>b.onclick=()=>{o=+b.dataset.o;seen.add(o);dr()});
+    const on=o>=0&&O[o][1];$('#cv',r).innerHTML=`<path d="M60 40 H340 V130 H230 M170 130 H60 V40" fill="none" stroke="#c0392b" stroke-width="3"/>${batt(200,40)}${bulb(340,85,on?1:0)}${o>=0?`<rect x="170" y="122" width="60" height="16" rx="4" fill="${['#888','#7fb4d8','#ccc','#f19bb4','#444','#d9b27c'][o]}"/><text x="200" y="158" text-anchor="middle" class="s">${O[o][0]}</text>`:'<text x="200" y="158" text-anchor="middle" class="s">缺口</text>'}`;
+    if(o>=0){$('#cm',r).textContent=on?`燈亮了！${O[o][0]}是導體，電可以通過。`:`燈不亮，${O[o][0]}是絕緣體，電通不過去。`;if(on)done(0);else done(1)}if(seen.size===6)done(2)};
+   dr();r._auto=async()=>{for(let i=0;i<6;i++)$(`#ob [data-o="${i}"]`,r).click()}}},
+ rules:['電池、電線、燈泡接成一個<b>完整的圈</b>（通路），燈泡才會亮。','電路斷掉（斷路）燈就不亮；<b>開關</b>就是用來讓電路接通或斷開。','讓電通過的東西叫<b>導體</b>：金屬（鐵、銅、鋁）、鉛筆芯。','不讓電通過的叫<b>絕緣體</b>：塑膠、橡膠、木頭、玻璃、紙。電線外面包塑膠就是為了安全。','家裡插座的電很危險，<b>不可以拿東西插插座</b>，手濕的時候不要碰電器。'],
+ ex:[{lv:'基礎',q:'一顆電池、一個燈泡，只用一條電線連接電池的正極和燈泡，燈會亮嗎？',s:['電要從電池正極出發，經過燈泡，再回到負極。','只有一條線，沒有形成一個圈。'],a:'不會亮，要接成通路'},
+ {lv:'基礎',q:'電線外面為什麼要包一層塑膠？',s:['塑膠是絕緣體。','可以防止人觸電，也防止電線互相碰到。'],a:'塑膠是絕緣體，比較安全'},
+ {lv:'進階',q:'迴紋針、橡皮筋、鋁罐、玻璃彈珠，哪些是導體？',s:['金屬是導體。','迴紋針（鐵）和鋁罐（鋁）是金屬。'],a:'迴紋針、鋁罐'},
+ {lv:'應用',q:'手電筒裝了新電池卻不亮，可能是哪裡出了問題？（說出一個）',s:['電路要完整才會亮。','可能燈泡壞了、電池裝反了、或接點生鏽沒接好。'],a:'例如：燈泡燒壞、電池裝反、接觸不良'}],
+ gen:[bk(...[['鐵釘','導體'],['銅線','導體'],['鋁箔','導體'],['鉛筆芯','導體'],['塑膠尺','絕緣體'],['橡皮擦','絕緣體'],['木筷','絕緣體'],['玻璃杯','絕緣體'],['紙張','絕緣體'],['迴紋針','導體']].map(([t,a])=>mc(`「${t}」是導體還是絕緣體？`,a,[[a==='導體'?'絕緣體':'導體',a==='導體'?`${t}可以讓電通過。`:`${t}不讓電通過。`]],[`${t}是${a}。`,'金屬和鉛筆芯是導體；塑膠、木頭、玻璃、紙是絕緣體。']))),
+ bk(mc('燈泡要亮，電池、電線、燈泡要怎麼接？','接成一個完整的圈',[['只要接到正極','電要回到負極才行。'],['只要接到負極','電要從正極出發。']],['完整的通路，電才能流動。']),mc('電路中間斷掉一個地方，燈會怎樣？','不亮',[['變暗一點','斷路就完全沒有電流。'],['變更亮','斷掉不會變亮。']],['斷路：電不能流過。'])),
+ bk(mc('開關的作用是什麼？','讓電路接通或斷開',[['產生電','電池才產生電。'],['讓燈變亮','開關只控制通或斷。']],['開關打開（接通）燈亮，關掉（斷開）燈熄。']),mc('按下手電筒的開關，燈亮了。開關做了什麼？','把斷開的電路接起來',[['把電池充電','開關不會充電。'],['把燈泡換新','開關只控制電路。']],['開關讓電路變成通路。'])),
+ bk(mc('電線外面為什麼包塑膠？','塑膠是絕緣體，比較安全',[['塑膠會導電','塑膠不導電。'],['只是為了好看','是為了安全。']],['防止觸電和短路。']),mc('為什麼不可以用濕手碰插頭？','水可能導電，容易觸電',[['會讓插頭生鏽','最大的危險是觸電。'],['會讓電器變冷','和溫度無關。']],['手濕更容易導電，很危險。'])),
+ bk(mc('下面哪一個做法是安全的？','拔插頭時抓插頭，不拉電線',[['用鐵絲插進插座','會觸電，非常危險。'],['濕手開電燈','容易觸電。']],['用電要注意安全。']),mc('看到有人觸電倒在電器旁，第一件事是？','先關掉電源，不要直接用手拉他',[['馬上用手把他拉開','你也會觸電。'],['往他身上潑水','水會導電，更危險。']],['先斷電，或用乾燥的木棍把電線撥開。'])),
+ ()=>{const it=shuf([['迴紋針',1],['橡皮筋',0],['鋁罐',1],['玻璃彈珠',0],['銅線',1],['塑膠吸管',0],['鐵湯匙',1],['紙杯',0]]).slice(0,4),n=it.filter(x=>x[1]).length;return{q:`${it.map(x=>x[0]).join('、')}，其中有幾個是導體？`,a:n,unit:' 個',ev:`${n}`,why:['金屬是導體。',`導體有：${it.filter(x=>x[1]).map(x=>x[0]).join('、')||'沒有'}。`]}},
+ bk(mc('手電筒換了新電池還是不亮，最不可能的原因是？','電池太新',[['電池裝反','電池方向錯，電流方向不對、接觸也可能不好。'],['燈泡燒壞','燈泡壞了就是斷路。']],['新電池不會讓燈不亮。']),mc('燈泡裡面的細絲斷了，會怎樣？','燈不亮',[['燈變更亮','斷掉就是斷路。'],['燈變暗一點','斷路會完全不亮。']],['燈絲斷了，電路斷開。'])),
+ ()=>{const n=ri(2,4);return{q:`做一個有 ${n} 個開關接成一排（一個接一個）的電路，要讓燈亮，要打開幾個開關？`,a:n,unit:' 個',ev:`${n}`,why:['開關一個接一個串起來。','任何一個斷開，整個電路就斷了，所以全部都要打開。'],traps:[[1,'這些開關串在一起，要全部接通。']]}},
+ bk(mc('哪一個東西用電池當電源？','手電筒',[['電冰箱','電冰箱用插座的電。'],['檯燈插插頭','插頭接的是家用電。']],['手電筒用電池。']),mc('電池的哪兩端要接起來，才能讓電流動？','正極和負極（經過燈泡）',[['正極接正極','電要從正極流到負極。'],['兩個都不用接','一定要接。']],['電流從正極出來，經過燈泡回到負極。'])),
+ bk(mc('鉛筆芯會導電嗎？','會',[['不會，鉛筆是木頭做的','鉛筆芯是石墨，會導電。'],['只有紅色鉛筆會','和顏色無關。']],['鉛筆芯的石墨是導體。']),mc('鋁箔紙會導電嗎？','會',[['不會，它很薄','薄的金屬還是導體。'],['只有揉成一團才會','形狀不影響是不是導體。']],['鋁是金屬，是導體。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'串聯與並聯',
+ lab:{t:'燈泡電路板',intro:'選燈泡數、接法和電池數，看燈泡的亮度。按「拔掉一個燈泡」看看其他燈會不會熄。（亮度以一個電池接一個燈泡為 1）',tasks:['做出兩個燈泡都比較暗的電路','拔掉一個燈泡，其他燈泡還亮著','讓一個燈泡比平常更亮'],
+  init(r,done){let n=2,par=0,k=1,out=0;
+   r.innerHTML=`<div class="row" id="c1"></div><div class="row" id="c2"></div><div class="row" id="c3"></div><button class="btn" id="rm">拔掉一個燈泡</button><svg viewBox="0 0 400 160" id="pv"></svg><p class="note" id="pm"></p>`;
+   const btns=(id,L,v,f)=>{$(id,r).innerHTML=L.map(([t,x])=>`<button class="btn ${x===v?'sel':''}" data-x="${x}">${t}</button>`).join('');$$(id+' [data-x]',r).forEach(b=>b.onclick=()=>{f(+b.dataset.x);out=0;dr()})};
+   const dr=()=>{btns('#c1',[['1 個燈泡',1],['2 個燈泡',2],['3 個燈泡',3]],n,v=>n=v);btns('#c2',[['串聯',0],['並聯',1]],par,v=>par=v);btns('#c3',[['1 個電池',1],['2 個電池串聯',2]],k,v=>k=v);
+    $('#rm',r).textContent=out?'把燈泡裝回去':'拔掉一個燈泡';const b=par||n===1?k*k:(k/n)**2,lit=i=>!(out&&i===0)&&(par||n===1||!out);
+    let g=`${[...Array(k)].map((_,i)=>batt(70+i*60,30)).join('')}`;
+    if(par||n===1){g+=`<path d="M30 30 V140 H370 V30 H${70+k*60-30}" fill="none" stroke="#c0392b" stroke-width="2.5"/>`;for(let i=0;i<n;i++){const x=120+i*100;g+=`<line x1="${x}" y1="30" x2="${x}" y2="140" stroke="#c0392b" stroke-width="2.5"/>`+(out&&i===0?`<rect x="${x-14}" y="74" width="28" height="22" fill="var(--card)" stroke="var(--dim)" stroke-dasharray="3 2"/>`:bulb(x,85,b,lit(i)))}}
+    else{g+=`<path d="M30 30 V140 H370 V30 H${70+k*60-30}" fill="none" stroke="#c0392b" stroke-width="2.5"/>`;for(let i=0;i<n;i++){const x=120+i*100;g+=out&&i===0?`<rect x="${x-14}" y="129" width="28" height="22" fill="var(--card)" stroke="var(--dim)" stroke-dasharray="3 2"/>`:bulb(x,140,b,lit(i))}}
+    $('#pv',r).innerHTML=g;const on=[...Array(n)].map((_,i)=>lit(i)).filter((x,i)=>x&&!(out&&i===0)).length;
+    $('#pm',r).textContent=out?(on?`拔掉一個，另外 ${on} 個還亮著：並聯時每個燈泡各自接到電池。`:'拔掉一個，全部都熄了：串聯時電只有一條路，斷掉就全斷。'):`每個燈泡亮度 ${r2(b)}（${b<1?'比平常暗':b>1?'比平常亮':'和平常一樣'}）。`;
+    if(!out&&!par&&n>=2&&b<1)done(0);if(out&&n>=2&&on>0)done(1);if(!out&&b>1)done(2)};
+   $('#rm',r).onclick=()=>{out=1-out;dr()};dr();
+   r._auto=async()=>{n=2;par=0;k=1;out=0;dr();par=1;dr();$('#rm',r).click();$('#rm',r).click();k=2;n=1;dr()}}},
+ rules:['<b>串聯</b>：燈泡一個接一個排成一條路。燈泡越多，每個越<b>暗</b>；一個壞了，<b>全部都熄</b>。','<b>並聯</b>：每個燈泡各自接到電池兩端，分成好幾條路。每個燈泡都和單獨接一樣<b>亮</b>；一個壞了，<b>其他照樣亮</b>。','<b>電池串聯</b>（正接負）：電壓變大，燈泡更亮，但電池消耗得快。','<b>電池並聯</b>（正接正）：電壓不變，燈泡亮度和一個電池差不多，但可以用比較久。','家裡的電器都是<b>並聯</b>，所以關掉電視，電燈還是亮著。'],
+ ex:[{lv:'基礎',q:'兩個燈泡串聯，拔掉其中一個，另一個會怎樣？',s:['串聯只有一條路。','拔掉一個，電路就斷了。'],a:'也會熄'},
+ {lv:'基礎',q:'家裡的電燈和電視是串聯還是並聯？',s:['關掉電視時，電燈還亮著。','各自獨立，是並聯。'],a:'並聯'},
+ {lv:'進階',q:'一個電池接兩個串聯的燈泡，和一個電池接一個燈泡比，每個燈泡比較亮還是比較暗？',s:['串聯時兩個燈泡分電池的電壓。','每個燈泡比較暗。'],a:'比較暗'},
+ {lv:'應用',q:'聖誕樹的小燈泡串，壞了一顆整串都不亮，它是怎麼接的？',s:['壞一顆全部熄滅。','這是串聯的特徵。'],a:'串聯'}],
+ gen:[bk(mc('兩個燈泡串聯，拔掉一個，另一個會？','也熄滅',[['照樣亮','串聯只有一條路，斷了就全斷。'],['變更亮','電路斷了，沒有電流。']],['串聯：一個斷，全部斷。']),mc('兩個燈泡並聯，拔掉一個，另一個會？','照樣亮',[['也熄滅','並聯各有各的路。'],['變暗','另一條路不受影響。']],['並聯：各自獨立。'])),
+ bk(mc('一個電池接兩個串聯的燈泡，每個燈泡和「一個電池接一個燈泡」比，亮度？','比較暗',[['比較亮','兩個燈泡分電池的電壓。'],['一樣亮','並聯才會一樣亮。']],['串聯：燈泡越多越暗。']),mc('一個電池接兩個並聯的燈泡，每個燈泡和「一個電池接一個燈泡」比，亮度？','差不多一樣亮',[['比較暗','串聯才會變暗。'],['比較亮','電壓沒有變大。']],['並聯：每個燈泡都接到完整的電壓。'])),
+ bk(mc('兩個電池串聯接一個燈泡，和一個電池接一個燈泡比，燈泡會？','比較亮',[['比較暗','電池串聯電壓變大。'],['一樣亮','電池並聯才差不多一樣亮。']],['電池串聯 → 電壓大 → 更亮。']),mc('兩個電池並聯接一個燈泡，和一個電池比，主要的好處是？','可以亮比較久',[['亮兩倍','電壓沒有變大。'],['燈泡比較不會壞','主要是用得久。']],['電池並聯：電壓不變，但電量變多。'])),
+ bk(mc('家裡的電燈、電視、冰箱是怎麼接的？','並聯',[['串聯','如果是串聯，關一個全部都會停。'],['沒有接在一起','都接在家裡的電路上。']],['並聯：各自獨立開關。']),mc('壞了一顆整串都不亮的聖誕燈，是怎麼接的？','串聯',[['並聯','並聯壞一顆其他還會亮。'],['沒有接','一定有接。']],['串聯：一個壞全部熄。'])),
+ ()=>{const n=ri(2,4);return{q:`${n} 個一樣的燈泡<b>串聯</b>接一個電池，每個燈泡分到電池電壓的幾分之一？請寫分母。`,a:n,ev:`${n}`,why:['串聯的燈泡平均分電壓。',`每個分到 1/${n}。`],traps:[[1,'串聯要平分電壓。']]}},
+ ()=>{const n=ri(2,5),v=pick([1.5,3]);return{q:`${n} 個 ${v} 伏特的電池串聯，總電壓是幾伏特？`,a:r2(n*v),unit:' 伏特',ev:`${n}*${v}`,why:['電池串聯，電壓相加。',`${n} × ${v} ＝ ${r2(n*v)}。`],traps:[[v,'並聯才是電壓不變。']]}},
+ ()=>{const n=ri(2,5),v=pick([1.5,3]);return{q:`${n} 個 ${v} 伏特的電池並聯，總電壓是幾伏特？`,a:v,unit:' 伏特',ev:`${v}`,why:['電池並聯，電壓不變。',`還是 ${v} 伏特。`],traps:[[r2(n*v),'串聯才是相加。']]}},
+ ()=>{const p=ri(2,4),s=ri(1,3);return{q:`一個電路有 ${p} 個燈泡並聯、${s} 個燈泡串在幹路上。燈泡全部都亮著。拔掉<b>並聯</b>的其中一個，還有幾個亮著？`,a:p-1+s,unit:' 個',ev:`${p}-1+${s}`,why:['並聯的其中一條斷了，其他路照樣通。',`剩 ${p-1} 個並聯的 ＋ ${s} 個幹路上的 ＝ ${p-1+s}。`],traps:[[0,'並聯的斷一個，其他還是通的。']]}},
+ bk(mc('手電筒裡兩顆電池通常是怎麼放的？','串聯（正極接負極）',[['並聯（正極接正極）','手電筒要更大的電壓，用串聯。'],['不用接在一起','兩顆都要用到。']],['串聯讓電壓變大，燈泡夠亮。']),mc('想讓兩個燈泡可以各自開關，要怎麼接？','並聯，各裝一個開關',[['串聯，各裝一個開關','串聯時關掉任一個，另一個也熄。'],['串聯，只裝一個開關','這樣只能一起開關。']],['並聯每條路各裝開關。'])),
+ bk(mc('把電池的正極和負極直接用電線連起來（沒有燈泡），會怎樣？','短路，電線發燙、電池很快沒電，很危險',[['什麼事都沒有','會有很大的電流。'],['電池充飽電','不會充電。']],['短路電流很大，會發熱，甚至起火。']),mc('並聯電路中，一個燈泡的兩端被一條電線直接接起來，會怎樣？','短路，所有燈泡都不亮',[['只有那個燈泡不亮','並聯時那條電線讓整個電池短路。'],['燈泡變更亮','電流都從電線走了。']],['電流走沒有阻擋的電線，燈泡都分不到。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'磁鐵與電磁鐵',
+ lab:{t:'電磁鐵吸迴紋針',intro:'用電線繞鐵釘，通電就變成<b>電磁鐵</b>。拉滑桿改變線圈圈數和電池數，選擇有沒有鐵芯，看看能吸起幾個迴紋針。',tasks:['吸起 12 個以上的迴紋針','拿掉鐵芯，看看吸力變多小','讓電磁鐵的左端變成 N 極'],
+  init(r,done){let core=1,dir=1;
+   r.innerHTML=`${sl('et','線圈圈數',10,50,10,20,' 圈')}${sl('eb','電池（串聯）',1,3,1,1,' 個')}<div class="row"><button class="btn" id="ec"></button><button class="btn" id="ed">電池反過來接</button></div><svg viewBox="0 0 400 150" id="mv"></svg><p class="note" id="mm"></p>`;
+   const dr=()=>{const t=+$('#et',r).value,b=+$('#eb',r).value,n=Math.floor(t/10*b*(core?1:0.15));$('#ec',r).textContent=core?'拿掉鐵芯':'放回鐵芯';
+    let g=core?`<rect x="110" y="55" width="180" height="20" rx="4" fill="#9aa3ad"/>`:'';for(let i=0;i<t/2;i++){const x=120+i*160/(t/2);g+=`<ellipse cx="${x}" cy="65" rx="4" ry="16" fill="none" stroke="#c0392b" stroke-width="2"/>`}
+    const L=dir?'S':'N',R=dir?'N':'S';g+=`<text x="96" y="70" text-anchor="end" style="font-size:20px;font-weight:700;fill:${L==='N'?'#e0533d':'#2f6fb0'}">${L}</text><text x="304" y="70" style="font-size:20px;font-weight:700;fill:${R==='N'?'#e0533d':'#2f6fb0'}">${R}</text>`;
+    for(let i=0;i<Math.min(n,30);i++)g+=`<rect x="${130+(i%10)*15}" y="${85+Math.floor(i/10)*18}" width="10" height="16" rx="5" fill="none" stroke="var(--dim)" stroke-width="2"/>`;
+    $('#mv',r).innerHTML=g;$('#mm',r).textContent=`吸起 ${n} 個迴紋針。左端是 ${L} 極、右端是 ${R} 極。`;if(n>=12)done(0);if(!core)done(1);if(L==='N')done(2)};
+   $('#ec',r).onclick=()=>{core=1-core;dr()};$('#ed',r).onclick=()=>{dir=1-dir;dr()};bindSl(r,['et','eb'],dr);
+   r._auto=async()=>{setSl(r,'et',50);setSl(r,'eb',3);$('#ec',r).click();$('#ec',r).click();$('#ed',r).click()}}},
+ rules:['磁鐵有 <b>N 極和 S 極</b>：<b>同極相斥、異極相吸</b>。磁力在兩極最強。','磁鐵會吸<b>鐵</b>（還有鈷、鎳），不吸銅、鋁、塑膠、木頭。','指北針的 N 極指向北方；把磁鐵切斷，每一段都還有 N 極和 S 極。','<b>電磁鐵</b>：電線繞成線圈通電就有磁性，斷電磁性就消失。','電磁鐵變強：<b>圈數多、電流大（電池串聯多）、放鐵芯</b>；把電池反接，<b>N、S 極會對調</b>。'],
+ ex:[{lv:'基礎',q:'兩塊磁鐵的 N 極互相靠近，會怎樣？',s:['同極相斥。'],a:'互相推開'},
+ {lv:'基礎',q:'一根磁鐵從中間折斷，斷開的兩端會怎樣？',s:['每一段都有自己的 N 極和 S 極。','斷口一邊變 N、一邊變 S，所以會互相吸引。'],a:'互相吸引'},
+ {lv:'進階',q:'怎麼讓電磁鐵吸起更多迴紋針？（說出兩個方法）',s:['增加線圈圈數。','增加串聯的電池（電流變大），或放入鐵芯。'],a:'增加圈數、增加電池、加鐵芯'},
+ {lv:'應用',q:'電磁鐵比一般磁鐵好用的地方是什麼？',s:['電磁鐵可以通電、斷電來控制有沒有磁性。','還可以改變電流大小和方向。'],a:'可以控制磁性的有無、強弱和方向'}],
+ gen:[bk(mc('兩塊磁鐵的 N 極靠近 N 極，會怎樣？','互相推開',[['互相吸引','同極相斥。'],['沒有反應','磁鐵之間一定有力。']],['同極相斥。']),mc('一塊磁鐵的 N 極靠近另一塊的 S 極，會怎樣？','互相吸引',[['互相推開','異極相吸。'],['沒有反應','磁鐵之間一定有力。']],['異極相吸。'])),
+ bk(...[['鐵釘','會'],['迴紋針','會'],['鋁罐','不會'],['銅線','不會'],['塑膠尺','不會'],['鐵製剪刀','會'],['木筷','不會']].map(([t,a])=>mc(`磁鐵${a==='會'?'':''}會不會吸「${t}」？`,a,[[a==='會'?'不會':'會',a==='會'?`${t}含有鐵。`:`${t}不含鐵。`]],['磁鐵吸鐵、鈷、鎳。',`${t}：${a}。`]))),
+ bk(mc('一根條形磁鐵哪裡的磁力最強？','兩端（兩極）',[['正中間','中間磁力最弱。'],['到處都一樣','兩極最強。']],['磁力集中在兩極。']),mc('把磁鐵切成兩段，會怎樣？','每一段都有 N 極和 S 極',[['一段只有 N 極、一段只有 S 極','磁極一定成對出現。'],['磁性消失','切開還是有磁性。']],['N、S 極永遠成對出現。'])),
+ bk(mc('指北針的 N 極會指向哪裡？','北方',[['南方','是 S 極指向南方。'],['東方','指北針指南北。']],['指北針 N 極指北方。']),mc('指北針靠近一塊磁鐵的 N 極，指北針的哪一端會轉過去指向它？','S 極',[['N 極','同極相斥，N 極會被推開。'],['不會轉','磁鐵會讓指針轉動。']],['異極相吸：指北針的 S 極被吸過去。'])),
+ bk(mc('下面哪一個方法<b>不能</b>讓電磁鐵變強？','把線圈拆鬆一點、圈數變少',[['增加線圈圈數','圈數多會變強。'],['增加串聯的電池','電流大會變強。'],['放入鐵芯','鐵芯讓磁性變強很多。']],['圈數多、電流大、有鐵芯 → 變強。']),mc('電磁鐵斷電以後會怎樣？','磁性消失，迴紋針掉下來',[['磁性變更強','斷電就沒有磁性。'],['磁性保持不變','電磁鐵要通電才有磁性。']],['電磁鐵的磁性靠電流。'])),
+ bk(mc('把電磁鐵的電池正負極反過來接，會怎樣？','N 極和 S 極對調',[['磁性消失','還是有電流，還有磁性。'],['吸力變兩倍','只是方向改變。']],['電流方向改變，磁極方向就改變。']),mc('電磁鐵的左端原本是 N 極，把電池反接後，左端是？','S 極',[['還是 N 極','電流反向，磁極會對調。'],['沒有磁極','還是有磁性。']],['電流反向 → 磁極對調。'])),
+ ()=>{const t=pick([10,20,30,40]),k=pick([2,3]);return{q:`一個電磁鐵繞 ${t} 圈可以吸 ${t/10*2} 個迴紋針。其他條件不變，改繞 ${t*k} 圈，大約可以吸幾個？（假設吸的數量和圈數成正比）`,a:t/10*2*k,unit:' 個',ev:`${t/10*2}*${k}`,why:[`圈數變 ${k} 倍。`,`吸的數量也大約變 ${k} 倍：${t/10*2} × ${k} ＝ ${t/10*2*k}。`],traps:[[t/10*2+k,'是變成幾倍，要用乘的。']]}},
+ bk(mc('資源回收場用什麼把鐵罐和鋁罐分開？','大型電磁鐵',[['大型吸塵器','吸塵器會把兩種都吸起來。'],['一般的水','水分不開它們。']],['電磁鐵只吸鐵罐，斷電就放下。']),mc('電鈴、喇叭、馬達裡面都有什麼？','電磁鐵（線圈）',[['燈泡','它們靠的是電磁作用。'],['電池','不一定有電池。']],['電流通過線圈產生磁力，讓東西動起來。'])),
+ ()=>{const a=ri(1,3),b=ri(2,5);return{q:`實驗想比較「圈數對電磁鐵的影響」：A 組 ${a*10} 圈、${b} 個電池；B 組 ${a*20} 圈，B 組要用幾個電池才公平？`,a:b,unit:' 個',ev:`${b}`,why:['只能改變圈數這一個條件。',`電池數要一樣：${b} 個。`],traps:[[b*2,'圈數變了，電池數要保持一樣才公平。']]}},
+ bk(mc('地球像一塊大磁鐵，指北針的 N 極指向北方，表示地球的北極附近是？','磁鐵的 S 極',[['磁鐵的 N 極','異極相吸，吸引指北針 N 極的是 S 極。'],['沒有磁性','地球有磁場。']],['指北針 N 極被吸向北方，那裡是地磁的 S 極。']),mc('為什麼不可以把磁鐵放在電腦或悠遊卡旁邊？','可能干擾或破壞磁性紀錄',[['磁鐵會被卡片吸住','重點是磁場影響資料。'],['磁鐵會變熱','不會。']],['有些儲存資料的東西會被強磁場干擾。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'電壓、電流、電阻與電費',
+ lab:{t:'歐姆定律實驗板',intro:'拉滑桿改變電壓和電阻，看電流怎麼變。<b>電流 ＝ 電壓 ÷ 電阻</b>（安培 ＝ 伏特 ÷ 歐姆）。',tasks:['調出電流 2 安培','電壓不變、電阻變兩倍，看電流變多少','算出這個電器的電功率'],
+  init(r,done){r.innerHTML=`${sl('ov','電壓',1,12,1,6,' 伏特')}${sl('or','電阻',1,12,1,3,' 歐姆')}<p>電流：<span class="rd" id="oi"></span></p><div id="oq"></div>`;
+   bindSl(r,['ov','or'],()=>{const V=+$('#ov',r).value,R=+$('#or',r).value,I=V/R;$('#oi',r).textContent=`${V} ÷ ${R} ＝ ${r2(I)} 安培`;if(Math.abs(I-2)<1e-9)done(0)});
+   numQuiz($('#oq',r),[{q:'電壓 6 伏特、電阻 3 歐姆時電流 2 安培。電壓不變，電阻變成 6 歐姆，電流是幾安培？',a:1,hint:'把電阻拉到 6，看電流。',ok:'電阻變兩倍，電流變一半。'},{q:'電功率 ＝ 電壓 × 電流。6 伏特、2 安培的電器，電功率是幾瓦特？',a:12,hint:'6 × 2。'}],(k)=>done(k+1));
+   r._auto=async()=>{setSl(r,'ov',6);setSl(r,'or',3);await $('#oq',r)._auto()}}},
+ rules:['<b>電壓</b>（伏特 V）像水壓，推動電流；<b>電流</b>（安培 A）是電流動的多少；<b>電阻</b>（歐姆 Ω）是阻擋電流的程度。','<b>歐姆定律</b>：電流 ＝ 電壓 ÷ 電阻（I ＝ V ÷ R）。','<b>串聯</b>的電阻相加：R ＝ R₁ ＋ R₂；串聯電路各處電流相同。','<b>電功率</b>（瓦特 W）＝ 電壓 × 電流；功率越大，每秒用的電越多。','<b>用電度數</b> ＝ 功率（千瓦）× 時間（小時）。1 度 ＝ 1 千瓦用 1 小時。'],
+ ex:[{lv:'挑戰',q:'12 伏特的電池接 4 歐姆的電阻，電流多少？',s:['I ＝ V ÷ R。','12 ÷ 4 ＝ 3。'],a:'3 安培'},
+ {lv:'挑戰',q:'兩個電阻 2 歐姆和 4 歐姆串聯，接 12 伏特，電流多少？',s:['串聯總電阻 2 ＋ 4 ＝ 6。','12 ÷ 6 ＝ 2。'],a:'2 安培'},
+ {lv:'挑戰',q:'110 伏特的吹風機，電流 10 安培，功率多少？',s:['P ＝ V × I。','110 × 10 ＝ 1100。'],a:'1100 瓦特'},
+ {lv:'挑戰',q:'1000 瓦特的電暖器開 3 小時，用了幾度電？',s:['1000 瓦特 ＝ 1 千瓦。','1 × 3 ＝ 3 度。'],a:'3 度'}],
+ gen:[()=>{let V,R;do{V=pick([3,6,9,12,24,110]);R=pick([2,3,4,5,6,10,11,22])}while(V%R);return{q:`${V} 伏特的電源接 ${R} 歐姆的電阻，電流是幾安培？`,a:V/R,unit:' 安培',ev:`${V}/${R}`,why:['電流 ＝ 電壓 ÷ 電阻。',`${V} ÷ ${R} ＝ ${V/R}。`],traps:[[V*R,'要用除的。']]}},
+ ()=>{const I=pick([0.5,1,2,3]),R=pick([2,4,6,10]);return{q:`一個 ${R} 歐姆的電阻通過 ${I} 安培的電流，兩端電壓是幾伏特？`,a:r2(I*R),unit:' 伏特',ev:`${I}*${R}`,why:['電壓 ＝ 電流 × 電阻。',`${I} × ${R} ＝ ${r2(I*R)}。`],traps:[[r2(R/I),'要用乘的。']].filter(t=>t[0]!==r2(I*R))}},
+ ()=>{let a,b,V;do{a=pick([1,2,3,4,5]);b=pick([2,3,4,6,7]);V=pick([6,9,12,18,24])}while(V%(a+b));return{q:`${a} 歐姆和 ${b} 歐姆的電阻串聯，接在 ${V} 伏特的電源上，電流是幾安培？`,a:V/(a+b),unit:' 安培',ev:`${V}/(${a}+${b})`,why:[`串聯總電阻 ${a} ＋ ${b} ＝ ${a+b}。`,`${V} ÷ ${a+b} ＝ ${V/(a+b)}。`]}},
+ ()=>{const V=pick([110,220]),I=pick([0.5,1,2,5,10]);return{q:`${V} 伏特的電器，電流 ${I} 安培，電功率是幾瓦特？`,a:V*I,unit:' 瓦特',ev:`${V}*${I}`,why:['電功率 ＝ 電壓 × 電流。',`${V} × ${I} ＝ ${V*I}。`]}},
+ ()=>{const P=pick([100,500,1000,1500,2000]),h=pick([2,3,4,5,10]);return{q:`${P} 瓦特的電器使用 ${h} 小時，用了幾度電？`,a:P/1000*h,unit:' 度',ev:`${P}/1000*${h}`,why:[`${P} 瓦特 ＝ ${P/1000} 千瓦。`,`${P/1000} × ${h} ＝ ${P/1000*h}。`],traps:[[P*h,'要先換成千瓦。']]}},
+ ()=>{const P=pick([1000,1500,2000]),h=pick([2,4,6]),c=pick([2,3,4,5]);return{q:`${P} 瓦特的冷氣開 ${h} 小時，每度電 ${c} 元，電費多少元？`,a:P/1000*h*c,unit:' 元',ev:`${P}/1000*${h}*${c}`,why:[`用電 ${P/1000} × ${h} ＝ ${P/1000*h} 度。`,`${P/1000*h} × ${c} ＝ ${P/1000*h*c} 元。`]}},
+ bk(mc('電壓不變，電阻變大，電流會？','變小',[['變大','電阻越大，阻擋越多。'],['不變','電流 ＝ 電壓 ÷ 電阻。']],['I ＝ V ÷ R。']),mc('電阻不變，電壓變兩倍，電流會？','變兩倍',[['變一半','電壓大，推得更多。'],['不變','I 和 V 成正比。']],['I ＝ V ÷ R。'])),
+ bk(mc('串聯電路中，各處的電流大小？','都一樣',[['越後面越小','電流不會在路上被用掉。'],['越前面越小','電流各處相同。']],['串聯只有一條路，電流都一樣。']),mc('「度」是什麼的單位？','用電量（能量）',[['電壓','電壓用伏特。'],['電流','電流用安培。']],['1 度 ＝ 1 千瓦 × 1 小時。'])),
+ ()=>{const W=pick([10,15,20]),B=pick([60,75,100]),h=pick([100,500,1000]);return{q:`${B} 瓦特的燈泡換成亮度差不多的 ${W} 瓦特 LED 燈，用 ${h} 小時可以省幾度電？`,a:(B-W)*h/1000,unit:' 度',ev:`(${B}-${W})*${h}/1000`,why:[`每小時省 ${B} − ${W} ＝ ${B-W} 瓦特。`,`${B-W} × ${h} ÷ 1000 ＝ ${(B-W)*h/1000} 度。`]}},
+ ()=>{let P,V;do{P=pick([550,1100,2200]);V=110}while(0);return{q:`${P} 瓦特的電器接 ${V} 伏特，電流是幾安培？`,a:P/V,unit:' 安培',ev:`${P}/${V}`,why:['電功率 ＝ 電壓 × 電流，所以電流 ＝ 功率 ÷ 電壓。',`${P} ÷ ${V} ＝ ${P/V}。`]}}]}
+]};
+startChapter(CH);
+</script>

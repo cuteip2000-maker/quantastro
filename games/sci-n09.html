@@ -1,0 +1,297 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然9 酸鹼與水溶液</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 9 單元：酸鹼與水溶液 */
+const IND={紫色高麗菜汁:['#e05a8a','#8a5cc2','#3fa66b'],石蕊:['#d64545','#9b7bb8','#3d6fd1'],酚酞:['#f4f4f4','#f4f4f4','#e0468f']};
+const INDT={紫色高麗菜汁:['粉紅色','紫色','綠色'],石蕊:['紅色','紫色','藍色'],酚酞:['無色','無色','粉紅色']};
+const CH={id:'n09',book:'國小資優自然',num:9,word:'單元',title:'酸鹼與水溶液',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'生活中的酸和鹼',
+ lab:{t:'酸鹼小偵探',intro:'生活中的東西有的是<b>酸性</b>、有的是<b>鹼性</b>，也有<b>中性</b>的。用試紙和高麗菜汁的顏色來分辨。（實驗室裡的東西不可以嚐！）',tasks:['完成第 1 組：生活用品','完成第 2 組：紫色高麗菜汁','完成第 3 組：石蕊試紙'],
+  init(r,done){sortLab(r,done,[
+   {q:'這些東西是酸性、中性還是鹼性？',bins:['酸性','中性','鹼性'],items:[['檸檬汁',0],['白醋',0],['汽水',0,'汽水裡溶了二氧化碳，是酸性的。'],['純水',1],['食鹽水',1],['糖水',1],['肥皂水',2],['小蘇打水',2]]},
+   {q:'滴入紫色高麗菜汁後變成這個顏色，代表什麼？',bins:['酸性','中性','鹼性'],items:[['變粉紅色',0],['還是紫色',1],['變綠色',2],['變紅色',0],['變藍綠色',2]]},
+   {q:'用石蕊試紙測試，結果代表什麼？',bins:['酸性','中性','鹼性'],items:[['藍色試紙變紅',0],['紅色試紙變藍',2],['兩種試紙都不變色',1]]}])}},
+ rules:['檸檬、醋、汽水是<b>酸性</b>的；肥皂水、小蘇打水、石灰水是<b>鹼性</b>的；純水、食鹽水、糖水是<b>中性</b>的。','<b>指示劑</b>遇到酸、鹼會變顏色，可以用來分辨。','<b>紫色高麗菜汁</b>：酸性變<b>粉紅</b>、中性<b>紫色</b>、鹼性變<b>綠色</b>。','<b>石蕊試紙</b>：酸性讓<b>藍色試紙變紅</b>，鹼性讓<b>紅色試紙變藍</b>，中性都不變。','做實驗<b>不可以嚐、不可以直接聞</b>；酸和鹼濃的時候會傷皮膚，碰到要用大量清水沖。'],
+ ex:[{lv:'基礎',q:'檸檬汁滴入紫色高麗菜汁，會變成什麼顏色？',s:['檸檬汁是酸性。','酸性讓高麗菜汁變粉紅色。'],a:'粉紅色'},
+ {lv:'基礎',q:'肥皂水讓紅色石蕊試紙變成什麼顏色？',s:['肥皂水是鹼性。','鹼性讓紅色石蕊試紙變藍。'],a:'藍色'},
+ {lv:'進階',q:'一杯透明液體，藍色和紅色石蕊試紙都不變色，它是什麼性質？',s:['酸性讓藍變紅，鹼性讓紅變藍。','兩種都不變，是中性。'],a:'中性'},
+ {lv:'應用',q:'被蜜蜂（酸性毒液）叮到，有人說可以塗一點肥皂水，為什麼？',s:['肥皂水是鹼性。','鹼可以中和酸。'],a:'鹼性的肥皂水可以中和酸'}],
+ gen:[bk(...[['檸檬汁','酸性'],['白醋','酸性'],['汽水','酸性'],['柳橙汁','酸性'],['純水','中性'],['食鹽水','中性'],['糖水','中性'],['肥皂水','鹼性'],['小蘇打水','鹼性'],['石灰水','鹼性']].map(([t,a])=>mc(`「${t}」是酸性、中性還是鹼性？`,a,['酸性','中性','鹼性'].filter(x=>x!==a).map(x=>[x,`${t}不是${x}。`]),[`${t}是${a}。`]))),
+ bk(...[['酸性','粉紅色'],['中性','紫色'],['鹼性','綠色']].map(([a,c])=>mc(`一種${a}的液體滴入紫色高麗菜汁，會變成什麼顏色？`,c,['粉紅色','紫色','綠色'].filter(x=>x!==c).map(x=>[x,'高麗菜汁：酸粉紅、中紫、鹼綠。']),[`${a} → ${c}。`]))),
+ bk(...[['粉紅色','酸性'],['紫色','中性'],['綠色','鹼性']].map(([c,a])=>mc(`把某液體滴入紫色高麗菜汁，變成${c}。這種液體是？`,a,['酸性','中性','鹼性'].filter(x=>x!==a).map(x=>[x,'高麗菜汁：酸粉紅、中紫、鹼綠。']),[`${c} → ${a}。`]))),
+ bk(mc('藍色石蕊試紙沾了某液體變成紅色，這液體是？','酸性',[['鹼性','鹼性讓紅色試紙變藍。'],['中性','中性不會讓試紙變色。']],['酸讓藍色石蕊試紙變紅。']),mc('紅色石蕊試紙沾了某液體變成藍色，這液體是？','鹼性',[['酸性','酸性讓藍色試紙變紅。'],['中性','中性不會讓試紙變色。']],['鹼讓紅色石蕊試紙變藍。']),mc('紅色、藍色石蕊試紙都不變色，這液體是？','中性',[['酸性','酸會讓藍色變紅。'],['鹼性','鹼會讓紅色變藍。']],['中性不讓試紙變色。'])),
+ bk(mc('在實驗室裡，下面哪一個做法是對的？','不知道的液體不嚐、不直接聞',[['嚐一下看看酸不酸','實驗室的東西可能有毒。'],['把臉靠近用力聞','要用手搧過來，最好先問老師。']],['安全第一。']),mc('不小心讓酸液濺到手上，第一件事是？','用大量清水沖洗',[['用衛生紙擦乾就好','要用大量清水沖淡。'],['趕快塗鹼液中和','濃的鹼也會傷皮膚，先用水沖。']],['大量清水沖洗，並告訴老師。'])),
+ bk(mc('吃起來酸酸的食物，通常是什麼性質？','酸性',[['鹼性','鹼性吃起來苦苦澀澀的。'],['中性','中性沒有酸味。']],['酸味來自酸。']),mc('肥皂摸起來滑滑的，它是什麼性質？','鹼性',[['酸性','酸性不會滑滑的。'],['中性','肥皂是鹼性的。']],['鹼性的東西常摸起來滑滑的。'])),
+ bk(mc('被蜜蜂叮（毒液偏酸），有人塗肥皂水，原理是？','鹼性中和酸性',[['肥皂水會殺死蜜蜂','是處理傷口。'],['肥皂水很冰','是酸鹼中和。']],['鹼可以中和酸。']),mc('胃酸太多胃不舒服，醫生開的胃藥通常是？','弱鹼性的藥',[['強酸性的藥','會更不舒服。'],['糖水','糖水是中性。']],['用弱鹼中和多的胃酸。'])),
+ ()=>{const it=shuf([['檸檬汁',0],['醋',0],['汽水',0],['純水',1],['糖水',1],['食鹽水',1],['肥皂水',2],['小蘇打水',2]]).slice(0,5),k=pick([0,2]),n=it.filter(x=>x[1]===k).length;return{q:`${it.map(x=>x[0]).join('、')}，其中有幾種是${k?'鹼性':'酸性'}？`,a:n,unit:' 種',ev:`${n}`,why:[`${k?'鹼性':'酸性'}的有：${it.filter(x=>x[1]===k).map(x=>x[0]).join('、')||'沒有'}。`]}},
+ bk(mc('紫色高麗菜汁為什麼可以當指示劑？','遇到酸、鹼會變不同顏色',[['它很好喝','和味道無關。'],['它會發光','不會發光。']],['花青素遇酸鹼變色。']),mc('哪一種東西也可以當作天然的酸鹼指示劑？','紫色高麗菜汁',[['白開水','白開水不會變色。'],['牛奶','牛奶不會明顯變色。']],['紫色高麗菜、紫色的花、葡萄皮都有花青素。'])),
+ bk(mc('把白醋滴進小蘇打粉，會看到什麼？','冒出很多氣泡',[['變成固體','會產生二氧化碳氣體。'],['什麼都沒有','酸和小蘇打會反應。']],['醋（酸）和小蘇打反應產生二氧化碳。']),mc('醋和小蘇打反應冒出的氣泡是什麼氣體？','二氧化碳',[['氧氣','不是氧氣。'],['水蒸氣','不是水蒸氣。']],['產生二氧化碳。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'指示劑大檢測',
+ lab:{t:'三杯神祕液體',intro:'A、B、C 三杯透明液體，分別是酸性、中性、鹼性。選一種指示劑滴進去，看顏色，再判斷每一杯的性質。',tasks:['判斷 A 杯','判斷 B 杯','判斷 C 杯'],
+  init(r,done){const S=[0,1,2],P=['酸性','中性','鹼性'];let ind='紫色高麗菜汁';
+   r.innerHTML=`<div class="row" id="ib"></div><svg viewBox="0 0 400 130" id="iv"></svg><p class="note" id="im"></p><div id="iq"></div>`;
+   const dr=()=>{$('#ib',r).innerHTML=Object.keys(IND).map(k=>`<button class="btn ${k===ind?'sel':''}" data-k="${k}">${k}</button>`).join('');$$('#ib [data-k]',r).forEach(b=>b.onclick=()=>{ind=b.dataset.k;dr()});
+    $('#iv',r).innerHTML=['A','B','C'].map((n,i)=>`<path d="M${60+i*120} 20 V110 H${120+i*120} V20" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="${62+i*120}" y="45" width="56" height="63" fill="${IND[ind][S[i]]}" opacity=".85"/><text x="${90+i*120}" y="128" text-anchor="middle" class="s">${n} 杯</text>`).join('');
+    $('#im',r).textContent=`滴入${ind}：A ${INDT[ind][S[0]]}、B ${INDT[ind][S[1]]}、C ${INDT[ind][S[2]]}。`};dr();
+   chQuiz($('#iq',r),['A','B','C'].map((n,i)=>({q:`${n} 杯是什麼性質？`,ch:[P[S[i]],...P.filter((_,j)=>j!==S[i]).map(x=>x)],hint:'對照指示劑的顏色表再想一想。'})),done);
+   r._auto=async()=>{await $('#iq',r)._auto()}}},
+ rules:['<b>紫色高麗菜汁</b>：酸 → 粉紅（越酸越紅）、中性 → 紫、鹼 → 綠（很強的鹼會變黃）。','<b>石蕊</b>：酸 → 紅、鹼 → 藍。<b>酚酞</b>：酸性和中性都<b>無色</b>，鹼性變<b>粉紅</b>。','酚酞只能分出「是不是鹼性」，分不出酸性和中性；要分三種，最好用紫色高麗菜汁或廣用試紙。','<b>廣用試紙</b>可以看出 pH 值：pH 小於 7 是酸性、等於 7 是中性、大於 7 是鹼性。','同一杯溶液用不同指示劑，顏色不同，但<b>酸鹼性</b>是一樣的。'],
+ ex:[{lv:'基礎',q:'滴入酚酞後變粉紅色，這杯溶液是什麼性質？',s:['酚酞遇鹼變粉紅。'],a:'鹼性'},
+ {lv:'進階',q:'滴入酚酞後仍然無色，可以確定是酸性嗎？',s:['酚酞在酸性和中性都是無色。','只能確定「不是鹼性」。'],a:'不能，也可能是中性'},
+ {lv:'進階',q:'一杯液體讓紫色高麗菜汁變綠色，滴石蕊會變什麼顏色？',s:['高麗菜汁變綠是鹼性。','鹼性讓石蕊變藍。'],a:'藍色'},
+ {lv:'應用',q:'廣用試紙測出 pH 3，它是什麼性質？',s:['pH 小於 7 是酸性。'],a:'酸性'}],
+ gen:[...Object.keys(IND).map(k=>()=>{const i=ri(0,2),P=['酸性','中性','鹼性'],c=INDT[k][i];const ans=k==='酚酞'&&i<2?'酸性或中性':P[i];const opts=k==='酚酞'?['酸性或中性','鹼性','一定是酸性']:P;return{q:`某溶液滴入${k}後變成${c}。這杯溶液是什麼性質？`,ch:[ans,...opts.filter(x=>x!==ans).map(x=>[x,`${k}：${['酸','中','鹼'].map((p,j)=>p+'性'+INDT[k][j]).join('、')}。`])],why:[`${k}：${['酸','中','鹼'].map((p,j)=>p+'性'+INDT[k][j]).join('、')}。`,`${c} → ${ans}。`]}}),
+ ...Object.keys(IND).map(k=>()=>{const i=ri(0,2),P=['酸性','中性','鹼性'],c=INDT[k][i];const all=[...new Set(INDT[k])];return{q:`把${k}滴入${P[i]}的溶液，會呈現什麼顏色？`,ch:[c,...all.filter(x=>x!==c).concat(['黃色']).slice(0,2).map(x=>[x,`${k}在${P[i]}是${c}。`])],why:[`${k}：${['酸','中','鹼'].map((p,j)=>p+'性'+INDT[k][j]).join('、')}。`]}}),
+ ()=>{const p=ri(1,14);const a=p<7?'酸性':p>7?'鹼性':'中性';return{q:`廣用試紙測出某溶液 pH ＝ ${p}，它是什麼性質？`,ch:[a,...['酸性','中性','鹼性'].filter(x=>x!==a).map(x=>[x,'pH < 7 酸性、＝ 7 中性、> 7 鹼性。'])],why:['pH < 7 酸性、＝ 7 中性、> 7 鹼性。',`pH ${p} → ${a}。`]}},
+ bk(mc('只用酚酞，可以分辨出哪一種？','鹼性',[['酸性','酸性和中性都是無色，分不出來。'],['中性','中性和酸性都無色。']],['酚酞只有遇鹼才變色。']),mc('想一次分出酸性、中性、鹼性三種，用哪一種最好？','紫色高麗菜汁',[['酚酞','酚酞分不出酸性和中性。'],['清水','清水不會變色。']],['紫色高麗菜汁三種顏色都不同。'])),
+ bk(mc('同一杯醋，用石蕊變紅、用高麗菜汁變粉紅。醋到底是酸性還是鹼性？','酸性',[['看用哪一種指示劑','顏色不同，但酸鹼性一樣。'],['鹼性','兩種結果都顯示酸性。']],['指示劑只是顯示，酸鹼性不變。']),mc('一杯溶液讓紫色高麗菜汁變綠色，滴入酚酞會變什麼顏色？','粉紅色',[['無色','綠色表示鹼性，酚酞遇鹼變粉紅。'],['綠色','酚酞不會變綠。']],['先判斷鹼性，再對照酚酞。'])),
+ ()=>{const n=pick([3,4,5]);return{q:`有 ${n} 杯透明液體，只有 1 杯是鹼性。用酚酞一杯一杯測，最多要測幾杯，才能確定哪杯是鹼性？`,a:n-1,unit:' 杯',ev:`${n}-1`,why:['最壞的情況前面都沒變色。',`測到第 ${n-1} 杯都沒變色，剩下那杯一定是鹼性：${n-1} 杯。`],traps:[[n,'最後一杯不用測也知道。']]}},
+ bk(mc('紫色高麗菜汁滴入很強的鹼（例如通樂）可能變成什麼顏色？','黃色',[['粉紅色','粉紅是酸性。'],['紫色','紫色是中性。']],['越鹼越偏綠、黃。']),mc('紫色高麗菜汁滴入很強的酸，顏色會？','很紅',[['很綠','綠是鹼性。'],['不變','強酸會讓它明顯變紅。']],['越酸越紅。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'酸鹼中和',
+ lab:{t:'一滴一滴中和',intro:'燒杯裡有醋（酸），加了紫色高麗菜汁。拉滑桿一滴一滴加入鹼液，看顏色怎麼變。剛好中和時是中性。',tasks:['加到剛好中和（中性）','繼續加，讓它變成鹼性','算出兩倍的醋要幾滴鹼液'],
+  init(r,done){r.innerHTML=`${sl('nd','加入鹼液',0,40,2,0,' 滴')}<svg viewBox="0 0 400 140" id="nv"></svg><p class="note" id="nm"></p><div id="nq"></div>`;
+   bindSl(r,['nd'],()=>{const d=+$('#nd',r).value,i=d<20?0:d===20?1:2,ph=d<20?r1(3+d*0.15):d===20?7:r1(Math.min(12,10+(d-20)*0.1));
+    $('#nv',r).innerHTML=`<path d="M150 15 V120 H250 V15" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="152" y="${60-d/2}" width="96" height="${58+d/2}" fill="${IND.紫色高麗菜汁[i]}" opacity=".85"/><text x="200" y="136" text-anchor="middle" class="s">醋 20 毫升＋高麗菜汁</text>`;
+    $('#nm',r).textContent=`加了 ${d} 滴：${['酸性（粉紅）','剛好中和，中性（紫色）','鹼性（綠色）'][i]}，pH 約 ${ph}。`;if(i===1)done(0);if(i===2)done(1)});
+   numQuiz($('#nq',r),[{q:'20 毫升的醋要 20 滴鹼液中和。40 毫升同樣的醋要幾滴？',a:40,hint:'醋變 2 倍，需要的鹼也變 2 倍。'}],()=>done(2));
+   r._auto=async()=>{setSl(r,'nd',20);setSl(r,'nd',30);await $('#nq',r)._auto()}}},
+ rules:['酸和鹼混合會互相抵消，叫做<b>酸鹼中和</b>；中和後產生<b>鹽類和水</b>，並放出熱。','剛好中和時是<b>中性</b>；鹼加太多就變鹼性，酸加太多就變酸性。','需要的鹼量和酸的量（濃度 × 體積）<b>成正比</b>：酸變 2 倍，鹼也要 2 倍。','生活應用：胃藥（弱鹼）中和胃酸；石灰中和酸性土壤；肥皂水處理蚊蟲叮咬。','鹽酸 ＋ 氫氧化鈉 → 食鹽 ＋ 水：中和後把水蒸發，可以得到食鹽。'],
+ ex:[{lv:'基礎',q:'在醋裡慢慢加小蘇打水，高麗菜汁從粉紅變紫色，代表什麼？',s:['粉紅是酸性，紫色是中性。'],a:'剛好中和'},
+ {lv:'進階',q:'10 毫升的酸要 15 毫升的鹼中和。30 毫升同樣的酸要多少鹼？',s:['酸變 3 倍。','鹼也 3 倍：15 × 3 ＝ 45。'],a:'45 毫升'},
+ {lv:'進階',q:'酸的濃度變成一半、體積不變，需要的鹼會？',s:['酸的量變一半。','需要的鹼也變一半。'],a:'變一半'},
+ {lv:'應用',q:'農夫在酸性土壤撒石灰，是為什麼？',s:['石灰是鹼性。','可以中和土壤的酸。'],a:'中和土壤的酸性'}],
+ gen:[()=>{const a=pick([10,20,25]),b=pick([10,15,20,30]),k=pick([2,3,4]);return{q:`${a} 毫升的鹽酸需要 ${b} 毫升的氫氧化鈉溶液才能剛好中和。${a*k} 毫升同樣的鹽酸需要幾毫升？`,a:b*k,unit:' 毫升',ev:`${b}*${a*k}/${a}`,why:[`鹽酸變 ${k} 倍。`,`需要的鹼也變 ${k} 倍：${b} × ${k} ＝ ${b*k}。`],traps:[[b+a*k-a,'是倍數關係，要用乘的。']]}},
+ ()=>{const a=pick([20,30,40]),b=pick([20,30,40]);return{q:`${a} 毫升的酸需要 ${b} 毫升的鹼中和。把酸的濃度變成原來的一半（體積還是 ${a} 毫升），需要幾毫升的鹼？`,a:b/2,unit:' 毫升',ev:`${b}/2`,why:['酸的量變一半。',`鹼也只要一半：${b/2}。`],traps:[[b*2,'酸變稀，需要的鹼變少。']]}},
+ ()=>{const a=pick([20,30,40]),k=pick([2,3]),b=k===2?pick([20,30,40]):pick([30,45,60]);return{q:`${a} 毫升的酸需要 ${b} 毫升的鹼中和。如果鹼的濃度變成 ${k} 倍，需要幾毫升？`,a:r2(b/k),unit:' 毫升',ev:`${b}/${k}`,why:[`鹼濃 ${k} 倍，每毫升中和的能力變 ${k} 倍。`,`${b} ÷ ${k} ＝ ${r2(b/k)}。`],traps:[[b*k,'鹼變濃，需要的量變少。']]}},
+ bk(mc('酸和鹼剛好中和時，溶液是什麼性質？','中性',[['酸性','酸被抵消了。'],['鹼性','鹼也被抵消了。']],['剛好中和是中性。']),mc('在酸裡加了太多鹼，溶液會變成？','鹼性',[['中性','鹼多出來了。'],['酸性','酸已經被中和完了。']],['鹼過量 → 鹼性。'])),
+ bk(mc('鹽酸和氫氧化鈉中和，會產生什麼？','食鹽和水',[['糖和水','不會產生糖。'],['氧氣','中和不會產生氧氣。']],['酸 ＋ 鹼 → 鹽 ＋ 水。']),mc('酸鹼中和時溫度會怎樣？','升高（放熱）',[['降低','中和反應會放熱。'],['不變','中和會放出熱。']],['中和反應放熱。'])),
+ bk(mc('胃藥中和胃酸，胃藥是什麼性質？','弱鹼性',[['強酸性','會更不舒服。'],['中性','中性不能中和。']],['用弱鹼中和多的胃酸。']),mc('農夫在酸性的土壤撒石灰，原因是？','石灰是鹼性，可以中和土壤',[['石灰是肥料','主要是中和酸。'],['讓土壤變白','顏色不是重點。']],['鹼中和酸。']),mc('刷牙用的牙膏偏鹼性，有什麼幫助？','中和口腔裡細菌產生的酸',[['讓牙齒變白','主要是中和酸。'],['讓嘴巴變甜','和甜味無關。']],['細菌產生的酸會侵蝕牙齒。'])),
+ ()=>{const k=pick([1,2,3]),v=pick([10,20]);return{q:`醋加高麗菜汁是粉紅色。每加 ${v} 滴小蘇打水，就中和掉 1/${4} 的醋。要讓顏色剛好變成紫色，要加幾滴？`,a:v*4,unit:' 滴',ev:`${v}*4`,why:['紫色是剛好中和，要中和全部的醋。',`4 個 1/4：${v} × 4 ＝ ${v*4}。`]}},
+ ()=>{const a=pick([10,20]),b=pick([10,20,30]),c=pick([5,10,15]);return{q:`${a} 毫升的酸需要 ${b} 毫升的鹼中和。已經加了 ${b+c} 毫升的鹼，溶液是什麼性質？`,ch:['鹼性',['中性',`超過 ${b} 毫升了。`],['酸性','鹼已經比需要的多。']],why:[`只要 ${b} 毫升就中和，多加了 ${c} 毫升。`,'鹼過量 → 鹼性。']}},
+ ()=>{const a=pick([10,20,30]),b=pick([10,20,30]),c=pick([5,8]);return{q:`${a} 毫升的酸需要 ${b} 毫升的鹼中和。只加了 ${b-c} 毫升的鹼，溶液是什麼性質？`,ch:['酸性',['中性',`還差 ${c} 毫升。`],['鹼性','鹼還不夠。']],why:[`還沒加到 ${b} 毫升。`,'酸還有剩 → 酸性。']}},
+ bk(mc('被螞蟻咬（蟻酸），可以塗什麼減輕不舒服？','弱鹼性的肥皂水或氨水',[['醋','醋是酸，會更痛。'],['檸檬汁','檸檬汁是酸。']],['弱鹼中和酸。']),mc('醃泡菜很酸，加一點小蘇打會怎樣？','酸味變淡，而且冒泡',[['變更酸','小蘇打是鹼性。'],['完全沒變化','會中和反應。']],['小蘇打中和酸，產生二氧化碳。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'pH 值與酸鹼強弱',
+ lab:{t:'pH 排排站',intro:'pH 值從 0 到 14：越小越酸、越大越鹼、7 是中性。把生活中的溶液依 pH 排好順序，再回答問題。',tasks:['把酸性的東西從最酸排到最不酸','把鹼性的東西從最弱排到最強','回答 pH 的問題'],
+  init(r,done){r.innerHTML='<div id="a"></div><hr style="border:0;border-top:1px dashed var(--rule);margin:14px 0"><div id="b"></div>';
+   orderLab($('#a',r),done,[{q:'從<b>最酸</b>排到<b>最不酸</b>（pH 由小到大）：',steps:['胃液（pH 約 1.5）','檸檬汁（pH 約 2）','醋（pH 約 3）','雨水（pH 約 5.6）','純水（pH 7）']},{q:'從<b>弱鹼</b>排到<b>強鹼</b>（pH 由小到大）：',steps:['血液（pH 約 7.4）','小蘇打水（pH 約 8.5）','肥皂水（pH 約 10）','石灰水（pH 約 12）','水管疏通劑（pH 約 13.5）']}]);
+   chQuiz($('#b',r),[{q:'pH 2 的溶液和 pH 4 的溶液，哪一個比較酸？',ch:['pH 2','pH 4','一樣酸'],hint:'pH 越小越酸。',ok:'pH 每差 1，酸的程度差 10 倍；差 2 就是 100 倍。'}],done,2);
+   r._auto=async()=>{await $('#a',r)._auto();await $('#b',r)._auto()}}},
+ rules:['<b>pH 值</b>表示酸鹼的強弱：<b>pH < 7 酸性</b>、<b>＝ 7 中性</b>、<b>> 7 鹼性</b>（常溫）。','pH 越小越酸、越大越鹼；pH 每<b>差 1</b>，酸（或鹼）的程度大約<b>差 10 倍</b>。','強酸加水稀釋 10 倍，pH 大約<b>增加 1</b>；但再怎麼稀釋，酸也不會變成鹼，只會越來越接近 7。','正常雨水因為溶了二氧化碳，pH 約 5.6；<b>pH 小於 5.0</b> 的叫<b>酸雨</b>，會傷害植物、腐蝕建築。','人體各部分 pH 不同：胃液約 1～2（很酸，幫助消化）、血液約 7.4（弱鹼）。'],
+ ex:[{lv:'挑戰',q:'pH 3 和 pH 5 的溶液，酸的程度差幾倍？',s:['pH 每差 1，差 10 倍。','差 2：10 × 10 ＝ 100。'],a:'100 倍'},
+ {lv:'挑戰',q:'pH 2 的強酸稀釋 10 倍，pH 大約變多少？',s:['稀釋 10 倍，pH 增加 1。'],a:'約 3'},
+ {lv:'挑戰',q:'把醋一直加水稀釋，pH 會不會超過 7 變成鹼性？',s:['稀釋只是讓酸變淡。','pH 只會越來越接近 7，不會超過。'],a:'不會'},
+ {lv:'挑戰',q:'某地雨水 pH 4.6，是不是酸雨？',s:['酸雨的標準是 pH 小於 5.0。','4.6 < 5.0。'],a:'是酸雨'}],
+ gen:[()=>{let a,b;do{a=ri(1,6);b=ri(1,6)}while(a===b);const d=Math.abs(a-b);return{q:`pH ${a} 和 pH ${b} 的溶液，酸的程度大約差幾倍？`,a:10**d,unit:' 倍',ev:`10**Math.abs(${a}-${b})`,why:['pH 每差 1，差 10 倍。',`差 ${d}：${10**d} 倍。`],traps:[[d,'不是相減，pH 差 1 就是 10 倍。'],[10*d,'是 10 自己乘 '+d+' 次。']].filter(t=>t[0]!==10**d)}},
+ ()=>{const p=ri(1,3),k=ri(1,3);return{q:`pH ${p} 的強酸加水稀釋成 ${10**k} 倍的體積，pH 大約變成多少？`,a:p+k,ev:`${p}+${k}`,why:['稀釋 10 倍，pH 增加 1。',`稀釋 ${10**k} 倍，增加 ${k}：${p+k}。`],traps:[[p+10**k,'稀釋 10 倍只增加 1。']]}},
+ ()=>{const p=r1(ri(38,70)/10);const a=p<5?'是酸雨':'不是酸雨';return{q:`某地測得雨水 pH ${p}，是不是酸雨？（酸雨：pH < 5.0）`,ch:[a,[a==='是酸雨'?'不是酸雨':'是酸雨','和 5.0 比一比。'],['無法判斷','有 pH 值就可以判斷。']],why:['酸雨：pH 小於 5.0。',`${p} ${p<5?'<':'≥'} 5.0，${a}。`]}},
+ bk(...[['胃液','約 1.5，強酸'],['醋','約 3，酸性'],['純水','7，中性'],['血液','約 7.4，弱鹼'],['肥皂水','約 10，鹼性']].map(([t,a],_,A)=>mc(`「${t}」的 pH 大約是？`,a,A.filter(x=>x[0]!==t).slice(0,2).map(x=>[x[1],`那是${x[0]}。`]),[`${t}：pH ${a}。`]))),
+ bk(mc('醋一直加水稀釋，pH 最後會？','越來越接近 7，但不會超過',[['超過 7 變鹼性','加水不會讓它變鹼。'],['越來越小','稀釋會讓 pH 變大。']],['稀釋只讓酸變淡。']),mc('肥皂水一直加水稀釋，pH 會？','越來越接近 7，但不會小於 7',[['變成酸性','加水不會變酸。'],['越來越大','稀釋讓鹼變弱，pH 變小。']],['稀釋讓鹼變淡，接近中性。'])),
+ bk(mc('pH 2 和 pH 12，哪一個是鹼性？','pH 12',[['pH 2','pH 2 是強酸。'],['都不是','pH 12 是鹼性。']],['pH > 7 是鹼性。']),mc('下面哪一個 pH 最酸？','pH 1',[['pH 6','pH 6 只是弱酸。'],['pH 9','pH 9 是鹼性。']],['pH 越小越酸。'])),
+ bk(mc('酸雨主要是哪些氣體溶進雨水造成的？','硫氧化物和氮氧化物',[['氧氣','氧氣不會讓雨變酸。'],['氮氣','空氣中的氮氣很穩定。']],['燃燒煤和石油、汽車廢氣產生的硫氧化物、氮氧化物。']),mc('正常的雨水 pH 約 5.6，為什麼不是 7？','溶了空氣中的二氧化碳，變成弱酸',[['雨水裡有鹽','鹽不會讓 pH 變小。'],['測量錯誤','是正常現象。']],['二氧化碳溶在水中形成碳酸。'])),
+ ()=>{const p=pick([8,9,10,11,12]);return{q:`pH ${p} 的鹼性溶液，鹼性程度大約是 pH 8 的幾倍？`,a:10**(p-8),unit:' 倍',ev:`10**(${p}-8)`,why:['pH 每差 1，差 10 倍。',`差 ${p-8}：${10**(p-8)} 倍。`]}},
+ bk(mc('酸雨可能造成什麼影響？','腐蝕大理石雕像和金屬',[['讓植物長得更快','酸雨傷害植物。'],['讓湖水變甜','會讓湖水變酸。']],['酸會和大理石、金屬反應。']),mc('要減少酸雨，下面哪個做法有幫助？','少用燃煤、多用乾淨能源',[['多開車','汽車廢氣是來源之一。'],['多燒垃圾','燃燒會產生污染氣體。']],['減少硫、氮氧化物排放。'])),
+ ()=>{const p=r1(ri(10,135)/10);const a=p<7?'酸性':p>7?'鹼性':'中性';return{q:`pH ${p} 的溶液是什麼性質？`,ch:[a,...['酸性','中性','鹼性'].filter(x=>x!==a).map(x=>[x,'pH < 7 酸、＝ 7 中、> 7 鹼。'])],why:[`pH ${p} → ${a}。`]}}]}
+]};
+startChapter(CH);
+</script>

@@ -1,0 +1,298 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然5 聲音與振動</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 5 單元：聲音與振動 */
+const CH={id:'n05',book:'國小資優自然',num:5,word:'單元',title:'聲音與振動',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'聲音從哪裡來',
+ lab:{t:'聲音分類',intro:'所有的聲音都是東西<b>振動</b>產生的。把每一個例子放進對的格子。',tasks:['完成第 1 組：樂器怎麼發聲','完成第 2 組：大聲還是小聲','完成第 3 組：聲音能不能傳過去'],
+  init(r,done){sortLab(r,done,[
+   {q:'這些樂器是怎麼讓東西振動的？',bins:['敲打','撥或拉弦','吹氣'],items:[['鼓',0],['三角鐵',0],['吉他',1],['小提琴',1,'用弓拉弦，弦就振動。'],['直笛',2,'吹氣讓管子裡的空氣振動。'],['木琴',0],['口琴',2],['古箏',1]]},
+   {q:'這樣做，聲音會變大聲還是變小聲？',bins:['變大聲','變小聲'],items:[['用力敲鼓',0,'振動得更大力。'],['輕輕撥吉他弦',1],['用手按住正在響的鈴',1,'按住就停止振動了。'],['對著紙捲成的喇叭說話',0],['走得離喇叭更遠',1],['用力吹直笛',0,'吹太用力音也可能變高，但一定變大聲。']]},
+   {q:'聲音可以從這些東西傳過去嗎？',bins:['可以傳聲音','不能傳聲音'],items:[['空氣',0],['水',0,'在游泳池裡也聽得到聲音。'],['木頭桌子',0,'耳朵貼著桌子，聽得到敲桌子的聲音。'],['鐵軌',0],['太空中的真空',1,'真空裡沒有東西可以振動，聲音傳不過去。'],['紙杯電話的棉線',0]]}])}},
+ rules:['聲音是東西<b>振動</b>產生的：說話時喉嚨振動、敲鼓時鼓皮振動。','振動<b>停止</b>，聲音就停止：用手按住鈴，鈴就不響了。','振動得<b>越用力（振幅越大）</b>，聲音越<b>大聲</b>。','聲音要靠<b>空氣、水、固體</b>傳過去；真空（例如太空）傳不了聲音。','離聲音越遠，聽到的聲音越小。'],
+ ex:[{lv:'基礎',q:'敲鑼以後，用手按住鑼面，聲音馬上停了。為什麼？',s:['聲音是鑼面振動產生的。','手按住，鑼面停止振動。'],a:'鑼面停止振動'},
+ {lv:'基礎',q:'在鼓面上放一些米粒，敲鼓時米粒會怎樣？',s:['敲鼓時鼓面振動。','米粒被振動的鼓面彈起來。'],a:'米粒跳起來'},
+ {lv:'進階',q:'為什麼在太空中，太空人要用無線電說話？',s:['太空是真空，沒有空氣。','聲音需要東西振動才能傳，真空傳不了。'],a:'真空不能傳聲音'},
+ {lv:'應用',q:'紙杯電話的線拉鬆了，還聽得到聲音嗎？',s:['聲音要靠線的振動傳過去。','線鬆了振動傳不好。'],a:'很難聽到，要拉緊'}],
+ gen:[bk(mc('聲音是怎麼產生的？','東西振動',[['東西發光','光和聲音不同。'],['東西變熱','變熱不會產生聲音。']],['所有聲音都來自振動。']),mc('說話時，把手放在喉嚨上會感覺到什麼？','喉嚨在振動',[['喉嚨在發熱','主要感覺到振動。'],['什麼都感覺不到','可以感覺到聲帶振動。']],['聲帶振動產生聲音。'])),
+ bk(...[['鼓','敲打'],['三角鐵','敲打'],['吉他','撥弦'],['小提琴','拉弦'],['直笛','吹氣'],['口琴','吹氣']].map(([t,a])=>mc(`${t}是用什麼方式發出聲音？`,a,['敲打','撥弦','拉弦','吹氣'].filter(x=>x!==a).slice(0,2).map(x=>[x,`${t}不是用${x}的。`]),[`${t}：${a}，讓東西振動。`]))),
+ bk(mc('用手按住正在響的鈴，會怎樣？','聲音停止',[['聲音變大','按住會停止振動。'],['聲音變高','按住是停止振動。']],['振動停止，聲音就停止。']),mc('敲鑼以後，怎麼讓聲音馬上停下來？','用手按住鑼面',[['再敲一下','會更響。'],['對著鑼吹氣','吹氣不會讓它停。']],['停止振動就沒有聲音。'])),
+ bk(mc('怎麼讓鼓聲變得更大聲？','用更大的力敲',[['敲得更輕','更輕會更小聲。'],['離鼓更遠','遠一點聽起來更小聲。']],['振動越大，聲音越大。']),mc('離喇叭越遠，聽到的聲音會？','越小聲',[['越大聲','離越遠聲音越小。'],['不會改變','距離會影響音量。']],['聲音傳得越遠，能量散開，越小聲。'])),
+ bk(mc('在太空中（真空），兩個太空人面對面大喊，聽得到嗎？','聽不到',[['聽得到','真空沒有東西可以傳聲音。'],['聽得到，但很小聲','真空完全不能傳聲。']],['聲音要靠物質傳遞。']),mc('在游泳池裡潛水，聽得到岸上的人拍手嗎？','聽得到，聲音可以在水中傳',[['聽不到，水會擋住聲音','水也可以傳聲音。'],['只有在空氣中才聽得到','水和固體也能傳聲。']],['聲音可以在氣體、液體、固體中傳。'])),
+ bk(mc('鼓面上放米粒，敲鼓時米粒為什麼會跳？','鼓面在振動',[['米粒害怕聲音','米粒不會害怕。'],['有風吹過','是鼓面振動。']],['看得見的振動。']),mc('把正在響的音叉輕輕碰水面，會看到什麼？','水花濺起來',[['水變熱','不會明顯變熱。'],['什麼都沒有','音叉在振動，會濺起水花。']],['音叉的振動讓水濺起來。'])),
+ bk(mc('紙杯電話要怎麼做，聲音才傳得清楚？','把線拉緊',[['把線放鬆','鬆的線振動傳不好。'],['用很短的線','長短不是重點，要拉緊。']],['拉緊的線才能好好傳振動。']),mc('把耳朵貼在桌上，請同學輕輕敲桌子另一頭，會怎樣？','聽得很清楚',[['完全聽不到','固體很會傳聲音。'],['比在空氣中更小聲','固體傳聲通常更好。']],['固體也能傳聲音，而且傳得不錯。'])),
+ ()=>{const n=ri(2,5);return{q:`學校廣播有 ${n} 個喇叭，每個喇叭都在播放，喇叭的什麼在振動？`,ch:['喇叭的紙盆（振膜）',['喇叭的電線','電線不會振動發聲。'],['喇叭的外殼顏色','和顏色無關。']],why:['喇叭裡的紙盆前後振動，推動空氣。']}},
+ bk(mc('哪一個聲音是振動得最大力的？','打雷',[['悄悄話','悄悄話振動很小。'],['蚊子飛','蚊子聲很小。']],['振動越大，聲音越大。']),mc('下面哪一種情形聲音最小？','悄悄話',[['大聲唱歌','唱歌比悄悄話大聲。'],['敲鑼','敲鑼很大聲。']],['悄悄話振動最小。'])),
+ bk(mc('在操場上，為什麼把手圍在嘴巴旁邊大喊，可以喊得比較遠？','聲音集中往前傳',[['手會讓聲音變高','主要是讓聲音集中。'],['手會發出聲音','聲音是喉嚨發的。']],['像擴音筒一樣，讓聲音不散開。']),mc('醫生用聽診器聽心跳，聽診器的功用是？','把聲音集中傳到耳朵',[['讓心跳變快','不會改變心跳。'],['把聲音變高','主要是集中聲音。']],['聽診器把聲音沿著管子傳到耳朵。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'音的高低',
+ lab:{t:'琴弦實驗室',intro:'拉滑桿改變弦的長度、鬆緊和粗細，看看音高（每秒振動幾次，單位赫茲）怎麼變。',tasks:['調出 880 赫茲以上的高音','調出 110 赫茲以下的低音','弦長 20 公分，調出剛好 440 赫茲'],
+  init(r,done){r.innerHTML=`${sl('sL','弦長',20,80,10,40,' 公分')}${sl('sT','拉緊程度',1,9,1,4)}${sl('sD','粗細',1,3,1,1)}<svg viewBox="0 0 400 110" id="sv"></svg><p>音高：<span class="rd" id="sf"></span></p><p class="note" id="sm"></p>`;
+   bindSl(r,['sL','sT','sD'],()=>{const L=+$('#sL',r).value,T=+$('#sT',r).value,D=+$('#sD',r).value,f=Math.round(440*(40/L)*Math.sqrt(T/4)/D),w=L*4.5;
+    let p=`M20 55`;for(let x=0;x<=w;x+=4)p+=` L${20+x} ${55+Math.sin(x/w*Math.PI)*18*Math.sin(x*f/3000)}`;
+    $('#sv',r).innerHTML=`<rect x="10" y="35" width="10" height="40" fill="var(--dim)"/><rect x="${20+w}" y="35" width="10" height="40" fill="var(--dim)"/><path d="${p}" fill="none" stroke="#b9773f" stroke-width="${D*1.5+1}"/>`;
+    $('#sf',r).textContent=`${f} 赫茲（每秒振動 ${f} 次）`;$('#sm',r).textContent=f>=880?'好高的音！':f<=110?'好低沉的音！':'';if(f>=880)done(0);if(f<=110)done(1);if(L===20&&f===440)done(2)});
+   r._auto=async()=>{setSl(r,'sL',20);setSl(r,'sT',4);setSl(r,'sD',1);setSl(r,'sL',80);setSl(r,'sT',1);setSl(r,'sD',3);setSl(r,'sL',20);setSl(r,'sT',9)}}},
+ rules:['<b>音的高低</b>由振動的<b>快慢</b>決定：振動越快（頻率越高），音越<b>高</b>。','弦：<b>越短、越緊、越細</b> → 音越高；越長、越鬆、越粗 → 音越低。','管樂器（直笛）：振動的<b>空氣柱越短</b>，音越高。按住越多孔，空氣柱越長，音越低。','<b>敲</b>裝水的瓶子：瓶子和水一起振動，<b>水越多，音越低</b>。','<b>吹</b>裝水的瓶口：振動的是瓶中的空氣柱，<b>水越多、空氣柱越短，音越高</b>。'],
+ ex:[{lv:'基礎',q:'吉他的六條弦，最粗的那條發出的音比較高還是比較低？',s:['弦越粗，振動越慢。','振動越慢，音越低。'],a:'比較低'},
+ {lv:'基礎',q:'把吉他弦轉緊一點，音會怎樣？',s:['弦越緊，振動越快。'],a:'變高'},
+ {lv:'進階',q:'五個一樣的玻璃瓶裝不同高度的水，用筷子<b>敲</b>，哪一瓶音最高？',s:['敲的時候，瓶子和水一起振動。','水越少，振動越快，音越高。'],a:'水最少的那瓶'},
+ {lv:'應用',q:'同樣五個瓶子，改成對瓶口<b>吹氣</b>，哪一瓶音最高？',s:['吹的時候，振動的是瓶子裡的空氣柱。','水越多，空氣柱越短，音越高。'],a:'水最多的那瓶'}],
+ gen:[bk(mc('吉他弦越粗，音會？','越低',[['越高','粗的弦振動比較慢。'],['不變','粗細會影響音高。']],['粗 → 振動慢 → 音低。']),mc('把吉他弦轉緊，音會？','變高',[['變低','越緊振動越快。'],['變大聲','鬆緊主要改變音高。']],['緊 → 振動快 → 音高。']),mc('手指按住吉他弦，讓振動的部分變短，音會？','變高',[['變低','越短振動越快。'],['沒有聲音','還是會振動發聲。']],['短 → 振動快 → 音高。'])),
+ bk(mc('裝不同高度水的玻璃瓶，用筷子<b>敲</b>，哪一瓶的音最高？','水最少的',[['水最多的','敲的時候水越多振動越慢。'],['都一樣','水量不同，音高不同。']],['敲：瓶子和水一起振動，水少 → 音高。']),mc('裝不同高度水的玻璃瓶，對瓶口<b>吹</b>，哪一瓶的音最高？','水最多的',[['水最少的','吹的時候振動的是空氣柱。'],['都一樣','空氣柱長短不同。']],['吹：空氣柱振動，水多 → 空氣柱短 → 音高。'])),
+ bk(mc('吹直笛時，按住的孔越多，音會？','越低',[['越高','按住越多，空氣柱越長。'],['不變','按孔就是在改變音高。']],['空氣柱越長，音越低。']),mc('排笛的管子長短不同，哪一支的音最高？','最短的',[['最長的','最長的音最低。'],['最粗的','主要看長短。']],['空氣柱越短，音越高。'])),
+ bk(mc('音的高低由什麼決定？','振動的快慢',[['振動的大小','大小決定大聲小聲。'],['聲音傳多遠','傳多遠和音高無關。']],['振動越快，音越高。']),mc('聲音的大小由什麼決定？','振動的幅度（大小）',[['振動的快慢','快慢決定高低。'],['樂器的顏色','和顏色無關。']],['振動越大，聲音越大。'])),
+ ()=>{const f=pick([200,250,300,400,440,500]),k=pick([2,3,4]);return{q:`一條弦每秒振動 ${f} 次。保持鬆緊和粗細不變，把振動的長度變成原來的 1/${k}，每秒振動幾次？`,a:f*k,unit:' 次',ev:`${f}*${k}`,why:['弦長變短，振動變快：長度變成 1/'+k+'，頻率變成 '+k+' 倍。',`${f} × ${k} ＝ ${f*k}。`],traps:[[f/k,'變短會振動得更快。']]}},
+ ()=>{const f=pick([220,262,330,440]),k=2;return{q:`一條弦每秒振動 ${f} 次。保持鬆緊和粗細不變，弦長變成 2 倍，每秒振動幾次？`,a:f/2,unit:' 次',ev:`${f}/2`,why:['弦長變 2 倍，頻率變一半。',`${f} ÷ 2 ＝ ${f/2}。`],traps:[[f*2,'變長振動會變慢。']]}},
+ ()=>{const L=shuf([[20,'甲'],[35,'乙'],[50,'丙']]),h=L.reduce((a,b)=>a[0]<b[0]?a:b);return{q:`三條一樣粗、一樣緊的弦：${L.map(x=>`${x[1]} ${x[0]} 公分`).join('、')}。哪一條的音最高？`,ch:[h[1],...L.filter(x=>x!==h).map(x=>[x[1],`${x[1]}比較長，音比較低。`])],why:['一樣粗、一樣緊，越短音越高。',`${h[1]}最短。`]}},
+ bk(mc('男生的聲音通常比女生低，主要原因是？','聲帶比較長、比較厚，振動比較慢',[['男生比較大聲','大聲和音高不同。'],['男生的嘴巴比較大','主要是聲帶。']],['聲帶長而厚 → 振動慢 → 音低。']),mc('氦氣球吸一口講話，聲音變得很尖，主要原因是？','氦氣中聲音傳得快，共鳴頻率變高',[['聲帶變短了','聲帶沒有改變。'],['氦氣會讓人變小聲','改變的是音色和音高。']],['氦氣的聲速比空氣快很多，喉嚨和嘴巴的共鳴變高。'])),
+ ()=>{const n=ri(3,6);return{q:`${n} 個一樣的瓶子，水位從低到高排好。<b>敲</b>瓶子時，從左（水最少）到右（水最多），音會怎樣變？`,ch:['越來越低',['越來越高','吹氣時才是越來越高。'],['都一樣','水量不同，音高不同。']],why:['敲：瓶子和水一起振動。','水越多越重，振動越慢，音越低。']}},
+ bk(mc('鋼琴的琴弦，高音區的弦和低音區比起來？','比較短、比較細',[['比較長、比較粗','那是低音區。'],['完全一樣','不同音用不同的弦。']],['短而細 → 高音。']),mc('大鼓和小鼓比，哪一個聲音比較低？','大鼓',[['小鼓','小鼓的鼓皮小，振動快，音高。'],['一樣','大小不同，音高不同。']],['大的鼓皮振動慢，音低。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'聲速與回聲',
+ lab:{t:'山谷回音',intro:'對著山壁大喊，聲音碰到山壁反射回來，就是<b>回聲</b>。拉滑桿改變你和山壁的距離，按「喊一聲」看要多久聽到回聲（聲速 340 公尺／秒）。',tasks:['算出 170 公尺時回聲要幾秒','用回聲時間算出山壁距離','算出聽不出回聲的最短距離'],
+  init(r,done){r.innerHTML=`${sl('ed','到山壁的距離',17,680,17,340,' 公尺')}<button class="btn pri" id="sh">喊一聲</button><svg viewBox="0 0 400 100" id="ev"></svg><p>回聲時間：<span class="rd" id="et">還沒喊</span></p><div id="eq"></div>`;
+   const dr=()=>{const d=+$('#ed',r).value,X=40+d/680*330;$('#ev',r).innerHTML=`<circle cx="30" cy="60" r="10" fill="#f2a65a"/><rect x="${X}" y="10" width="30" height="85" fill="#8b7d6b"/><line x1="44" y1="50" x2="${X-4}" y2="50" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4"/><line x1="${X-4}" y1="66" x2="44" y2="66" stroke="#e0533d" stroke-width="2" stroke-dasharray="6 4"/><text x="${(44+X)/2}" y="40" text-anchor="middle" class="s">${d} 公尺</text>`};
+   bindSl(r,['ed'],()=>{dr();$('#et',r).textContent='還沒喊'});$('#sh',r).onclick=()=>{const d=+$('#ed',r).value,t=r2(2*d/340);$('#et',r).textContent=`${t} 秒（聲音走了 ${d} × 2 ＝ ${2*d} 公尺）`};
+   numQuiz($('#eq',r),[{q:'站在離山壁 170 公尺的地方大喊，幾秒後聽到回聲？',a:1,hint:'聲音要走去再走回來：170 × 2 ＝ 340 公尺。'},{q:'大喊後 3 秒聽到回聲，山壁離你幾公尺？',a:510,hint:'聲音 3 秒走 340 × 3 ＝ 1020 公尺，這是來回的距離。'},{q:'人耳要相隔 0.1 秒以上才分得出回聲。離山壁至少幾公尺才聽得到回聲？',a:17,hint:'0.1 秒聲音走 34 公尺，這是來回，單程是一半。'}],done);
+   r._auto=async()=>{setSl(r,'ed',170);$('#sh',r).click();await $('#eq',r)._auto()}}},
+ rules:['聲音在空氣中每秒大約走 <b>340 公尺</b>（約 15°C），比光慢很多。','聲音在<b>固體最快、液體次之、氣體最慢</b>：鋼鐵約 5000、水約 1500、空氣約 340 公尺／秒。','<b>回聲</b>是聲音碰到障礙物反射回來；計算時要記得聲音走了<b>來回兩趟</b>。','人耳要相隔 <b>0.1 秒</b>以上才分得出原聲和回聲，所以至少要離障礙物 17 公尺。','軟的、表面多孔的材料（窗簾、泡棉）會<b>吸收</b>聲音；音樂廳、錄音室用它們減少回音。'],
+ ex:[{lv:'基礎',q:'看到閃電後 5 秒聽到雷聲，打雷處約多遠？',s:['光幾乎瞬間到達。','340 × 5 ＝ 1700。'],a:'約 1700 公尺'},
+ {lv:'進階',q:'對著山壁大喊，2 秒後聽到回聲，山壁多遠？',s:['聲音來回共走 340 × 2 ＝ 680 公尺。','單程 680 ÷ 2 ＝ 340。'],a:'340 公尺'},
+ {lv:'進階',q:'船用聲納往海底發出聲波，0.8 秒後收到回聲。海水中聲速 1500 公尺／秒，海深多少？',s:['來回 1500 × 0.8 ＝ 1200 公尺。','單程 600 公尺。'],a:'600 公尺'},
+ {lv:'應用',q:'在長 1020 公尺的鐵管一端敲一下，另一端的人會聽到幾次聲音？為什麼？',s:['聲音從鐵管傳（很快）和從空氣傳（340 公尺／秒）。','鐵管的聲音先到，空氣的後到。'],a:'兩次，先鐵管後空氣'}],
+ gen:[()=>{const t=ri(2,9);return{q:`看到閃電後 ${t} 秒聽到雷聲，打雷的地方大約多遠？（聲速 340 公尺／秒）`,a:340*t,unit:' 公尺',ev:`340*${t}`,why:['光幾乎瞬間到達，只要算聲音。',`340 × ${t} ＝ ${340*t}。`],traps:[[170*t,'雷聲只走一趟，不是來回。']]}},
+ ()=>{const t=pick([1,2,3,4,5,6]);return{q:`對著山壁大喊，${t} 秒後聽到回聲。山壁離你幾公尺？（聲速 340 公尺／秒）`,a:170*t,unit:' 公尺',ev:`340*${t}/2`,why:[`聲音來回共走 340 × ${t} ＝ ${340*t} 公尺。`,`單程是一半：${170*t}。`],traps:[[340*t,'這是來回的距離，要除以 2。']]}},
+ ()=>{const d=pick([85,170,255,340,510,680]);return{q:`站在離山壁 ${d} 公尺的地方大喊，幾秒後聽到回聲？（聲速 340 公尺／秒）`,a:r2(2*d/340),unit:' 秒',ev:`2*${d}/340`,why:[`來回 ${d} × 2 ＝ ${2*d} 公尺。`,`${2*d} ÷ 340 ＝ ${r2(2*d/340)}。`],traps:[[r2(d/340),'聲音要走去再走回來。']]}},
+ ()=>{const t=pick([0.4,0.6,0.8,1,1.2,2]);return{q:`船上的聲納向海底發出聲波，${t} 秒後收到回聲。海水中聲速 1500 公尺／秒，海深多少公尺？`,a:r2(1500*t/2),unit:' 公尺',ev:`1500*${t}/2`,why:[`來回 1500 × ${t} ＝ ${r2(1500*t)}。`,`單程 ${r2(1500*t/2)}。`],traps:[[r2(1500*t),'要除以 2。'],[r2(340*t/2),'在海水中聲速是 1500。']]}},
+ bk(mc('聲音在哪一種物質中傳得最快？','鋼鐵',[['空氣','空氣最慢。'],['水','水比空氣快，但比鋼鐵慢。']],['固體 > 液體 > 氣體。']),mc('聲音在哪一種物質中傳得最慢？','空氣',[['水','水比空氣快。'],['木頭','固體比氣體快。']],['氣體最慢。'])),
+ bk(mc('音樂教室的牆上貼泡棉、掛厚窗簾，主要是為了？','吸收聲音，減少回音',[['讓聲音更大','是吸收聲音。'],['讓教室更涼','主要是吸音。']],['軟而多孔的材料會吸收聲音。']),mc('空曠的大房間講話有回音，搬進家具後回音變小，為什麼？','家具和布料吸收、打散了聲音',[['家具會發出聲音','家具不會發聲。'],['房間變大了','搬家具會讓空間變小。']],['軟材料吸收聲音，凹凸表面讓反射散開。'])),
+ bk(mc('人耳要相隔多久才能分辨原聲和回聲？','0.1 秒',[['1 秒','不用那麼久。'],['0.001 秒','太短分不出來。']],['0.1 秒以上才分得出。']),mc('在小房間裡大喊聽不到明顯的回聲，主要是因為？','牆太近，回聲和原聲混在一起',[['小房間沒有牆','牆是有的。'],['聲音不會碰到牆','一定會碰到。']],['距離小於 17 公尺，回聲不到 0.1 秒就回來。'])),
+ ()=>{const L=pick([1020,1700,3400]);const ta=L/340,ts=r2(L/5100);return{q:`在長 ${big(L)} 公尺的鐵管一端敲一下，另一端的人聽到兩次聲音。從空氣傳來的聲音要幾秒？（空氣中 340 公尺／秒）`,a:ta,unit:' 秒',ev:`${L}/340`,why:['先聽到從鐵管傳來的（很快），再聽到空氣傳來的。',`${L} ÷ 340 ＝ ${ta}。`],traps:[[ta*2,'只走一趟，不是來回。']]}},
+ bk(mc('蝙蝠在黑暗中飛行時，是靠什麼找到蟲子？','發出超音波，聽回聲',[['靠眼睛看','黑暗中看不清楚。'],['靠鼻子聞','蝙蝠主要靠回聲定位。']],['回聲定位：發出聲波，聽反射回來的時間和方向。']),mc('超音波可以用來做什麼？','檢查媽媽肚子裡的寶寶',[['照亮房間','超音波不是光。'],['讓食物變冷','超音波不能冷卻。']],['超音波碰到身體內部會反射，可以畫出影像。'])),
+ ()=>{const v=pick([340,1500]),d=v===340?pick([680,1020,1700,3400]):pick([750,1500,3000,4500]);return{q:`聲音在${v===340?'空氣':'水'}中每秒走 ${v} 公尺。走 ${big(d)} 公尺要幾秒？`,a:r2(d/v),unit:' 秒',ev:`${d}/${v}`,why:['時間 ＝ 距離 ÷ 速度。',`${d} ÷ ${v} ＝ ${r2(d/v)}。`],traps:[[r2(d*v),'要用除的。']]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'波：頻率、波長、波速',
+ lab:{t:'波浪機',intro:'聲音是一種波。拉滑桿改變頻率（每秒振動幾次），看看在同樣的波速下，波長（一個完整波的長度）怎麼變。<b>波速 ＝ 頻率 × 波長</b>。',tasks:['讓波長變成 2 公尺','讓波長變成 0.5 公尺','找出人耳聽得到的最低頻率'],
+  init(r,done){r.innerHTML=`${sl('wf','頻率',10,680,10,170,' 赫茲')}<svg viewBox="0 0 400 120" id="wv"></svg><p>空氣中聲速 340 公尺／秒，波長 ＝ <span class="rd" id="wl"></span></p><p class="note" id="wm"></p>`;
+   bindSl(r,['wf'],()=>{const f=+$('#wf',r).value,L=340/f,px=Math.max(6,L*60);let p='M0 60';for(let x=0;x<=400;x+=2)p+=` L${x} ${60-35*Math.sin(2*Math.PI*x/px)}`;
+    $('#wv',r).innerHTML=`<path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>${px<380?`<line x1="0" x2="${px}" y1="108" y2="108" stroke="#e0533d" stroke-width="3"/><text x="${px/2}" y="102" text-anchor="middle" class="s">一個波長</text>`:''}`;
+    $('#wl',r).textContent=`340 ÷ ${f} ＝ ${r2(L)} 公尺`;$('#wm',r).textContent=f<20?'低於 20 赫茲是「次聲波」，人耳聽不到。':'人耳聽得到（20～20000 赫茲）。';
+    if(f===170)done(0);if(f===680)done(1);if(f===20)done(2)});
+   r._auto=async()=>{setSl(r,'wf',170);setSl(r,'wf',680);setSl(r,'wf',20)}}},
+ rules:['<b>頻率</b>：每秒振動幾次，單位<b>赫茲（Hz）</b>。頻率越高，音越高。','<b>波長</b>：一個完整的波（一個波峰到下一個波峰）的長度。','<b>波速 ＝ 頻率 × 波長</b>；同一種物質中波速固定，頻率越高，波長越短。','人耳聽得到大約 <b>20～20000 Hz</b>；低於 20 是次聲波，高於 20000 是<b>超音波</b>。','<b>週期</b> ＝ 振動一次的時間 ＝ 1 ÷ 頻率。響度常用<b>分貝（dB）</b>表示。'],
+ ex:[{lv:'挑戰',q:'空氣中聲速 340 公尺／秒，頻率 680 Hz 的聲音波長多少？',s:['波長 ＝ 波速 ÷ 頻率。','340 ÷ 680 ＝ 0.5。'],a:'0.5 公尺'},
+ {lv:'挑戰',q:'一個音叉每秒振動 440 次，它的週期是多少秒？',s:['週期 ＝ 1 ÷ 頻率。','1 ÷ 440 ≈ 0.0023 秒。'],a:'約 0.0023 秒'},
+ {lv:'挑戰',q:'同一個聲音從空氣傳進水中，頻率不變，聲速從 340 變成 1500 公尺／秒。波長會怎樣？',s:['波長 ＝ 波速 ÷ 頻率。','頻率不變、波速變大，波長變長。'],a:'變長'},
+ {lv:'挑戰',q:'狗聽得到 40000 Hz 的狗哨聲，人聽不到。為什麼？',s:['人耳最高約 20000 Hz。','40000 Hz 是超音波，超出人耳範圍。'],a:'那是超音波'}],
+ gen:[()=>{const f=pick([85,170,340,680,1360]);return{q:`空氣中聲速 340 公尺／秒，頻率 ${f} Hz 的聲音，波長是幾公尺？`,a:340/f,unit:' 公尺',ev:`340/${f}`,why:['波長 ＝ 波速 ÷ 頻率。',`340 ÷ ${f} ＝ ${340/f}。`],traps:[[340*f,'要用除的。']]}},
+ ()=>{const L=pick([0.25,0.5,1,2,4]);return{q:`空氣中聲速 340 公尺／秒，一個聲音的波長是 ${L} 公尺，頻率是幾 Hz？`,a:340/L,unit:' Hz',ev:`340/${L}`,why:['頻率 ＝ 波速 ÷ 波長。',`340 ÷ ${L} ＝ ${340/L}。`],traps:[[340*L,'要用除的。']].filter(t=>t[0]!==340/L)}},
+ ()=>{const f=pick([2,4,5,10,20,50]),L=pick([0.2,0.5,1,2,3]);return{q:`水波每秒振動 ${f} 次，波長 ${L} 公尺，水波的波速是每秒幾公尺？`,a:r2(f*L),unit:' 公尺／秒',ev:`${f}*${L}`,why:['波速 ＝ 頻率 × 波長。',`${f} × ${L} ＝ ${r2(f*L)}。`],traps:[[r2(f/L),'要用乘的。']].filter(t=>t[0]!==r2(f*L))}},
+ ()=>{const f=pick([2,4,5,10,20,50,100]);return{q:`一個東西每秒振動 ${f} 次，它的週期（振動一次的時間）是幾秒？`,a:1/f,unit:' 秒',ev:`1/${f}`,why:['週期 ＝ 1 ÷ 頻率。',`1 ÷ ${f} ＝ ${1/f}。`],traps:[[f,'這是頻率。']]}},
+ ()=>{const f=pick([5,20,440,15000,30000,50000]);const t=f<20?'次聲波，人耳聽不到':f>20000?'超音波，人耳聽不到':'人耳聽得到';return{q:`頻率 ${big(f)} Hz 的聲音屬於哪一種？`,ch:[t,...['次聲波，人耳聽不到','人耳聽得到','超音波，人耳聽不到'].filter(x=>x!==t).map(x=>[x,'人耳範圍是 20～20000 Hz。'])],why:['人耳約 20～20000 Hz。',`${big(f)} Hz：${t}。`]}},
+ bk(mc('同一個聲音從空氣傳入水中，什麼不變？','頻率',[['波速','水中波速比較快。'],['波長','波速變了，波長也變了。']],['頻率由發聲的東西決定，不會改變。']),mc('同一種物質中，頻率越高的聲波，波長會？','越短',[['越長','波速固定時，頻率和波長成反比。'],['不變','頻率改變，波長也改變。']],['波速 ＝ 頻率 × 波長，波速固定。'])),
+ ()=>{const f=pick([100,200,500]),v=1500;return{q:`頻率 ${f} Hz 的聲音在水中（聲速 1500 公尺／秒），波長是幾公尺？`,a:v/f,unit:' 公尺',ev:`1500/${f}`,why:['波長 ＝ 波速 ÷ 頻率。',`1500 ÷ ${f} ＝ ${v/f}。`],traps:[[r2(340/f),'在水中聲速是 1500。']]}},
+ bk(mc('「分貝」是用來表示聲音的什麼？','響度（大小聲）',[['音高','音高用赫茲。'],['音色','音色由波形決定。']],['分貝越大越吵。']),mc('同樣唱「Do」，鋼琴和小提琴聽起來不一樣，是因為什麼不同？','音色（波形）',[['音高','都是 Do，音高一樣。'],['頻率','同一個音頻率一樣。']],['不同樂器的波形不同，所以音色不同。'])),
+ ()=>{const k=pick([2,3,4]);return{q:`一個聲音的頻率變成原來的 ${k} 倍（在同一種物質中），波長變成原來的幾分之一？請寫分母。`,a:k,ev:`${k}`,why:['波速固定，頻率 × 波長不變。',`頻率 × ${k}，波長要 ÷ ${k}，變成 1/${k}。`]}},
+ ()=>{const f=pick([256,440,512]),n=pick([2,3,5]);return{q:`音叉每秒振動 ${f} 次，${n} 秒內共振動幾次？`,a:f*n,unit:' 次',ev:`${f}*${n}`,why:[`每秒 ${f} 次。`,`${f} × ${n} ＝ ${f*n}。`]}}]}
+]};
+startChapter(CH);
+</script>

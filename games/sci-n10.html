@@ -1,0 +1,301 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然10 植物的構造與生長</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 10 單元：植物的構造與生長 */
+const CH={id:'n10',book:'國小資優自然',num:10,word:'單元',title:'植物的構造與生長',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'植物的身體',
+ lab:{t:'菜市場裡的植物',intro:'我們吃的蔬菜水果，其實是植物不同的部位。把它們放進對的格子。',tasks:['完成第 1 組：我們吃哪個部位','完成第 2 組：部位的工作','完成第 3 組：種子發芽需要什麼'],
+  init(r,done){sortLab(r,done,[
+   {q:'我們吃的是植物的哪個部位？',bins:['根','莖','葉','花','果實'],items:[['紅蘿蔔',0],['地瓜',0,'地瓜是膨大的根。'],['馬鈴薯',1,'馬鈴薯上有芽眼，是膨大的莖（塊莖）。'],['甘蔗',1],['高麗菜',2],['菠菜',2],['花椰菜',3,'吃的是還沒開的花。'],['蘋果',4],['番茄',4]]},
+   {q:'植物的這個部位，主要的工作是什麼？',bins:['吸水、固定植物','運送水分和養分、支撐','製造養分','繁殖（產生種子）'],items:[['根',0],['莖',1],['葉',2],['花',3]]},
+   {q:'綠豆種子要<b>發芽</b>，一定需要什麼？',bins:['一定需要','不一定需要'],items:[['水',0],['空氣',0,'泡在水裡完全沒有空氣，種子會爛掉。'],['適當的溫度',0],['陽光',1,'種子發芽靠自己儲存的養分，在暗處也能發芽；長出葉子以後才需要陽光。'],['土壤',1,'用濕棉花就能發芽。']]}])}},
+ rules:['一般的植物有<b>根、莖、葉</b>，會開花的植物還有<b>花、果實、種子</b>。','<b>根</b>吸收水分、固定植物；<b>莖</b>運送水分和養分、撐起植物；<b>葉</b>利用陽光製造養分。','<b>花</b>負責繁殖，花謝了以後長出<b>果實</b>，果實裡面有<b>種子</b>。','種子<b>發芽</b>需要<b>水、空氣、適當的溫度</b>；不需要陽光和土壤。','種子長成幼苗以後，需要<b>陽光</b>才能製造養分繼續長大。'],
+ ex:[{lv:'基礎',q:'馬鈴薯是植物的根還是莖？',s:['馬鈴薯表面有芽眼，會長出新芽。','有芽的是莖（塊莖）。'],a:'莖'},
+ {lv:'基礎',q:'種子發芽需要哪三個條件？',s:['水、空氣、適當的溫度。'],a:'水、空氣、適當的溫度'},
+ {lv:'進階',q:'把綠豆放在黑暗的櫃子裡，墊濕棉花，會發芽嗎？',s:['發芽不需要陽光。','有水、空氣、溫度就會發芽。'],a:'會發芽'},
+ {lv:'應用',q:'在黑暗中長出來的豆芽菜，為什麼是黃白色的？',s:['沒有陽光，葉子不能產生葉綠素。','葉綠素是綠色的。'],a:'沒有陽光，沒有葉綠素'}],
+ gen:[bk(...[['紅蘿蔔','根'],['地瓜','根'],['白蘿蔔','根'],['馬鈴薯','莖'],['甘蔗','莖'],['蓮藕','莖'],['薑','莖'],['高麗菜','葉'],['菠菜','葉'],['花椰菜','花'],['金針花','花'],['蘋果','果實'],['番茄','果實']].map(([t,a])=>mc(`我們吃的「${t}」是植物的哪個部位？`,a,['根','莖','葉','花','果實'].filter(x=>x!==a).slice(0,2).concat(a==='莖'?[]:[]).map(x=>[x,`${t}不是${x}。`]),[`${t}：${a}。`]))),
+ bk(mc('植物的哪個部位負責吸收水分？','根',[['葉','葉主要製造養分。'],['花','花負責繁殖。']],['根吸水、固定植物。']),mc('植物的哪個部位負責製造養分？','葉',[['根','根吸水。'],['莖','莖運送和支撐。']],['葉子利用陽光製造養分。']),mc('植物的哪個部位負責繁殖？','花',[['葉','葉製造養分。'],['根','根吸水。']],['花產生種子，繁殖下一代。'])),
+ bk(mc('關於陽光、水、空氣，種子發芽<b>不一定</b>需要哪一個？','陽光',[['水','乾的種子不會發芽。'],['空氣','種子也要呼吸。']],['發芽靠種子自己的養分，暗處也能發芽。']),mc('關於土壤、水、溫度，種子發芽<b>不一定</b>需要哪一個？','土壤',[['水','一定要有水。'],['適當的溫度','太冷不會發芽。']],['用濕棉花就能發芽。'])),
+ bk(mc('把綠豆整個泡在水裡很多天，會怎樣？','缺少空氣，可能爛掉不發芽',[['發芽更快','水太多沒有空氣。'],['長得特別高','沒有空氣不能好好發芽。']],['發芽需要空氣。']),mc('把濕的綠豆放進冷凍庫，會發芽嗎？','不會，溫度太低',[['會，有水就會','溫度也要適當。'],['會，冷凍庫很乾淨','溫度太低。']],['發芽需要適當的溫度。'])),
+ bk(mc('在黑暗中長出的豆芽菜是什麼顏色？','黃白色',[['深綠色','沒有陽光不會變綠。'],['紅色','不是紅色。']],['沒有陽光，不能產生葉綠素。']),mc('黃白色的豆芽菜拿到陽光下幾天，會怎樣？','慢慢變綠',[['變更白','陽光讓它產生葉綠素。'],['馬上枯死','不會馬上枯死。']],['照到光，葉綠素形成。'])),
+ ()=>{const n=pick([10,20,25,50]),g=ri(Math.floor(n/2),n);return{q:`種了 ${n} 顆綠豆，有 ${g} 顆發芽。沒有發芽的有幾顆？`,a:n-g,unit:' 顆',ev:`${n}-${g}`,why:['沒發芽 ＝ 全部 − 發芽。',`${n} − ${g} ＝ ${n-g}。`]}},
+ ()=>{const a=ri(2,6),d=ri(3,7);return{q:`一株豆苗高 ${a} 公分，之後每天長高 2 公分。${d} 天後高幾公分？`,a:a+2*d,unit:' 公分',ev:`${a}+2*${d}`,why:[`${d} 天長了 2 × ${d} ＝ ${2*d} 公分。`,`${a} ＋ ${2*d} ＝ ${a+2*d}。`],traps:[[2*d,'還要加上原來的高度。']]}},
+ bk(mc('花謝了以後，會長出什麼？','果實',[['根','根在土裡。'],['葉子','葉子不是花變的。']],['花 → 果實（裡面有種子）。']),mc('果實裡面通常有什麼？','種子',[['根','根不會在果實裡。'],['花瓣','花瓣早就掉了。']],['種子可以長成新的植物。'])),
+ bk(mc('植物的莖有什麼功用？','運送水分和養分、撐起植物',[['吸收陽光變成水','莖不會這樣。'],['產生種子','種子是花和果實產生的。']],['莖像水管和柱子。']),mc('把白色的花插在紅色水裡，花瓣變紅，表示什麼？','水從莖往上送到花',[['花自己會變色','是紅色的水運上去。'],['紅色是陽光造成的','是莖運送水分。']],['莖裡有運送水分的管子。'])),
+ bk(mc('哪一種植物不會開花？','蕨類',[['玫瑰','玫瑰會開花。'],['向日葵','向日葵會開花。']],['蕨類用孢子繁殖，不開花。']),mc('蕨類植物用什麼繁殖？','孢子',[['種子','蕨類沒有種子。'],['花粉','蕨類不開花。']],['葉子背面的孢子囊。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'發芽與生長的條件',
+ lab:{t:'種子實驗盒',intro:'設定一杯綠豆的條件，按「等 7 天」看看結果。要找出發芽真正需要什麼。',tasks:['讓綠豆成功發芽','在黑暗中也讓綠豆發芽','做出因為沒有空氣而失敗的那一杯'],
+  init(r,done){const O=[['水','乾的','濕棉花','整杯泡水'],['溫度','冰箱 4 度','室溫 25 度'],['光線','黑暗櫃子','窗邊有光']],S=[1,1,1];
+   r.innerHTML=`${O.map(([n,...o],v)=>`<div class="tog"><span style="min-width:3em">${n}</span>${o.map((t,i)=>`<button class="btn" data-v="${v}" data-i="${i}">${t}</button>`).join('')}</div>`).join('')}<button class="btn pri" id="go">等 7 天</button><svg viewBox="0 0 400 120" id="gv"></svg><p class="note" id="gm"></p>`;
+   const sel=()=>$$('[data-v]',r).forEach(b=>b.classList.toggle('sel',S[+b.dataset.v]===+b.dataset.i));$$('[data-v]',r).forEach(b=>b.onclick=()=>{S[+b.dataset.v]=+b.dataset.i;sel()});sel();
+   $('#go',r).onclick=()=>{const[w,t,l]=S,ok=w===1&&t===1;let msg;if(w===0)msg='沒有水，種子不會發芽。';else if(w===2)msg='整杯泡水沒有空氣，種子發脹以後爛掉了。';else if(t===0)msg='太冷了，種子沒有發芽。';else msg=l?'發芽了，幼苗是綠色的！':'在黑暗中也發芽了，但幼苗是黃白色的（沒有葉綠素）。';
+    $('#gv',r).innerHTML=`<path d="M150 50 V110 H250 V50" fill="none" stroke="var(--ink)" stroke-width="2"/>${w===2?'<rect x="152" y="55" width="96" height="53" fill="#8fc7ef" opacity=".6"/>':w===1?'<rect x="152" y="95" width="96" height="13" fill="#fff" stroke="#ccc"/>':''}${[170,200,230].map(x=>ok?`<ellipse cx="${x}" cy="92" rx="7" ry="5" fill="#9bc46a"/><path d="M${x} 90 q4 -30 -2 -60" stroke="${l?'#4c9a2a':'#e6dca0'}" stroke-width="3" fill="none"/><ellipse cx="${x-4}" cy="30" rx="8" ry="4" fill="${l?'#5fb33a':'#efe6a8'}"/>`:`<ellipse cx="${x}" cy="92" rx="7" ry="5" fill="${w===2?'#8a7a52':'#9bc46a'}"/>`).join('')}`;
+    $('#gm',r).textContent=msg;if(ok)done(0);if(ok&&!l)done(1);if(w===2)done(2)};
+   r._auto=async()=>{const c=(v,i)=>$(`[data-v="${v}"][data-i="${i}"]`,r).click();c(0,1);c(1,1);c(2,1);$('#go',r).click();c(2,0);$('#go',r).click();c(0,2);$('#go',r).click()}}},
+ rules:['研究「發芽需要什麼」要做<b>對照實驗</b>：一次只改一個條件，其他都相同。','種子發芽需要<b>水、空氣、適當溫度</b>；陽光和土壤不是必要的。','發芽初期的養分來自種子本身的<b>子葉</b>（或胚乳）；子葉會慢慢變小、變皺。','幼苗長大需要<b>陽光、水、空氣、養分</b>；缺光的植物又細又長、顏色黃白。','植物的莖會<b>向光</b>彎曲生長，根會<b>向地（向下）</b>生長。'],
+ ex:[{lv:'基礎',q:'想知道「發芽需不需要光」，兩杯綠豆要怎麼安排？',s:['只改變光線：一杯放亮處、一杯放暗處。','水、空氣、溫度都相同。'],a:'只有光線不同，其他都相同'},
+ {lv:'基礎',q:'綠豆發芽後，兩片子葉為什麼越來越小？',s:['子葉儲存養分。','發芽時把養分提供給幼苗用掉了。'],a:'養分被幼苗用掉'},
+ {lv:'進階',q:'放在窗邊的盆栽，莖會往哪個方向彎？',s:['植物的莖會向光生長。','往窗外有光的方向彎。'],a:'往窗戶（有光的方向）'},
+ {lv:'應用',q:'種 40 顆種子，有 30 顆發芽，發芽率是多少？',s:['發芽率 ＝ 發芽數 ÷ 總數。','30 ÷ 40 ＝ 75%。'],a:'75%'}],
+ gen:[()=>{const n=pick([20,25,40,50]),g=ri(Math.ceil(n*0.4),n);const p=r2(g/n*100);return{q:`種了 ${n} 顆種子，有 ${g} 顆發芽。發芽率是百分之幾？`,a:p,unit:' %',ev:`${g}/${n}*100`,why:['發芽率 ＝ 發芽數 ÷ 總數 × 100%。',`${g} ÷ ${n} × 100% ＝ ${p}%。`],traps:[[g,'要換成百分比。']].filter(t=>t[0]!==p)}},
+ bk(...[['光線','一杯放亮處、一杯放暗處'],['水','一杯濕棉花、一杯乾棉花'],['溫度','一杯放室溫、一杯放冰箱'],['空氣','一杯濕棉花、一杯整杯泡水']].map(([c,a])=>mc(`想知道種子發芽需不需要「${c}」，兩杯要怎麼安排？`,a,[['兩杯條件完全一樣','沒有比較，看不出差別。'],['一杯放亮處泡水、一杯放暗處乾棉花','改了太多條件。']],['對照實驗一次只改一個條件。',`只改${c}：${a}。`]))),
+ bk(mc('綠豆發芽初期的養分從哪裡來？','種子裡的子葉',[['土壤','用濕棉花也能發芽。'],['陽光','還沒長葉子，不能用陽光製造養分。']],['子葉儲存養分。']),mc('綠豆發芽後，子葉會怎樣？','慢慢變小、變皺，最後掉落',[['越長越大','養分被用掉了。'],['變成根','子葉不會變成根。']],['子葉的養分給幼苗用掉了。'])),
+ bk(mc('放在窗邊的盆栽，莖會往哪裡彎？','往有光的地方',[['往牆壁那邊','莖向光生長。'],['往下彎','根才是向下。']],['莖有向光性。']),mc('把種子橫著放，根會往哪裡長？','往下（向地）',[['往上','莖才往上。'],['往光的方向','根向地，不向光。']],['根有向地性。'])),
+ ()=>{const a=ri(2,4),d=pick([5,7,10]);const t=pick([['亮處',a],['暗處',a+ri(2,4)]]);return{q:`同時種下的兩盆豆苗，第 ${d} 天量高度：亮處 ${d*a} 公分，暗處 ${d*(a+2)} 公分。暗處的比亮處高幾公分？`,a:2*d,unit:' 公分',ev:`${d*(a+2)}-${d*a}`,why:['暗處的豆苗會拼命往上長找光，所以又細又長。',`${d*(a+2)} − ${d*a} ＝ ${2*d}。`]}},
+ bk(mc('暗處長出的豆苗和亮處比，通常怎樣？','又細又長、顏色黃白',[['又矮又壯、深綠色','那是亮處的。'],['完全一樣','光線影響很大。']],['缺光時拼命往上長，沒有葉綠素。']),mc('植物長大需要陽光，主要是為了？','用葉子製造養分',[['讓根長長','根不靠陽光。'],['讓花變香','主要是製造養分。']],['光合作用需要光。'])),
+ ()=>{const t=pick([[4,'不會發芽','太冷'],[25,'會發芽','溫度適當'],[60,'不會發芽','太熱，種子被燙壞']]);return{q:`把濕的綠豆放在 ${t[0]} 度的環境，大概會怎樣？`,ch:[t[1],[t[1]==='會發芽'?'不會發芽':'會發芽',t[2]+'。']],why:['發芽需要適當的溫度。',`${t[0]} 度：${t[2]}。`]}},
+ ()=>{const n=pick([3,4,5]);return{q:`做發芽實驗，每種條件都種 ${n*5} 顆種子（不是只種 1 顆）。這樣做的主要原因是？`,ch:['減少偶然的誤差，結果比較可靠',['讓植物比較好看','和好不好看無關。'],['讓實驗做得比較快','種越多不會比較快。']],why:['有些種子本來就不會發芽。','數量多，比例才可信。']}},
+ bk(mc('「向日葵的花會跟著太陽轉」主要和什麼有關？','向光性',[['向地性','向地性是根往下長。'],['向水性','和水無關。']],['植物對光的反應。']),mc('牽牛花的莖會纏繞竹竿往上爬，這叫做？','向觸性（碰到東西就纏繞）',[['向光性','主要是碰觸引起。'],['向地性','向地是往下。']],['觸碰刺激讓莖纏繞。'])),
+ ()=>{const a=ri(3,8),d=ri(4,8),b=d*ri(2,4)+pick([0,d/2]);return{q:`豆苗第 1 天 ${a} 公分，第 ${d+1} 天 ${a+b} 公分。這 ${d} 天平均每天長高幾公分？（可以有小數）`,a:r2(b/d),unit:' 公分',ev:`(${a+b}-${a})/${d}`,why:[`共長了 ${a+b} − ${a} ＝ ${b}。`,`${b} ÷ ${d} ＝ ${r2(b/d)}。`]}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'光合作用與蒸散',
+ lab:{t:'水蘊草吐泡泡',intro:'水蘊草在光下進行光合作用，會放出<b>氧氣</b>泡泡。拉滑桿改變燈和水蘊草的距離，數一數每分鐘的氣泡數。',tasks:['讓每分鐘的氣泡超過 30 個','關掉燈，看看還有沒有氣泡','回答距離和氣泡的問題'],
+  init(r,done){let on=1;r.innerHTML=`${sl('ld','燈的距離',10,50,10,30,' 公分')}<button class="btn" id="lo">關燈</button><svg viewBox="0 0 400 150" id="pv"></svg><p class="note" id="pm"></p><div id="pq"></div>`;
+   const dr=()=>{const d=+$('#ld',r).value,b=on?Math.round(400/d):0;$('#lo',r).textContent=on?'關燈':'開燈';
+    let g=`<rect x="200" y="20" width="120" height="120" fill="#8fc7ef" opacity=".4" stroke="var(--ink)"/><path d="M260 135 q-10 -40 5 -90 M260 135 q12 -30 -4 -70" stroke="#3d8b37" stroke-width="4" fill="none"/>`;
+    g+=`<circle cx="${200-d*3.6}" cy="70" r="14" fill="${on?'#ffd54a':'#888'}" stroke="var(--ink)"/>${on?`<line x1="${214-d*3.6}" y1="70" x2="198" y2="70" stroke="#ffd54a" stroke-dasharray="4 4"/>`:''}`;
+    for(let i=0;i<Math.min(b,40)/4;i++)g+=`<circle cx="${262+(i%3)*6-6}" cy="${40-i*0}" r="3" fill="none" stroke="#fff" opacity=".9" transform="translate(0,${-i*2})"/>`;
+    $('#pv',r).innerHTML=g;$('#pm',r).textContent=on?`燈在 ${d} 公分：每分鐘約 ${b} 個氣泡。`:'關燈了：幾乎沒有氣泡，沒有光就不能進行光合作用。';if(b>30)done(0);if(!on)done(1)};
+   $('#lo',r).onclick=()=>{on=1-on;dr()};bindSl(r,['ld'],dr);
+   numQuiz($('#pq',r),[{q:'燈在 20 公分時，每分鐘約幾個氣泡？',a:20,hint:'把滑桿拉到 20 公分。'}],()=>done(2));
+   r._auto=async()=>{setSl(r,'ld',10);$('#lo',r).click();$('#lo',r).click();await $('#pq',r)._auto()}}},
+ rules:['<b>光合作用</b>：綠色植物在<b>葉綠體</b>裡，利用<b>光能</b>，把<b>二氧化碳和水</b>變成<b>葡萄糖（養分）和氧氣</b>。','光越強（燈越近），光合作用越旺盛，放出的氧氣越多；沒有光就不能進行光合作用。','葉子做出的葡萄糖會變成<b>澱粉</b>儲存；<b>碘液</b>遇澱粉變<b>藍黑色</b>，可以檢驗。','<b>蒸散作用</b>：水從根吸收，經過莖，最後從葉子的<b>氣孔</b>變成水蒸氣散出去。','植物<b>白天和晚上都會呼吸</b>（吸氧氣、放二氧化碳），只是白天光合作用比較強。'],
+ ex:[{lv:'基礎',q:'光合作用需要哪些原料？產生什麼？',s:['原料：二氧化碳、水（還要光和葉綠素）。','產物：葡萄糖（養分）和氧氣。'],a:'二氧化碳＋水 → 葡萄糖＋氧氣'},
+ {lv:'進階',q:'一片葉子一半用鋁箔包住，照光一天後滴碘液，哪一半變藍黑色？',s:['照光的那一半能進行光合作用，產生澱粉。','碘液遇澱粉變藍黑色。'],a:'沒有包鋁箔的那一半'},
+ {lv:'進階',q:'用塑膠袋套住盆栽的葉子，過一陣子袋子內出現水珠，為什麼？',s:['葉子的氣孔把水蒸氣散出來。','水蒸氣碰到塑膠袋凝結成水珠。'],a:'蒸散作用'},
+ {lv:'應用',q:'晚上把很多盆栽放在密閉的臥室，為什麼不太好？',s:['晚上沒有光，植物只呼吸。','會消耗氧氣、放出二氧化碳。'],a:'晚上植物只呼吸，會消耗氧氣'}],
+ gen:[bk(mc('光合作用的原料是？','二氧化碳和水',[['氧氣和葡萄糖','這是產物。'],['氮氣和土壤','不是原料。']],['二氧化碳 ＋ 水 →（光、葉綠素）葡萄糖 ＋ 氧氣。']),mc('光合作用會產生哪一種氣體？','氧氣',[['二氧化碳','二氧化碳是原料。'],['氮氣','不會產生氮氣。']],['光合作用放出氧氣。']),mc('光合作用在植物細胞的哪裡進行？','葉綠體',[['細胞核','細胞核管遺傳。'],['細胞壁','細胞壁支撐細胞。']],['葉綠體含有葉綠素。'])),
+ bk(mc('碘液滴在含有澱粉的東西上，會變成什麼顏色？','藍黑色',[['紅色','碘液遇澱粉變藍黑。'],['不變色','有澱粉就會變色。']],['碘液檢驗澱粉。']),mc('葉子一半包鋁箔照光一天，滴碘液後，哪一半變藍黑色？','沒有包住的那一半',[['包住的那一半','照不到光不能製造澱粉。'],['兩半一樣','有光的才有澱粉。']],['有光 → 光合作用 → 澱粉。'])),
+ ()=>{const d=pick([10,20,40,50]),k=pick([2,4]);const b=Math.round(400/d);return{q:`燈離水蘊草 ${d} 公分時，每分鐘約 ${b} 個氣泡。在這個實驗裡，氣泡數和距離成反比。燈移到 ${d*k>50?d/2:d*k} 公分，每分鐘約幾個？`,a:d*k>50?b*2:b/k,unit:' 個',ev:d*k>50?`${b}*2`:`${b}/${k}`,why:['距離和氣泡數成反比。',d*k>50?`距離變一半，氣泡變 2 倍：${b*2}。`:`距離變 ${k} 倍，氣泡變成 1/${k}：${b/k}。`]}},
+ bk(mc('用塑膠袋套住葉子，袋子裡出現水珠，是因為？','蒸散作用',[['光合作用產生的水','光合作用不會產生大量水珠。'],['下雨','套住了，雨進不去。']],['水蒸氣從氣孔散出，遇到袋子凝結。']),mc('植物的水分主要從哪裡散失？','葉子的氣孔',[['根毛','根是吸水的。'],['花瓣','主要是葉子。']],['氣孔是水蒸氣進出的地方。'])),
+ bk(mc('植物什麼時候會呼吸？','白天和晚上都會',[['只有晚上','白天也會，只是被光合作用蓋過。'],['只有白天','晚上也會呼吸。']],['呼吸日夜都在進行。']),mc('晚上沒有光，植物會？','只進行呼吸，吸氧氣、放二氧化碳',[['只進行光合作用','沒有光不能光合作用。'],['什麼都不做','還是會呼吸。']],['晚上只有呼吸作用。'])),
+ ()=>{const a=pick([100,150,200]),b=ri(10,40),c=ri(2,9);return{q:`量筒裝 ${a} 毫升水插一枝有葉子的樹枝（水面加一層油防止蒸發）。一天後剩 ${a-b} 毫升；另一枝把葉子全部摘掉，剩 ${a-c} 毫升。葉子大約散失了幾毫升水？`,a:b-c,unit:' 毫升',ev:`(${a}-${a-b})-(${a}-${a-c})`,why:[`有葉子少了 ${b}，沒葉子少了 ${c}。`,`葉子造成的散失：${b} − ${c} ＝ ${b-c}。`],traps:[[b,'沒葉子的那枝也有一點散失，要扣掉。']]}},
+ bk(mc('檢驗葉子有沒有澱粉，要先把葉子放進熱酒精裡，目的是？','去掉葉綠素，顏色才看得清楚',[['把澱粉煮熟','是去除葉綠素。'],['讓葉子變硬','是去除綠色。']],['綠色會干擾觀察藍黑色。']),mc('做澱粉測試前，先把盆栽放在暗處一天一夜，目的是？','把葉子原本的澱粉用完',[['讓植物休息','是要消耗掉原有的澱粉。'],['讓葉子長大','一天長不了多少。']],['這樣測到的澱粉才是新做出來的。'])),
+ bk(mc('森林被稱為「地球之肺」，是因為？','光合作用吸收二氧化碳、放出氧氣',[['樹會呼吸很大聲','和聲音無關。'],['樹長得像肺','是指功能。']],['森林調節空氣中的氣體。']),mc('魚缸裡放水草，有什麼好處？','水草行光合作用，放出氧氣',[['水草會吃掉魚的糞便','主要是產生氧氣。'],['水草讓水變熱','不會。']],['照光時水草放出氧氣。'])),
+ ()=>{const h=pick([2,3,4,5]),r0=pick([5,8,10,12]);return{q:`一株植物在光下每小時吸收 ${r0} 毫克二氧化碳，${h} 小時共吸收幾毫克？`,a:r0*h,unit:' 毫克',ev:`${r0}*${h}`,why:[`每小時 ${r0}。`,`${r0} × ${h} ＝ ${r0*h}。`]}},
+ bk(mc('光合作用需要光，光是什麼角色？','提供能量',[['提供水','水從根來。'],['提供二氧化碳','二氧化碳從空氣來。']],['光能轉成養分裡的化學能。']),mc('植物葉子為什麼大多是綠色的？','有葉綠素，反射綠光',[['葉子吸收很多綠光','綠光被反射，所以看起來綠。'],['葉子裡有綠色的水','是葉綠素。']],['葉綠素吸收紅光、藍光，反射綠光。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'維管束、單子葉與雙子葉',
+ lab:{t:'植物大分類',intro:'開花植物分成<b>單子葉</b>和<b>雙子葉</b>兩大類，它們的葉脈、根、花瓣數都不一樣。',tasks:['完成第 1 組：特徵','完成第 2 組：認識植物','完成第 3 組：木質部和韌皮部'],
+  init(r,done){sortLab(r,done,[
+   {q:'這是單子葉還是雙子葉植物的特徵？',bins:['單子葉','雙子葉'],items:[['種子有 1 片子葉',0],['種子有 2 片子葉',1],['平行脈',0,'葉脈一條一條平行，像稻子的葉子。'],['網狀脈',1],['鬚根',0,'很多一樣粗的根。'],['主根和側根',1],['花瓣 3 或 3 的倍數',0],['花瓣 4、5 或它們的倍數',1],['莖中維管束散生',0],['莖中維管束排成一圈',1]]},
+   {q:'這種植物是單子葉還是雙子葉？',bins:['單子葉','雙子葉'],items:[['稻子',0],['玉米',0],['竹子',0],['百合',0,'花瓣 6 片（3 的倍數）。'],['綠豆',1],['向日葵',1],['榕樹',1],['朱槿（扶桑花）',1,'花瓣 5 片、網狀脈。']]},
+   {q:'這是哪一種管子的工作？',bins:['木質部','韌皮部'],items:[['把根吸收的水和礦物質往上運',0],['把葉子做的養分運到全身',1],['在莖的比較內側（雙子葉）',0],['在莖的比較外側（雙子葉）',1],['樹木的年輪主要由它形成',0],['環狀剝皮後，切口上方腫大和它有關',1,'養分往下運不過去，堆在上方。']]}])}},
+ rules:['<b>維管束</b>是植物的運輸管道：<b>木質部</b>把水和礦物質由根<b>往上</b>運；<b>韌皮部</b>把葉子做的養分運到全身。','<b>單子葉</b>：1 片子葉、<b>平行脈</b>、<b>鬚根</b>、花瓣 3 的倍數、維管束散生（稻、玉米、竹、百合）。','<b>雙子葉</b>：2 片子葉、<b>網狀脈</b>、<b>主根＋側根</b>、花瓣 4 或 5 的倍數、維管束排成環狀（豆、向日葵、榕樹）。','雙子葉木本植物有<b>形成層</b>，每年長出新的木質部，形成<b>年輪</b>；一圈深淺代表大約一年。','把樹皮剝掉一圈（環狀剝皮），韌皮部被切斷，養分運不到根，樹會慢慢死掉。'],
+ ex:[{lv:'挑戰',q:'一種植物的葉子是平行脈、花瓣 6 片，它是單子葉還是雙子葉？',s:['平行脈是單子葉的特徵。','6 是 3 的倍數，也是單子葉。'],a:'單子葉'},
+ {lv:'挑戰',q:'把芹菜插在紅墨水裡，切開莖看到紅色的點，紅色是在哪一部分？',s:['水從根往上運。','運水的是木質部。'],a:'木質部（維管束）'},
+ {lv:'挑戰',q:'一棵樹的樹幹上有 36 圈年輪，大約幾歲？',s:['一圈年輪約一年。'],a:'約 36 歲'},
+ {lv:'挑戰',q:'樹幹被剝掉一圈樹皮，為什麼樹會慢慢死掉？',s:['樹皮內側有韌皮部。','養分無法運到根，根餓死，整棵樹就死了。'],a:'韌皮部斷了，根得不到養分'}],
+ gen:[bk(...[['平行脈','單子葉'],['網狀脈','雙子葉'],['鬚根','單子葉'],['主根和側根','雙子葉'],['花瓣 3 片','單子葉'],['花瓣 5 片','雙子葉'],['種子有 2 片子葉','雙子葉'],['種子有 1 片子葉','單子葉']].map(([t,a])=>mc(`「${t}」是哪一類植物的特徵？`,a,[[a==='單子葉'?'雙子葉':'單子葉',`${t}是${a}的特徵。`]],[`${t} → ${a}。`]))),
+ bk(...[['稻子','單子葉'],['玉米','單子葉'],['竹子','單子葉'],['百合','單子葉'],['綠豆','雙子葉'],['向日葵','雙子葉'],['榕樹','雙子葉'],['花生','雙子葉']].map(([t,a])=>mc(`「${t}」是單子葉還是雙子葉植物？`,a,[[a==='單子葉'?'雙子葉':'單子葉',a==='單子葉'?`${t}有平行脈、鬚根。`:`${t}有網狀脈、主根。`]],[`${t}是${a}植物。`]))),
+ bk(mc('把根吸收的水往上運的是？','木質部',[['韌皮部','韌皮部運養分。'],['氣孔','氣孔在葉子上。']],['木質部運水和礦物質。']),mc('把葉子做的養分運到全身的是？','韌皮部',[['木質部','木質部運水。'],['根毛','根毛吸水。']],['韌皮部運養分。'])),
+ ()=>{const n=ri(8,80);return{q:`一棵樹砍下後數到 ${n} 圈年輪，這棵樹大約幾歲？`,a:n,unit:' 歲',ev:`${n}`,why:['一圈年輪大約代表一年。',`約 ${n} 歲。`]}},
+ ()=>{const w=pick([2,3,4,5]),n=ri(10,30);return{q:`一棵樹的半徑是 ${w*n/10} 公分（${w*n} 毫米），平均每年長粗 ${w} 毫米（半徑），大約幾歲？`,a:n,unit:' 歲',ev:`${w*n}/${w}`,why:['年齡 ＝ 半徑 ÷ 每年長的寬度。',`${w*n} ÷ ${w} ＝ ${n}。`],traps:[[w*n,'要除以每年長的寬度。']]}},
+ bk(mc('樹幹被剝掉一圈樹皮，切口<b>上方</b>過一陣子會腫起來，因為？','養分往下運不過去，堆在上方',[['水往上運不過去','運水的木質部在內側，沒有被剝掉。'],['上方長出新的根','是養分堆積。']],['韌皮部被切斷。']),mc('環狀剝皮的樹為什麼不會立刻死掉？','木質部還在，水還能運上去；但根慢慢缺養分',[['因為樹不需要養分','根需要養分。'],['因為樹皮會馬上長回來','剝太寬很難長回來。']],['葉子還有水，但根會慢慢餓死。'])),
+ bk(mc('芹菜插在紅墨水裡，切開莖看到的紅點是？','維管束中的木質部',[['韌皮部','紅墨水是跟著水往上運的。'],['氣孔','氣孔在葉子表面。']],['水沿著木質部往上。']),mc('白色康乃馨插在藍色水裡，花瓣變藍，證明了什麼？','水從莖運到花',[['花會吃藍色顏料','是被運送上去。'],['花喜歡藍色','和喜好無關。']],['木質部把水運到花瓣。'])),
+ ()=>{const p=pick([3,4,5,6,8,10]);const a=p%3===0&&p!==10?'單子葉':'雙子葉';return{q:`一朵花有 ${p} 片花瓣，葉子是${a==='單子葉'?'平行脈':'網狀脈'}。它最可能是？`,ch:[a,[a==='單子葉'?'雙子葉':'單子葉','看葉脈和花瓣數。'],['蕨類','蕨類不開花。']],why:[`${a==='單子葉'?'平行脈、花瓣 3 的倍數':'網狀脈、花瓣 4 或 5 的倍數'} → ${a}。`]}},
+ bk(mc('樹的年輪是怎麼形成的？','形成層每年長出新的木質部，春夏和秋冬長得不同',[['樹每年脫一次皮','是內部長出新的木質部。'],['下雨在樹上留下的痕跡','是生長造成的。']],['春夏細胞大、顏色淺；秋冬細胞小、顏色深。']),mc('為什麼熱帶雨林的樹年輪常常不明顯？','一年四季氣候差不多，生長速度變化小',[['熱帶的樹不會長大','長得很好。'],['熱帶的樹沒有木質部','一樣有。']],['四季分明，年輪才明顯。'])),
+ ()=>{const n=pick([4,5,6,7]);return{q:`百合是單子葉植物，一朵花有 6 片花被（3 的倍數）。${n} 朵百合共有幾片花被？`,a:6*n,unit:' 片',ev:`6*${n}`,why:['每朵 6 片。',`6 × ${n} ＝ ${6*n}。`]}}]}
+]};
+startChapter(CH);
+</script>

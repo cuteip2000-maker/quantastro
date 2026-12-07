@@ -1,0 +1,304 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然8 物質三態與溶解</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 8 單元：物質三態與溶解 */
+/* 每 100 克水最多溶解的克數（近似值） */
+const SOL={食鹽:{0:36,20:36,40:37,60:37,80:38,100:39},硝酸鉀:{0:13,20:32,40:64,60:110,80:169,100:246}};
+const CH={id:'n08',book:'國小資優自然',num:8,word:'單元',title:'物質三態與溶解',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'固體、液體、氣體',
+ lab:{t:'三態大搜查',intro:'把東西和現象放到對的格子，再把冰加熱的過程排好順序。',tasks:['完成分類：固體、液體、氣體','完成分類：這是什麼變化','排出冰加熱的順序'],
+  init(r,done){r.innerHTML='<div id="a"></div><hr style="border:0;border-top:1px dashed var(--rule);margin:14px 0"><div id="b"></div>';
+   sortLab($('#a',r),done,[
+   {q:'這是固體、液體還是氣體？',bins:['固體','液體','氣體'],items:[['冰塊',0],['牛奶',1],['水蒸氣',2],['石頭',0],['果汁',1],['空氣',2],['沙子',0,'一粒一粒的沙子都有固定的形狀，是固體。'],['沙拉油',1]]},
+   {q:'這是哪一種變化？',bins:['熔化（固→液）','凝固（液→固）','蒸發（液→氣）','凝結（氣→液）'],items:[['冰淇淋融化',0],['水放進冷凍庫結冰',1],['濕衣服曬乾',2],['冰飲料杯子外面出現水珠',3,'空氣中的水蒸氣碰到冰杯子，變成小水珠。'],['蠟燭油滴下來變硬',1],['水窪慢慢變乾',2],['洗澡後鏡子起霧',3]]}]);
+   orderLab($('#b',r),done,[{q:'把一杯冰塊放在爐子上一直加熱，依序會看到：',steps:['冰塊（固體）','冰開始熔化，冰水混在一起','全部變成水（液體）','水冒出大泡泡，沸騰','變成看不見的水蒸氣（氣體）'],ok:'加熱讓水從固體變液體，再變氣體。'}],2);
+   r._auto=async()=>{await $('#a',r)._auto();await $('#b',r)._auto()}}},
+ rules:['<b>固體</b>有固定的形狀和體積（石頭、冰）；<b>液體</b>體積固定，形狀跟著容器變（水、油）；<b>氣體</b>形狀和體積都會變，會充滿容器（空氣）。','水有三種樣子：<b>冰（固）、水（液）、水蒸氣（氣）</b>，加熱或冷卻可以互相變換。','<b>熔化</b>：固 → 液；<b>凝固</b>：液 → 固；<b>蒸發</b>：液 → 氣；<b>凝結</b>：氣 → 液。','水蒸氣是<b>看不見</b>的；燒水時看到的「白煙」其實是水蒸氣遇冷凝結成的<b>小水滴</b>。','溫度越高、風越大、攤得越開，水蒸發得越快。'],
+ ex:[{lv:'基礎',q:'冰塊放在桌上變成水，是什麼變化？',s:['固體變成液體。'],a:'熔化'},
+ {lv:'基礎',q:'冰涼的飲料杯外面為什麼會有水珠？',s:['空氣裡有看不見的水蒸氣。','碰到冰冷的杯子，凝結成小水珠。'],a:'空氣中的水蒸氣凝結'},
+ {lv:'進階',q:'燒開水時，壺嘴冒出的「白煙」是水蒸氣嗎？',s:['水蒸氣是看不見的。','白煙是水蒸氣遇到冷空氣，凝結成的小水滴。'],a:'不是，是小水滴'},
+ {lv:'應用',q:'要讓濕衣服快點乾，可以怎麼做？（說出兩個方法）',s:['溫度高、風大、攤開，蒸發快。'],a:'曬太陽、吹風、攤開晾'}],
+ gen:[bk(...[['冰塊','固體'],['牛奶','液體'],['水蒸氣','氣體'],['石頭','固體'],['醬油','液體'],['空氣','氣體'],['沙子','固體'],['氦氣','氣體'],['蜂蜜','液體']].map(([t,a])=>mc(`「${t}」是固體、液體還是氣體？`,a,['固體','液體','氣體'].filter(x=>x!==a).map(x=>[x,`${t}不是${x}。`]),[`${t}是${a}。`]))),
+ bk(...[['冰淇淋融化','熔化'],['水在冷凍庫結冰','凝固'],['濕衣服曬乾','蒸發'],['冰飲料杯外出現水珠','凝結'],['蠟燭油滴下來變硬','凝固'],['浴室鏡子起霧','凝結'],['巧克力在手上變軟流下來','熔化'],['水窪慢慢變乾','蒸發']].map(([t,a])=>mc(`「${t}」是哪一種變化？`,a,['熔化','凝固','蒸發','凝結'].filter(x=>x!==a).slice(0,2).map(x=>[x,{熔化:'熔化是固體變液體。',凝固:'凝固是液體變固體。',蒸發:'蒸發是液體變氣體。',凝結:'凝結是氣體變液體。'}[x]]),[`${t}：${a}。`]))),
+ bk(mc('燒開水時壺嘴冒出的「白煙」是什麼？','小水滴',[['水蒸氣','水蒸氣是看不見的。'],['煙','不是燃燒產生的煙。']],['水蒸氣遇冷凝結成小水滴，看起來白白的。']),mc('冬天說話時嘴巴冒出白白的霧，是什麼？','呼出的水蒸氣遇冷凝結成的小水滴',[['呼出的二氧化碳','二氧化碳看不見。'],['灰塵','不是灰塵。']],['冷空氣讓水蒸氣凝結。'])),
+ bk(mc('哪一種方法<b>不能</b>讓濕衣服乾得更快？','把衣服揉成一團放在陰暗處',[['拿到太陽下曬','溫度高蒸發快。'],['用電風扇吹','風大蒸發快。'],['攤開晾','面積大蒸發快。']],['溫度高、風大、面積大，蒸發快。']),mc('下雨後，馬路上的積水過幾天不見了，是因為？','蒸發成水蒸氣',[['被太陽吸走','是變成水蒸氣進入空氣。'],['凝固了','凝固是變成冰。']],['液態水變成氣態水蒸氣。'])),
+ bk(mc('哪一種東西的形狀會跟著容器改變，但體積不變？','液體',[['固體','固體形狀固定。'],['氣體','氣體體積也會改變。']],['液體體積固定、形狀不固定。']),mc('氣體有什麼特性？','會充滿整個容器',[['有固定的形狀','氣體沒有固定形狀。'],['體積永遠不變','氣體可以被壓縮。']],['氣體形狀和體積都會改變。'])),
+ ()=>{const a=ri(150,300),b=ri(20,80);return{q:`一杯 ${a} 毫升的水放在窗邊，幾天後剩下 ${a-b} 毫升。蒸發了幾毫升？`,a:b,unit:' 毫升',ev:`${a}-${a-b}`,why:['蒸發的量 ＝ 原來 − 剩下。',`${a} − ${a-b} ＝ ${b}。`]}},
+ bk(mc('冰塊在常溫下熔化成水，重量會？','不變',[['變輕','只是樣子改變，物質沒有減少。'],['變重','沒有加東西進去。']],['三態變化重量不變。']),mc('水結成冰，體積會？','變大',[['變小','水很特別，結冰會膨脹。'],['不變','結冰時體積變大。']],['冰比水的體積大，所以會浮在水上。'])),
+ bk(mc('樟腦丸放久了會越來越小，是因為？','直接變成氣體跑到空氣中（昇華）',[['被蟲吃掉','樟腦丸會驅蟲。'],['熔化成液體','衣櫃裡沒有看到液體。']],['固體直接變成氣體叫昇華。']),mc('乾冰放在桌上會冒白煙並且越變越小，最後不見了，中間有變成液體嗎？','沒有，直接變成氣體',[['有，先變成水','乾冰是二氧化碳，直接昇華。'],['有，先變成油','不會變成油。']],['乾冰在常壓下直接昇華。'])),
+ ()=>{const t=pick([['冰水',0],['沸騰的水',100],['人的體溫',37]]);return{q:`${t[0]}大約幾度？`,a:t[1],unit:' 度',ev:`${t[1]}`,why:[`${t[0]}約 ${t[1]} 度。`]}},
+ bk(mc('從冰箱拿出的冰飲料，杯子外面的水珠從哪裡來？','空氣中的水蒸氣凝結',[['飲料從杯子滲出來','杯子沒有破。'],['冰箱裡的水','是空氣中的水蒸氣。']],['水蒸氣遇冷凝結。']),mc('早上草地上的露水是怎麼來的？','晚上變冷，空氣中的水蒸氣凝結',[['下雨留下的','沒有下雨也會有露水。'],['草自己流出來的','是凝結的水。']],['夜晚降溫，水蒸氣凝結在草上。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'溶解與溶解度',
+ lab:{t:'溶解實驗杯',intro:'在 100 克水中加入食鹽或硝酸鉀，改變水溫，看看能不能全部溶解。溶不完的會沉在杯底。',tasks:['20 度時讓 30 克食鹽全部溶解','找出能讓 60 克硝酸鉀全部溶解的最低水溫','算出杯底剩下幾克'],
+  init(r,done){let s='食鹽';r.innerHTML=`<div class="row" id="sb"></div>${sl('sw','加入的量',0,120,10,30,' 克')}${sl('st','水溫',20,80,20,20,' 度')}<svg viewBox="0 0 400 150" id="dv"></svg><p class="note" id="dm"></p><div id="dq"></div>`;
+   const dr=()=>{$('#sb',r).innerHTML=['食鹽','硝酸鉀'].map(x=>`<button class="btn ${x===s?'sel':''}" data-s="${x}">${x}</button>`).join('');$$('#sb [data-s]',r).forEach(b=>b.onclick=()=>{s=b.dataset.s;dr()});
+    const w=+$('#sw',r).value,T=+$('#st',r).value,M=SOL[s][T],left=Math.max(0,w-M);
+    $('#dv',r).innerHTML=`<path d="M140 20 V130 H260 V20" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="142" y="40" width="116" height="88" fill="${T>=60?'#f6b1a0':T>=40?'#f3cfa8':'#8fc7ef'}" opacity=".55"/>${left?`<rect x="146" y="${128-Math.min(30,left/3)}" width="108" height="${Math.min(30,left/3)}" fill="#eee" stroke="#aaa"/>`:''}<text x="200" y="146" text-anchor="middle" class="s">水 100 克・${T} 度</text>`;
+    $('#dm',r).textContent=`${T} 度時，100 克水最多溶解 ${M} 克${s}。加了 ${w} 克：${left?`杯底剩 ${left} 克溶不掉（飽和了）`:'全部溶解'}。`;
+    if(s==='食鹽'&&T===20&&w===30)done(0);if(s==='硝酸鉀'&&w===60&&!left&&T===40)done(1)};
+   bindSl(r,['sw','st'],dr);numQuiz($('#dq',r),[{q:'20 度時，100 克水中加入 50 克硝酸鉀，杯底剩幾克？',a:18,hint:'20 度時最多溶 32 克。'}],()=>done(2));
+   r._auto=async()=>{s='食鹽';setSl(r,'st',20);setSl(r,'sw',30);s='硝酸鉀';setSl(r,'sw',60);setSl(r,'st',40);await $('#dq',r)._auto()}}},
+ rules:['東西均勻散開在水裡看不見叫<b>溶解</b>；被溶解的叫<b>溶質</b>，水叫<b>溶劑</b>，混在一起叫<b>溶液</b>。','溶解後東西還在：溶液的重量 ＝ 溶質 ＋ 水的重量。','一定量的水能溶解的東西<b>有限</b>，溶不下的會沉在底部，這時叫<b>飽和溶液</b>。','<b>溶解度</b>：100 克水在某個溫度下最多能溶解的克數。大部分固體水溫越高溶得越多（硝酸鉀很明顯，食鹽幾乎不變）。','<b>攪拌、加熱、把顆粒弄小</b>，可以讓東西溶解得比較<b>快</b>。'],
+ ex:[{lv:'基礎',q:'把 10 克糖溶進 90 克水裡，糖水重多少？',s:['溶解後糖還在。','10 ＋ 90 ＝ 100。'],a:'100 克'},
+ {lv:'基礎',q:'怎麼讓方糖溶解得比較快？（說出兩個）',s:['攪拌、用熱水、把方糖壓碎。'],a:'攪拌、用熱水、壓碎'},
+ {lv:'進階',q:'20 度時，100 克水最多溶解 36 克食鹽。放入 50 克食鹽，會剩下幾克溶不掉？',s:['最多溶 36 克。','50 − 36 ＝ 14。'],a:'14 克'},
+ {lv:'應用',q:'20 度時食鹽溶解度約 36 克，200 克水最多可以溶解幾克食鹽？',s:['水變 2 倍，能溶的也變 2 倍。','36 × 2 ＝ 72。'],a:'72 克'}],
+ gen:[()=>{const a=ri(5,30),b=ri(50,200);return{q:`把 ${a} 克的糖完全溶解在 ${b} 克的水中，糖水重幾克？`,a:a+b,unit:' 克',ev:`${a}+${b}`,why:['溶解後糖還在，重量不會消失。',`${a} ＋ ${b} ＝ ${a+b}。`],traps:[[b,'糖溶解了還在水裡。']]}},
+ ()=>{const T=pick([20,40,60]),M=SOL.硝酸鉀[T],w=M+ri(5,40);return{q:`${T} 度時，100 克水最多溶解 ${M} 克硝酸鉀。放入 ${w} 克，杯底剩幾克溶不掉？`,a:w-M,unit:' 克',ev:`${w}-${M}`,why:[`最多溶 ${M} 克。`,`${w} − ${M} ＝ ${w-M}。`]}},
+ ()=>{const k=pick([2,3,0.5]),W=100*k;return{q:`20 度時，100 克水最多溶解 36 克食鹽。${W} 克的水最多溶解幾克？`,a:36*k,unit:' 克',ev:`36*${W}/100`,why:[`水是 100 克的 ${k} 倍。`,`36 × ${k} ＝ ${36*k}。`],traps:[[36,'水量不同，能溶的量也不同。']]}},
+ bk(mc('下面哪一種方法<b>不能</b>讓糖溶解得更快？','把水換成冰水',[['攪拌','攪拌會加快溶解。'],['把糖壓碎','顆粒小溶得快。'],['用熱水','溫度高溶得快。']],['攪拌、加熱、弄碎都能加快。']),mc('泡奶粉時一直搖晃奶瓶，是為了？','讓奶粉溶解得比較快',[['讓牛奶變冷','搖晃主要是加速溶解。'],['讓奶粉變多','奶粉的量不變。']],['攪拌、搖晃加快溶解。'])),
+ bk(mc('糖水放了很久，糖會沉到杯底嗎？','不會，糖均勻散在水中',[['會，糖比較重','溶解後會均勻分散，不會自己沉下來。'],['會，只要放一天','溶解的糖不會分離出來。']],['溶液是均勻的。']),mc('喝一口糖水，上面和下面的甜度？','一樣甜',[['下面比較甜','溶液是均勻的。'],['上面比較甜','溶液各處一樣。']],['溶液濃度均勻。'])),
+ bk(mc('「溶液中溶不下，杯底有剩」的溶液叫做？','飽和溶液',[['稀溶液','稀溶液還能再溶。'],['純水','已經有溶質了。']],['不能再溶解，就是飽和。']),mc('糖水裡，糖是什麼？','溶質',[['溶劑','水是溶劑。'],['溶液','糖水整杯是溶液。']],['被溶解的是溶質。'])),
+ ()=>{const T=pick([20,40,60,80]);return{q:`看表：硝酸鉀在 20 度溶 32 克、40 度溶 64 克、60 度溶 110 克、80 度溶 169 克（每 100 克水）。${T} 度時 200 克水最多溶幾克？`,a:SOL.硝酸鉀[T]*2,unit:' 克',ev:`${SOL.硝酸鉀[T]}*2`,why:[`${T} 度每 100 克水溶 ${SOL.硝酸鉀[T]} 克。`,`200 克水是 2 倍：${SOL.硝酸鉀[T]*2}。`],traps:[[SOL.硝酸鉀[T],'水有 200 克，要乘 2。']]}},
+ bk(mc('水溫升高，硝酸鉀的溶解度會？','變大很多',[['變小','大多數固體溫度高溶解度大。'],['幾乎不變','食鹽才幾乎不變。']],['硝酸鉀溶解度隨溫度大增。']),mc('水溫從 20 度升到 80 度，食鹽的溶解度會？','只增加一點點',[['增加好幾倍','那是硝酸鉀。'],['變成 0','不會變成 0。']],['食鹽溶解度幾乎不隨溫度改變。'])),
+ ()=>{const w=ri(5,20),T=pick([30,40]);return{q:`把 ${w} 克食鹽放進水裡攪拌，全部溶解看不見了。把水全部蒸發乾，大約可以得到幾克食鹽？`,a:w,unit:' 克',ev:`${w}`,why:['溶解後食鹽還在水裡。','水蒸發後，食鹽留下來。']}},
+ bk(mc('沙子放進水裡攪拌，會溶解嗎？','不會',[['會，攪久一點就會','沙子不溶於水。'],['會，用熱水就會','沙子不溶於水。']],['沙子會沉在底部，可以過濾分開。']),mc('哪一種東西會溶解在水中？','食鹽',[['沙子','沙子不溶。'],['沙拉油','油會浮在水面上。']],['食鹽溶於水。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'濃度與分離方法',
+ lab:{t:'調配鹽水',intro:'拉滑桿決定食鹽和水的克數，看看鹽水的<b>重量百分濃度</b>。濃度 ＝ 食鹽 ÷ (食鹽 ＋ 水) × 100%。',tasks:['調出濃度剛好 20% 的鹽水','調出濃度剛好 10% 的鹽水','調出總重 200 克、濃度 10% 的鹽水'],
+  init(r,done){r.innerHTML=`${sl('cs','食鹽',5,50,5,10,' 克')}${sl('cw','水',50,250,10,90,' 克')}<svg viewBox="0 0 400 120" id="cv"></svg><p>濃度：<span class="rd" id="cc"></span></p>`;
+   bindSl(r,['cs','cw'],()=>{const a=+$('#cs',r).value,w=+$('#cw',r).value,c=a/(a+w)*100;$('#cc',r).textContent=`${a} ÷ (${a} ＋ ${w}) × 100% ＝ ${r1(c)}%`;
+    $('#cv',r).innerHTML=`<path d="M150 10 V110 H250 V10" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="152" y="${110-w/3}" width="96" height="${w/3-2}" fill="#8fc7ef" opacity="${0.3+c/60}"/><text x="200" y="${104-w/6}" text-anchor="middle" class="s">${a+w} 克</text>`;
+    if(Math.abs(c-20)<1e-9)done(0);if(Math.abs(c-10)<1e-9)done(1);if(a+w===200&&Math.abs(c-10)<1e-9)done(2)});
+   r._auto=async()=>{setSl(r,'cs',20);setSl(r,'cw',80);setSl(r,'cs',10);setSl(r,'cw',90);setSl(r,'cs',20);setSl(r,'cw',180)}}},
+ rules:['<b>重量百分濃度</b> ＝ 溶質重 ÷ 溶液重 × 100%；溶液重 ＝ 溶質 ＋ 溶劑（水）。','<b>加水稀釋</b>：溶質的量不變，溶液變重，濃度變小。','混合物可以依性質分開：<b>過濾</b>分開不溶的固體和液體（沙和水）；<b>蒸發</b>把溶解的固體留下（從鹽水取鹽）。','<b>磁鐵</b>分開鐵粉；<b>篩子</b>分開大小不同的顆粒；<b>浮沉</b>分開密度不同的東西。','<b>蒸餾</b>：加熱讓液體變成氣體，再冷卻收集，可以從海水得到淡水。'],
+ ex:[{lv:'基礎',q:'把 20 克食鹽溶進 80 克水，濃度多少？',s:['溶液重 20 ＋ 80 ＝ 100。','20 ÷ 100 ＝ 20%。'],a:'20%'},
+ {lv:'進階',q:'要調 200 克濃度 15% 的糖水，要用幾克糖、幾克水？',s:['糖 ＝ 200 × 15% ＝ 30 克。','水 ＝ 200 − 30 ＝ 170 克。'],a:'糖 30 克、水 170 克'},
+ {lv:'進階',q:'100 克 20% 的鹽水，加 100 克水，濃度變多少？',s:['鹽有 100 × 20% ＝ 20 克，不變。','溶液變 200 克：20 ÷ 200 ＝ 10%。'],a:'10%'},
+ {lv:'應用',q:'沙子、鐵粉、食鹽混在一起，怎麼分開？',s:['先用磁鐵吸出鐵粉。','加水攪拌讓鹽溶解，過濾出沙子。','把濾液蒸發，得到食鹽。'],a:'磁鐵 → 加水過濾 → 蒸發'}],
+ gen:[()=>{let a,w;do{a=pick([5,10,15,20,25,30,40]);w=pick([40,60,70,80,85,90,120,150,160,175,190])}while(Math.abs(a/(a+w)*10000-Math.round(a/(a+w)*10000))>1e-6);const c=r2(a/(a+w)*100);return{q:`把 ${a} 克食鹽完全溶解在 ${w} 克水中，濃度是百分之幾？`,a:c,unit:' %',ev:`${a}/(${a}+${w})*100`,why:[`溶液重 ${a} ＋ ${w} ＝ ${a+w}。`,`${a} ÷ ${a+w} × 100% ＝ ${c}%。`],traps:[[r2(a/w*100),'分母是整杯溶液，要加上食鹽。']].filter(t=>t[0]!==c)}},
+ ()=>{const T=pick([100,200,250,400,500]),c=pick([5,10,12,15,20,25]);return{q:`要調 ${T} 克濃度 ${c}% 的糖水，要用幾克糖？`,a:r2(T*c/100),unit:' 克',ev:`${T}*${c}/100`,why:['溶質 ＝ 溶液 × 濃度。',`${T} × ${c}% ＝ ${r2(T*c/100)}。`]}},
+ ()=>{const T=pick([100,200,250,400,500]),c=pick([5,10,15,20,25]);return{q:`要調 ${T} 克濃度 ${c}% 的鹽水，要用幾克水？`,a:r2(T-T*c/100),unit:' 克',ev:`${T}-${T}*${c}/100`,why:[`鹽 ＝ ${T} × ${c}% ＝ ${r2(T*c/100)}。`,`水 ＝ ${T} − ${r2(T*c/100)} ＝ ${r2(T-T*c/100)}。`],traps:[[r2(T*c/100),'這是鹽的克數。']]}},
+ ()=>{let T,c,add;do{T=pick([100,200,300]);c=pick([10,20,30]);add=pick([50,100,200,300])}while(Math.abs(T*c/(T+add)*100-Math.round(T*c/(T+add)*100))>1e-6);const n=r2(T*c/(T+add));return{q:`${T} 克 ${c}% 的鹽水，加入 ${add} 克水，濃度變成百分之幾？`,a:n,unit:' %',ev:`${T}*${c}/100/(${T}+${add})*100`,why:[`鹽有 ${T} × ${c}% ＝ ${T*c/100} 克，不變。`,`${T*c/100} ÷ ${T+add} × 100% ＝ ${n}%。`],traps:[[c,'加水會變稀。']]}},
+ bk(mc('要把沙子和水分開，最適合用什麼方法？','過濾',[['蒸發','蒸發會把水也弄不見，比較慢。'],['磁鐵','沙子不會被磁鐵吸。']],['過濾分開不溶的固體和液體。']),mc('要從鹽水中得到食鹽，最適合用什麼方法？','蒸發',[['過濾','鹽溶在水中，濾紙擋不住。'],['磁鐵','食鹽不會被吸。']],['把水蒸發掉，鹽留下來。']),mc('要把鐵粉和沙子分開，最適合用什麼方法？','磁鐵',[['過濾','兩個都不溶，過濾分不開。'],['蒸發','它們不是溶液。']],['磁鐵吸鐵粉。'])),
+ bk(mc('海水要變成可以喝的淡水，可以用什麼方法？','蒸餾',[['過濾','鹽溶在水中，濾不掉。'],['加更多鹽','會更鹹。']],['加熱成水蒸氣再冷卻，鹽留下來。']),mc('過濾為什麼不能把糖從糖水中分出來？','糖溶解成很小的粒子，能穿過濾紙',[['濾紙太厚','是糖粒子太小。'],['糖太重','和重量無關。']],['溶解的粒子會穿過濾紙。'])),
+ ()=>{const a=pick([10,20,30]),b=pick([10,20,40]),A=pick([100,200]),B=pick([100,200,300]);const c=r2((A*a+B*b)/(A+B));if(Math.abs((A*a+B*b)/(A+B)*100-Math.round((A*a+B*b)/(A+B)*100))>1e-6||a===b)return{q:`${A} 克 ${a}% 的糖水裡有幾克糖？`,a:A*a/100,unit:' 克',ev:`${A}*${a}/100`,why:['溶質 ＝ 溶液 × 濃度。',`${A} × ${a}% ＝ ${A*a/100}。`]};return{q:`${A} 克 ${a}% 的糖水和 ${B} 克 ${b}% 的糖水混合，濃度是百分之幾？`,a:c,unit:' %',ev:`(${A}*${a}+${B}*${b})/(${A}+${B})`,why:[`糖：${A} × ${a}% ＋ ${B} × ${b}% ＝ ${(A*a+B*b)/100} 克。`,`÷ ${A+B} × 100% ＝ ${c}%。`],traps:[[(a+b)/2,'兩杯的量不同，不能直接平均。']].filter(t=>t[0]!==c)}},
+ ()=>{const a=pick([10,20,30]),T=pick([100,200]);return{q:`${T} 克 ${a}% 的鹽水，把水全部蒸發，剩下幾克鹽？`,a:T*a/100,unit:' 克',ev:`${T}*${a}/100`,why:['鹽的量 ＝ 溶液 × 濃度。',`${T} × ${a}% ＝ ${T*a/100}。`]}},
+ bk(mc('沙子、鐵粉、食鹽混在一起，第一步最好先做什麼？','用磁鐵吸出鐵粉',[['直接蒸發','三種都還混在一起。'],['直接加熱','不能分開。']],['先吸鐵粉，再加水過濾沙子，最後蒸發得到鹽。']),mc('稻穀和米糠混在一起，農夫用風吹分開，是利用什麼不同？','輕重（密度）不同',[['顏色不同','風不會分顏色。'],['磁性不同','都沒有磁性。']],['輕的米糠被吹走，重的稻穀落下。'])),
+ ()=>{const[c,w]=pick([[10,90],[10,180],[20,80],[20,160],[25,150],[25,90],[40,90],[50,100]]);const s=r2(w*c/(100-c));if(Math.abs(w*c/(100-c)*100-Math.round(w*c/(100-c)*100))>1e-6)return{q:`在 ${w} 克水中加入 10 克鹽，濃度是百分之幾？`,a:r2(10/(w+10)*100),unit:' %',ev:`10/(${w}+10)*100`,why:[`10 ÷ ${w+10} × 100%。`]};return{q:`要在 ${w} 克水中加幾克鹽，才能調成 ${c}% 的鹽水？`,a:s,unit:' 克',ev:`${w}*${c}/(100-${c})`,why:[`水佔 ${100-c}%，${w} 克 ＝ 溶液的 ${100-c}%。`,`溶液 ${r2(w/(100-c)*100)} 克，鹽 ＝ ${r2(w/(100-c)*100)} − ${w} ＝ ${s}。`],traps:[[r2(w*c/100),`${c}% 是對整杯溶液說的，不是對水。`]]}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'溶解度曲線與結晶',
+ lab:{t:'讀溶解度曲線',intro:'圖上是硝酸鉀和食鹽的溶解度曲線（每 100 克水，近似值）。拉滑桿移動溫度，讀出兩種物質的溶解度，再回答問題。',tasks:['讀出 60 度時硝酸鉀的溶解度','算出降溫析出的晶體','找出兩條線交叉的溫度範圍'],
+  init(r,done){const X=t=>40+t*3.4,Y=v=>200-v*0.7;r.innerHTML=`<svg viewBox="0 0 400 230" id="gv"></svg>${sl('gt','溫度',0,100,20,20,' 度')}<p class="note" id="gm"></p><div id="gq"></div>`;
+   let g=`<line x1="40" x2="390" y1="200" y2="200" stroke="var(--ink)"/><line x1="40" x2="40" y1="20" y2="200" stroke="var(--ink)"/>`;for(let v=0;v<=250;v+=50)g+=`<text x="34" y="${Y(v)+5}" text-anchor="end" class="s">${v}</text><line x1="40" x2="390" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/>`;for(let t=0;t<=100;t+=20)g+=`<text x="${X(t)}" y="218" text-anchor="middle" class="s">${t}</text>`;
+   const ln=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${Object.entries(SOL[k]).map(([t,v])=>X(+t)+','+Y(v)).join(' ')}"/>`;g+=ln('硝酸鉀','#e0533d')+ln('食鹽','#2f6fb0')+`<text x="${X(84)}" y="${Y(200)}" class="s" style="fill:#e0533d">硝酸鉀</text><text x="${X(70)}" y="${Y(38)-6}" class="s" style="fill:#2f6fb0">食鹽</text><line id="gc" y1="20" y2="200" stroke="var(--dim)" stroke-dasharray="4 3"/>`;$('#gv',r).innerHTML=g;
+   bindSl(r,['gt'],()=>{const t=+$('#gt',r).value;$('#gc',r).setAttribute('x1',X(t));$('#gc',r).setAttribute('x2',X(t));$('#gm',r).textContent=`${t} 度：硝酸鉀 ${SOL.硝酸鉀[t]} 克、食鹽 ${SOL.食鹽[t]} 克。`});
+   numQuiz($('#gq',r),[{q:'60 度時，100 克水最多溶解幾克硝酸鉀？',a:110,hint:'把滑桿拉到 60 度讀紅線。'},{q:'60 度的硝酸鉀飽和溶液（100 克水）降溫到 20 度，會析出幾克晶體？',a:78,hint:'60 度溶 110 克，20 度只能溶 32 克。'},{q:'兩條線在哪兩個溫度之間交叉？請寫比較小的那個溫度（0、20、40……）。',a:20,hint:'20 度時食鹽比較多，40 度時硝酸鉀比較多。'}],done);
+   r._auto=async()=>{setSl(r,'gt',60);await $('#gq',r)._auto()}}},
+ rules:['<b>溶解度曲線</b>：橫軸溫度、縱軸每 100 克水最多溶解的克數。','曲線<b>上</b>的點是飽和溶液；曲線<b>下方</b>是未飽和；超過曲線的部分會溶不掉。','<b>降溫結晶</b>：溶解度隨溫度變化大的物質（硝酸鉀），把熱的飽和溶液降溫，多出來的就析出成晶體。析出量 ＝ 高溫溶解度 − 低溫溶解度（每 100 克水）。','<b>蒸發結晶</b>：溶解度幾乎不變的物質（食鹽），要靠<b>蒸發水分</b>才能得到晶體，例如曬鹽。','飽和溶液的濃度 ＝ 溶解度 ÷ (100 ＋ 溶解度) × 100%。'],
+ ex:[{lv:'挑戰',q:'60 度時 100 克水溶了 110 克硝酸鉀（飽和），降到 20 度（溶解度 32），析出幾克？',s:['20 度只能溶 32 克。','110 − 32 ＝ 78。'],a:'78 克'},
+ {lv:'挑戰',q:'20 度時食鹽溶解度 36 克，飽和食鹽水的濃度約多少？',s:['36 ÷ (100 ＋ 36) × 100%。','＝ 36 ÷ 136 ≈ 26.5%。'],a:'約 26.5%'},
+ {lv:'挑戰',q:'為什麼曬鹽要用蒸發的方法，而不是把海水降溫？',s:['食鹽的溶解度幾乎不隨溫度改變。','降溫析出很少，要蒸發水分。'],a:'食鹽溶解度隨溫度變化很小'},
+ {lv:'挑戰',q:'40 度時 200 克水中溶了 100 克硝酸鉀（溶解度 64），還能再溶幾克？',s:['200 克水最多溶 64 × 2 ＝ 128 克。','128 − 100 ＝ 28。'],a:'28 克'}],
+ gen:[()=>{const[a,b]=shuf([20,40,60,80]).slice(0,2).sort((x,y)=>y-x);return{q:`${a} 度時 100 克水溶了 ${SOL.硝酸鉀[a]} 克硝酸鉀（剛好飽和），降溫到 ${b} 度（溶解度 ${SOL.硝酸鉀[b]} 克），會析出幾克晶體？`,a:SOL.硝酸鉀[a]-SOL.硝酸鉀[b],unit:' 克',ev:`${SOL.硝酸鉀[a]}-${SOL.硝酸鉀[b]}`,why:[`${b} 度只能溶 ${SOL.硝酸鉀[b]} 克。`,`${SOL.硝酸鉀[a]} − ${SOL.硝酸鉀[b]} ＝ ${SOL.硝酸鉀[a]-SOL.硝酸鉀[b]}。`]}},
+ ()=>{const[a,b]=shuf([20,40,60]).slice(0,2).sort((x,y)=>y-x),k=pick([2,3]);return{q:`${a} 度時 ${100*k} 克水溶了 ${SOL.硝酸鉀[a]*k} 克硝酸鉀（飽和），降溫到 ${b} 度（每 100 克水溶 ${SOL.硝酸鉀[b]} 克），析出幾克？`,a:(SOL.硝酸鉀[a]-SOL.硝酸鉀[b])*k,unit:' 克',ev:`(${SOL.硝酸鉀[a]}-${SOL.硝酸鉀[b]})*${k}`,why:[`每 100 克水析出 ${SOL.硝酸鉀[a]-SOL.硝酸鉀[b]} 克。`,`${100*k} 克水是 ${k} 倍：${(SOL.硝酸鉀[a]-SOL.硝酸鉀[b])*k}。`],traps:[[SOL.硝酸鉀[a]-SOL.硝酸鉀[b],'水有 '+100*k+' 克，要乘 '+k+'。']]}},
+ ()=>{const S=pick([[25,20],[50,33.33],[60,37.5],[100,50],[150,60]]);return{q:`某溫度下某物質的溶解度是 ${S[0]} 克（每 100 克水）。這時飽和溶液的濃度是百分之幾？（四捨五入到小數第二位）`,a:S[1],unit:' %',ev:`Math.round(${S[0]}/(100+${S[0]})*10000)/100`,why:['飽和濃度 ＝ 溶解度 ÷ (100 ＋ 溶解度) × 100%。',`${S[0]} ÷ ${100+S[0]} × 100% ≈ ${S[1]}%。`],traps:[[S[0],'分母是 100 ＋ 溶解度，不是 100。']]}},
+ bk(mc('曬鹽為什麼要靠太陽把海水曬乾，而不是降溫？','食鹽溶解度幾乎不隨溫度改變',[['海水太多了','主要是溶解度的特性。'],['降溫太貴','重點是降溫幾乎不會析出。']],['食鹽要用蒸發結晶。']),mc('要從硝酸鉀溶液中得到大量晶體，最好用什麼方法？','把熱的飽和溶液降溫',[['過濾','溶解的硝酸鉀濾不出來。'],['加更多水','會更不容易析出。']],['硝酸鉀溶解度隨溫度變化大，降溫結晶很有效。'])),
+ ()=>{const T=pick([20,40,60]),k=pick([2,3]),have=SOL.硝酸鉀[T]*k-ri(5,20);return{q:`${T} 度時硝酸鉀溶解度 ${SOL.硝酸鉀[T]} 克。${100*k} 克水中已溶了 ${have} 克，還能再溶幾克？`,a:SOL.硝酸鉀[T]*k-have,unit:' 克',ev:`${SOL.硝酸鉀[T]}*${k}-${have}`,why:[`${100*k} 克水最多溶 ${SOL.硝酸鉀[T]*k} 克。`,`${SOL.硝酸鉀[T]*k} − ${have} ＝ ${SOL.硝酸鉀[T]*k-have}。`],traps:[[SOL.硝酸鉀[T]-have,'水有 '+100*k+' 克。']].filter(t=>t[0]>0)}},
+ bk(mc('溶解度曲線上某一點代表？','該溫度下的飽和溶液',[['未飽和溶液','曲線下方才是未飽和。'],['純水','已經溶了東西。']],['曲線上剛好飽和。']),mc('在溶解度曲線下方的點代表？','未飽和溶液，還能再溶',[['飽和溶液','曲線上才是。'],['有晶體析出','超過曲線才會有。']],['曲線下方未飽和。'])),
+ ()=>{const T=pick([20,40,60,80]);const a=SOL.硝酸鉀[T],b=SOL.食鹽[T],w=a>b?'硝酸鉀':'食鹽';return{q:`${T} 度時，100 克水中硝酸鉀和食鹽，哪一個溶解得比較多？（硝酸鉀 ${a} 克、食鹽 ${b} 克）`,ch:[w,[w==='硝酸鉀'?'食鹽':'硝酸鉀','比一比兩個數字。'],['一樣多','兩個數字不同。']],why:[`硝酸鉀 ${a}、食鹽 ${b}。`,`${w}比較多。`]}},
+ ()=>{const T=pick([20,40,60,80]),M=SOL.硝酸鉀[T];return{q:`${T} 度時硝酸鉀的溶解度是 ${M} 克。要溶解 ${M*3/2} 克硝酸鉀成飽和溶液，需要幾克水？`,a:150,unit:' 克',ev:`${M*3/2}/${M}*100`,why:[`每 100 克水溶 ${M} 克。`,`${M*3/2} ÷ ${M} × 100 ＝ 150。`]}},
+ bk(mc('冷卻熱的飽和硝酸鉀溶液，析出晶體後，剩下的溶液是？','低溫下的飽和溶液',[['純水','還有溶解的硝酸鉀。'],['未飽和溶液','剛好在低溫下飽和。']],['析出後剩下的溶液在低溫下仍飽和。']),mc('「過飽和溶液」是什麼？','溶了比溶解度更多，但暫時還沒析出',[['一點都沒溶','那是純水。'],['剛好溶滿','那是飽和溶液。']],['很不穩定，輕輕一碰就可能析出晶體。'])),
+ ()=>{const[a,b]=[pick([60,80]),20],m=pick([50,80,100]);const ex=Math.max(0,m-SOL.硝酸鉀[b]);return{q:`${a} 度時，100 克水中溶了 ${m} 克硝酸鉀（未飽和）。降溫到 ${b} 度（溶解度 ${SOL.硝酸鉀[b]} 克），會析出幾克？`,a:ex,unit:' 克',ev:`Math.max(0,${m}-${SOL.硝酸鉀[b]})`,why:[`${b} 度最多溶 ${SOL.硝酸鉀[b]} 克。`,`${m} − ${SOL.硝酸鉀[b]} ＝ ${ex}。`],traps:[[SOL.硝酸鉀[a]-SOL.硝酸鉀[b],`原本沒有飽和，只溶了 ${m} 克。`]]}}]}
+]};
+startChapter(CH);
+</script>

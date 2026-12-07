@@ -1,0 +1,302 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然14 天文：太陽、月亮與星星</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 14 單元：天文：太陽、月亮與星星 */
+const MOONN=d=>d<=1||d>=29?'新月':d<=6?'眉月':d<=8?'上弦月':d<=13?'盈凸月':d<=16?'滿月':d<=21?'虧凸月':d<=23?'下弦月':'殘月';
+function moonSvg(d){const R=46,c=60,p=(d-1)/29.5,k=Math.cos(2*Math.PI*p),rx=Math.abs(k)*R,T=`${c} ${c-R}`,B=`${c} ${c+R}`;let path;
+ if(p<0.5)path=`M${T} A${R} ${R} 0 0 1 ${B} A${rx} ${R} 0 0 ${k>0?0:1} ${T}`;else path=`M${T} A${R} ${R} 0 0 0 ${B} A${rx} ${R} 0 0 ${k<0?0:1} ${T}`;
+ return`<svg viewBox="0 0 120 120" width="130" height="130" style="display:block;margin:4px auto;background:#1d2340;border-radius:12px"><circle cx="${c}" cy="${c}" r="${R}" fill="#3a3f5c"/>${d<=1||d>=29.5?'':`<path d="${path}" fill="#f6e27a"/>`}</svg>`}
+const PL=['水星','金星','地球','火星','木星','土星','天王星','海王星'];
+const CH={id:'n14',book:'國小資優自然',num:14,word:'單元',title:'天文：太陽、月亮與星星',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'太陽、月亮和星星',
+ lab:{t:'天空觀察家',intro:'太陽、月亮、星星各有什麼特色？把卡片放進對的格子。',tasks:['完成第 1 組：太陽還是月亮','完成第 2 組：什麼時候看得到','完成第 3 組：太陽在哪個方向'],
+  init(r,done){sortLab(r,done,[
+   {q:'這是在說太陽還是月亮？',bins:['太陽','月亮'],items:[['自己會發光發熱',0],['形狀每天看起來不一樣',1],['讓白天很亮很溫暖',0],['表面有很多坑洞（隕石坑）',1],['不能直接用眼睛看',0,'會傷害眼睛！'],['反射太陽光才看得到',1]]},
+   {q:'通常什麼時候比較容易看到？',bins:['白天','晚上'],items:[['太陽',0],['滿天星星',1],['滿月整晚都看得到',1],['影子很清楚',0],['北斗七星',1],['彩虹',0]]},
+   {q:'太陽大約在哪個方向？（在台灣）',bins:['東邊','南邊（偏高）','西邊'],items:[['早上太陽升起',0],['中午太陽',1,'台灣在北半球，中午太陽偏南方。'],['傍晚太陽落下',2],['日出',0],['日落',2]]}])}},
+ rules:['<b>太陽</b>是一顆<b>恆星</b>，自己會發光發熱；<b>不可以直接看太陽</b>，會傷害眼睛。','<b>月亮</b>自己不會發光，是<b>反射太陽光</b>；月亮的形狀每天都在變（月相）。','夜空的<b>星星</b>大多是像太陽一樣的恆星，只是很遠很遠，所以看起來很小。','太陽<b>東升西落</b>；在台灣中午時太陽偏南方，影子最短。','早上影子在西邊、傍晚影子在東邊——影子和太陽方向相反。'],
+ ex:[{lv:'基礎',q:'月亮會自己發光嗎？',s:['月亮反射太陽的光。'],a:'不會'},
+ {lv:'基礎',q:'太陽從哪一邊升起？',s:['東升西落。'],a:'東邊'},
+ {lv:'進階',q:'早上 8 點，影子在身體的哪一邊？',s:['早上太陽在東邊。','影子和太陽相反。'],a:'西邊'},
+ {lv:'應用',q:'月亮大約 30 天變化一輪，3 輪大約幾天？',s:['30 × 3 ＝ 90。'],a:'約 90 天'}],
+ gen:[bk(...[['自己會發光發熱','太陽'],['反射太陽光','月亮'],['形狀每天看起來不一樣','月亮'],['讓植物行光合作用的光','太陽'],['表面有很多坑洞','月亮'],['是一顆恆星','太陽']].map(([t,a])=>mc(`「${t}」說的是太陽還是月亮？`,a,[[a==='太陽'?'月亮':'太陽',a==='太陽'?'月亮自己不會發光。':'太陽是會發光的恆星。']],[`${t}：${a}。`]))),
+ bk(...[['早上','西'],['傍晚','東']].map(([t,a])=>mc(`${t}的時候，影子在身體的哪一邊？`,a+'邊',[[(a==='西'?'東':'西')+'邊','影子和太陽方向相反。'],['正下方','只有太陽在正頭頂時才會。']],[`${t}太陽在${a==='西'?'東':'西'}邊，影子在${a}邊。`]))),
+ bk(mc('一天中影子最短的時候是？','中午',[['早上','早上太陽低，影子長。'],['傍晚','傍晚太陽低，影子長。']],['中午太陽最高。']),mc('太陽從哪一邊落下？','西邊',[['東邊','東邊是升起。'],['北邊','不是北邊。']],['東升西落。'])),
+ bk(mc('為什麼不能直接用眼睛看太陽？','太陽光太強，會傷害眼睛',[['因為太陽會生氣','是光太強。'],['因為太陽太遠','是光太強。']],['看日食也要用專用的濾鏡。']),mc('晚上的星星白天去哪裡了？','還在天上，只是被太陽光蓋過去',[['星星白天會睡覺','星星一直都在。'],['星星白天掉到地上','星星不會掉下來。']],['白天太陽太亮。'])),
+ ()=>{const n=pick([2,3,4,6]);return{q:`月亮大約 30 天變化一輪。${n} 輪大約是幾天？`,a:30*n,unit:' 天',ev:`30*${n}`,why:[`30 × ${n} ＝ ${30*n}。`]}},
+ ()=>{const d=ri(2,7);return{q:`地球自己轉一圈是一天（24 小時）。${d} 天是幾小時？`,a:24*d,unit:' 小時',ev:`24*${d}`,why:[`24 × ${d} ＝ ${24*d}。`]}},
+ bk(mc('地球繞太陽一圈大約要多久？','一年（365 天）',[['一天','那是自轉一圈。'],['一個月','那接近月亮繞地球一圈。']],['公轉一圈是一年。']),mc('有白天和黑夜，是因為？','地球自轉',[['太陽繞地球轉','是地球自己在轉。'],['月亮擋住太陽','那是日食。']],['地球自轉一圈約 24 小時。'])),
+ bk(mc('太陽、地球、月亮，哪一個最大？','太陽',[['地球','太陽比地球大很多。'],['月亮','月亮最小。']],['太陽 ＞ 地球 ＞ 月亮。']),mc('太陽、地球、月亮，哪一個最小？','月亮',[['地球','地球比月亮大。'],['太陽','太陽最大。']],['月亮最小。'])),
+ ()=>{const h=pick([6,7]),m=pick([17,18]);return{q:`某天日出 ${h} 點、日落 ${m} 點，白天大約有幾小時？`,a:m-h,unit:' 小時',ev:`${m}-${h}`,why:[`${m} − ${h} ＝ ${m-h}。`]}},
+ bk(mc('北斗七星有幾顆星？','7 顆',[['5 顆','名字裡就有答案。'],['12 顆','名字裡就有答案。']],['北斗七星，七顆星排成勺子形狀。']),mc('晚上要找方向，可以利用哪一顆星找北方？','北極星',[['太陽','晚上看不到太陽。'],['月亮','月亮位置會變。']],['北極星幾乎不動，在北方。']))]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'月相變化',
+ lab:{t:'月相轉盤',intro:'拉動農曆日期，看看月亮的樣子怎麼變。找出<b>滿月、上弦月、下弦月</b>。',tasks:['找到滿月','找到上弦月（右半邊亮）','找到下弦月（左半邊亮）'],
+  init(r,done){r.innerHTML=`${sl('md','農曆',1,29,1,3,' 日')}<div id="mv"></div><p class="note" id="mn"></p>`;
+   bindSl(r,['md'],()=>{const d=+$('#md',r).value,n=MOONN(d);$('#mv',r).innerHTML=moonSvg(d);$('#mn',r).innerHTML=`農曆 ${d} 日：<b>${n}</b>`;if(n==='滿月')done(0);if(n==='上弦月')done(1);if(n==='下弦月')done(2)});
+   r._auto=async()=>{setSl(r,'md',15);setSl(r,'md',8);setSl(r,'md',22)}}},
+ rules:['月亮繞地球一圈約 <b>29.5 天</b>，月相變化一輪，就是農曆一個月。','月相順序：<b>新月</b>（初一）→ 眉月 → <b>上弦月</b>（約初七、八）→ 盈凸月 → <b>滿月</b>（約十五、十六）→ 虧凸月 → <b>下弦月</b>（約二十二、二十三）→ 殘月 → 新月。','上弦月<b>右半邊</b>亮（在台灣看），下弦月<b>左半邊</b>亮。','月亮每天大約<b>晚 50 分鐘</b>升起。滿月時，月亮傍晚從東方升起、整晚可見。','月亮永遠以<b>同一面</b>對著地球。'],
+ ex:[{lv:'基礎',q:'中秋節（農曆八月十五）的月亮是什麼月相？',s:['農曆十五左右是滿月。'],a:'滿月'},
+ {lv:'基礎',q:'上弦月是哪半邊亮？',s:['上弦月：右半邊亮。'],a:'右半邊'},
+ {lv:'進階',q:'今天是上弦月，大約幾天後是滿月？',s:['上弦約初八，滿月約十五。','約 7 天。'],a:'約 7 天'},
+ {lv:'應用',q:'月亮今天晚上 8 點升起，明天大約幾點升起？',s:['每天晚約 50 分鐘。','8:00 ＋ 50 分 ＝ 8:50。'],a:'約 8 點 50 分'}],
+ gen:[()=>{const d=pick([1,3,8,11,15,19,22,26]),n=MOONN(d);return{q:`農曆 ${d} 日左右，月亮是什麼月相？`,ch:[n,...shuf(['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'].filter(x=>x!==n)).slice(0,2).map(x=>[x,'順序：新月、眉月、上弦、盈凸、滿月、虧凸、下弦、殘月。'])],why:[`農曆 ${d} 日 → ${n}。`]}},
+ ()=>{const d=pick([4,8,12,15,18,22,26]),n=MOONN(d);return{q:'這是什麼月相？'+moonSvg(d),ch:[n,...['眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'].filter(x=>x!==n).filter((x,i,a)=>i<2).map(x=>[x,'看亮的是哪一邊、亮了多少。'])],why:['右邊亮是農曆上半月，左邊亮是下半月。',`這是${n}。`]}},
+ bk(mc('上弦月是哪半邊亮？（在台灣看）','右半邊',[['左半邊','那是下弦月。'],['全部亮','那是滿月。']],['上弦右、下弦左。']),mc('下弦月是哪半邊亮？（在台灣看）','左半邊',[['右半邊','那是上弦月。'],['全部暗','那是新月。']],['上弦右、下弦左。'])),
+ bk(mc('月亮為什麼會有圓缺變化？','月亮繞地球轉，我們看到被照亮的部分不同',[['地球的影子擋住月亮','那是月食。'],['月亮自己會變形','月亮一直是圓球。']],['月相是看到亮面的多少。']),mc('新月時為什麼幾乎看不到月亮？','月亮亮的那一面背對地球',[['月亮跑走了','月亮還在。'],['被雲擋住','不是雲的關係。']],['新月時月亮在太陽和地球之間。'])),
+ ()=>{const h=pick([6,7,8]),n=pick([1,2,3]);const m=50*n;return{q:`今天月亮 ${h} 點整升起。每天大約晚 50 分鐘，${n} 天後大約幾點幾分升起？請寫「晚了幾分鐘」。`,a:m,unit:' 分鐘',ev:`50*${n}`,why:[`50 × ${n} ＝ ${m}。`,`大約 ${h+Math.floor(m/60)} 點 ${m%60} 分。`]}},
+ ()=>{const[a,b]=pick([['新月',1,'上弦月',8],['上弦月',8,'滿月',15],['滿月',15,'下弦月',22],['新月',1,'滿月',15]].map(x=>[[x[0],x[1]],[x[2],x[3]]]));return{q:`從${a[0]}到${b[0]}，大約經過幾天？`,a:b[1]-a[1],unit:' 天',ev:`${b[1]}-${a[1]}`,why:[`${a[0]}約農曆 ${a[1]} 日，${b[0]}約 ${b[1]} 日。`,`${b[1]} − ${a[1]} ＝ ${b[1]-a[1]}。`]}},
+ bk(mc('中秋節的月亮是？','滿月',[['新月','中秋是十五。'],['上弦月','上弦月約初八。']],['農曆十五左右是滿月。']),mc('元宵節（農曆正月十五）晚上的月亮是？','滿月',[['新月','新月是初一。'],['下弦月','下弦月約二十二。']],['十五 → 滿月。'])),
+ bk(mc('滿月的月亮大約什麼時候從東方升起？','傍晚',[['中午','滿月和太陽在相反方向。'],['清晨','清晨時滿月要落下了。']],['滿月：傍晚升起、整晚可見、清晨落下。']),mc('月亮為什麼總是同一面對著地球？','月亮自轉一圈和繞地球一圈的時間一樣',[['月亮不會自轉','月亮會自轉。'],['另一面是黑的','另一面也會被太陽照到。']],['自轉週期 ＝ 公轉週期。'])),
+ ()=>{const k=pick([2,3,4]);return{q:`月相變化一輪約 29.5 天，${k} 輪大約幾天？`,a:r1(29.5*k),unit:' 天',ev:`29.5*${k}`,why:[`29.5 × ${k} ＝ ${r1(29.5*k)}。`]}},
+ bk(mc('月亮上有很多圓形坑洞，叫做？','隕石坑',[['火山口','大多是隕石撞出來的。'],['湖泊','月亮上沒有湖。']],['月球沒有大氣保護，坑洞保存很久。']),mc('月亮上為什麼沒有風也沒有聲音？','月亮幾乎沒有空氣',[['月亮太冷','主要是沒有空氣。'],['月亮太小','主要是沒有空氣。']],['聲音需要空氣傳播。']))]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'太陽系',
+ lab:{t:'太陽系模型',intro:'太陽系有八大行星。先把它們分成岩石行星和氣體行星，再由近到遠排好。',tasks:['完成行星分類','認出特別的行星','由近到遠排出八大行星'],
+  init(r,done){r.innerHTML='<div id="a"></div><hr style="border:0;border-top:1px dashed var(--rule);margin:14px 0"><div id="b"></div>';
+   sortLab($('#a',r),done,[{q:'這是岩石行星（類地）還是氣體行星（類木）？',bins:['岩石行星','氣體行星'],items:PL.map((p,i)=>[p,i<4?0:1])},
+    {q:'這個特色是哪一顆行星？',bins:['水星','金星','火星','木星','土星'],items:[['離太陽最近',0],['最亮、表面最熱',1,'厚厚的二氧化碳大氣讓它非常熱。'],['紅色的星球',2],['最大的行星',3],['有最明顯的光環',4]]}]);
+   orderLab($('#b',r),done,[{q:'由<b>離太陽最近</b>到<b>最遠</b>：',steps:PL,ok:'口訣：水金地火木土天海。'}],2);
+   r._auto=async()=>{await $('#a',r)._auto();await $('#b',r)._auto()}}},
+ rules:['八大行星由近到遠：<b>水、金、地、火、木、土、天、海</b>。','前四顆是<b>岩石行星</b>（類地行星），體積小、密度大；後四顆是<b>氣體（冰）巨行星</b>（類木行星），體積大、有光環。','<b>木星</b>最大，<b>土星</b>光環最明顯，<b>金星</b>最熱最亮，<b>火星</b>是紅色的。','太陽光到地球約 <b>8 分鐘</b>；光速約每秒 <b>30 萬公里</b>。','<b>光年</b>是距離單位：光走一年的距離。太陽以外最近的恆星約 4.2 光年。'],
+ ex:[{lv:'基礎',q:'最大的行星是哪一顆？',s:['木星最大，可以裝下一千多個地球。'],a:'木星'},
+ {lv:'進階',q:'光年是時間還是距離的單位？',s:['光在一年中走的距離。'],a:'距離'},
+ {lv:'進階',q:'水星離太陽最近，為什麼不是最熱的行星？',s:['水星幾乎沒有大氣，熱量散掉。','金星有厚厚的二氧化碳大氣（溫室效應）。'],a:'金星有厚大氣保溫，最熱'},
+ {lv:'應用',q:'太陽到地球約 1 億 5000 萬公里，光速每秒 30 萬公里，要幾秒？',s:['150000000 ÷ 300000 ＝ 500。'],a:'500 秒（約 8 分鐘）'}],
+ gen:[()=>{const i=ri(0,6);return{q:`八大行星中，${PL[i]}外面（離太陽更遠）的下一顆是？`,ch:[PL[i+1],...shuf(PL.filter((_,j)=>j!==i+1&&j!==i)).slice(0,2).map(x=>[x,'口訣：水金地火木土天海。'])],why:['水金地火木土天海。',`${PL[i]}的下一顆是${PL[i+1]}。`]}},
+ ()=>{const i=ri(0,7);return{q:`${PL[i]}是離太陽第幾近的行星？`,a:i+1,unit:'',ev:`${i+1}`,why:['水金地火木土天海。',`${PL[i]}排第 ${i+1}。`]}},
+ bk(mc('最大的行星是？','木星',[['土星','土星第二大。'],['地球','地球比木星小很多。']],['木星最大。']),mc('光環最明顯的行星是？','土星',[['木星','木星的環很淡。'],['火星','火星沒有光環。']],['土星光環由冰塊和岩石組成。']),mc('表面最熱的行星是？','金星',[['水星','水星沒有大氣保溫。'],['火星','火星很冷。']],['金星溫室效應很強。']),mc('被稱為「紅色星球」的是？','火星',[['金星','金星是黃白色。'],['木星','木星有條紋。']],['火星表面有氧化鐵（鏽）。'])),
+ bk(...PL.map((p,i)=>mc(`${p}是岩石行星還是氣體行星？`,i<4?'岩石行星':'氣體行星',[[i<4?'氣體行星':'岩石行星',i<4?'前四顆是岩石行星。':'後四顆是氣體行星。']],['水金地火是岩石行星，木土天海是氣體行星。'])).slice(0,8)),
+ ()=>{const d=pick([150,300,450,600]);return{q:`光速約每秒 30 萬公里。光走 ${d*100} 萬公里要幾秒？`,a:d*100/30,unit:' 秒',ev:`${d*100}/30`,why:[`${d*100} 萬 ÷ 30 萬 ＝ ${d*100/30}。`]}},
+ ()=>{const m=pick([8,16,24]);return{q:`太陽光到地球約 8 分鐘。如果一顆行星的距離是地球的 ${m/8} 倍，光大約要幾分鐘？`,a:m,unit:' 分鐘',ev:`8*${m/8}`,why:[`8 × ${m/8} ＝ ${m}。`]}},
+ ()=>{const ly=pick([4.2,8.6,25]);return{q:`某顆恆星離我們 ${ly} 光年，我們今天看到它的光，是大約幾年前發出的？`,a:ly,unit:' 年',ev:`${ly}`,why:['光年：光走一年的距離。',`${ly} 光年 → 光走了 ${ly} 年。`]}},
+ ()=>{const s=pick([1,2,5]),k=pick([10,100]);return{q:`做太陽系模型：地球到太陽是 ${s} 公尺，海王星到太陽約是地球的 30 倍，模型中要幾公尺？`,a:30*s,unit:' 公尺',ev:`30*${s}`,why:[`30 × ${s} ＝ ${30*s}。`]}},
+ bk(mc('光年是什麼單位？','距離',[['時間','雖然有「年」，但它是距離。'],['重量','和重量無關。']],['光一年走的距離。']),mc('太陽是什麼？','恆星',[['行星','太陽自己發光，是恆星。'],['衛星','月亮才是衛星。']],['太陽是離我們最近的恆星。']),mc('月亮是地球的什麼？','衛星',[['行星','月亮繞地球轉。'],['恆星','月亮不會自己發光。']],['繞行星轉的叫衛星。'])),
+ ()=>{const y=pick([12,30,84,165]),n={12:'木星',30:'土星',84:'天王星',165:'海王星'}[y],a=ri(9,12);return{q:`${n}繞太陽一圈約 ${y} 年。一個 ${a} 歲的小朋友，要再過幾年才會滿一個${n}年（${y} 歲）？`,a:y-a,unit:' 年',ev:`${y}-${a}`,why:[`${y} − ${a} ＝ ${y-a}。`,'越外面的行星公轉越久。']}}]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'季節、太陽高度與時差',
+ lab:{t:'正午太陽高度計',intro:'正午太陽仰角 ＝ 90° − |所在緯度 − 太陽直射的緯度|。選季節、拉緯度，看看太陽有多高。',tasks:['台北（北緯 25°）夏至的太陽仰角','台北（北緯 25°）冬至的太陽仰角','赤道春分的太陽仰角'],
+  init(r,done){const S=[['春分',0],['夏至',23.5],['秋分',0],['冬至',-23.5]];let s=1;
+   r.innerHTML=`<div class="row" id="ss">${S.map((x,i)=>`<button class="btn" data-i="${i}">${x[0]}</button>`).join('')}</div>${sl('lat','北緯',0,60,0.5,25,' °')}<svg viewBox="0 0 300 160" id="sv"></svg><p class="note" id="sm"></p>`;
+   const up=()=>{$$('#ss .btn',r).forEach(b=>b.classList.toggle('pri',+b.dataset.i===s));const L=+$('#lat',r).value,d=S[s][1],h=r1(90-Math.abs(L-d)),a=h*Math.PI/180;
+    $('#sv',r).innerHTML=`<line x1="20" y1="140" x2="280" y2="140" stroke="#888"/><line x1="150" y1="140" x2="${150-Math.cos(a)*110}" y2="${140-Math.sin(a)*110}" stroke="#f0a020" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${150-Math.cos(a)*120}" cy="${140-Math.sin(a)*120}" r="12" fill="#f6c23e"/><text x="160" y="132" font-size="13">${h}°</text>`;
+    $('#sm',r).innerHTML=`${S[s][0]}：太陽直射 ${d===0?'赤道':(d>0?'北緯':'南緯')+' '+Math.abs(d)+'°'}，北緯 ${L}° 的正午太陽仰角 <b>${h}°</b>`;
+    if(L===25&&d===23.5)done(0);if(L===25&&d===-23.5)done(1);if(L===0&&s===0)done(2)};
+   $$('#ss .btn',r).forEach(b=>b.onclick=()=>{s=+b.dataset.i;up()});bindSl(r,['lat'],up);
+   r._auto=async()=>{setSl(r,'lat',25);$$('#ss .btn',r)[1].click();$$('#ss .btn',r)[3].click();setSl(r,'lat',0);$$('#ss .btn',r)[0].click()}}},
+ rules:['地球<b>自轉軸傾斜約 23.5°</b>，公轉時太陽直射的位置在南北緯 23.5° 之間移動，所以有<b>四季</b>。','太陽直射：<b>夏至</b>北緯 23.5°（北回歸線，經過台灣嘉義）、<b>春分秋分</b>赤道、<b>冬至</b>南緯 23.5°。','正午太陽仰角 ＝ <b>90° − |緯度 − 直射緯度|</b>；仰角越大、陽光越集中，越熱。','北半球<b>夏至白天最長</b>、冬至白天最短；春分秋分晝夜等長。','<b>時差</b>：地球 24 小時自轉 360°，每 <b>15° 經度差 1 小時</b>，越往東時間越早（越快）。'],
+ ex:[{lv:'挑戰',q:'台北約北緯 25°，夏至正午太陽仰角幾度？',s:['夏至直射北緯 23.5°。','90 − |25 − 23.5| ＝ 88.5。'],a:'88.5°'},
+ {lv:'挑戰',q:'冬至時，台北正午太陽仰角幾度？',s:['冬至直射南緯 23.5°（−23.5）。','90 − (25 + 23.5) ＝ 41.5。'],a:'41.5°'},
+ {lv:'挑戰',q:'台灣（東經 120°）中午 12 點，英國（東經 0°）是幾點？',s:['經度差 120°，120 ÷ 15 ＝ 8 小時。','英國在西邊，比較晚：12 − 8 ＝ 4。'],a:'早上 4 點'},
+ {lv:'挑戰',q:'為什麼北半球夏天比較熱？',s:['太陽仰角大、光比較集中。','白天比較長，照射時間久。'],a:'仰角大、白天長'}],
+ gen:[()=>{const L=pick([0,10,15,20,25,30,35,40,45]),[n,d]=pick([['夏至',23.5],['冬至',-23.5],['春分',0],['秋分',0]]);return{q:`北緯 ${L}° 的地方，${n}正午太陽仰角幾度？`,a:r1(90-Math.abs(L-d)),unit:'°',ev:`90-Math.abs(${L}-(${d}))`,why:[`${n}太陽直射 ${d===0?'赤道（0°）':(d>0?'北緯 ':'南緯 ')+Math.abs(d)+'°'}。`,`90 − |${L} − (${d})| ＝ ${r1(90-Math.abs(L-d))}。`],traps:[[r1(90-L),'要考慮太陽直射的緯度。']].filter(t=>t[0]!==r1(90-Math.abs(L-d)))}},
+ ()=>{const a=pick([0,15,30,60,90,120,135,150]),b=pick([0,15,30,60,90,120,135,150].filter(x=>x!==a));return{q:`東經 ${a}° 和東經 ${b}° 兩地，時差幾小時？`,a:Math.abs(a-b)/15,unit:' 小時',ev:`Math.abs(${a}-${b})/15`,why:['每 15° 差 1 小時。',`|${a} − ${b}| ÷ 15 ＝ ${Math.abs(a-b)/15}。`],traps:[[Math.abs(a-b),'要除以 15。']]}},
+ ()=>{const[c,lo]=pick([['英國倫敦',0],['泰國曼谷',105],['日本東京',135],['印度新德里',75]]),h=ri(9,20),d=(120-lo)/15;return{q:`台灣（東經 120°）${h} 點時，${c}（東經 ${lo}°）是幾點？（24 小時制，不考慮日光節約）`,a:h-d,unit:' 點',ev:`${h}-(120-${lo})/15`,why:[`經度差 ${120-lo}°，時差 ${Math.abs(d)} 小時。`,`${c}在${d>0?'西':'東'}邊，${d>0?'較晚':'較早'}：${h} ${d>0?'−':'＋'} ${Math.abs(d)} ＝ ${h-d}。`],traps:[[h+d,'越往東時間越早，西邊比較晚。']].filter(t=>t[0]!==h-d)}},
+ bk(mc('地球會有四季，主要原因是？','地軸傾斜，公轉時太陽直射位置改變',[['地球離太陽忽近忽遠','距離變化很小，不是主因。'],['月亮擋住太陽','和月亮無關。']],['地軸傾斜 23.5°。']),mc('夏至時太陽直射哪裡？','北回歸線（北緯 23.5°）',[['赤道','那是春分秋分。'],['南回歸線','那是冬至。']],['夏至直射北回歸線。']),mc('冬至時太陽直射哪裡？','南回歸線（南緯 23.5°）',[['北回歸線','那是夏至。'],['赤道','那是春分秋分。']],['冬至直射南回歸線。'])),
+ bk(mc('北半球一年中白天最長的是哪一天？','夏至',[['冬至','冬至白天最短。'],['春分','春分晝夜等長。']],['夏至白天最長。']),mc('春分和秋分時，晝夜長度？','差不多一樣長',[['白天比較長','那是夏半年。'],['晚上比較長','那是冬半年。']],['太陽直射赤道，晝夜平分。'])),
+ ()=>{const d=pick([15,30,45,60,90]);return{q:`地球每小時自轉 15°。轉 ${d}° 要幾小時？`,a:d/15,unit:' 小時',ev:`${d}/15`,why:['360° ÷ 24 ＝ 15° 每小時。',`${d} ÷ 15 ＝ ${d/15}。`]}},
+ ()=>{const h=ri(1,6);return{q:`地球自轉一圈 360°、24 小時。${h} 小時轉幾度？`,a:15*h,unit:'°',ev:`360/24*${h}`,why:['每小時 15°。',`15 × ${h} ＝ ${15*h}。`]}},
+ bk(mc('北回歸線經過台灣的哪裡？','嘉義（和花蓮）',[['台北','台北在北回歸線以北。'],['高雄','高雄在北回歸線以南。']],['嘉義有北回歸線標誌。']),mc('夏至中午，站在北回歸線上，影子會？','幾乎沒有（太陽在正頭頂）',[['最長','冬至影子才長。'],['指向南方','太陽在正上方，幾乎沒影子。']],['太陽仰角 90°。'])),
+ ()=>{const L=pick([25,30,35,40]);return{q:`北緯 ${L}° 的地方，夏至和冬至正午太陽仰角相差幾度？`,a:47,unit:'°',ev:`(90-Math.abs(${L}-23.5))-(90-Math.abs(${L}+23.5))`,why:[`夏至 ${r1(90-Math.abs(L-23.5))}°，冬至 ${r1(90-L-23.5)}°。`,'差 47°（＝ 23.5 × 2），在回歸線以北的地方都一樣。']}},
+ bk(mc('時差的規則，下面哪一個正確？','越往東邊，時間越早（越快）',[['越往西邊，時間越早','西邊比較晚。'],['全世界時間都一樣','有時區之分。']],['太陽從東邊先照到。']),mc('一天中，太陽在天空中最高的時候叫？','正午（太陽過中天）',[['日出','日出時太陽最低。'],['半夜','半夜看不到太陽。']],['正午時影子最短。']))]}
+]};
+startChapter(CH);
+</script>

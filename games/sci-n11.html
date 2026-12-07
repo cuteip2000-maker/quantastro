@@ -1,0 +1,294 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然11 動物分類與生態</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 11 單元：動物分類與生態 */
+const CLS=[['鯨魚','哺乳類','用肺呼吸、胎生、哺乳'],['海豚','哺乳類','用肺呼吸、胎生、哺乳'],['蝙蝠','哺乳類','有毛、胎生、哺乳，翅膀是皮膜'],['鴨嘴獸','哺乳類','會生蛋，但用乳汁餵小孩'],['鯊魚','魚類','用鰓呼吸、有鰭'],['海馬','魚類','用鰓呼吸，是一種魚'],['青蛙','兩生類','小時候（蝌蚪）用鰓，長大用肺和皮膚'],['山椒魚','兩生類','名字有「魚」，其實是兩生類'],['蛇','爬蟲類','身上有鱗片、卵生'],['烏龜','爬蟲類','有鱗片和殼、卵生'],['鱷魚','爬蟲類','有鱗片、卵生'],['企鵝','鳥類','有羽毛、卵生，翅膀用來游泳'],['鴕鳥','鳥類','有羽毛、不會飛']];
+const CH={id:'n11',book:'國小資優自然',num:11,word:'單元',title:'動物分類與生態',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'動物的身體和寶寶',
+ lab:{t:'動物大集合',intro:'看看動物的身體外面長什麼、寶寶怎麼生出來、是不是昆蟲。把牠們放進對的格子。',tasks:['完成第 1 組：身體外面','完成第 2 組：生蛋還是生寶寶','完成第 3 組：是不是昆蟲'],
+  init(r,done){sortLab(r,done,[
+   {q:'這種動物的身體外面主要是什麼？',bins:['羽毛','毛髮','鱗片','硬殼'],items:[['麻雀',0],['貓',1],['金魚',2],['蛇',2,'蛇的身上是乾乾的鱗片。'],['蝸牛',3],['小狗',1],['雞',0],['螃蟹',3]]},
+   {q:'這種動物是<b>生蛋</b>（卵生）還是<b>直接生寶寶</b>（胎生）？',bins:['卵生','胎生'],items:[['雞',0],['青蛙',0],['金魚',0],['狗',1],['鯨魚',1,'鯨魚是哺乳類，直接生出小鯨魚。'],['烏龜',0],['人',1],['兔子',1]]},
+   {q:'這是<b>昆蟲</b>嗎？（昆蟲：身體分頭、胸、腹三部分，有 3 對腳）',bins:['是昆蟲','不是昆蟲'],items:[['螞蟻',0],['蝴蝶',0],['蜘蛛',1,'蜘蛛有 4 對腳、身體分兩部分。'],['蜜蜂',0],['蜈蚣',1,'蜈蚣有很多對腳。'],['獨角仙',0],['蝸牛',1],['蚱蜢',0]]}])}},
+ rules:['動物身體外面有不同的「衣服」：鳥有<b>羽毛</b>、貓狗有<b>毛髮</b>、魚和蛇有<b>鱗片</b>、蝸牛和螃蟹有<b>硬殼</b>。','<b>卵生</b>：生蛋，寶寶從蛋裡孵出來（雞、青蛙、魚、烏龜）。<b>胎生</b>：寶寶在媽媽肚子裡長大再生出來（狗、人、鯨魚）。','<b>昆蟲</b>：身體分<b>頭、胸、腹</b>三部分，<b>3 對（6 隻）腳</b>，通常有觸角和翅膀。','<b>蜘蛛不是昆蟲</b>：牠有 4 對（8 隻）腳，身體分兩部分。','很多昆蟲會<b>變態</b>：蝴蝶是 卵 → 幼蟲 → 蛹 → 成蟲。'],
+ ex:[{lv:'基礎',q:'蜘蛛有幾隻腳？牠是昆蟲嗎？',s:['蜘蛛有 4 對，就是 8 隻腳。','昆蟲只有 6 隻腳，所以蜘蛛不是昆蟲。'],a:'8 隻，不是昆蟲'},
+ {lv:'基礎',q:'鯨魚住在海裡，牠是生蛋還是生寶寶？',s:['鯨魚是哺乳類。','哺乳類大多是胎生。'],a:'胎生（直接生寶寶）'},
+ {lv:'進階',q:'蝴蝶一生經過哪四個階段？',s:['卵 → 幼蟲（毛毛蟲）→ 蛹 → 成蟲（蝴蝶）。'],a:'卵、幼蟲、蛹、成蟲'},
+ {lv:'應用',q:'草叢裡有 5 隻螞蟻，一共有幾隻腳？',s:['昆蟲有 6 隻腳。','5 × 6 ＝ 30。'],a:'30 隻'}],
+ gen:[bk(...[['麻雀','羽毛'],['貓','毛髮'],['金魚','鱗片'],['蛇','鱗片'],['雞','羽毛'],['兔子','毛髮'],['鴨子','羽毛']].map(([t,a])=>mc(`${t}的身體外面主要是什麼？`,a,['羽毛','毛髮','鱗片'].filter(x=>x!==a).map(x=>[x,`${t}不是${x}。`]),[`${t}：${a}。`]))),
+ bk(...[['雞','卵生'],['青蛙','卵生'],['金魚','卵生'],['烏龜','卵生'],['狗','胎生'],['鯨魚','胎生'],['人','胎生'],['蝙蝠','胎生']].map(([t,a])=>mc(`${t}是卵生還是胎生？`,a,[[a==='卵生'?'胎生':'卵生',a==='卵生'?`${t}會生蛋。`:`${t}直接生出寶寶。`]],[`${t}：${a}。`]))),
+ bk(...[['螞蟻','是'],['蝴蝶','是'],['蜜蜂','是'],['蚱蜢','是'],['蜘蛛','不是'],['蜈蚣','不是'],['蝸牛','不是'],['蚯蚓','不是']].map(([t,a])=>mc(`${t}是昆蟲嗎？`,a==='是'?'是':'不是',[[a==='是'?'不是':'是',a==='是'?`${t}有 6 隻腳、身體分三部分。`:`${t}不是 6 隻腳、身體分三部分。`]],['昆蟲：頭胸腹三部分、6 隻腳。',`${t}${a}昆蟲。`]))),
+ ()=>{const[t,l]=pick([['螞蟻',6],['蜜蜂',6],['蜘蛛',8],['獨角仙',6]]),n=ri(2,9);return{q:`${n} 隻${t}一共有幾隻腳？`,a:n*l,unit:' 隻',ev:`${n}*${l}`,why:[`${t}有 ${l} 隻腳。`,`${n} × ${l} ＝ ${n*l}。`],traps:[[n*(l===6?8:6),l===6?'昆蟲是 6 隻腳。':'蜘蛛是 8 隻腳。']]}},
+ ()=>{const a=ri(1,5),b=ri(1,5);return{q:`草叢裡有 ${a} 隻蜘蛛和 ${b} 隻蚱蜢，一共有幾隻腳？`,a:8*a+6*b,unit:' 隻',ev:`8*${a}+6*${b}`,why:[`蜘蛛 8 隻腳：8 × ${a} ＝ ${8*a}。`,`蚱蜢 6 隻腳：6 × ${b} ＝ ${6*b}，共 ${8*a+6*b}。`],traps:[[6*(a+b),'蜘蛛有 8 隻腳。']]}},
+ bk(mc('蝴蝶的一生，順序是？','卵 → 幼蟲 → 蛹 → 成蟲',[['卵 → 蛹 → 幼蟲 → 成蟲','幼蟲要先吃東西長大才結蛹。'],['幼蟲 → 卵 → 成蟲','一開始是卵。']],['完全變態：卵、幼蟲、蛹、成蟲。']),mc('毛毛蟲長大會變成什麼？','先結蛹，再變成蝴蝶或蛾',[['蜘蛛','蜘蛛不是昆蟲。'],['蚯蚓','蚯蚓是另一種動物。']],['毛毛蟲是蝶或蛾的幼蟲。'])),
+ bk(mc('昆蟲的身體分成哪三部分？','頭、胸、腹',[['頭、身體、尾巴','昆蟲沒有尾巴這一部分。'],['頭胸部、腹部','那是蜘蛛。']],['頭、胸、腹。']),mc('昆蟲的腳長在身體哪一部分？','胸部',[['腹部','腳都長在胸部。'],['頭部','頭上是觸角。']],['3 對腳都在胸部。'])),
+ bk(mc('蝌蚪長大會變成什麼？','青蛙',[['魚','蝌蚪是青蛙的幼體。'],['蛇','蛇不是。']],['蝌蚪 → 長出後腳 → 前腳 → 尾巴變短 → 青蛙。']),mc('哪一種動物小時候住在水裡、長大可以到陸地上？','青蛙',[['金魚','金魚一輩子在水裡。'],['小狗','小狗一直在陸地。']],['兩生類：水裡和陸地兩種生活。'])),
+ bk(mc('哪一種動物會用乳汁餵寶寶？','貓',[['雞','雞不餵奶。'],['金魚','魚不餵奶。']],['哺乳類用乳汁餵養。']),mc('下面哪一種動物是哺乳類？','海豚',[['鯊魚','鯊魚是魚類。'],['企鵝','企鵝是鳥。']],['海豚用肺呼吸、胎生、哺乳。'])),
+ ()=>{const n=ri(2,6),e=ri(3,12);return{q:`一隻母雞一週生 ${e} 顆蛋，${n} 隻母雞一週共生幾顆蛋？`,a:n*e,unit:' 顆',ev:`${n}*${e}`,why:[`每隻 ${e} 顆。`,`${n} × ${e} ＝ ${n*e}。`]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'脊椎動物五大類',
+ lab:{t:'脊椎動物分類館',intro:'有脊椎骨的動物分成五大類：魚類、兩生類、爬蟲類、鳥類、哺乳類。有些名字很會騙人喔！',tasks:['完成第 1 組：會騙人的名字','完成第 2 組：特徵配對','完成第 3 組：有沒有脊椎骨'],
+  init(r,done){const B=['魚類','兩生類','爬蟲類','鳥類','哺乳類'];sortLab(r,done,[
+   {q:'這種動物屬於哪一類？',bins:B,items:CLS.map(([n,c,w])=>[n,B.indexOf(c),w])},
+   {q:'這是哪一類動物的特徵？',bins:B,items:[['一輩子用鰓呼吸',0],['小時候用鰓、長大用肺',1],['皮膚乾燥有鱗片、在陸地生蛋',2],['有羽毛',3],['用乳汁餵養寶寶',4],['皮膚濕濕滑滑的',1]]},
+   {q:'這種動物有沒有<b>脊椎骨</b>？',bins:['有脊椎','沒有脊椎'],items:[['麻雀',0],['蝴蝶',1],['青蛙',0],['蚯蚓',1],['章魚',1,'章魚是軟體動物。'],['海豚',0],['螃蟹',1],['蛇',0]]}])}},
+ rules:['有脊椎骨的叫<b>脊椎動物</b>，分成五大類：<b>魚類、兩生類、爬蟲類、鳥類、哺乳類</b>。','<b>魚類</b>：用鰓呼吸、有鰭（海馬是魚）。<b>兩生類</b>：幼體用鰓、成體用肺和皮膚，皮膚濕滑（青蛙、山椒魚）。','<b>爬蟲類</b>：皮膚乾有鱗片、在陸地生有殼的蛋（蛇、烏龜、鱷魚）。<b>鳥類</b>：有羽毛、卵生（企鵝、鴕鳥）。','<b>哺乳類</b>：有毛髮、用乳汁餵養寶寶、大多胎生（鯨魚、海豚、蝙蝠；鴨嘴獸會生蛋但也是哺乳類）。','鳥類和哺乳類的<b>體溫恆定</b>；魚類、兩生類、爬蟲類的體溫會隨環境改變。'],
+ ex:[{lv:'基礎',q:'鯨魚是魚類嗎？',s:['鯨魚用肺呼吸，要浮出水面換氣。','胎生、用乳汁餵小鯨魚。'],a:'不是，是哺乳類'},
+ {lv:'基礎',q:'蝙蝠會飛，是鳥類嗎？',s:['蝙蝠有毛、胎生、哺乳。','翅膀是皮膜，不是羽毛。'],a:'不是，是哺乳類'},
+ {lv:'進階',q:'山椒魚名字有「魚」，牠是哪一類？',s:['小時候用鰓，長大用肺和皮膚呼吸。','皮膚濕滑。'],a:'兩生類'},
+ {lv:'應用',q:'企鵝不會飛，為什麼還是鳥類？',s:['企鵝有羽毛、卵生。','翅膀變成游泳用的鰭狀肢。'],a:'有羽毛、卵生，是鳥類'}],
+ gen:[...[0,1,2,3].map(()=>()=>{const[n,c,w]=pick(CLS);return{q:`「${n}」屬於哪一類動物？`,ch:[c,...shuf(['魚類','兩生類','爬蟲類','鳥類','哺乳類'].filter(x=>x!==c)).slice(0,2).map(x=>[x,`${n}：${w}。`])],why:[`${n}：${w}。`,`所以是${c}。`]}}),
+ bk(mc('哪一類動物一輩子用鰓呼吸？','魚類',[['兩生類','兩生類長大後用肺。'],['哺乳類','哺乳類用肺。']],['魚類用鰓。']),mc('哪一類動物小時候用鰓、長大用肺？','兩生類',[['魚類','魚一輩子用鰓。'],['爬蟲類','爬蟲類一出生就用肺。']],['兩生類：蝌蚪用鰓、青蛙用肺和皮膚。'])),
+ bk(mc('哪兩類動物的體溫恆定？','鳥類和哺乳類',[['魚類和爬蟲類','牠們的體溫隨環境變。'],['兩生類和鳥類','兩生類體溫會變。']],['鳥類、哺乳類是恆溫動物。']),mc('蛇冬天常常躲起來冬眠，主要原因是？','體溫隨環境變低，活動力變差',[['因為蛇怕黑','和光線無關。'],['因為蛇沒有食物也不會餓','主要是體溫。']],['爬蟲類是變溫動物。'])),
+ bk(mc('蝙蝠為什麼是哺乳類，不是鳥類？','有毛、胎生、用乳汁餵寶寶',[['因為晚上才出來','和活動時間無關。'],['因為會倒掛','倒掛不是分類依據。']],['看身體特徵，不看會不會飛。']),mc('鴨嘴獸會生蛋，為什麼還是哺乳類？','牠有毛，用乳汁餵養寶寶',[['因為牠住在水邊','和住哪無關。'],['因為牠的嘴像鴨子','嘴的形狀不是分類依據。']],['哺乳類最重要的特徵是哺乳。'])),
+ ()=>{const k=ri(2,5),m=ri(2,5);return{q:`池塘有 ${k} 隻青蛙和 ${m} 條鯉魚，其中屬於脊椎動物的共有幾隻？`,a:k+m,unit:' 隻',ev:`${k}+${m}`,why:['青蛙（兩生類）和鯉魚（魚類）都有脊椎骨。',`${k} ＋ ${m} ＝ ${k+m}。`]}},
+ bk(mc('下面哪一種動物<b>沒有</b>脊椎骨？','章魚',[['海豚','海豚是哺乳類。'],['青蛙','青蛙是兩生類。']],['章魚是軟體動物。']),mc('下面哪一種是無脊椎動物？','蚯蚓',[['麻雀','鳥類有脊椎。'],['烏龜','爬蟲類有脊椎。']],['蚯蚓沒有骨頭。'])),
+ ()=>{const b=ri(2,6),m=ri(2,6),f=ri(2,6);return{q:`動物園的一區有 ${b} 隻鳥、${m} 隻猴子、${f} 隻蝸牛。其中恆溫動物共有幾隻？`,a:b+m,unit:' 隻',ev:`${b}+${m}`,why:['鳥類和哺乳類（猴子）是恆溫動物。',`蝸牛是變溫動物，所以 ${b} ＋ ${m} ＝ ${b+m}。`],traps:[[b+m+f,'蝸牛的體溫會隨環境變。']]}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'食物鏈與食物網',
+ lab:{t:'誰吃誰',intro:'把生物依照「被吃 → 吃牠的」排成<b>食物鏈</b>，再想想少了一種生物會發生什麼事。',tasks:['排出草原的食物鏈','排出海洋的食物鏈','回答食物網的問題'],
+  init(r,done){r.innerHTML='<div id="a"></div><hr style="border:0;border-top:1px dashed var(--rule);margin:14px 0"><div id="b"></div>';
+   orderLab($('#a',r),done,[{q:'草原食物鏈（從生產者開始）：',steps:['草','蝗蟲','青蛙','蛇','老鷹']},{q:'海洋食物鏈（從生產者開始）：',steps:['浮游藻類','浮游動物','小魚','鮪魚','鯊魚']}]);
+   chQuiz($('#b',r),[{q:'在「草 → 蝗蟲 → 青蛙 → 蛇」中，蛇被大量捕捉，短時間內青蛙數量會？',ch:['增加','減少','不變'],hint:'少了吃青蛙的天敵。',ok:'青蛙變多以後，蝗蟲會變少，草會變多……整條鏈都受影響。'}],done,2);
+   r._auto=async()=>{await $('#a',r)._auto();await $('#b',r)._auto()}}},
+ rules:['<b>生產者</b>：綠色植物、藻類，靠光合作用自己製造養分，是食物鏈的起點。','<b>消費者</b>：吃別的生物的動物（初級消費者吃植物，次級消費者吃初級消費者……）。','<b>分解者</b>：細菌、真菌（香菇、黴菌），把死掉的生物分解回土壤中。','很多條食物鏈交錯成<b>食物網</b>；一種生物數量改變，會影響很多其他生物。','能量沿著食物鏈傳遞時，每往上一層大約只剩 <b>10%</b>，所以越上層的動物數量越少（能量金字塔）。'],
+ ex:[{lv:'基礎',q:'「草 → 兔子 → 狐狸」中，誰是生產者？',s:['生產者自己製造養分。','草行光合作用。'],a:'草'},
+ {lv:'進階',q:'在「草 → 蝗蟲 → 青蛙 → 蛇」中，青蛙被大量捕捉，蝗蟲會怎樣？',s:['青蛙是蝗蟲的天敵。','天敵變少，蝗蟲變多。'],a:'變多'},
+ {lv:'進階',q:'香菇和黴菌在生態系中扮演什麼角色？',s:['它們不行光合作用，也不吃別的動物。','它們分解枯枝落葉和屍體。'],a:'分解者'},
+ {lv:'應用',q:'草有 10000 單位的能量，依照 10% 法則，第三層的消費者（吃蝗蟲的青蛙）大約得到多少？',s:['草 → 蝗蟲：10000 × 10% ＝ 1000。','蝗蟲 → 青蛙：1000 × 10% ＝ 100。'],a:'約 100 單位'}],
+ gen:[bk(mc('「草 → 兔子 → 狐狸」中，生產者是？','草',[['兔子','兔子是消費者。'],['狐狸','狐狸是消費者。']],['生產者自己製造養分。']),mc('「藻類 → 小蝦 → 小魚 → 海鳥」中，生產者是？','藻類',[['小蝦','小蝦吃藻類。'],['海鳥','海鳥在最上層。']],['藻類行光合作用。'])),
+ bk(mc('香菇在生態系中是什麼角色？','分解者',[['生產者','香菇沒有葉綠素。'],['消費者','香菇分解死掉的生物。']],['真菌、細菌是分解者。']),mc('如果生態系中沒有分解者，會怎樣？','枯葉和屍體堆積，養分回不到土壤',[['什麼都不會改變','分解者很重要。'],['植物長得更好','養分回不去，植物反而缺養分。']],['分解者讓物質循環。'])),
+ ()=>{const c=pick([['草','蝗蟲','青蛙','蛇'],['稻子','麻雀','老鷹'],['藻類','小蝦','小魚','海鳥'],['樹葉','毛毛蟲','麻雀','老鷹']]),i=ri(1,c.length-2);return{q:`在「${c.join(' → ')}」中，${c[i+1]}被大量捕捉，短時間內${c[i]}會？`,ch:['增加',['減少','天敵變少了。'],['不變','食物鏈會互相影響。']],why:[`${c[i+1]}吃${c[i]}。`,`天敵變少，${c[i]}增加。`]}},
+ ()=>{const c=pick([['草','蝗蟲','青蛙','蛇'],['稻子','麻雀','老鷹'],['藻類','小蝦','小魚','海鳥']]),i=ri(1,c.length-2);return{q:`在「${c.join(' → ')}」中，${c[i-1]}大量減少，短時間內${c[i]}會？`,ch:['減少',['增加','食物變少了。'],['不變','食物鏈會互相影響。']],why:[`${c[i]}吃${c[i-1]}。`,`食物變少，${c[i]}減少。`]}},
+ ()=>{const E=pick([1000,5000,10000,100000]),k=pick([1,2,3]);return{q:`生產者有 ${big(E)} 單位能量。依照 10% 法則，往上第 ${k} 層消費者大約得到多少單位？`,a:E/10**k,unit:' 單位',ev:`${E}/10**${k}`,why:['每往上一層剩 10%。',`${big(E)} × 0.1${k>1?` 的 ${k} 次方`:''} ＝ ${big(E/10**k)}。`],traps:[[E/10,'要乘 '+k+' 次 10%。']].filter(t=>t[0]!==E/10**k)}},
+ ()=>{const a=pick([10,20,50]),k=pick([2,3]);return{q:`依 10% 法則，一隻老鷹要得到 ${a} 單位能量，最底層的植物至少要提供多少單位？（中間經過 ${k} 層）`,a:a*10**k,unit:' 單位',ev:`${a}*10**${k}`,why:['每往下一層要 10 倍。',`${a} × 10 的 ${k} 次方 ＝ ${big(a*10**k)}。`]}},
+ bk(mc('為什麼越上層的掠食者（老虎、老鷹）數量越少？','能量每往上一層只剩大約 10%',[['因為牠們不喜歡生小孩','主要是能量限制。'],['因為牠們吃得少','牠們吃很多。']],['能量金字塔：越上層能量越少。']),mc('食物網比單一食物鏈更穩定，因為？','一種食物變少，還可以吃別的',[['食物網裡的動物比較強壯','重點是食物來源多。'],['食物網沒有掠食者','還是有掠食者。']],['多條路徑讓生態系不容易崩潰。'])),
+ bk(mc('「初級消費者」是指？','直接吃植物的動物',[['吃肉的動物','那是次級以上。'],['分解者','分解者不是消費者。']],['草食動物是初級消費者。']),mc('在「草 → 兔子 → 狐狸 → 老虎」中，狐狸是第幾級消費者？','次級（第二級）消費者',[['初級消費者','兔子才是初級。'],['生產者','草是生產者。']],['兔子吃草（初級），狐狸吃兔子（次級）。'])),
+ ()=>{const c=pick([['草','兔子','狐狸'],['草','蝗蟲','青蛙','蛇','老鷹'],['藻類','小蝦','小魚','海鳥']]);return{q:`「${c.join(' → ')}」這條食物鏈有幾種消費者？`,a:c.length-1,unit:' 種',ev:`${c.length}-1`,why:[`第一個（${c[0]}）是生產者。`,`其他 ${c.length-1} 種都是消費者。`],traps:[[c.length,'第一個是生產者，不是消費者。']]}},
+ bk(mc('農夫為了消滅害蟲大量噴農藥，連害蟲的天敵（青蛙、鳥）也死了，之後可能會？','害蟲反而更多',[['再也沒有害蟲','害蟲繁殖快，天敵少就更多。'],['青蛙會變多','青蛙也被毒死了。']],['破壞食物網，可能造成反效果。']),mc('外來種（例如入侵的魚）大量繁殖，可能造成？','本地生物被吃掉或搶走食物',[['讓本地生物更多','外來種常和本地種競爭。'],['沒有任何影響','可能破壞生態平衡。']],['外來種可能沒有天敵，大量繁殖。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'生物間的關係與族群估算',
+ lab:{t:'池塘捉放法',intro:'池塘裡有很多魚，數不完。用<b>捉放法</b>估算：先捉一些做記號放回，過幾天再捉一次，看有記號的比例。',tasks:['第一次捉魚做記號','第二次捉魚','估算池塘裡魚的數量'],
+  init(r,done){let s=0;r.innerHTML=`<div class="row"><button class="btn pri" id="c1">第一次：捉 40 條做記號放回</button><button class="btn" id="c2">第二次：捉 50 條</button></div><svg viewBox="0 0 400 130" id="fv"></svg><p class="note" id="fm"></p><div id="fq"></div>`;
+   const fish=(x,y,m)=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="4" fill="${m?'#e0533d':'#6fa8dc'}"/><path d="M${x+7} ${y} l6 -4 v8z" fill="${m?'#e0533d':'#6fa8dc'}"/>`;
+   const dr=()=>{let g='<ellipse cx="200" cy="65" rx="190" ry="60" fill="#8fc7ef" opacity=".35"/>';for(let i=0;i<60;i++){const a=i*2.4,rr=20+((i*37)%140);g+=fish(200+Math.cos(a)*rr*1.2,65+Math.sin(a)*rr*0.35,s>=1&&i%5===0)}$('#fv',r).innerHTML=g;
+    $('#fm',r).textContent=s===0?'池塘裡的魚還沒有記號。':s===1?'40 條魚做了紅色記號，放回池塘，讓牠們和其他魚混在一起。':'第二次捉 50 條，其中有記號的 10 條。';};
+   $('#c1',r).onclick=()=>{s=Math.max(s,1);dr();done(0)};$('#c2',r).onclick=()=>{if(s<1){$('#fm',r).textContent='要先做第一次捉魚。';return}s=2;dr();done(1)};dr();
+   numQuiz($('#fq',r),[{q:'第二次捉 50 條中有 10 條有記號。池塘裡大約有幾條魚？',a:200,hint:'有記號的比例：10 ÷ 50。全部的魚 × 這個比例 ＝ 40。'}],()=>done(2));
+   r._auto=async()=>{$('#c1',r).click();$('#c2',r).click();await $('#fq',r)._auto()}}},
+ rules:['<b>互利共生</b>：雙方都得到好處（小丑魚和海葵、蜜蜂和花、豆科植物和根瘤菌）。','<b>寄生</b>：一方得到好處、另一方受害（蛔蟲在人體、跳蚤在狗身上、菟絲子纏在植物上）。','<b>競爭</b>：搶同樣的食物或空間（獅子和鬣狗搶獵物、雜草和稻子搶養分）。<b>掠食</b>：一方吃另一方。','<b>族群</b>：同一個地區、同一種生物的全部個體；<b>群集</b>：同一個地區所有族群；加上環境就是<b>生態系</b>。','<b>捉放法</b>估算族群數量：總數 ≈ 第一次做記號數 × 第二次捉到數 ÷ 第二次中有記號數。'],
+ ex:[{lv:'挑戰',q:'小丑魚躲在海葵觸手中避敵，小丑魚的動作也幫海葵吸引獵物。這是什麼關係？',s:['雙方都得到好處。'],a:'互利共生'},
+ {lv:'挑戰',q:'跳蚤住在狗身上吸血，是什麼關係？',s:['跳蚤得到好處，狗受害。'],a:'寄生'},
+ {lv:'挑戰',q:'捉 30 隻兔子做記號放回，再捉 40 隻，其中 6 隻有記號。估計有幾隻兔子？',s:['有記號的比例 6 ÷ 40。','總數 ≈ 30 × 40 ÷ 6 ＝ 200。'],a:'約 200 隻'},
+ {lv:'挑戰',q:'一座森林裡所有的台灣獼猴，是族群還是群集？',s:['同一種生物、同一地區。'],a:'族群'}],
+ gen:[()=>{let M,C,R;do{M=pick([20,30,40,50,60]);C=pick([20,30,40,50,60]);R=ri(2,15)}while((M*C)%R||R>Math.min(M,C));return{q:`捉 ${M} 隻動物做記號放回，之後再捉 ${C} 隻，其中 ${R} 隻有記號。估計這個族群有幾隻？`,a:M*C/R,unit:' 隻',ev:`${M}*${C}/${R}`,why:['有記號的比例在兩次應該差不多：' + `${R}/${C} ＝ ${M}/總數。`,`總數 ＝ ${M} × ${C} ÷ ${R} ＝ ${M*C/R}。`],traps:[[M+C,'不是相加，要用比例。'],[M+C-R,'這只是捉到過的數量。']]}},
+ bk(...[['小丑魚和海葵','互利共生'],['蜜蜂採花蜜、幫花傳粉','互利共生'],['豆科植物和根瘤菌','互利共生'],['跳蚤住在狗身上吸血','寄生'],['蛔蟲住在人的腸子裡','寄生'],['菟絲子纏在植物上吸取養分','寄生'],['獅子和鬣狗搶同一隻獵物','競爭'],['稻子和雜草搶陽光和養分','競爭'],['老鷹捉蛇','掠食']].map(([t,a])=>mc(`「${t}」是哪一種關係？`,a,['互利共生','寄生','競爭','掠食'].filter(x=>x!==a).slice(0,2).map(x=>[x,{互利共生:'互利共生是雙方都得到好處。',寄生:'寄生是一方得利、一方受害。',競爭:'競爭是搶同樣的資源。',掠食:'掠食是一方吃另一方。'}[x]]),[`${t}：${a}。`]))),
+ bk(mc('一座池塘裡全部的大肚魚，是什麼？','族群',[['群集','群集是所有不同的族群。'],['生態系','生態系還包括環境。']],['同一種、同一地區 → 族群。']),mc('一座池塘裡所有的生物（魚、蝦、水草、細菌……），是什麼？','群集',[['族群','族群只有一種生物。'],['個體','個體是一隻。']],['所有族群合起來 → 群集。']),mc('一座池塘裡所有的生物，加上水、陽光、泥土，是什麼？','生態系',[['群集','群集不包括非生物環境。'],['族群','族群只有一種生物。']],['生物＋環境 → 生態系。'])),
+ ()=>{const n=pick([100,200,500]),b=pick([10,20,30]),d=pick([5,10,15]);return{q:`一個族群原本有 ${n} 隻，一年中出生 ${b} 隻、死亡 ${d} 隻（沒有遷入遷出）。一年後有幾隻？`,a:n+b-d,unit:' 隻',ev:`${n}+${b}-${d}`,why:['族群變化 ＝ 出生 − 死亡（＋遷入 − 遷出）。',`${n} ＋ ${b} − ${d} ＝ ${n+b-d}。`]}},
+ ()=>{const N=pick([200,400,500,1000]),A=pick([2,4,5,10]);return{q:`一塊 ${A} 公頃的草地上估計有 ${N} 隻蚱蜢。每公頃平均有幾隻？（族群密度）`,a:N/A,unit:' 隻',ev:`${N}/${A}`,why:['族群密度 ＝ 數量 ÷ 面積。',`${N} ÷ ${A} ＝ ${N/A}。`]}},
+ bk(mc('用捉放法估算數量時，第二次捉之前要等幾天，原因是？','讓有記號的動物和其他個體充分混合',[['讓記號消失','記號不能消失。'],['讓動物變多','主要是要混合均勻。']],['混合均勻，比例才準確。']),mc('捉放法中，如果記號太明顯，讓做記號的動物比較容易被吃掉，估計的數量會？','偏高（估太多）',[['偏低','有記號的變少，算出來的總數變大。'],['不受影響','會影響比例。']],['第二次捉到的記號變少，總數 ＝ M × C ÷ R 會變大。'])),
+ bk(mc('牛的胃裡有幫忙分解草的微生物，牛提供食物和住處。這是什麼關係？','互利共生',[['寄生','雙方都得到好處。'],['競爭','沒有搶資源。']],['雙方互利。']),mc('槲寄生長在樹上，用根插進樹枝吸取水分和養分，樹因此變弱。這是什麼關係？','寄生',[['互利共生','樹受到傷害。'],['掠食','沒有把樹吃掉。']],['一方得利、一方受害。'])),
+ ()=>{const[M,N,C]=pick([[30,300,50],[40,400,60],[60,600,40],[50,1000,80],[20,500,100]]);return{q:`捉 ${M} 隻做記號放回，估計總數約 ${N} 隻。第二次捉了 ${C} 隻，大約會有幾隻有記號？`,a:M*C/N,unit:' 隻',ev:`${M}*${C}/${N}`,why:[`有記號的比例 ＝ ${M} ÷ ${N}。`,`${C} × ${M} ÷ ${N} ＝ ${M*C/N}。`]}},
+ bk(mc('台灣黑熊被列為保育類，族群數量少，最主要的原因是？','棲地被破壞、被獵捕',[['因為黑熊不會生小孩','黑熊會繁殖，但棲地減少。'],['因為黑熊吃太多','不是主因。']],['保護棲地是保育的關鍵。']),mc('同一種鳥，在食物多的年份數量會？','增加',[['減少','食物多，存活率和出生率都提高。'],['一定不變','族群數量會隨環境變化。']],['食物是限制族群大小的因素之一。'])),
+ ()=>{const n=pick([100,200,400]),i=pick([10,20,30]),o=pick([5,15,25]);return{q:`某島上的鳥原本 ${n} 隻，這一季出生和死亡一樣多，但飛來 ${i} 隻、飛走 ${o} 隻。這一季結束有幾隻？`,a:n+i-o,unit:' 隻',ev:`${n}+${i}-${o}`,why:['出生 ＝ 死亡，只看遷入和遷出。',`${n} ＋ ${i} − ${o} ＝ ${n+i-o}。`],traps:[[n+i+o,'飛走的要減掉。']]}}]}
+]};
+startChapter(CH);
+</script>

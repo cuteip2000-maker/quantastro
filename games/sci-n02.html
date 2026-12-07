@@ -1,0 +1,309 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資優自然2 槓桿與簡單機械</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: squared-paper workbook. Section tabs on top, one working column with a step switcher; stars strip in the header. Light and dark paper. */
+:root{--paper:#f7f5ee;--grid:#e6e3d6;--card:#fffdf8;--ink:#23304a;--dim:#5c6880;--rule:#cfd0c8;--acc:#2f6fb0;--acc-ink:#fff;--soft:#e4eef8;--ok:#1b7f4b;--okbg:#e2f4e9;--bad:#b3261e;--badbg:#fbe7e4;--gold:#b7791f;--pos:#c2491d;--neg:#2f6fb0;
+--f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--m:"Noto Sans TC","Cambria Math",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151a24;--grid:#1c2330;--card:#1d2431;--ink:#ecf0f8;--dim:#9aa7be;--rule:#39445a;--acc:#7db4ea;--acc-ink:#0f1826;--soft:#233247;--ok:#6fd39b;--okbg:#173527;--bad:#ff8f85;--badbg:#3d201f;--gold:#f0c060;--pos:#ff9d70;--neg:#7db4ea;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16px/1.7 var(--f)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.page{max-width:900px;margin:0 auto;padding-block:18px 70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.top h1{font-size:28px;font-weight:900;line-height:1.25;margin:0}
+.top .bk{color:var(--dim);font-size:14px}
+.top .st{color:var(--gold);font-weight:700}
+.secs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 12px;padding-bottom:4px}
+.secs button{flex:none;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:6px 13px;text-align:left;font-weight:700;font-size:15px;line-height:1.4}
+.secs button small{display:block;font-weight:500;font-size:12px;color:var(--dim)}
+.secs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.sub{display:flex;gap:0;border-bottom:2px solid var(--rule);margin-bottom:14px}
+.sub button{background:none;border:0;padding:6px 14px;font-weight:700;color:var(--dim);margin-bottom:-2px;border-bottom:3px solid transparent}
+.sub button[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.box h2{font-size:18px;margin:0 0 6px;line-height:1.4}.box p{margin:0 0 8px}.box p:last-child{margin-bottom:0}
+.rule{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 8px}
+.rule b{font-weight:700}
+.btn{background:var(--card);border:1px solid var(--rule);border-radius:9px;padding:6px 14px;font-weight:500;min-height:40px}
+.btn:hover:not(:disabled){border-color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+.btn.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.note{font-size:14px;color:var(--dim)}
+.expr{font-size:22px;line-height:1.6;font-family:var(--m);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.expr sup,.q sup,.steps sup,.rule sup,.btn sup,.msg2 sup{font-size:.65em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;font-size:.82em;margin:0 3px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.ex .q,.prac .q{font-size:19px;font-weight:500}
+.ex .steps{margin:8px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px;font-size:17px}
+.ex .steps li{padding-left:2px}
+.ex .ans{font-weight:700;color:var(--ok);margin-top:8px;font-size:18px}
+.lv{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--rule);border-radius:6px;padding:0 7px;margin-right:8px;color:var(--dim)}
+.dots{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}.dots i{width:22px;height:8px;border-radius:4px;background:var(--rule)}.dots i.ok{background:var(--ok)}.dots i.no{background:var(--bad)}.dots i.cur{box-shadow:0 0 0 2px var(--acc)}
+.inp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.inp input{width:150px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 12px;font-size:20px;min-height:46px}
+.chs{display:flex;flex-direction:column;gap:8px;margin-top:12px;align-items:stretch}.chs .btn{text-align:left;font-size:17px}
+.chs .btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}.chs .btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:10px;padding:12px 14px;margin-top:14px}.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--badbg)}.fb b.h{display:block;font-size:17px}.fb.no b.h{color:var(--bad)}.fb ol{margin:6px 0 0;padding-left:1.4em}
+.tasks{display:flex;flex-direction:column;gap:2px;margin-top:12px;font-size:15px}.tasks div::before{content:"○ ";color:var(--dim)}.tasks div.done{color:var(--ok)}.tasks div.done::before{content:"● "}
+.lab svg{width:100%;height:auto;display:block;touch-action:manipulation}.lab svg text{font-family:var(--f);fill:var(--ink)}
+.sl{display:inline-flex;gap:8px;align-items:center}.sl input{width:min(220px,46vw);accent-color:var(--acc)}.sl b{min-width:2.6em;font-variant-numeric:tabular-nums;font-size:18px}
+.msg2{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:9px 16px;font-weight:700;max-width:min(560px,calc(100% - 32px));width:max-content;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}
+.msg2.on{opacity:1}.msg2.ok{background:var(--ok);color:var(--card)}
+.scroll{overflow-x:auto}
+@media (max-width:600px){.top h1{font-size:24px}.box{padding:14px}.sub button{padding:6px 10px}.expr{font-size:20px}.ex .q,.prac .q{font-size:18px}}
+@media (prefers-reduced-motion:reduce){.msg2{transition:none}}
+.stg{position:relative;aspect-ratio:16/9;background:radial-gradient(ellipse at 50% 30%,#16234a,#070c1c 75%);border-radius:12px;overflow:hidden;color:#fff}
+.pic,.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%}.pic img{object-fit:cover}.pic svg text{font-family:var(--f)}
+.pic.cd svg{height:84%}.pic.ph img{animation:zoomin 9s ease-out both}
+@keyframes zoomin{from{transform:scale(1)}to{transform:scale(1.06)}}
+.i1,.i2,.i3,.i4,.i5{animation:rise .7s ease-out both}.i1{animation-delay:.1s}.i2{animation-delay:1s}.i3{animation-delay:2.2s}.i4{animation-delay:3.6s}.i5{animation-delay:5s}
+@keyframes rise{from{opacity:0}to{opacity:1}}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;background:linear-gradient(transparent,rgba(4,8,20,.88) 45%);font-size:clamp(15px,2.3vw,21px);line-height:1.55;font-weight:500;text-wrap:balance}
+.cap:empty{display:none}.cap b{margin-right:.7em}.cap sup{font-size:.65em;line-height:0}
+.ail{position:absolute;top:8px;right:12px;font-size:12px;color:#e6ecfa;opacity:.85;text-shadow:0 0 4px #000}
+.bigp{position:absolute;left:50%;top:78%;transform:translate(-50%,-50%);background:#f5c451;color:#1a1405;border:0;border-radius:999px;padding:10px 26px;font-weight:900;font-size:18px}
+.bar{height:5px;background:var(--rule);border-radius:3px;margin:10px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@media (max-width:600px){.stg{aspect-ratio:auto;height:74vw;min-height:290px}.pic.cd svg{height:62%}.cap{padding:20px 14px 10px}}
+@media (prefers-reduced-motion:reduce){.i1,.i2,.i3,.i4,.i5,.pic.ph img{animation:none}}
+</style>
+<div id="root"></div>
+<script>
+/* 國中數學島共用引擎。每章提供 CH：{id,book,num,title,secs:[{n,t,lab,rules,ex,gen}]}
+   lab: {t,intro,tasks:[..],html,init(root,done)}；ex: {lv,q,s:[步驟],a}
+   gen: 產生一題 {q, a, why:[步驟], traps:[[錯誤答案,說明]], unit, ev}，a 是數字；或 {q, ch:[正確,[錯,說明],...], why} */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],nz=(a,b)=>{let x;do x=ri(a,b);while(!x);return x},shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const N=x=>String(x).replace(/-/g,'−'),P=x=>x<0?`(${N(x)})`:N(x),pw=(b,e)=>`${b}<sup>${N(e)}</sup>`,fr=(a,b)=>`<span class="fr"><span>${N(a)}</span><span>${N(b)}</span></span>`,big=x=>String(x).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+/* 2*x 等浮點誤差的比較 */
+const same=(a,b)=>Math.abs(a-b)<1e-9*Math.max(1,Math.abs(a),Math.abs(b));
+function parseNum(s){s=String(s).trim().replace(/[−–—－﹣]/g,'-').replace(/[＋]/g,'+').replace(/[．]/g,'.').replace(/[，,\s]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));let m;
+  if(m=s.match(/^([+-]?)(\d+)又(\d+)[\/／](\d+)$/))return+m[4]?(m[1]==='-'?-1:1)*(+m[2]+m[3]/m[4]):NaN;if(m=s.match(/^([+-]?\d+(?:\.\d+)?)[\/／](-?\d+(?:\.\d+)?)$/))return+m[2]?m[1]/m[2]:NaN;return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN}
+function startChapter(CH){
+  const KEY='math-'+CH.id+'-stars',LET='ABCDEFGH',store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+  const st=store(KEY)||{};CH.secs.forEach((_,i)=>st[LET[i]]=st[LET[i]]||{});st.Q=st.Q||{};st.I=st.I||{};
+  const tot=CH.secs.length*5+3+(CH.intro?1:0),cnt=()=>Object.values(st).reduce((n,o)=>n+Object.keys(o).length,0);
+  let mt;const msg=(t,k='')=>{const m=$('#msg2');m.innerHTML=t;m.className='msg2 on '+k;clearTimeout(mt);mt=setTimeout(()=>m.className='msg2',3600)};
+  const star=(sec,k,t)=>{if(!st[sec][k]){st[sec][k]=1;store(KEY,st);if(t)msg('★ '+t,'ok');head()}};
+  document.body.insertAdjacentHTML('beforeend',`<div class="page"><header class="top"><div><div class="bk">${CH.book}・第 ${CH.num} ${CH.word||'章'}</div><h1>${CH.title}</h1></div><div class="st" id="stars"></div></header><nav class="secs" aria-label="節"></nav><main id="main"></main></div><div class="msg2" id="msg2" role="status"></div>`);
+  let cur=CH.intro&&!st.I[0]?-2:0,tab='lab';
+  function head(){$('#stars').textContent=`★ ${cnt()} / ${tot}`;$('.secs').innerHTML=(CH.intro?`<button data-s="-2" aria-pressed="${cur===-2}">▶ 開場<small>★ ${st.I[0]?1:0} / 1</small></button>`:'')+CH.secs.map((s,i)=>`<button data-s="${i}" aria-pressed="${cur===i}">${s.n}　${s.t}<small>★ ${Object.keys(st[LET[i]]).length} / 5</small></button>`).join('')+`<button data-s="-1" aria-pressed="${cur===-1}">綜合闖關<small>★ ${Object.keys(st.Q).length} / 3</small></button>`;const on=$('.secs [aria-pressed=true]'),sc=$('.secs');if(on)sc.scrollLeft=on.offsetLeft-sc.offsetLeft-40;$$('.secs button').forEach(b=>b.onclick=()=>{cur=+b.dataset.s;tab='lab';head();view()})}
+  function view(){const m=$('#main');if(m._stop){m._stop();m._stop=null}if(cur===-2)return introView(m,CH,()=>star('I',0,'看完開場！'),()=>{cur=0;tab='lab';head();view()});if(cur<0)return quizHome(m);const s=CH.secs[cur],L=LET[cur];
+    m.innerHTML=`<div class="sub">${[['lab','動手做'],['ex','觀念與例題'],['pr','練習 10 題']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div><div id="pane"></div>`;
+    $$('.sub button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;view()});const p=$('#pane');
+    if(tab==='lab'){const l=s.lab,dn=new Set();p.innerHTML=`<div class="box lab"><h2>${l.t}</h2><p>${l.intro}</p><div id="lab">${l.html||''}</div><div class="tasks">${l.tasks.map(t=>`<div>${t}</div>`).join('')}</div></div>`;
+      const done=k=>{if(dn.has(k))return;dn.add(k);$$('.tasks div',p)[k].classList.add('done');if(dn.size===l.tasks.length)star(L,0,'動手做完成！');else msg('任務完成！','ok')};l.init($('#lab'),done,dn)}
+    else if(tab==='ex'){const seen=new Set();p.innerHTML=`<div class="box"><h2>重點整理</h2>${s.rules.map(r=>`<div class="rule">${r}</div>`).join('')}</div>`+s.ex.map((e,i)=>`<div class="box ex" data-e="${i}"><div class="q"><span class="lv">例題 ${i+1}・${e.lv}</span><br>${e.q}</div><ol class="steps"></ol><div class="ans" hidden></div><div class="row" style="margin-top:10px"><button class="btn pri nx">看第 1 步</button><button class="btn al">看全部</button></div></div>`).join('');
+      $$('.ex',p).forEach(b=>{const i=+b.dataset.e,e=s.ex[i];let k=0;const step=()=>{if(k<e.s.length){$('.steps',b).insertAdjacentHTML('beforeend',`<li>${e.s[k]}</li>`);k++}if(k>=e.s.length){$('.ans',b).hidden=false;$('.ans',b).innerHTML='答：'+e.a;$('.row',b).hidden=true;seen.add(i);if(seen.size===s.ex.length)star(L,1,'四個例題都看完了！')}else $('.nx',b).textContent=`看第 ${k+1} 步`};$('.nx',b).onclick=step;$('.al',b).onclick=()=>{while(k<e.s.length)step()}})}
+    else practice(p,'練習',makeSet([s],10),n=>{if(n>=6)star(L,2);if(n>=8)star(L,3);if(n>=10)star(L,4);return n===10?'全對，三顆星！':n>=8?'很好，答對 8 題以上得兩顆星。':n>=6?'過關！答對 6 題以上得一顆星。':'再練一次，答對 6 題就過關。'},view)}
+  /* 依序輪流用每一種題型，難的在後面；同一回不重複題目 */
+  function makeSet(secs,n){const out=[],seen=new Set(),per=n/secs.length;secs.forEach(s=>{const G=s.gen.length;let ks=G<=per?Array.from({length:per},(_,i)=>Math.floor(i*G/per)):shuf([...Array(G).keys()]).slice(0,per).sort((a,b)=>a-b);ks.forEach(k=>{let q,t=0;do q=s.gen[k]();while(seen.has(q.q)&&t++<40);seen.add(q.q);q.sec=s.n;out.push(q)})});return out}
+  function quizHome(m){m.innerHTML=`<div class="box"><h2>綜合闖關：20 題</h2><p>整${CH.word||'章'}題型混合出題，每次數字都不同。答對 12 題得一顆星，16 題兩顆，20 題全對三顆。</p><button class="btn pri" id="go">開始闖關</button></div>`;
+    $('#go').onclick=()=>{const per=20/CH.secs.length;let set=[];if(Number.isInteger(per))set=makeSet(CH.secs,20);else{const a=CH.secs.map((_,i)=>Math.floor(20/CH.secs.length)+(i<20%CH.secs.length?1:0));CH.secs.forEach((s,i)=>set.push(...makeSet([s],a[i])))}practice(m,'綜合闖關',shuf(set),n=>{if(n>=12)star('Q',0);if(n>=16)star('Q',1);if(n>=20)star('Q',2);return n===20?'20 題全對，滿分通關！':n>=16?'太棒了，兩顆星！':n>=12?'通關！得一顆星。':'差一點，答對 12 題就通關。'},()=>view())}}
+  function practice(p,name,set,end,again){let i=0,ok=0;const res=[],miss={};
+    const show=()=>{if(i>=set.length){const t=end(ok),w=Object.entries(miss).sort((a,b)=>b[1]-a[1]);p.innerHTML=`<div class="box"><div class="dots">${res.map(r=>`<i class="${r?'ok':'no'}"></i>`).join('')}</div><h2>${name}完成：答對 ${ok} / ${set.length} 題</h2><p>${t}</p>${w.length&&set.length>10?`<p class="note">可以再複習：${w.map(([k,n])=>`${k}（錯 ${n} 題）`).join('、')}</p>`:''}<button class="btn pri" id="ag">再練一次（換數字）</button></div>`;$('#ag').onclick=again;return}
+      const q=set[i];p.innerHTML=`<div class="box prac"><div class="dots">${set.map((_,k)=>`<i class="${k<i?(res[k]?'ok':'no'):k===i?'cur':''}"></i>`).join('')}</div><div class="note">第 ${i+1} 題${set.length>10?`・${q.sec}`:''}</div><div class="q">${q.q}</div><div id="an"></div><div id="fb" aria-live="polite"></div></div>`;
+      let fin=false;const done=(good,tip)=>{if(fin)return;fin=true;res[i]=good;if(good)ok++;else miss[q.sec]=(miss[q.sec]||0)+1;const A=q.ch?q.ch[0]:N(q.aText||q.a)+(q.unit||'');$('#fb').innerHTML=good?`<div class="fb ok"><b class="h">答對了！</b></div>`:`<div class="fb no"><b class="h">正確答案：${A}</b>${tip?`<div>${tip}</div>`:''}<ol>${(q.why||[]).map(w=>`<li>${w}</li>`).join('')}</ol></div>`;$('#fb').insertAdjacentHTML('beforeend','<div class="row" style="margin-top:12px"><button class="btn pri" id="nx">'+(i+1<set.length?'下一題':'看成績')+'</button></div>');$('#nx').onclick=()=>{i++;show()};$('#nx').focus({preventScroll:true})};
+      if(q.ch){const cs=shuf(q.ch.map((c,k)=>Array.isArray(c)?{t:c[0],m:c[1]}:{t:c,r:k===0}));$('#an').innerHTML=`<div class="chs">${cs.map((c,k)=>`<button class="btn" data-k="${k}">${c.t}</button>`).join('')}</div>`;$$('.chs .btn',p).forEach(b=>b.onclick=()=>{if(fin)return;const c=cs[+b.dataset.k];$$('.chs .btn',p).forEach((x,k)=>{x.disabled=true;if(cs[k].r)x.classList.add('ok')});if(!c.r)b.classList.add('no');done(!!c.r,c.m)})}
+      else{$('#an').innerHTML=`<div class="inp"><button class="btn" id="sg" aria-label="切換正負號">±</button><input id="iv" type="text" inputmode="decimal" autocomplete="off" aria-label="答案" placeholder="${q.frac?'例如 −3/4':'輸入答案'}">${q.frac?'<button class="btn" id="sl" aria-label="分數線">／</button>':''}${q.unit?`<span>${q.unit}</span>`:''}<button class="btn pri" id="sb">作答</button></div>`;const v=$('#iv');$('#sg').onclick=()=>{v.value=/^[-−]/.test(v.value)?v.value.slice(1):'−'+v.value;v.focus()};if(q.frac)$('#sl').onclick=()=>{if(!/[\/／]/.test(v.value))v.value+='/';v.focus()};const go=()=>{if(fin)return;const x=parseNum(v.value);if(isNaN(x))return msg('請輸入數字，例如 −12 或 3.5');v.disabled=true;$('#sb').disabled=$('#sg').disabled=true;const t=(q.traps||[]).find(t=>same(t[0],x)&&!same(t[0],q.a));done(same(x,q.a),t&&t[1])};$('#sb').onclick=go;v.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();go()}};if(matchMedia('(hover:hover)').matches)v.focus({preventScroll:true})}};show()}
+  head();view();window.__ch={CH,makeSet,st};
+}
+/* 數線 SVG：lo～hi，回傳 {svg, X} */
+function lineSVG(id,lo,hi,h=120,every=1){const X=v=>30+(v-lo)/(hi-lo)*740;let s=`<svg id="${id}" viewBox="0 0 800 ${h}" role="img" aria-label="數線 ${N(lo)} 到 ${N(hi)}"><line x1="6" x2="794" y1="${h-40}" y2="${h-40}" stroke="var(--ink)" stroke-width="2.5"/><path d="M794 ${h-40}l-10-5v10z" fill="var(--ink)"/>`;for(let v=lo;v<=hi;v+=every)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${h-(v?47:52)}" y2="${h-(v?33:28)}" stroke="var(--ink)" stroke-width="${v?1.6:3}"/><text x="${X(v)}" y="${h-10}" text-anchor="middle" font-size="18" ${v?'':'font-weight="900"'}>${N(v)}</text>`;return{svg:s+'<g class="lay"></g></svg>',X}}
+/* 國小資優數學島 第 4 單元起共用的小工具與樣式（build.py 會放在單元程式前面） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.nums .btn{min-width:46px;min-height:44px;padding:4px 6px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.btn.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.btn.no{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{width:120px;border:2px solid var(--rule);background:var(--card);border-radius:9px;padding:6px 10px;font-size:20px;min-height:46px}
+.ptab{border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums}.ptab td,.ptab th{border:1px solid var(--rule);padding:4px 8px;text-align:center;font-size:16px;min-width:34px}.ptab th{background:var(--soft);font-weight:700}
+.ptab th{white-space:nowrap}.ptab.sm td,.ptab.sm th{padding:4px 5px;min-width:28px}
+.ptab td.on{background:var(--okbg);color:var(--ok);font-weight:700}.ptab td.x{color:var(--bad)}
+.labq{font-weight:700;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips span{border:2px solid var(--rule);border-radius:9px;padding:2px 10px;background:var(--card);font-weight:700}
+</style>`);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a},lcm=(a,b)=>a/gcd(a,b)*b;
+const isP=n=>{if(n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true};
+const fact=n=>n<2?1:n*fact(n-1),nCr=(n,k)=>k<0||k>n?0:Math.round(fact(n)/fact(k)/fact(n-k)),nPr=(n,k)=>Math.round(fact(n)/fact(n-k));
+const r6=x=>Math.round(x*1e6)/1e6,tri=n=>n*(n+1)/2,sum=a=>a.reduce((s,x)=>s+x,0);
+const WK='日一二三四五六';
+/* 一列「第 1 題、第 2 題…」切換按鈕 */
+const picker=(box,labels,k,on)=>{box.innerHTML=labels.map((t,i)=>`<button class="btn ${i===k?'sel':''}" data-k="${i}">${t}</button>`).join('');$$('button',box).forEach(b=>b.onclick=()=>on(+b.dataset.k))};
+/* 填答列：按「作答」或 Enter 時呼叫 cb(數字) */
+const ansRow=(box,label,cb,btn='作答')=>{box.innerHTML=`<div class="ansrow"><span>${label}</span><input inputmode="decimal" autocomplete="off" aria-label="${label.replace(/<[^>]+>/g,'')}"><button class="btn pri">${btn}</button></div>`;const i=$('input',box),go=()=>{const v=parseNum(i.value);if(!isNaN(v))cb(v,i)};$('button',box).onclick=go;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}};
+/* 依序的小題：labs 裡用，Q=[{q,a,hint}]，答對 done(i) */
+const seqQuiz=(box,Q,done,note)=>{let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});$('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)){done(k);$('.nm',box).textContent='答對了！'+(Q[k].ok||'')}else $('.nm',box).textContent=Q[k].hint})};dr()};
+/* 國小資優自然島共用工具（build.py 會放在 gifted.js 之後、單元程式之前） */
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;min-height:44px;align-items:center}
+.chip2{border:2px solid var(--rule);border-radius:999px;padding:3px 12px;background:var(--card);font-weight:700;min-height:40px;font-size:16px}
+.chip2.sel{border-color:var(--acc);background:var(--soft);color:var(--acc)}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.bin{border:2px dashed var(--rule);border-radius:12px;padding:6px 8px;min-height:80px;background:var(--card);text-align:left;display:block;width:100%}
+.bin>b{display:block;font-size:15px;margin-bottom:2px}
+.bin span{display:inline-block;border:1.5px solid var(--ok);background:var(--okbg);color:var(--ok);border-radius:999px;padding:0 8px;margin:2px;font-size:14px;font-weight:700}
+.ord{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ord .btn{text-align:left}
+.got{margin:6px 0;padding-left:1.5em}.got li{color:var(--ok);font-weight:700}
+.lab .chs{margin-top:6px}
+.rd{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc)}
+.tog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.setup{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--paper)}
+.setup h3{font-size:15px;margin:0 0 4px}
+.lab svg text.s{font-size:14px}
+</style>`);
+const mc=(q,a,w,why=[])=>({q,ch:[a,...w],why});
+/* 從幾個題目中隨機挑一個（每一項可以是題目，也可以是產生題目的函式） */
+const bk=(...L)=>()=>{const x=pick(L);return typeof x==='function'?x():x};
+const r2=x=>Math.round(x*100)/100,r1=x=>Math.round(x*10)/10;
+const sl=(id,label,min,max,step,v,unit='')=>`<label class="sl">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}" aria-label="${label}"><b id="${id}v"></b>${unit}</label>`;
+/* 分類：R=[{q,bins:[..],items:[[名稱,格子編號,放對時的說明]]}]，每完成一組 done(第幾組) */
+function sortLab(r,done,R,off=0){let k=0,pk=-1;const P=R.map(x=>x.items.map(()=>-1));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="pool"></div><div class="bins"></div><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{const q=R[k],p=P[k];picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;pk=-1;nm.textContent='';dr()});
+  $('.labq',r).innerHTML=q.q;
+  $('.pool',r).innerHTML=q.items.map((it,i)=>p[i]<0?`<button class="chip2 ${pk===i?'sel':''}" data-i="${i}">${it[0]}</button>`:'').join('')||'<span class="note">全部分好了！</span>';
+  $('.bins',r).innerHTML=q.bins.map((b,j)=>`<button class="bin" data-j="${j}"><b>${b}</b>${q.items.map((it,i)=>p[i]===j?`<span>${it[0]}</span>`:'').join('')}</button>`).join('');
+  $$('.pool [data-i]',r).forEach(b=>b.onclick=()=>{pk=+b.dataset.i;dr()});
+  $$('.bin',r).forEach(b=>b.onclick=()=>{if(pk<0){nm.textContent='先點上面的一個東西，再點它要放的格子。';return}const it=q.items[pk],j=+b.dataset.j;
+   if(it[1]===j){p[pk]=j;pk=-1;nm.innerHTML='放對了！'+(it[2]||'');if(p.every(x=>x>=0)){done(k+off);nm.innerHTML+='　這一組全部完成！'}}else nm.innerHTML=`「${it[0]}」不屬於「${q.bins[j]}」，再想一想。`;dr()})};
+ r._auto=async()=>{for(k=0;k<R.length;k++){pk=-1;dr();for(let i=0;i<R[k].items.length;i++){$(`.pool [data-i="${i}"]`,r).click();$$('.bin',r)[R[k].items[i][1]].click()}}};
+ dr()}
+/* 排順序：R=[{q,steps:[依正確順序],ok}] */
+function orderLab(r,done,R,off=0){let k=0;const S=R.map(()=>[]),O=R.map(q=>shuf(q.steps.map((_,i)=>i)));
+ r.innerHTML=`<div class="row pk"></div><p class="labq"></p><ol class="got"></ol><div class="ord"></div><button class="btn rs">重新排</button><p class="note nm"></p>`;
+ const nm=$('.nm',r),dr=()=>{picker($('.pk',r),R.map((_,i)=>`第 ${i+1} 組`),k,i=>{k=i;nm.textContent='';dr()});const q=R[k],s=S[k];$('.labq',r).innerHTML=q.q;
+  $('.got',r).innerHTML=s.map(i=>`<li>${q.steps[i]}</li>`).join('');
+  $('.ord',r).innerHTML=O[k].filter(i=>!s.includes(i)).map(i=>`<button class="btn" data-i="${i}">${q.steps[i]}</button>`).join('');
+  $$('.ord .btn',r).forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===s.length){s.push(i);if(s.length===q.steps.length){done(k+off);nm.innerHTML='順序全對！'+(q.ok||'')}else nm.textContent='對！下一個呢？'}else nm.textContent='這一個還沒輪到，想想看哪一個要先。';dr()})};
+ $('.rs',r).onclick=()=>{S[k]=[];nm.textContent='';dr()};
+ r._auto=async()=>{for(k=0;k<R.length;k++){S[k]=[];dr();for(let i=0;i<R[k].steps.length;i++)$(`.ord [data-i="${i}"]`,r).click()}};dr()}
+/* 選擇小題：Q=[{q,ch:[正確,錯,…],ok,hint}]，答對 done(off+第幾題) */
+function chQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="chs"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  const q=Q[k],cs=shuf(q.ch.map((t,i)=>[t,i]));$('.labq',box).innerHTML=q.q;$('.chs',box).innerHTML=cs.map(([t,i])=>`<button class="btn" data-i="${i}">${t}</button>`).join('');
+  $$('.chs .btn',box).forEach(b=>b.onclick=()=>{if(+b.dataset.i===0){b.classList.add('ok');done(k+off);$('.nm',box).innerHTML='答對了！'+(q.ok||'')}else{b.classList.add('no');$('.nm',box).innerHTML=q.hint||'再想一想。'}})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.chs [data-i="0"]',box).click()}}}
+/* 數字小題：Q=[{q,a,hint,ok}] */
+function numQuiz(box,Q,done,off=0){let k=0;const dr=()=>{box.innerHTML=`<div class="row pk"></div><p class="labq"></p><div class="ar"></div><p class="note nm"></p>`;picker($('.pk',box),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;dr()});
+  $('.labq',box).innerHTML=Q[k].q;ansRow($('.ar',box),'答案',v=>{if(same(v,Q[k].a)||(Q[k].tol&&Math.abs(v-Q[k].a)<=Q[k].tol)){done(k+off);$('.nm',box).innerHTML='答對了！'+(Q[k].ok||'')}else $('.nm',box).innerHTML=Q[k].hint})};
+ dr();box._auto=async()=>{for(let i=0;i<Q.length;i++){k=i;dr();$('.ar input',box).value=Q[i].a;$('.ar button',box).click()}}}
+/* 綁滑桿：ids 的值改變時呼叫 f()，並把值寫在旁邊 */
+const bindSl=(r,ids,f,fmt={})=>{ids.forEach(id=>{const e=$('#'+id,r);e.oninput=()=>{$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value;f()};$('#'+id+'v',r).textContent=fmt[id]?fmt[id](+e.value):e.value});f()};
+const setSl=(r,id,v)=>{const e=$('#'+id,r);e.value=v;e.oninput()};
+/* 國小資優自然島 第 2 單元：槓桿與簡單機械 */
+document.head.insertAdjacentHTML('beforeend',`<style>.blk{fill:#f2a65a;stroke:#7a4a1a;stroke-width:1.5}.blk2{fill:#6fa8dc;stroke:#1f4e79;stroke-width:1.5}</style>`);
+/* 蹺蹺板：Q=[{L:[重,位置],txt}]，右邊選重量（按鈕）和位置（滑桿），平衡就 done */
+function seesaw(r,done,Q,o){let k=0,w=o.ws[0];
+ r.innerHTML=`<div class="row" id="pk"></div><p class="labq" id="sq"></p><svg viewBox="0 0 400 190" id="ss"></svg><div class="row" id="wb"></div>${sl('sx','右邊放在第',1,6,1,3,' 格')}<p class="note" id="sm"></p>`;
+ const lab=(n)=>o.unit?`${n} ${o.unit}`:`${n} 塊`;
+ const box=(x,n,cl)=>o.unit?`<rect x="${x-15}" y="-34" width="30" height="34" rx="4" class="${cl}"/><text x="${x}" y="-12" text-anchor="middle" class="s" style="fill:#222">${n}</text>`:[...Array(n)].map((_,i)=>`<rect x="${x-11}" y="${-22-i*22}" width="22" height="22" rx="3" class="${cl}"/>`).join('');
+ const dr=()=>{picker($('#pk',r),Q.map((_,i)=>`第 ${i+1} 題`),k,i=>{k=i;$('#sm',r).textContent='';dr()});const q=Q[k],x=+$('#sx',r).value,TL=q.L[0]*q.L[1],TR=w*x,a=Math.max(-12,Math.min(12,(TR-TL)*(o.unit?.06:1.5)));
+  $('#sq',r).innerHTML=q.txt;
+  $('#wb',r).innerHTML='右邊放：'+o.ws.map(v=>`<button class="btn ${v===w?'sel':''}" data-w="${v}">${lab(v)}</button>`).join('');$$('#wb [data-w]',r).forEach(b=>b.onclick=()=>{w=+b.dataset.w;dr()});
+  let g=`<polygon points="200,150 186,180 214,180" fill="var(--dim)"/><g transform="rotate(${a} 200 150)"><rect x="20" y="146" width="360" height="8" rx="3" fill="#b9773f"/>`;
+  for(let i=1;i<=6;i++)g+=`<text x="${200-i*28}" y="170" text-anchor="middle" class="s">${i}</text><text x="${200+i*28}" y="170" text-anchor="middle" class="s">${i}</text>`;
+  g+=`<g transform="translate(0,146)">${box(200-q.L[1]*28,q.L[0],'blk')}${box(200+x*28,w,'blk2')}</g></g>`;$('#ss',r).innerHTML=g;
+  if(TL===TR){$('#sm',r).innerHTML=`平衡了！左邊 ${lab(q.L[0])} × ${q.L[1]} 格 ＝ 右邊 ${lab(w)} × ${x} 格 ＝ ${TL}。`;done(k)}else $('#sm',r).textContent=TL>TR?'左邊比較重，往左邊倒。':'右邊比較重，往右邊倒。'};
+ bindSl(r,['sx'],dr);
+ r._auto=async()=>{for(k=0;k<Q.length;k++){const q=Q[k],T=q.L[0]*q.L[1];w=o.ws.find(v=>T%v===0&&T/v<=6&&T/v>=1);setSl(r,'sx',T/w)}}}
+const CH={id:'n02',book:'國小資優自然',num:2,word:'單元',title:'槓桿與簡單機械',secs:[
+/* ================= 低年級 ================= */
+{n:'低年級',t:'蹺蹺板與平衡',
+ lab:{t:'積木蹺蹺板',intro:'左邊的橘色積木已經放好了。選右邊要放幾塊藍色積木，再拉滑桿決定放在第幾格，讓蹺蹺板<b>平平的</b>。',tasks:['讓第 1 題平衡','讓第 2 題平衡','讓第 3 題平衡'],
+  init(r,done){seesaw(r,done,[{L:[2,3],txt:'左邊：2 塊積木放在第 3 格。'},{L:[4,1],txt:'左邊：4 塊積木放在第 1 格。（右邊只放 1 塊試試看）'},{L:[3,2],txt:'左邊：3 塊積木放在第 2 格。'}],{ws:[1,2,3,4]})}},
+ rules:['蹺蹺板中間不動的那一點叫做<b>支點</b>。','一樣重的兩個人，坐得離支點<b>一樣遠</b>，就會平衡。','比較重的人要坐得<b>離支點近一點</b>，比較輕的人坐遠一點，才能平衡。','坐得越遠，往下壓的力量越大：<b>重量 × 離支點的格數</b>，兩邊一樣就平衡。','哪一邊「重量 × 格數」比較大，蹺蹺板就往那一邊倒。'],
+ ex:[{lv:'基礎',q:'哥哥比妹妹重，兩人玩蹺蹺板想要平衡，誰要坐得離中間近一點？',s:['重的人往下壓的力量比較大。','坐近一點可以讓力量變小。'],a:'哥哥'},
+ {lv:'基礎',q:'左邊 2 塊積木放在第 3 格，右邊 2 塊積木要放在第幾格才平衡？',s:['兩邊一樣重。','一樣重就要一樣遠：第 3 格。'],a:'第 3 格'},
+ {lv:'進階',q:'左邊 2 塊積木放在第 3 格，右邊只放 1 塊，要放在第幾格？',s:['左邊：2 × 3 ＝ 6。','右邊 1 塊，1 × ? ＝ 6。'],a:'第 6 格'},
+ {lv:'應用',q:'左邊 3 塊放在第 2 格，右邊 2 塊放在第 2 格。蹺蹺板往哪邊倒？',s:['左邊 3 × 2 ＝ 6，右邊 2 × 2 ＝ 4。','左邊比較大。'],a:'往左邊倒'}],
+ gen:[()=>{const n=ri(1,4),d=ri(1,6);return{q:`左邊 ${n} 塊積木放在第 ${d} 格，右邊也放 ${n} 塊，要放在第幾格才平衡？`,a:d,unit:' 格',ev:`${d}`,why:['兩邊一樣重。','一樣重就要一樣遠。'],traps:[[7-d,'一樣重就要離支點一樣遠。']].filter(t=>t[0]!==d)}},
+ ()=>{let L,d,w;do{L=ri(1,4);d=ri(1,6);w=pick([1,2,3,4])}while((L*d)%w||L*d/w>6||w===L);return{q:`左邊 ${L} 塊積木放在第 ${d} 格，右邊放 ${w} 塊，要放在第幾格才平衡？`,a:L*d/w,unit:' 格',ev:`${L}*${d}/${w}`,why:[`左邊：${L} × ${d} ＝ ${L*d}。`,`右邊 ${w} 塊：${w} × ? ＝ ${L*d}，? ＝ ${L*d/w}。`],traps:[[d,'兩邊重量不同，距離也要不同。']].filter(t=>t[0]!==L*d/w)}},
+ ()=>{let a,b,c,e;do{a=ri(1,4);b=ri(1,6);c=ri(1,4);e=ri(1,6)}while(a*b===c*e);const L=a*b>c*e;return{q:`左邊 ${a} 塊放在第 ${b} 格，右邊 ${c} 塊放在第 ${e} 格。蹺蹺板會往哪邊倒？`,ch:L?['往左邊倒',['往右邊倒',`右邊 ${c} × ${e} ＝ ${c*e} 比較小。`],['保持平衡',`${a*b} 和 ${c*e} 不一樣。`]]:['往右邊倒',['往左邊倒',`左邊 ${a} × ${b} ＝ ${a*b} 比較小。`],['保持平衡',`${a*b} 和 ${c*e} 不一樣。`]],why:[`左邊 ${a} × ${b} ＝ ${a*b}，右邊 ${c} × ${e} ＝ ${c*e}。`,`${L?'左':'右'}邊比較大，往${L?'左':'右'}邊倒。`]}},
+ bk(mc('爸爸和小明玩蹺蹺板，爸爸比較重。要怎麼坐才能平衡？','爸爸坐近中間，小明坐遠',[['兩人都坐在最尾端','爸爸比較重，會往爸爸那邊倒。'],['小明坐近中間，爸爸坐遠','這樣會倒得更厲害。']],['重的人坐近支點，輕的人坐遠。']),mc('兩個一樣重的小朋友玩蹺蹺板，要怎麼坐才平衡？','離中間一樣遠',[['一個坐近、一個坐遠','坐遠的那一邊會往下。'],['兩人坐同一邊','這樣一定倒向那一邊。']],['一樣重、一樣遠就平衡。'])),
+ bk(mc('蹺蹺板中間撐住、不會動的那一點叫做什麼？','支點',[['施力點','施力點是出力的地方。'],['終點','這不是科學名詞。']],['蹺蹺板繞著支點轉。']),mc('蹺蹺板繞著哪裡轉動？','中間的支點',[['最左端','左端會上下移動。'],['坐的人身上','人會跟著上下動。']],['支點不動，其他地方繞著它轉。'])),
+ ()=>{const w=ri(2,4),d=ri(1,3);return{q:`左邊 ${w} 塊積木放在第 ${d*2} 格。右邊放在第 ${d} 格，要放幾塊才平衡？`,a:w*2,unit:' 塊',ev:`${w}*${d*2}/${d}`,why:[`左邊：${w} × ${d*2} ＝ ${w*d*2}。`,`右邊在第 ${d} 格：? × ${d} ＝ ${w*d*2}，? ＝ ${w*2}。`],traps:[[w,'右邊比較近，需要更多積木。']]}},
+ ()=>{const p=shuf([['小明',ri(20,25)],['小華',ri(26,30)],['小美',ri(31,36)]]),h=p.reduce((a,b)=>a[1]>b[1]?a:b);return{q:`三人玩蹺蹺板：${p.map(x=>`${x[0]} ${x[1]} 公斤`).join('、')}。誰應該坐得最靠近中間？`,ch:[h[0],...p.filter(x=>x!==h).map(x=>[x[0],'不是最重的，可以坐遠一點。'])],why:['最重的人往下壓的力量最大。',`${h[0]}最重，坐最近。`]}},
+ bk(mc('用手推門，推在哪裡最省力？','離門軸（鉸鏈）最遠的門把',[['靠近門軸的地方','離轉軸越近越費力。'],['門的正中間','還不是最遠的地方。']],['離轉動點越遠，越省力。']),mc('用扳手轉螺絲，手握在哪裡最省力？','握柄的最尾端',[['靠近螺絲的地方','離轉動點越近越費力。'],['握在哪裡都一樣','位置不同，用的力不同。']],['離轉動點越遠越省力。'])),
+ ()=>{let a,b,c;do{a=ri(1,3);b=ri(2,6);c=ri(1,3)}while(a*b<=c);const T=a*b,need=T-c;return{q:`左邊 ${a} 塊放在第 ${b} 格。右邊第 1 格已經有 ${c} 塊，還要在右邊第 1 格再加幾塊才平衡？`,a:need,unit:' 塊',ev:`${T}-${c}`,why:[`左邊 ${a} × ${b} ＝ ${T}。`,`右邊第 1 格每塊算 1，現在 ${c}，還差 ${T} − ${c} ＝ ${need} 塊。`],traps:[[T,'右邊已經有 '+c+' 塊了。']]}},
+ ()=>{const n=ri(2,5);return{q:`蹺蹺板左邊坐 ${n} 個一樣重的小朋友，都坐在第 2 格。右邊只有 1 個一樣重的小朋友，要坐在第幾格才平衡？`,a:2*n,unit:' 格',ev:`${n}*2`,why:[`左邊：${n} × 2 ＝ ${2*n}。`,`右邊 1 人：1 × ? ＝ ${2*n}。`],traps:[[n,'要乘上第 2 格的 2。']]}}]},
+/* ================= 中年級 ================= */
+{n:'中年級',t:'槓桿原理',
+ lab:{t:'砝碼槓桿尺',intro:'左邊掛著砝碼。選右邊砝碼的重量，再拉滑桿決定掛在第幾格。<b>重量 × 格數</b>兩邊相等就平衡。',tasks:['讓第 1 題平衡','讓第 2 題平衡','讓第 3 題平衡'],
+  init(r,done){seesaw(r,done,[{L:[30,4],txt:'左邊：30 公克掛在第 4 格。'},{L:[40,3],txt:'左邊：40 公克掛在第 3 格。'},{L:[50,6],txt:'左邊：50 公克掛在第 6 格。'}],{ws:[20,30,50,60],unit:'公克'})}},
+ rules:['<b>槓桿原理</b>：施力 × 施力臂 ＝ 抗力 × 抗力臂，槓桿就會平衡。','<b>施力臂</b>：支點到施力點的距離；<b>抗力臂</b>：支點到抗力（重物）的距離。','施力臂比抗力臂<b>長</b>，用的力就比重物<b>小</b>（省力）。','同一邊掛好幾個砝碼，要把每一個的「重量 × 距離」<b>加起來</b>。','支點兩邊「重量 × 距離」的總和，哪一邊大就往哪一邊轉。'],
+ ex:[{lv:'基礎',q:'左邊 30 公克掛在第 4 格，右邊掛在第 6 格，要掛多少公克？',s:['左邊：30 × 4 ＝ 120。','右邊：? × 6 ＝ 120，? ＝ 20。'],a:'20 公克'},
+ {lv:'基礎',q:'用 1 公尺長的棍子撬石頭，支點離石頭 20 公分，石頭重 40 公斤重，手壓在另一端要用多少力？',s:['抗力臂 20 公分，施力臂 100 − 20 ＝ 80 公分。','施力 × 80 ＝ 40 × 20，施力 ＝ 800 ÷ 80 ＝ 10。'],a:'10 公斤重'},
+ {lv:'進階',q:'左邊第 2 格掛 30 公克、第 5 格掛 20 公克；右邊第 4 格要掛多少公克才平衡？',s:['左邊：30 × 2 ＋ 20 × 5 ＝ 60 ＋ 100 ＝ 160。','右邊：? × 4 ＝ 160，? ＝ 40。'],a:'40 公克'},
+ {lv:'應用',q:'挑擔子：扁擔長 1.2 公尺，前面挑 30 公斤、後面挑 20 公斤，肩膀要放在離前面多遠才平衡？',s:['設離前面 x 公尺，離後面 1.2 − x。','30 × x ＝ 20 × (1.2 − x)，50x ＝ 24，x ＝ 0.48。'],a:'0.48 公尺（48 公分）'}],
+ gen:[()=>{let W,a,b;do{W=pick([10,20,30,40,50,60]);a=ri(1,6);b=ri(1,6)}while((W*a)%b||a===b);return{q:`槓桿尺左邊 ${W} 公克掛在第 ${a} 格，右邊掛在第 ${b} 格，要掛多少公克才平衡？`,a:W*a/b,unit:' 公克',ev:`${W}*${a}/${b}`,why:[`左邊：${W} × ${a} ＝ ${W*a}。`,`右邊：? × ${b} ＝ ${W*a}，? ＝ ${W*a/b}。`],traps:[[W,'距離不同，重量也要不同。'],[W*b/a,'弄反了：放得越遠，需要的重量越小。']].filter(t=>t[0]!==W*a/b)}},
+ ()=>{let W,a,w;do{W=pick([10,20,30,40,50,60]);a=ri(1,6);w=pick([10,20,30,40,60])}while((W*a)%w||W*a/w>10||W===w);return{q:`槓桿尺左邊 ${W} 公克掛在第 ${a} 格，右邊掛 ${w} 公克，要掛在第幾格才平衡？`,a:W*a/w,unit:' 格',ev:`${W}*${a}/${w}`,why:[`左邊：${W} × ${a} ＝ ${W*a}。`,`右邊：${w} × ? ＝ ${W*a}，? ＝ ${W*a/w}。`],traps:[[a,'重量不同，距離也不同。']].filter(t=>t[0]!==W*a/w)}},
+ ()=>{let L,s,R;do{L=pick([100,120,150,200]);s=pick([20,25,30,40,50]);R=pick([20,30,40,60,80])}while(s>=L/2||(R*s)%(L-s));const F=R*s/(L-s);return{q:`用長 ${L} 公分的棍子撬石頭，支點離石頭 ${s} 公分，石頭重 ${R} 公斤重。手壓在另一端，要用多少力？`,a:F,unit:' 公斤重',ev:`${R}*${s}/(${L}-${s})`,why:[`抗力臂 ${s} 公分，施力臂 ${L} − ${s} ＝ ${L-s} 公分。`,`施力 × ${L-s} ＝ ${R} × ${s}，施力 ＝ ${R*s} ÷ ${L-s} ＝ ${F}。`],traps:[[R*s/L,`施力臂是 ${L} − ${s}，不是 ${L}。`]].filter(t=>t[0]!==F)}},
+ ()=>{let a,b,c,d,e;do{a=pick([10,20,30]);b=ri(1,3);c=pick([10,20,30]);d=ri(4,6);e=ri(2,6)}while((a*b+c*d)%e||(a*b+c*d)/e>120);const T=a*b+c*d;return{q:`左邊第 ${b} 格掛 ${a} 公克、第 ${d} 格掛 ${c} 公克。右邊第 ${e} 格要掛多少公克才平衡？`,a:T/e,unit:' 公克',ev:`(${a}*${b}+${c}*${d})/${e}`,why:[`左邊：${a} × ${b} ＋ ${c} × ${d} ＝ ${a*b} ＋ ${c*d} ＝ ${T}。`,`右邊：? × ${e} ＝ ${T}，? ＝ ${T/e}。`],traps:[[(a+c)*(b+d)/e,'要每一個分開算「重量 × 距離」再加起來。']].filter(t=>t[0]!==T/e&&Number.isInteger(t[0]))}},
+ ()=>{let a,b,c,d;do{a=pick([10,20,30,40]);b=ri(1,6);c=pick([10,20,30,40]);d=ri(1,6)}while(a*b===c*d);const L=a*b>c*d;return{q:`槓桿尺左邊 ${a} 公克掛第 ${b} 格，右邊 ${c} 公克掛第 ${d} 格。哪一邊會往下？`,ch:L?['左邊',['右邊',`右邊 ${c} × ${d} ＝ ${c*d} 比較小。`],['平衡',`${a*b} ≠ ${c*d}。`]]:['右邊',['左邊',`左邊 ${a} × ${b} ＝ ${a*b} 比較小。`],['平衡',`${a*b} ≠ ${c*d}。`]],why:[`左 ${a} × ${b} ＝ ${a*b}，右 ${c} × ${d} ＝ ${c*d}。`,`${L?'左':'右'}邊比較大，往下。`]}},
+ ()=>{let Lm,A,B,x;do{Lm=pick([1,1.2,1.5,2]);A=pick([20,30,40,60]);B=pick([10,20,30,40]);x=B*Lm/(A+B)}while(A===B||Math.abs(x*100-Math.round(x*100))>1e-9);x=r2(x);return{q:`扁擔長 ${Lm} 公尺，前端挑 ${A} 公斤、後端挑 ${B} 公斤。肩膀要放在離前端幾公尺才平衡？`,a:x,unit:' 公尺',ev:`${B}*${Lm}/(${A}+${B})`,why:[`設離前端 x，離後端 ${Lm} − x。`,`${A} × x ＝ ${B} × (${Lm} − x)，${A+B}x ＝ ${r2(B*Lm)}，x ＝ ${x}。`],traps:[[r2(Lm-x),'重的那一端要比較近，這是離後端的距離。']]}},
+ bk(mc('施力臂比抗力臂長的槓桿，用起來會怎樣？','省力',[['費力','施力臂長才省力。'],['不省力也不費力','只有兩臂一樣長時才不省也不費。']],['施力 × 施力臂 ＝ 抗力 × 抗力臂。','施力臂越長，施力越小。']),mc('施力臂比抗力臂短的槓桿，用起來會怎樣？','費力，但移動距離短、比較快',[['省力','施力臂短就要用更大的力。'],['完全不用力','一定要出力。']],['施力臂短 → 費力。','好處是手動一點點，另一端動很多。'])),
+ bk(mc('槓桿上「支點到施力點的距離」叫做什麼？','施力臂',[['抗力臂','那是支點到重物的距離。'],['支點','支點是一個點，不是距離。']],['施力臂：支點 → 施力點。']),mc('槓桿上「支點到重物的距離」叫做什麼？','抗力臂',[['施力臂','那是支點到出力地方的距離。'],['槓桿長','不一定等於整根長度。']],['抗力臂：支點 → 抗力點。'])),
+ ()=>{let R,k;do{R=pick([30,40,60,90,120]);k=pick([2,3,4,6])}while(R%k);return{q:`一個槓桿的施力臂是抗力臂的 ${k} 倍，要抬起 ${R} 公斤重的東西，至少要用多少力？`,a:R/k,unit:' 公斤重',ev:`${R}/${k}`,why:['施力 × 施力臂 ＝ 抗力 × 抗力臂。',`施力臂是 ${k} 倍，施力就是 ${R} ÷ ${k} ＝ ${R/k}。`],traps:[[R*k,'施力臂長是省力，不是費力。']]}},
+ ()=>{const W=pick([20,30,40]),a=ri(2,5),b=ri(2,5);return{q:`槓桿尺左邊第 ${a} 格掛 ${W} 公克，右邊第 ${b} 格也掛 ${W} 公克。要讓它平衡，左邊的砝碼要移到第幾格？`,a:b,unit:' 格',ev:`${b}`,why:['兩邊一樣重。','距離要一樣：移到第 '+b+' 格。']}}]},
+/* ================= 高年級 ================= */
+{n:'高年級',t:'三種槓桿：省力還是費力',
+ lab:{t:'工具分類',intro:'每種工具都是槓桿。看看支點、施力點、抗力點（重物）誰在<b>中間</b>，把工具分到對的格子。',tasks:['完成第 1 組：誰在中間','完成第 2 組：省力還是費力','完成第 3 組：生活中的槓桿'],
+  init(r,done){sortLab(r,done,[
+   {q:'哪一個點在中間？',bins:['支點在中間','抗力點在中間','施力點在中間'],items:[['剪刀',0,'兩片刀片的接合處是支點。'],['開瓶器',1,'瓶蓋邊緣是支點，瓶蓋被撬的地方在中間。'],['筷子',2,'手指在中間出力。'],['蹺蹺板',0],['獨輪手推車',1,'輪子是支點，貨物在中間。'],['鑷子',2,'手捏在中間。'],['釘書機（壓下去）',2,'後端是支點，手壓在中間，訂書針在前端。'],['胡桃鉗',1]]},
+   {q:'這種工具是<b>省力</b>還是<b>費力</b>？',bins:['省力','費力'],items:[['開瓶器',0,'施力臂比抗力臂長。'],['筷子',1,'施力在中間，施力臂短，費力但夾得靈活。'],['獨輪手推車',0],['鑷子',1],['用長柄剪剪樹枝',0,'把手很長，施力臂長。'],['釣竿',1,'手在中間出力，可以讓竿尖動很快很遠。']]},
+   {q:'想要更省力，應該怎麼做？',bins:['更省力','更費力'],items:[['剪硬紙時把紙放到靠近剪刀支點',0,'抗力臂變短。'],['手握剪刀把手的最尾端',0,'施力臂變長。'],['用短柄的扳手',1],['把重物放在離支點遠的地方',1,'抗力臂變長。'],['用長一點的棍子撬石頭',0]]}])}},
+ rules:['槓桿有三個點：<b>支點</b>（轉動的中心）、<b>施力點</b>（出力的地方）、<b>抗力點</b>（重物或阻力所在）。','<b>支點在中間</b>：剪刀、蹺蹺板、鉗子，可能省力也可能費力，看兩臂誰長。','<b>抗力點在中間</b>：開瓶器、獨輪車、胡桃鉗，施力臂一定比較長，<b>一定省力</b>。','<b>施力點在中間</b>：筷子、鑷子、釣竿，施力臂一定比較短，<b>一定費力</b>，但動作靈活、移動距離大。','省力的槓桿要多移動距離；費力的槓桿可以少移動距離。<b>沒有又省力又省距離的機械</b>。'],
+ ex:[{lv:'基礎',q:'剪刀剪厚紙板時，紙板要放在刀口的哪裡比較好剪？',s:['剪刀的支點在中間的螺絲。','紙板靠近支點，抗力臂變短，就比較省力。'],a:'靠近中間的螺絲'},
+ {lv:'基礎',q:'開瓶器是哪一種槓桿？省力還是費力？',s:['支點在瓶蓋前緣，手在把手末端出力，瓶蓋被撬起的地方在中間。','抗力點在中間，施力臂比較長。'],a:'抗力點在中間，省力'},
+ {lv:'進階',q:'筷子是費力的槓桿，為什麼大家還要用？',s:['手指只要動一點點，筷子尖端就動很多。','可以靈活夾起小東西。'],a:'動作靈活，手動一點、尖端動很多'},
+ {lv:'應用',q:'獨輪車長 1.5 公尺，貨物離輪軸 0.3 公尺、重 60 公斤重，手在把手末端要抬多少力？',s:['輪軸是支點，施力臂 1.5 公尺，抗力臂 0.3 公尺。','施力 × 1.5 ＝ 60 × 0.3 ＝ 18，施力 ＝ 12。'],a:'12 公斤重'}],
+ gen:[...[['剪刀','支點在中間',['抗力點在中間','剪刀的轉軸在中間。'],['施力點在中間','手握在把手末端，不在中間。']],['開瓶器','抗力點在中間',['支點在中間','支點在瓶蓋前緣，不在中間。'],['施力點在中間','手在把手末端。']],['筷子','施力點在中間',['支點在中間','支點在筷子頂端靠虎口。'],['抗力點在中間','夾的食物在尖端。']],['獨輪手推車','抗力點在中間',['支點在中間','輪子是支點，在最前面。'],['施力點在中間','手在把手末端。']],['鑷子','施力點在中間',['支點在中間','支點在鑷子尾端相連處。'],['抗力點在中間','夾的東西在尖端。']]].map(([t,a,w1,w2])=>()=>mc(`「${t}」是哪一種槓桿？`,a,[w1,w2],['找出支點、施力點、抗力點，看誰在中間。',`${t}：${a}。`])),
+ bk(mc('「抗力點在中間」的槓桿，一定是？','省力',[['費力','抗力點在中間時，施力臂一定比抗力臂長。'],['看情況','這一種一定省力。']],['施力點在最外面，施力臂最長。']),mc('「施力點在中間」的槓桿，一定是？','費力',[['省力','施力點在中間時，施力臂一定比抗力臂短。'],['看情況','這一種一定費力。']],['施力臂短 → 費力，但動作靈活。'])),
+ bk(mc('用剪刀剪很硬的東西，要怎麼做比較省力？','東西靠近支點，手握把手末端',[['東西放在刀尖','抗力臂最長，最費力。'],['手握靠近螺絲的地方','施力臂變短，更費力。']],['抗力臂短、施力臂長，最省力。']),mc('用鐵棍撬大石頭，支點應該放在哪裡比較省力？','靠近石頭',[['靠近手','施力臂變短，更費力。'],['正中間','還可以更省力。']],['支點靠近石頭，抗力臂短、施力臂長。'])),
+ ()=>{let L,s,W;do{L=pick([1.2,1.5,1.6,2]);s=pick([0.2,0.3,0.4,0.5]);W=pick([40,50,60,80,100])}while(Math.abs(W*s/L*100-Math.round(W*s/L*100))>1e-9);return{q:`獨輪車把手末端到輪軸 ${L} 公尺，貨物離輪軸 ${s} 公尺、重 ${W} 公斤重。手要抬多少力？`,a:r2(W*s/L),unit:' 公斤重',ev:`${W}*${s}/${L}`,why:[`輪軸是支點，施力臂 ${L}，抗力臂 ${s}。`,`施力 × ${L} ＝ ${W} × ${s} ＝ ${r2(W*s)}，施力 ＝ ${r2(W*s/L)}。`],traps:[[W,'獨輪車是省力的槓桿。']]}},
+ ()=>{const a=pick([2,3,4,5]),b=pick([10,15,20,25]),k=pick([5,6,8]);return{q:`釣竿長 ${b*k} 公分，支點在尾端，手在離尾端 ${b} 公分處出力。手往上移動 ${a} 公分，竿尖大約移動幾公分？`,a:a*k,unit:' 公分',ev:`${a}*${b*k}/${b}`,why:[`竿尖離支點 ${b*k} 公分，是手的 ${b*k} ÷ ${b} ＝ ${k} 倍。`,`移動距離也放大 ${k} 倍：${a} × ${k} ＝ ${a*k}。`],traps:[[a,'竿尖離支點比較遠，移動得更多。']]}},
+ bk(mc('沒有一種機械可以？','又省力又省距離',[['改變力的方向','定滑輪就能改變方向。'],['省力','很多機械都能省力。']],['省力就要多走距離，省距離就要多用力。']),mc('用省力的槓桿，要付出什麼代價？','手要移動比較長的距離',[['要用更大的力','省力就是用比較小的力。'],['什麼代價都沒有','一定要多走距離。']],['省力 → 費距離。'])),
+ bk(mc('下面哪一個工具是費力的槓桿？','鑷子',[['開瓶器','開瓶器省力。'],['胡桃鉗','胡桃鉗省力。']],['鑷子施力點在中間，一定費力。']),mc('下面哪一個工具是省力的槓桿？','胡桃鉗',[['筷子','筷子費力。'],['釣竿','釣竿費力。']],['胡桃鉗抗力點在中間，一定省力。'])),
+ ()=>{const W=pick([6,8,10,12]),a=pick([2,3]),b=pick([6,8,9,12]);if(b%a)return{q:`鑷子的施力點離支點 ${a*2} 公分，夾東西的尖端離支點 ${b} 公分。施力臂是幾公分？`,a:a*2,unit:' 公分',ev:`${a*2}`,why:['施力臂是支點到施力點的距離。',`＝ ${a*2} 公分。`]};return{q:`鑷子的施力點離支點 ${a} 公分，尖端離支點 ${b} 公分。尖端要夾住 ${W} 公克重的力，手至少要捏多少公克重？`,a:W*b/a,unit:' 公克重',ev:`${W}*${b}/${a}`,why:[`施力 × ${a} ＝ ${W} × ${b}。`,`施力 ＝ ${W*b} ÷ ${a} ＝ ${W*b/a}。鑷子是費力的。`],traps:[[W*a/b,'鑷子施力臂比較短，是費力的。']]}},
+ bk(mc('門把為什麼裝在離門軸最遠的地方？','施力臂最長，最省力',[['因為比較好看','是為了省力。'],['因為那裡比較堅固','重點是施力臂長。']],['門軸是支點，門把離它越遠越省力。']),mc('水龍頭的把手做得比較長，主要是為了？','施力臂變長，比較省力',[['讓水流得更快','把手長短不影響水速。'],['省材料','長把手更費材料。']],['把手長 → 施力臂長 → 省力。']))]},
+/* ================= 國一挑戰 ================= */
+{n:'國一挑戰',t:'滑輪、輪軸與斜面',
+ lab:{t:'滑輪實驗台',intro:'選一種滑輪裝置，拉滑桿改變箱子的重量。看看拉繩子要用多少力、把箱子舉高 1 公尺時繩子要拉多長。（不計滑輪重量和摩擦）',tasks:['用定滑輪舉起箱子，看看力有沒有變小','用 30 公斤重的力舉起 60 公斤重的箱子','用 20 公斤重的力舉起 80 公斤重的箱子'],
+  init(r,done){const T=[['定滑輪',1],['動滑輪',2],['滑輪組（4 段繩）',4]];let t=0;
+   r.innerHTML=`<div class="row" id="pt"></div>${sl('pw','箱子重',20,120,10,60,' 公斤重')}<svg viewBox="0 0 400 210" id="pv"></svg><p>拉力：<span class="rd" id="pf"></span>　繩子要拉：<span class="rd" id="pd"></span></p><p class="note" id="pm"></p>`;
+   const dr=()=>{$('#pt',r).innerHTML=T.map(([n],i)=>`<button class="btn ${i===t?'sel':''}" data-t="${i}">${n}</button>`).join('');$$('#pt [data-t]',r).forEach(b=>b.onclick=()=>{t=+b.dataset.t;dr()});
+    const W=+$('#pw',r).value,n=T[t][1],F=W/n;$('#pf',r).textContent=`${r2(F)} 公斤重`;$('#pd',r).textContent=`${n} 公尺`;
+    let g='<rect x="40" y="6" width="320" height="10" fill="var(--dim)"/>';
+    if(n===1)g+=`<line x1="200" y1="16" x2="200" y2="40" stroke="var(--ink)" stroke-width="3"/><circle cx="200" cy="56" r="18" fill="none" stroke="var(--acc)" stroke-width="4"/><line x1="182" y1="56" x2="182" y2="150" stroke="var(--ink)" stroke-width="2"/><line x1="218" y1="56" x2="218" y2="185" stroke="var(--ink)" stroke-width="2"/><text x="226" y="180" class="s">往下拉</text>`;
+    else if(n===2)g+=`<line x1="160" y1="16" x2="160" y2="120" stroke="var(--ink)" stroke-width="2"/><circle cx="178" cy="120" r="18" fill="none" stroke="var(--acc)" stroke-width="4"/><line x1="196" y1="120" x2="196" y2="30" stroke="var(--ink)" stroke-width="2"/><text x="204" y="40" class="s">往上拉</text><line x1="178" y1="138" x2="178" y2="150" stroke="var(--ink)" stroke-width="3"/>`;
+    else g+=`<circle cx="200" cy="40" r="16" fill="none" stroke="var(--acc)" stroke-width="4"/><circle cx="200" cy="40" r="8" fill="none" stroke="var(--acc)" stroke-width="3"/><line x1="200" y1="16" x2="200" y2="24" stroke="var(--ink)" stroke-width="3"/><circle cx="200" cy="120" r="16" fill="none" stroke="var(--acc)" stroke-width="4"/><circle cx="200" cy="120" r="8" fill="none" stroke="var(--acc)" stroke-width="3"/>${[184,192,208].map(x=>`<line x1="${x}" y1="40" x2="${x}" y2="120" stroke="var(--ink)" stroke-width="2"/>`).join('')}<line x1="216" y1="40" x2="250" y2="190" stroke="var(--ink)" stroke-width="2"/><text x="256" y="185" class="s">往下拉</text><line x1="200" y1="136" x2="200" y2="150" stroke="var(--ink)" stroke-width="3"/>`;
+    const by=n===1?150:150;g+=`<rect x="${n===1?152:n===2?148:170}" y="${by}" width="60" height="40" rx="4" class="blk"/><text x="${n===1?182:n===2?178:200}" y="${by+26}" text-anchor="middle" class="s" style="fill:#222">${W}</text><text x="40" y="200" class="s">${n} 段繩子拉著箱子</text>`;$('#pv',r).innerHTML=g;
+    if(n===1){$('#pm',r).textContent='定滑輪：拉力和箱子一樣重，不省力，但可以往下拉、改變方向。';done(0)}else $('#pm',r).textContent=`${n} 段繩子一起分擔重量：${W} ÷ ${n} ＝ ${r2(F)}；但繩子要拉 ${n} 倍長。`;
+    if(W===60&&F===30)done(1);if(W===80&&F===20)done(2)};
+   bindSl(r,['pw'],dr);r._auto=async()=>{t=0;dr();t=1;setSl(r,'pw',60);t=2;setSl(r,'pw',80)}}},
+ rules:['<b>定滑輪</b>：滑輪固定不動，<b>不省力</b>，但能<b>改變力的方向</b>（往下拉就能把東西拉上去）。','<b>動滑輪</b>：滑輪跟著重物移動，2 段繩子分擔重量，<b>省一半的力</b>，但繩子要拉 <b>2 倍長</b>。','<b>滑輪組</b>：有 n 段繩子拉著重物，拉力 ＝ 重量 ÷ n，繩子要拉 n 倍長。','<b>輪軸</b>（門把、方向盤）：力 × 輪半徑 ＝ 重 × 軸半徑，施力在輪上就省力。','<b>斜面</b>：推上去的力 × 斜面長 ＝ 重量 × 高度（不計摩擦）。斜面越長越省力。<b>功 ＝ 力 × 距離</b>，省力不省功。'],
+ ex:[{lv:'進階',q:'用動滑輪舉起 50 公斤重的箱子，要用多少力？箱子升高 2 公尺，繩子要拉多長？（不計滑輪重和摩擦）',s:['動滑輪有 2 段繩子分擔：50 ÷ 2 ＝ 25。','繩子要拉 2 倍：2 × 2 ＝ 4。'],a:'25 公斤重，4 公尺'},
+ {lv:'進階',q:'把 60 公斤重的箱子推上長 3 公尺、高 1 公尺的斜面，至少要用多少力？（不計摩擦）',s:['力 × 斜面長 ＝ 重量 × 高度。','力 × 3 ＝ 60 × 1，力 ＝ 20。'],a:'20 公斤重'},
+ {lv:'挑戰',q:'輪軸的輪半徑 30 公分、軸半徑 5 公分。在輪上用多少力可以吊起 24 公斤重的水桶？',s:['力 × 30 ＝ 24 × 5 ＝ 120。','力 ＝ 120 ÷ 30 ＝ 4。'],a:'4 公斤重'},
+ {lv:'挑戰',q:'用定滑輪直接拉，和用斜面推，把同一個箱子升高 1 公尺。哪一個做的功比較多？（不計摩擦）',s:['功 ＝ 力 × 距離。','兩種方法都是把箱子升高 1 公尺，功都等於「重量 × 1 公尺」。'],a:'一樣多（省力不省功）'}],
+ gen:[()=>{const W=pick([20,30,40,50,60,80,100]),n=pick([1,2,3,4]),nm={1:'定滑輪',2:'動滑輪',3:'有 3 段繩子拉著重物的滑輪組',4:'有 4 段繩子拉著重物的滑輪組'}[n];if(W%n)return{q:`用${nm}吊起 ${W*n} 公斤重的東西，要用多少力？（不計滑輪重和摩擦）`,a:W,unit:' 公斤重',ev:`${W*n}/${n}`,why:[`${n} 段繩子分擔重量。`,`${W*n} ÷ ${n} ＝ ${W}。`],traps:n>1?[[W*n,'有 '+n+' 段繩子一起出力。']]:[]};return{q:`用${nm}吊起 ${W} 公斤重的東西，要用多少力？（不計滑輪重和摩擦）`,a:W/n,unit:' 公斤重',ev:`${W}/${n}`,why:[n===1?'定滑輪不省力，只改變方向。':`${n} 段繩子分擔重量。`,`${W} ÷ ${n} ＝ ${W/n}。`],traps:n>1?[[W,'有 '+n+' 段繩子一起出力。']]:[[W/2,'定滑輪不省力。']]}},
+ ()=>{const n=pick([2,3,4]),h=pick([1,2,3,5]);return{q:`用有 ${n} 段繩子拉著重物的滑輪組，把東西升高 ${h} 公尺，手要拉多長的繩子？`,a:n*h,unit:' 公尺',ev:`${n}*${h}`,why:[`每段繩子都要縮短 ${h} 公尺。`,`${n} × ${h} ＝ ${n*h}。`],traps:[[h,'省力就要多拉繩子。']]}},
+ ()=>{let W,L,h;do{W=pick([30,40,50,60,80,100,120]);L=pick([2,3,4,5,6]);h=pick([0.5,1,1.5,2])}while(h>=L||Math.abs(W*h/L*100-Math.round(W*h/L*100))>1e-9);return{q:`把 ${W} 公斤重的箱子推上長 ${L} 公尺、高 ${h} 公尺的斜面，至少要用多少力？（不計摩擦）`,a:r2(W*h/L),unit:' 公斤重',ev:`${W}*${h}/${L}`,why:['力 × 斜面長 ＝ 重量 × 高度。',`力 × ${L} ＝ ${W} × ${h} ＝ ${r2(W*h)}，力 ＝ ${r2(W*h/L)}。`],traps:[[r2(W*L/h),'弄反了：斜面越長越省力。']]}},
+ ()=>{let R,s,W;do{R=pick([20,25,30,40,50]);s=pick([4,5,8,10]);W=pick([10,16,20,24,30,40])}while(s>=R||(W*s)%R);return{q:`輪軸的輪半徑 ${R} 公分、軸半徑 ${s} 公分。在輪上用多少力可以吊起掛在軸上 ${W} 公斤重的水桶？`,a:W*s/R,unit:' 公斤重',ev:`${W}*${s}/${R}`,why:[`力 × ${R} ＝ ${W} × ${s} ＝ ${W*s}。`,`力 ＝ ${W*s} ÷ ${R} ＝ ${W*s/R}。`],traps:[[W*R/s,'施力在大輪上是省力的。']].filter(t=>Number.isInteger(t[0]))}},
+ bk(mc('旗桿頂端的滑輪是定滑輪，它的作用是？','改變力的方向，往下拉旗子就上升',[['省一半的力','定滑輪不省力。'],['讓旗子升得更快','速度和拉的速度一樣。']],['定滑輪不省力，只改變方向。']),mc('動滑輪的特點是？','省力，但繩子要拉比較長',[['可以改變力的方向，不省力','那是定滑輪。'],['省力又省距離','沒有這種機械。']],['動滑輪 2 段繩子分擔，力減半、距離加倍。'])),
+ ()=>{const W=pick([40,60,80,100]),h=pick([1,2,3]);return{q:`用動滑輪把 ${W} 公斤重的東西升高 ${h} 公尺。手的拉力 × 拉的距離 ＝ ？（單位：公斤重．公尺）`,a:W*h,ev:`${W}/2*${2*h}`,why:[`拉力 ${W} ÷ 2 ＝ ${W/2}，繩子拉 ${h} × 2 ＝ ${2*h} 公尺。`,`${W/2} × ${2*h} ＝ ${W*h}，和直接舉起的 ${W} × ${h} 一樣：省力不省功。`],traps:[[W*h/2,'力變一半，但距離變兩倍。']]}},
+ bk(mc('盤山公路為什麼要繞來繞去，不直接往上開？','路變長，坡比較緩，比較省力',[['因為風景比較好','主要是讓坡度變緩。'],['因為距離比較短','繞路其實比較長。']],['斜面越長越省力。']),mc('螺絲釘上的螺紋可以看成哪一種簡單機械？','繞起來的斜面',[['滑輪','滑輪是輪子和繩子。'],['槓桿','螺紋沒有支點和兩臂。']],['螺紋像一條繞著圓柱的斜面，轉很多圈才前進一點點，很省力。'])),
+ bk(mc('下面哪一個是輪軸？','門把（喇叭鎖）',[['剪刀','剪刀是槓桿。'],['斜坡','斜坡是斜面。']],['大的把手是輪，中間的軸連著鎖。']),mc('汽車方向盤是哪一種簡單機械？','輪軸',[['定滑輪','方向盤沒有繩子。'],['斜面','不是斜面。']],['方向盤是輪，轉向軸是軸，施力在輪上省力。'])),
+ ()=>{const W=pick([20,30,40,50]);return{q:`用定滑輪把 ${W} 公斤重的東西拉上去，要用多少力？（不計摩擦）`,a:W,unit:' 公斤重',ev:`${W}`,why:['定滑輪只改變力的方向，不省力。',`拉力 ＝ ${W}。`],traps:[[W/2,'動滑輪才省一半。']]}},
+ ()=>{let W,F;do{W=pick([60,80,90,120,150]);F=pick([15,20,25,30,40])}while(W%F||W/F>6||W/F<2);return{q:`要用 ${F} 公斤重的力吊起 ${W} 公斤重的東西，滑輪組至少要有幾段繩子拉著重物？`,a:W/F,unit:' 段',ev:`${W}/${F}`,why:['拉力 ＝ 重量 ÷ 段數。',`段數 ＝ ${W} ÷ ${F} ＝ ${W/F}。`]}}]}
+]};
+startChapter(CH);
+</script>
