@@ -290,6 +290,12 @@ window.ISLAND_ZONES=[
     "title": "自製發電機",
     "desc": "3D 實驗桌：把磁鐵推進拉出線圈讓檢流計指針左右擺，再搖動手搖發電機點亮燈泡，看懂電磁感應和交流電",
     "url": "games/diy-generator.html",
+    "isNew": false
+   },
+   {
+    "title": "彩虹怎麼來的",
+    "desc": "3D 放大雨滴：看陽光折射、反射、分出七彩，找出 42° 的主虹和顏色相反的副虹，再到草地上背對太陽找彩虹",
+    "url": "games/rainbow.html",
     "isNew": true
    }
   ]

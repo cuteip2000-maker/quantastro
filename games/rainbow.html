@@ -1,0 +1,443 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>彩虹怎麼來的</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: 3D view on the left (scene 1: one big raindrop, rays in the z=0 plane; scene 2: meadow, observer, sun, rain curtain), controls + readouts + missions on the right; stacks on phones. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;--red:#ff5a5a;--vio:#b77bff;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.view{position:relative;min-height:0;min-width:0;overflow:hidden;background:#070b18}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.tag .no{color:var(--rose);font-weight:700}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.vbtns button[aria-pressed="true"]{border-color:var(--sun);color:var(--sun)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{background:linear-gradient(90deg,#ff5a5a,#ffb23a,#ffe23a,#5be36b,#4aa3ff,#b77bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:72px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sky);min-width:0}
+.row output{width:58px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .lb{font-size:12.5px;color:var(--dim);width:100%;margin-bottom:-2px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sky);color:#06213a;border-color:var(--sky);font-weight:700}
+.ck{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer}
+.ck input{accent-color:var(--sky);width:17px;height:17px;flex:none}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.plot{width:100%;height:auto;aspect-ratio:2/1.05;display:block;background:#10162b;border-radius:10px;margin-top:8px}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .view{height:56vh;min-height:320px;border-bottom:1px solid var(--rule)}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .tag{font-size:12px;padding:5px 9px}
+}
+</style>
+
+<div class="app">
+  <div class="view" id="vw">
+    <canvas id="cv"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="vbtns" id="vbDrop"><button id="bFront">正面看</button><button id="bTilt">斜著看</button></div>
+    <div class="vbtns" id="vbSky"><button id="bOver">從旁邊看</button><button id="bEye">觀察者的眼睛</button></div>
+  </div>
+
+  <aside class="rail">
+    <h1><span>彩虹</span>怎麼來的</h1>
+    <p class="sub">雨後背對太陽，常常會看到彩虹。先把一顆雨滴放大，看陽光在裡面怎麼折射、反射、分出顏色；再走到草地上，找出彩虹出現的位置和角度。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <div class="chips"><span class="lb">場景</span>
+        <button class="chip" data-scene="drop">一顆水滴</button>
+        <button class="chip" data-scene="sky">看彩虹</button>
+      </div>
+      <div id="dropCtl">
+        <div class="row" style="margin-top:10px"><label for="inB">射入高度</label><input type="range" id="inB" min="0" max="0.99" step="0.01"><output id="oB"></output></div>
+        <div class="chips"><span class="lb">在水滴裡反射幾次</span>
+          <button class="chip" data-k="1">1 次（主虹）</button>
+          <button class="chip" data-k="2">2 次（副虹）</button>
+        </div>
+        <div class="chips"><span class="lb">射進去的光</span>
+          <button class="chip" data-col="red">紅光</button>
+          <button class="chip" data-col="vio">紫光</button>
+          <button class="chip" data-col="white">白光（陽光）</button>
+        </div>
+        <label class="ck"><input type="checkbox" id="inMany"> 同時射入很多道紅光（看光聚在哪裡）</label>
+      </div>
+      <div id="skyCtl">
+        <div class="row" style="margin-top:10px"><label for="inSun">太陽高度</label><input type="range" id="inSun" min="2" max="60" step="1"><output id="oSun"></output></div>
+        <div class="row"><label for="inOx">觀察者位置</label><input type="range" id="inOx" min="-20" max="20" step="1"><output id="oOx"></output></div>
+        <div class="row"><label for="inHd">臉朝向</label><input type="range" id="inHd" min="-180" max="180" step="5"><output id="oHd"></output></div>
+        <label class="ck"><input type="checkbox" id="inSec"> 顯示副虹</label>
+        <label class="ck"><input type="checkbox" id="inBand"> 顯示亞歷山大暗帶（主虹和副虹之間）</label>
+        <label class="ck"><input type="checkbox" id="inAnti"> 顯示「太陽→頭→反日點」連線</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="rdTitle">讀數</h2>
+      <dl class="stats" id="stats"></dl>
+      <div id="plotBox">
+        <canvas class="plot" id="plot" width="720" height="378"></canvas>
+        <div class="hint">橫軸：光射入的高度（0 = 正中央，1 = 邊緣）。縱軸：射出的光和「太陽光反方向」的夾角。實線是現在的反射次數，曲線變平的地方，光最集中。</div>
+      </div>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const D2R=Math.PI/180, Y=new THREE.Vector3(0,1,0);
+// six colours of sunlight and the refractive index of water for each (red ≈1.331 … violet ≈1.343)
+const COLS=[{nm:'紅',hex:0xff3030,css:'#ff5a5a',n:1.331},{nm:'橙',hex:0xff8c1a,css:'#ff9a3a',n:1.332},{nm:'黃',hex:0xffe23a,css:'#ffe23a',n:1.3335},
+  {nm:'綠',hex:0x46d35a,css:'#5be36b',n:1.3355},{nm:'藍',hex:0x3a7bff,css:'#4aa3ff',n:1.3385},{nm:'紫',hex:0xa24dff,css:'#b77bff',n:1.343}];
+const S={scene:'drop',b:0.5,k:1,col:'red',many:false,sun:25,ox:0,hd:150,sec:false,band:false,anti:false,view:'over',dview:'front'};
+const RD=4;   // drop radius in scene 1
+
+/* ---------- physics: trace one ray through a spherical drop (2D, in the plane of the ray) ---------- */
+// sunlight travels along +x at height b·RD; refract in, reflect k times inside, refract out.
+function trace(b,n,k){
+  const pts=[];let P=new THREE.Vector2(-Math.sqrt(1-b*b),b),d=new THREE.Vector2(1,0);
+  pts.push(P.clone());
+  // refract in (outward normal N=P)
+  {const N=P.clone(),eta=1/n,ci=-d.dot(N),k2=1-eta*eta*(1-ci*ci);d=d.clone().multiplyScalar(eta).add(N.multiplyScalar(eta*ci-Math.sqrt(k2))).normalize();}
+  for(let j=0;j<=k;j++){const s=-2*P.dot(d);P=P.clone().add(d.clone().multiplyScalar(s));pts.push(P.clone());
+    if(j<k){const N=P.clone();d=d.clone().sub(N.multiplyScalar(2*d.dot(P))).normalize();}}
+  // refract out: inside normal N'=-P
+  {const Nn=P.clone().multiplyScalar(-1),eta=n,ci=-d.dot(Nn),k2=1-eta*eta*(1-ci*ci);d=d.clone().multiplyScalar(eta).add(Nn.multiplyScalar(eta*ci-Math.sqrt(Math.max(0,k2)))).normalize();}
+  const ang=Math.acos(Math.max(-1,Math.min(1,-d.x)))/D2R;   // angle between exit ray and "back toward the sun"
+  return {pts,d,ang};}
+const bowAng=(b,n,k)=>trace(b,n,k).ang;
+// the rainbow angle where light piles up (primary: maximum, secondary: minimum)
+function bowEdge(n,k){let best=k===1?0:180;for(let b=0.5;b<0.9999;b+=0.0005){const a=bowAng(b,n,k);best=k===1?Math.max(best,a):Math.min(best,a);}return best;}
+const EDGE=COLS.map(c=>({p:bowEdge(c.n,1),s:bowEdge(c.n,2)}));   // red: 42.4 / 50.4, violet: 40.7 / 53.5
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  const tex=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,depthTest:false,transparent:true}));
+  s.renderOrder=20;s.scale.set(4*scale,1*scale,1);
+  s.set=t=>{if(s.txt===t)return;s.txt=t;x.clearRect(0,0,512,128);x.font='900 58px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.9)';x.strokeText(t,256,64);x.fillStyle=color;x.fillText(t,256,64);tex.needsUpdate=true;};
+  s.set(text);return s;}
+function seg(color,r){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,8),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}));m.renderOrder=6;return m;}
+function placeSeg(m,a,e){const d=e.clone().sub(a),L=d.length();if(L<1e-4){m.visible=false;return;}m.visible=true;m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(Y,d.normalize());}
+function cone(color,r){const m=new THREE.Mesh(new THREE.ConeGeometry(r,r*2.4,12),new THREE.MeshBasicMaterial({color,depthTest:false,transparent:true}));m.renderOrder=10;return m;}
+function placeCone(m,p,dir){m.position.copy(p);m.quaternion.setFromUnitVectors(Y,dir.clone().normalize());}
+function dashLine(color,op=.8,ds=.3,gs=.22){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color,dashSize:ds,gapSize:gs,transparent:true,opacity:op,depthTest:false}));l.renderOrder=9;return l;}
+function setLine(l,pts){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(l.computeLineDistances)l.computeLineDistances();}
+const v3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+const v2to3=p=>v3(p.x*RD,p.y*RD,0);
+
+/* ---------- renderer ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.1,600);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+sc.add(new THREE.AmbientLight(0xffffff,.6));
+const sunLight=new THREE.DirectionalLight(0xffffff,.75);sc.add(sunLight);
+
+/* ---------- scene 1: one raindrop ---------- */
+const GD=new THREE.Group();sc.add(GD);
+{const m=new THREE.Mesh(new THREE.SphereGeometry(RD,48,32),new THREE.MeshPhongMaterial({color:0x7cc4ff,transparent:true,opacity:.16,shininess:90,depthWrite:false,side:THREE.DoubleSide}));GD.add(m);
+ const ring=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([...Array(96)].map((_,i)=>v3(Math.cos(i/96*Math.PI*2)*RD,Math.sin(i/96*Math.PI*2)*RD))),new THREE.LineBasicMaterial({color:0x9fd4ff,transparent:true,opacity:.75}));GD.add(ring);
+ const ax=dashLine(0x55618f,.6);setLine(ax,[v3(-15,0),v3(13,0)]);GD.add(ax);}
+const inBeam=seg(0xffffff,0.09),inCone=cone(0xffffff,0.22);GD.add(inBeam,inCone);
+const BEAMS=COLS.map(c=>{const s=[0,1,2,3].map(()=>seg(c.hex,0.05));const ar=cone(c.hex,0.17);s.forEach(m=>GD.add(m));GD.add(ar);return {s,ar};});
+const backRef=dashLine(0xffd34d,.85);GD.add(backRef);
+const sunLab=label('陽光 ☀','#ffd34d',1.2);sunLab.position.set(-12.5,RD+1.2,0);GD.add(sunLab);
+const backLab=label('回到太陽的方向','#ffd34d',1);GD.add(backLab);
+const angR=label('','#ff8080',1),angV=label('','#c9a0ff',1);GD.add(angR,angV);
+const dropLab=label('放大的雨滴','#9fd4ff',1.1);dropLab.position.set(0,-RD-0.9,0);GD.add(dropLab);
+const reflLab=label('反射','#ffffff',.9);GD.add(reflLab);
+const many=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xff4040,transparent:true,opacity:.45,depthWrite:false}));GD.add(many);
+
+/* ---------- scene 2: meadow, observer, sun, rain ---------- */
+const GS=new THREE.Group();sc.add(GS);
+const ZC=40, CW=75, CH=55, EH=2.6;   // rain curtain plane z=ZC, half width CW, height CH; eye height EH
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshLambertMaterial({color:0x3f7a3a}));g.rotation.x=-Math.PI/2;GS.add(g);
+ // rain curtain + streaks
+ const c=new THREE.Mesh(new THREE.PlaneGeometry(CW*2,CH),new THREE.MeshLambertMaterial({color:0x56627a,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));c.position.set(0,CH/2,ZC+0.6);GS.add(c);
+ const p=[];for(let i=0;i<700;i++){const x=(Math.random()*2-1)*CW,y=Math.random()*(CH-3),z=ZC+0.4+Math.random()*3;p.push(x,y,z,x-0.3,y+2.2,z);}
+ const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+ GS.add(new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xb7c6e6,transparent:true,opacity:.35})));
+ // a few trees for scale
+ for(let i=0;i<9;i++){const t=new THREE.Group(),x=-60+i*15+Math.random()*4,z=ZC-6-Math.random()*8;
+   const tr=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,8),new THREE.MeshLambertMaterial({color:0x6b4a2b}));tr.position.y=1.5;
+   const cr=new THREE.Mesh(new THREE.ConeGeometry(2,5,10),new THREE.MeshLambertMaterial({color:0x2f6b35}));cr.position.y=5;t.add(tr,cr);t.position.set(x,0,z);GS.add(t);}}
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xffe27a}));GS.add(sunBall);
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(9,24,16),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.25,depthWrite:false}));GS.add(sunGlow);
+const sunL=label('太陽','#ffd34d',3);GS.add(sunL);
+// observer
+const person=new THREE.Group();{const m=new THREE.MeshLambertMaterial({color:0x2f7fd6});
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.45,.6,1.9,14),m);body.position.y=.95;
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.45,18,12),new THREE.MeshLambertMaterial({color:0xf2c9a0}));head.position.y=2.4;
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(.22,.7,10),new THREE.MeshBasicMaterial({color:0xffd34d}));nose.rotation.x=Math.PI/2;nose.position.set(0,2.4,.6);
+  person.add(body,head,nose);}
+GS.add(person);
+const youL=label('你','#ffffff',2.2);GS.add(youL);
+// rainbow ribbons (rebuilt in update)
+function ribbonMesh(op,blend){const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,blending:blend||THREE.NormalBlending}));m.renderOrder=4;return m;}
+const bowP=ribbonMesh(.9,THREE.AdditiveBlending),bowS=ribbonMesh(.55,THREE.AdditiveBlending),bandDark=ribbonMesh(.42),glow=ribbonMesh(.16,THREE.AdditiveBlending);
+GS.add(glow,bandDark,bowP,bowS);
+const antiLine=dashLine(0xffd34d,.9,1.2,.8);GS.add(antiLine);
+const antiL=label('反日點（彩虹的圓心）','#ffd34d',3);GS.add(antiL);
+const bowL=label('主虹 42°','#ffffff',2.6),secL=label('副虹 51°','#ffffff',2.6);GS.add(bowL,secL);
+
+function sunDir(){const a=S.sun*D2R;return v3(0,Math.sin(a),-Math.cos(a));}
+function eyePos(){return v3(S.ox,EH,0);}
+// a ring of directions making angle th with the antisolar direction, projected onto the rain curtain
+function conePt(th,ph){const a=S.sun*D2R,A=v3(0,-Math.sin(a),Math.cos(a)),U=v3(1,0,0),V=v3(0,Math.cos(a),Math.sin(a));
+  const d=A.clone().multiplyScalar(Math.cos(th*D2R)).add(U.multiplyScalar(Math.sin(th*D2R)*Math.cos(ph))).add(V.multiplyScalar(Math.sin(th*D2R)*Math.sin(ph)));
+  if(d.z<0.03)return null;const E=eyePos(),t=(ZC-E.z)/d.z,P=E.addScaledVector(d,t);
+  if(Math.abs(P.x)>CW||P.y>CH||P.y<-40)return null;P.z=ZC-0.05;return P;}
+// rows: list of [theta, THREE.Color]
+function buildRibbon(mesh,rows){const NP=220,pos=[],col=[],idx=[],grid=[];let vi=0;
+  for(let j=0;j<rows.length;j++){grid.push([]);for(let i=0;i<=NP;i++){const P=conePt(rows[j][0],i/NP*Math.PI*2);
+      if(P){pos.push(P.x,P.y,P.z);col.push(rows[j][1].r,rows[j][1].g,rows[j][1].b);grid[j].push(vi++);}else grid[j].push(-1);}}
+  for(let j=0;j<rows.length-1;j++)for(let i=0;i<NP;i++){const a=grid[j][i],b=grid[j][i+1],c=grid[j+1][i],d=grid[j+1][i+1];if(a<0||b<0||c<0||d<0)continue;idx.push(a,b,c,b,d,c);}
+  mesh.geometry.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);mesh.geometry=g;}
+const CC=COLS.map(c=>new THREE.Color(c.hex));
+const BLACK=new THREE.Color(0,0,0),WHITE=new THREE.Color(1,1,1),DIMW=new THREE.Color(.75,.8,.9);
+function rainbowRows(inner,outer,order){const rows=[[inner-0.4,BLACK]];for(let i=0;i<6;i++){const c=order?CC[i]:CC[5-i];rows.push([inner+(outer-inner)*i/5,c]);}rows.push([outer+0.4,BLACK]);return rows;}
+let skyKey='';
+function updBows(){const key=[S.sun,S.ox].join();if(key===skyKey)return;skyKey=key;
+  const pR=EDGE[0].p,pV=EDGE[5].p,sR=EDGE[0].s,sV=EDGE[5].s;
+  buildRibbon(bowP,rainbowRows(pV,pR,false));      // primary: violet inside, red outside
+  buildRibbon(bowS,rainbowRows(sR,sV,true));       // secondary: red inside, violet outside
+  buildRibbon(bandDark,[[pR+0.3,BLACK],[sR-0.3,BLACK]]);
+  buildRibbon(glow,[[0.5,DIMW],[pV-0.3,WHITE]]);}
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'一次反射',goal:'「一顆水滴」：選「反射 1 次」，把射入高度調到 0.30 以上，看光在雨滴裡走的路。',hint:'光要先折射進去、在背面反射、再折射出來。射入高度就是光離水滴中心線有多高。',
+  ok:s=>S.scene==='drop'&&S.k===1&&S.b>=0.3,
+  got:s=>`光在水滴背面反射一次，又從靠太陽的這一側射回來，和「回到太陽的方向」夾 ${s.ang.toFixed(1)}°。`,
+  q:'形成主虹的光，在一顆雨滴裡經過了哪些步驟？',
+  a:['折射進入 → 在背面反射一次 → 折射射出','直直穿過雨滴，完全不轉彎','只在雨滴表面反彈一次就回來'],
+  ex:'陽光碰到雨滴，先折射進去（偏向法線），走到雨滴背面時有一部分光被反射，最後再從前面折射出來。因為光被「彈回來」，所以射出的光會朝向太陽那一側，這也是為什麼看彩虹要背對太陽。'},
+ {t:'光聚在 42°',goal:'選「反射 1 次」和「紅光」（或白光），慢慢調射入高度，找出紅光射出角度最大、最不會再變的地方。',hint:'勾選「同時射入很多道紅光」，或看下面小圖：紅色曲線最高、變平的地方在哪裡？',
+  ok:s=>S.scene==='drop'&&S.k===1&&S.col!=='vio'&&s.red>=42.2,
+  got:s=>`找到了！射入高度 ${S.b.toFixed(2)} 時，紅光夾角 ${s.red.toFixed(1)}°，附近的光都擠在這個角度。`,
+  q:'很多道平行的紅光射進雨滴，射出時最集中在哪個角度附近？',
+  a:['約 42°','約 10°','約 90°'],
+  ex:'不同高度射入的光，射出角度都不一樣，但角度最多只到約 42°。在這個「轉折點」附近，射入高度改變很多，射出角度卻幾乎不變，所以大量的光都擠在 42° 附近，看起來特別亮。千千萬萬顆雨滴裡，剛好在你視線 42° 方向的那些，就組成了一圈亮亮的彩虹。'},
+ {t:'紅紫誰偏多',goal:'選「白光（陽光）」和「反射 1 次」，射入高度調到 0.75 以上，比較紅光和紫光射出的角度。',hint:'紫光的折射率（1.343）比紅光（1.331）大一點點。',
+  ok:s=>S.scene==='drop'&&S.k===1&&S.col==='white'&&S.b>=0.75,
+  got:s=>`紅光 ${s.red.toFixed(1)}°、紫光 ${s.vio.toFixed(1)}°，白光被分開成一道道彩色的光了！`,
+  q:'陽光進入雨滴後，哪一種顏色的光被偏折得比較多？主虹哪個顏色在內側？',
+  a:['紫光偏折較多、角度較小（約 40.7°），所以紫色在主虹內側、紅色在外側','紅光偏折較多，所以紅色在主虹內側','每種顏色偏折一樣多，顏色是太陽本來就排好的'],
+  ex:'水對不同顏色的光折射率不一樣：紫光約 1.343、紅光約 1.331。折射率越大偏折越多，所以白光一進一出就被分開，這叫「色散」。紅光最亮的角度約 42.4°，紫光約 40.7°，紫色比較靠近圓心，因此主虹是外紅內紫。'},
+ {t:'彩虹消失了',goal:'切到「看彩虹」，先看到彩虹，再把太陽升高，直到主虹完全沉到地平線下看不見。',hint:'彩虹的圓心（反日點）在地平線下，深度剛好等於太陽的高度。主虹的半徑約 42°。',
+  ok:s=>S.scene==='sky'&&s.seen&&S.sun>EDGE[0].p,
+  got:s=>`太陽高度 ${S.sun}°，比 42° 還高，主虹整個掉到地平線下了。`,
+  q:'為什麼夏天中午幾乎看不到彩虹？',
+  a:['太陽太高（超過約 42°），整圈主虹都落到地平線下面','中午從來不會下雨','中午陽光太強，把彩虹蓋過去了'],
+  ex:'彩虹是以「反日點」為圓心、半徑約 42° 的圓。太陽越高，反日點就沉得越低；太陽高過 42° 時，整圈主虹都在地平線下，地面上的人就看不到了。所以彩虹多半出現在早上或傍晚。如果在飛機上往下看，有時還能看到完整的一圈彩虹！'},
+ {t:'副虹與暗帶',goal:'太陽調到 40° 以下，勾選「顯示副虹」和「顯示亞歷山大暗帶」，比較兩道彩虹的顏色順序。',hint:'也可以回到「一顆水滴」選「反射 2 次」，看副虹的光怎麼走。',
+  ok:s=>S.scene==='sky'&&S.sec&&S.band&&S.sun<40,
+  got:()=>'外面那道比較淡的是副虹，兩道彩虹中間的天空比較暗。',
+  q:'副虹（約 51°）的顏色順序和主虹比起來怎麼樣？',
+  a:['相反：副虹紅色在內側、紫色在外側','一樣：兩道都是紅色在外側','副虹沒有顏色，只是一圈白光'],
+  ex:'副虹的光在雨滴裡反射了兩次，光路多翻了一次，顏色順序就反過來（紅在內、紫在外）；多反射一次也多漏掉一些光，所以比較淡。主虹的光最多只到 42°，副虹的光最少要 51°，中間 42°～51° 沒有雨滴把光送進你的眼睛，這段比較暗的天空叫「亞歷山大暗帶」。主虹內側反而比較亮，因為所有小於 42° 的方向都有光。'},
+ {t:'背對太陽',goal:'按「觀察者的眼睛」，用「臉朝向」轉身，讓自己在眼睛的畫面裡看到彩虹。（太陽要在 40° 以下）',hint:'臉朝向 0° 是背對太陽，180° 是面對太陽。再試試左右移動觀察者，彩虹會跟著你走嗎？',
+  ok:s=>S.scene==='sky'&&S.view==='eye'&&Math.abs(S.hd)<=30&&S.sun<40,
+  got:()=>'看到了！背對太陽，彩虹就在前方的雨幕上。',
+  q:'想看到彩虹，要怎麼站？',
+  a:['背對太陽，看向前方正在下雨的地方','面對太陽，看向太陽旁邊','站在哪裡、看哪個方向都看得到'],
+  ex:'彩虹的圓心是「反日點」，也就是從太陽穿過你的頭、一直往前延伸的那一點（你頭的影子指的方向）。所以彩虹一定在太陽的正對面，要背對太陽才看得到。每個人的反日點都不一樣，所以每個人看到的是「自己的」彩虹；你往旁邊走，彩虹也會跟著走，永遠追不到它的盡頭。'},
+];
+const KEY='rainbow-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const freshSt=()=>({met:false,tries:0,done:false,seen:false});
+const MSt=MS.map(freshSt);
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]=freshSt();renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+const actx=()=>ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+function ding(ok){try{const a=actx(),t=a.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function chime(){try{const a=actx(),t=a.currentTime;[523,659,784,988,1175,1319].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t+i*.06);g.gain.exponentialRampToValueAtTime(.08,t+i*.06+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.06+.6);o.connect(g).connect(a.destination);o.start(t+i*.06);o.stop(t+i*.06+.62);});}catch(e){}}
+
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],ms=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(ms.met){h+=`<div class="got">✓ ${ms.gotText}</div><p>${m.q}</p><div class="quiz">`+ms.order.map(k=>`<button data-k="${k}" class="${ms.done&&k===0?'ok':(ms.wrong||[]).includes(k)?'no':''}" ${ms.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(ms.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你已經會解釋彩虹了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]=freshSt();renderM();update();};
+}
+function answer(k){const ms=MSt[cur];if(ms.done||!ms.met)return;ms.tries++;
+  if(k===0){ms.done=true;const s=ms.tries===1?3:ms.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(ms.wrong=ms.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- small plot: rainbow angle vs entry height ---------- */
+function drawPlot(){const c=$('#plot'),x=c.getContext('2d'),W=c.width,H=c.height,L=58,Rr=14,T=14,B=44;
+  const px=b=>L+(W-L-Rr)*b,py=a=>T+(H-T-B)*(1-a/90);
+  x.clearRect(0,0,W,H);x.font='22px "Noto Sans TC",sans-serif';x.fillStyle='#a4afcc';x.strokeStyle='#2c3963';x.lineWidth=1;
+  for(let a=0;a<=90;a+=15){x.beginPath();x.moveTo(L,py(a));x.lineTo(W-Rr,py(a));x.stroke();x.textAlign='right';x.textBaseline='middle';x.fillText(a+'°',L-8,py(a));}
+  x.textAlign='center';x.textBaseline='top';for(let b=0;b<=1.001;b+=0.25){x.fillText(b.toFixed(2).replace(/0$/,''),px(b),H-B+8);}
+  // the dark band between the primary maximum and the secondary minimum
+  x.fillStyle='rgba(0,0,0,.35)';x.fillRect(L,py(EDGE[0].s),W-L-Rr,py(EDGE[0].p)-py(EDGE[0].s));
+  x.fillStyle='#ffd34d';x.textAlign='left';x.textBaseline='bottom';x.font='19px "Noto Sans TC",sans-serif';x.fillText('42°',px(0)+4,py(EDGE[0].p)-2);x.textBaseline='top';x.fillText('51°',px(0)+4,py(EDGE[0].s)+2);
+  [[0,'#ff5a5a'],[5,'#b77bff']].forEach(([ci,css])=>[1,2].forEach(k=>{x.strokeStyle=css;x.globalAlpha=k===S.k?1:.28;x.lineWidth=k===S.k?3.5:2;x.beginPath();
+    for(let i=0;i<=200;i++){const b=i/200*0.995,a=Math.min(90,bowAng(b,COLS[ci].n,k));i?x.lineTo(px(b),py(a)):x.moveTo(px(b),py(a));}x.stroke();}));
+  x.globalAlpha=1;x.strokeStyle='#ffffff';x.setLineDash([6,5]);x.beginPath();x.moveTo(px(S.b),T);x.lineTo(px(S.b),H-B);x.stroke();x.setLineDash([]);
+  [[0,'#ff5a5a'],[5,'#b77bff']].forEach(([ci,css])=>{if(S.col==='red'&&ci===5||S.col==='vio'&&ci===0)return;const a=bowAng(S.b,COLS[ci].n,S.k);if(a>90)return;x.fillStyle=css;x.beginPath();x.arc(px(S.b),py(a),7,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke();});
+  x.fillStyle='#a4afcc';x.textAlign='right';x.textBaseline='bottom';x.font='20px "Noto Sans TC",sans-serif';x.fillText('射入高度 →',W-Rr,H-2);}
+
+/* ---------- update ---------- */
+const st={};
+const f1=v=>v.toFixed(1)+'°';
+function camDrop(k){S.dview=k;ctl.enabled=true;ctl.minDistance=8;ctl.maxDistance=60;ctl.target.set(-4,-1.8,0);if(k==='tilt')cam.position.set(4,8,26);else cam.position.set(-4,-1.5,31);ctl.update();}
+function camSky(k){S.view=k;if(k==='over'){ctl.enabled=true;ctl.minDistance=15;ctl.maxDistance=200;ctl.target.set(0,10,14);cam.position.set(-62,34,-46);ctl.update();}else ctl.enabled=false;fit();}
+function update(){
+  const drop=S.scene==='drop';
+  GD.visible=drop;GS.visible=!drop;$('#dropCtl').hidden=!drop;$('#skyCtl').hidden=drop;$('#plotBox').hidden=!drop;$('#vbDrop').hidden=!drop;$('#vbSky').hidden=drop;
+  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===S.scene));
+  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===S.k));
+  document.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===S.col));
+  $('#bOver').setAttribute('aria-pressed',S.view==='over');$('#bEye').setAttribute('aria-pressed',S.view==='eye');
+  $('#inB').value=S.b;$('#oB').textContent=S.b.toFixed(2);$('#inMany').checked=S.many;
+  $('#inSun').value=S.sun;$('#oSun').textContent=S.sun+'°';$('#inOx').value=S.ox;$('#oOx').textContent=(S.ox>0?'+':'')+S.ox+' m';$('#inHd').value=S.hd;$('#oHd').textContent=S.hd+'°';
+  $('#inSec').checked=S.sec;$('#inBand').checked=S.band;$('#inAnti').checked=S.anti;
+  if(drop)updDrop();else updSky();
+  const m=MS[cur],ms=MSt[cur];
+  if(S.scene==='sky'&&S.sun<EDGE[0].p)ms.seen=true;
+  st.seen=ms.seen;
+  if(!ms.met&&m.ok(st)){ms.met=true;ms.gotText=m.got(st);ms.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ms.order[i],ms.order[j]]=[ms.order[j],ms.order[i]];}ding(true);renderM();}
+}
+function updDrop(){
+  sc.background=new THREE.Color(0x0a1024);sunLight.position.set(-6,8,10);
+  const y0=S.b*RD,show=S.col==='red'?[0]:S.col==='vio'?[5]:[0,1,2,3,4,5];
+  const entry=v3(-Math.sqrt(1-S.b*S.b)*RD,y0);
+  placeSeg(inBeam,v3(-15,y0),entry);inBeam.material.color.setHex(S.col==='red'?COLS[0].hex:S.col==='vio'?COLS[5].hex:0xffffff);
+  placeCone(inCone,v3(-9,y0),v3(1,0));inCone.material.color.copy(inBeam.material.color);
+  const res={};
+  BEAMS.forEach((B,ci)=>{const on=show.includes(ci);B.s.forEach(m=>m.visible=false);B.ar.visible=on;if(!on)return;
+    const tr=trace(S.b,COLS[ci].n,S.k),P=tr.pts.map(v2to3);res[ci]=tr;
+    for(let j=0;j<P.length-1;j++)placeSeg(B.s[j],P[j],P[j+1]);
+    const ex=P[P.length-1],end=ex.clone().add(v3(tr.d.x,tr.d.y).multiplyScalar(10));placeSeg(B.s[P.length-1],ex,end);
+    placeCone(B.ar,ex.clone().add(v3(tr.d.x,tr.d.y).multiplyScalar(7)),v3(tr.d.x,tr.d.y));});
+  const main=res[show[0]],ex=v2to3(main.pts[main.pts.length-1]);
+  setLine(backRef,[ex,ex.clone().add(v3(-9,0))]);backLab.position.copy(ex).add(v3(-7,ex.y>=0?0.7:-0.7));
+  const r1=v2to3(main.pts[1]);reflLab.position.copy(r1).multiplyScalar(1.22);reflLab.set(S.k===1?'在背面反射':'反射 2 次');
+  st.red=bowAng(S.b,COLS[0].n,S.k);st.vio=bowAng(S.b,COLS[5].n,S.k);st.ang=main.ang;
+  const lp=(ci,lab,dy)=>{if(!res[ci]){lab.visible=false;return;}lab.visible=true;const t=res[ci],e=v2to3(t.pts[t.pts.length-1]).add(v3(t.d.x,t.d.y).multiplyScalar(11.3));lab.position.copy(e).add(v3(0,dy));lab.set(`${COLS[ci].nm} ${f1(t.ang)}`);};
+  lp(0,angR,S.col==='white'?0.55:0);lp(5,angV,S.col==='white'?-0.55:0);
+  // many parallel red rays
+  many.visible=S.many;if(S.many){const p=[];for(let b=0.04;b<0.99;b+=0.03){const t=trace(b,COLS[0].n,S.k),P=t.pts.map(v2to3);
+      p.push(-15,b*RD,0,P[0].x,P[0].y,0);for(let j=0;j<P.length-1;j++)p.push(P[j].x,P[j].y,0,P[j+1].x,P[j+1].y,0);
+      const e=P[P.length-1];p.push(e.x,e.y,0,e.x+t.d.x*12,e.y+t.d.y*12,0);}
+    many.geometry.dispose();many.geometry=new THREE.BufferGeometry();many.geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));}
+  const i=Math.asin(S.b)/D2R,rr=Math.asin(S.b/COLS[0].n)/D2R;
+  $('#rdTitle').textContent='讀數（一顆雨滴）';
+  $('#stats').innerHTML=`<dt>射入高度（半徑的幾倍）</dt><dd>${S.b.toFixed(2)}</dd><dt>入射角</dt><dd>${f1(i)}</dd><dt>紅光折射角（n = 1.331）</dt><dd>${f1(rr)}</dd>
+    <dt style="color:var(--red)">紅光：和太陽反方向夾角</dt><dd style="color:var(--red)">${f1(st.red)}</dd>
+    <dt style="color:var(--vio)">紫光：和太陽反方向夾角</dt><dd style="color:var(--vio)">${f1(st.vio)}</dd>
+    <dt>紅光偏向角（轉了幾度）</dt><dd>${f1(S.k===1?180-st.red:180+st.red)}</dd>`;
+  $('#tag').innerHTML=`<b>反射 ${S.k} 次（${S.k===1?'主虹':'副虹'}）</b>　${S.col==='white'?`紅 ${f1(st.red)}　紫 ${f1(st.vio)}`:`夾角 ${f1(st.ang)}`}　黃虛線：回到太陽的方向`;
+  drawPlot();
+}
+function updSky(){
+  sc.background=new THREE.Color(0x3a4c68);
+  const Sd=sunDir(),E=eyePos();
+  sunBall.position.copy(E).addScaledVector(Sd,150);sunGlow.position.copy(sunBall.position);sunL.position.copy(sunBall.position).add(v3(0,10));
+  sunLight.position.copy(Sd).multiplyScalar(50);
+  person.position.set(S.ox,0,0);person.rotation.y=S.hd*D2R;person.visible=S.view!=='eye';youL.visible=S.view!=='eye';youL.position.set(S.ox,5,0);
+  updBows();
+  bowS.visible=S.sec;bandDark.visible=S.band;glow.visible=S.band;
+  // antisolar point: continue the sun→head line onto the rain-curtain plane
+  const A=Sd.clone().multiplyScalar(-1),t=(ZC-E.z)/A.z,AP=E.clone().addScaledVector(A,t);
+  antiLine.visible=S.anti;antiL.visible=S.anti;if(S.anti){setLine(antiLine,[sunBall.position.clone(),AP]);antiL.position.copy(AP).add(v3(0,-3,0));}
+  const pTop=EDGE[0].p-S.sun,sTop=EDGE[0].s-S.sun;
+  const tp=conePt(EDGE[0].p,Math.PI/2);bowL.visible=!!tp&&pTop>1;if(tp)bowL.position.copy(tp).add(v3(0,3,-1));
+  const ts=conePt(EDGE[0].s,Math.PI/2);secL.visible=S.sec&&!!ts&&sTop>1;if(ts)secL.position.copy(ts).add(v3(0,3,-1));
+  if(S.view==='eye'){const h=S.hd*D2R,f=v3(Math.sin(h),Math.tan(16*D2R),Math.cos(h));cam.position.copy(E);cam.lookAt(E.clone().add(f));}
+  st.pVis=pTop>0;
+  $('#rdTitle').textContent='讀數（看彩虹）';
+  $('#stats').innerHTML=`<dt>太陽高度</dt><dd>${S.sun}°</dd><dt>反日點在地平線下</dt><dd>${S.sun}°</dd>
+    <dt>主虹頂端仰角（42° − 太陽高度）</dt><dd>${pTop>0?f1(pTop):'<span style="color:var(--rose)">看不到</span>'}</dd>
+    <dt>副虹頂端仰角（51° − 太陽高度）</dt><dd>${sTop>0?f1(sTop):'<span style="color:var(--rose)">看不到</span>'}</dd>
+    <dt>臉的方向</dt><dd>${Math.abs(S.hd)<=30?'背對太陽':Math.abs(S.hd)>=150?'面對太陽':'側對太陽'}</dd>`;
+  $('#tag').innerHTML=`<b>太陽高度 ${S.sun}°</b>　${pTop>0?`主虹頂端在仰角 ${f1(pTop)}`:'<span class="no">太陽太高，主虹沉到地平線下了</span>'}`;
+}
+
+/* ---------- input ---------- */
+$('#inB').oninput=e=>{S.b=+e.target.value;update();};
+$('#inMany').onchange=e=>{S.many=e.target.checked;update();};
+$('#inSun').oninput=e=>{S.sun=+e.target.value;update();};
+$('#inOx').oninput=e=>{S.ox=+e.target.value;update();};
+$('#inHd').oninput=e=>{S.hd=+e.target.value;update();};
+$('#inSec').onchange=e=>{S.sec=e.target.checked;update();};
+$('#inBand').onchange=e=>{S.band=e.target.checked;update();};
+$('#inAnti').onchange=e=>{S.anti=e.target.checked;update();};
+function setScene(v){if(v===S.scene)return;S.scene=v;if(v==='drop'){camDrop(S.dview);fit();}else{chime();camSky(S.view);}update();}
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>setScene(b.dataset.scene));
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S.k=+b.dataset.k;if(S.k===2&&S.b<0.6)S.b=0.9;update();});
+document.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{S.col=b.dataset.col;update();});
+$('#bFront').onclick=()=>camDrop('front');$('#bTilt').onclick=()=>camDrop('tilt');
+$('#bOver').onclick=()=>{camSky('over');update();};$('#bEye').onclick=()=>{camSky('eye');update();};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  const k=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:e.key==='ArrowRight'||e.key==='ArrowUp'?1:0;if(!k)return;e.preventDefault();
+  if(S.scene==='drop')S.b=Math.round(Math.max(0,Math.min(0.99,S.b+k*0.01))*100)/100;else S.sun=Math.max(2,Math.min(60,S.sun+k));update();});
+
+function fit(){const el=$('#vw'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;
+  const base=S.scene==='sky'&&S.view==='eye'?62:45;cam.fov=cam.aspect<1.25?Math.min(90,base*1.25/cam.aspect):base;cam.updateProjectionMatrix();}
+new ResizeObserver(fit).observe(document.body);
+
+function loop(){if(ctl.enabled)ctl.update();R.render(sc,cam);requestAnimationFrame(loop);}
+camDrop('front');renderM();update();fit();requestAnimationFrame(loop);
+</script>
