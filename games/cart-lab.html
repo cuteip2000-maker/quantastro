@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>牛頓第二定律：推車</title>
+<meta name="description" content="物理實驗室：用風扇推車改變推力和車上的砝碼，量出加速度，看見「加速度 = 力 ÷ 質量」。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.plotc{width:100%;height:160px;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">開始推</button><button type="button" id="again">回到起點</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>牛頓第二定律：推車<small>實驗 15</small></h1>
+    <p class="sub">用力推，東西就會越跑越快。推的力和東西的重量，怎樣決定它快起來的程度？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>推車後面有一個<b>風扇</b>，會用固定的力一直推著車子往前。軌道幾乎沒有摩擦。</p>
+      <p>速度每秒增加多少，叫做<b>加速度</b>（單位 m/s²）。例如加速度 2 m/s²，就是每過 1 秒，速度多每秒 2 公尺。</p>
+      <p>按「開始推」，看<b>速度圖</b>：線越陡，加速度越大。改變推力或砝碼，再推一次，比一比。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div>
+      <p class="note">推車本身 1 公斤，每個砝碼 1 公斤。力的單位是牛頓（N）：1 牛頓大約是手上拿著一顆小蘋果的感覺。</p>
+    </section>
+    <section class="card"><h2>速度圖</h2><canvas class="plotc" id="plot"></canvas>
+      <p class="note">橫軸是時間（秒），縱軸是速度（每秒幾公尺）。最近四次用不同顏色，顏色和紀錄表對應。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>推力</th><th>總質量</th><th>量到的加速度</th><th>力 ÷ 質量</th></tr></thead><tbody id="rec"></tbody></table>
+      <p class="note">「量到的加速度」是從速度圖的斜率算出來的。</p>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, beep, chime, clack } from './physics-lab/lab.js?v=lab1';
+
+const END = 4.5, FLAG = 2, TMAX = 8;                // 終點擋板、任務 3 的旗子（公尺）、最長時間
+const COLS = ['#2f7fd1', '#e0592a', '#2f8f5b', '#9b59b6'];
+const lab = await start($('view'), { cam: [2.4, -5, 1.6], target: [2.4, 0, .2], fov: 38, shadow: 4, minD: 1, maxD: 14 });
+const P = { F: 2, w: 0 };
+let run = null, colorK = 0;
+const runs = [], recs = [];
+
+// ---------- 小工具 ----------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, ...o });
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function label(text, h = .16, col = '#26364d') {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false })); s.renderOrder = 5;
+  s.set = (t, c = col) => { s.material.map && s.material.map.dispose(); s.material.map = canvasTex(320, 96, (x, w, hh) => { x.font = 'bold 54px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.92)'; x.strokeText(t, w / 2, hh / 2); x.fillStyle = c; x.fillText(t, w / 2, hh / 2); }); s.material.needsUpdate = true; };
+  s.set(text); s.scale.set(h * 320 / 96, h, 1); return s;
+}
+
+// ---------- 軌道 ----------
+const E = lab.extra;
+const track = new THREE.Mesh(new THREE.BoxGeometry(5.6, .5, .04), mat('#d7dee8')); track.position.set(2.3, 0, .02); track.receiveShadow = true; E.add(track);
+for (const y of [-.12, .12]) { const r = new THREE.Mesh(new THREE.BoxGeometry(5.6, .03, .03), mat('#8b98aa', { metalness: .5 })); r.position.set(2.3, y, .055); E.add(r); }
+const ruler = new THREE.Mesh(new THREE.PlaneGeometry(5.6, .16), new THREE.MeshBasicMaterial({ map: canvasTex(1400, 40, (x, w, h) => {
+  x.fillStyle = '#fffbe9'; x.fillRect(0, 0, w, h); x.fillStyle = '#5b6b80';
+  for (let i = 0; i <= 56; i++) { const px = i / 56 * w; x.fillRect(px - 1, 0, 2, i % 10 === 0 ? h : i % 5 === 0 ? h * .6 : h * .35); }
+}) }));
+ruler.position.set(2.3, -.25, .041); E.add(ruler);
+for (let m = 0; m <= 5; m++) { const l = label(m + ' m', .13, '#53657e'); l.position.set(m, -.42, .05); E.add(l); }
+const bumper = new THREE.Mesh(new THREE.BoxGeometry(.08, .5, .25), mat('#e0592a')); bumper.position.set(END + .2 + .04, 0, .14); bumper.castShadow = true; E.add(bumper);
+const flag = new THREE.Group(); flag.position.set(FLAG, .3, 0); E.add(flag);
+{ const pole = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .7, 8).rotateX(Math.PI / 2), mat('#56657a')); pole.position.z = .35; flag.add(pole);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(.22, .14), new THREE.MeshStandardMaterial({ color: '#2f8f5b', side: THREE.DoubleSide })); cloth.rotation.x = Math.PI / 2; cloth.position.set(.11, 0, .62); flag.add(cloth);
+  const l = label('2 m', .12, '#2f8f5b'); l.position.set(0, 0, .8); flag.add(l); }
+
+// ---------- 推車（畫面） ----------
+const cart = new THREE.Group(); E.add(cart);
+const body = new THREE.Mesh(new THREE.BoxGeometry(.4, .26, .07), mat('#2f7fd1')); body.position.z = .11; body.castShadow = true; cart.add(body);
+const wheels = [];
+for (const x of [-.13, .13]) for (const y of [-.14, .14]) {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 20), mat('#2b3442')); w.position.set(x, y, .065); cart.add(w); wheels.push(w);
+  const hub = new THREE.Mesh(new THREE.BoxGeometry(.06, .032, .012), mat('#cbd5e1')); w.add(hub);
+}
+const fanBox = new THREE.Mesh(new THREE.BoxGeometry(.06, .08, .14), mat('#56657a')); fanBox.position.set(-.17, 0, .21); fanBox.castShadow = true; cart.add(fanBox);
+const fan = new THREE.Group(); fan.position.set(-.21, 0, .23); cart.add(fan);
+for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.01, .2, .045), mat('#e0a100')); b.rotation.x = i * 2 * Math.PI / 3; fan.add(b); }
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.115, .008, 8, 32).rotateY(Math.PI / 2), mat('#94a3b8')); ring.position.copy(fan.position); cart.add(ring);
+const weights = [];
+for (let i = 0; i < 3; i++) {
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .055, 28).rotateX(Math.PI / 2), mat('#8a94a3', { metalness: .7, roughness: .3 }));
+  w.position.set(.05, 0, .175 + i * .06); w.castShadow = true; cart.add(w); weights.push(w);
+}
+const mLbl = label('1 kg', .14); cart.add(mLbl);
+const arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(.22, 0, .11), .3, 0xe0592a, .08, .06); cart.add(arrow);
+arrow.line.material.linewidth = 3;
+const fLbl = label('2 N', .14, '#e0592a'); cart.add(fLbl);
+const wind = new THREE.Group(); cart.add(wind);           // 往後吹的風（小線條）
+for (let i = 0; i < 10; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.12, .006, .006), new THREE.MeshBasicMaterial({ color: '#9fb6d1', transparent: true, opacity: .7 })); s.userData.p = Math.random(); s.userData.y = (Math.random() - .5) * .16; s.userData.z = .23 + (Math.random() - .5) * .14; wind.add(s); }
+
+// ---------- 物理模型 ----------
+const mass = () => 1 + P.w;
+function xml() {
+  return `<mujoco><option timestep="0.001" gravity="0 0 -9.81" integrator="RK4"/><worldbody>
+ <body name="cart" pos="0 0 0"><joint name="x" type="slide" axis="1 0 0"/><geom type="box" size=".2 .13 .035" pos="0 0 .11" mass="1" contype="0" conaffinity="0"/>
+ ${Array.from({ length: P.w }, (_, i) => `<geom type="cylinder" size=".075 .0275" pos=".05 0 ${.175 + i * .06}" mass="1" contype="0" conaffinity="0"/>`).join('')}
+ </body></worldbody></mujoco>`;
+}
+function reset() {
+  run = null; lab.running = false;
+  lab.load(xml(), () => ({ hide: true }));
+  lab.forward(); look(); place(); hud();
+}
+function go() {
+  if (run && run.on) return;
+  reset();
+  run = { on: true, F: P.F, m: mass(), t: [], v: [], tFlag: null, next: 0, col: COLORS(), pts: [] };
+  runs.unshift({ col: run.col, pts: run.pts }); runs.length = Math.min(runs.length, 4);
+  lab.running = true; beep(330, .12, .08, 'triangle');
+}
+const COLORS = () => { const c = COLS[colorK % 4]; colorK++; return c; };
+lab.onStep = l => {
+  if (!run || !run.on) return;
+  const x = l.qpos[0], v = l.qvel[0];
+  l.d.qfrc_applied[0] = run.F;
+  if (run.tFlag == null && x >= FLAG) run.tFlag = l.t - (x - FLAG) / (v || 1);
+  if (l.t >= run.next - 1e-9) { run.t.push(l.t); run.v.push(v); run.pts.push(l.t, v); run.next += .05; }
+  if (x >= END || l.t >= TMAX) { finish(x >= END); return false; }
+};
+function slope(t, v) {                              // 最小平方法：速度對時間的斜率
+  let n = 0, st = 0, sv = 0, stt = 0, stv = 0;
+  for (let i = 0; i < t.length; i++) { if (t[i] < .02) continue; n++; st += t[i]; sv += v[i]; stt += t[i] * t[i]; stv += t[i] * v[i]; }
+  return n > 2 ? (n * stv - st * sv) / (n * stt - st * st) : 0;
+}
+function finish(hit) {
+  run.on = false; lab.running = false; lab.d.qfrc_applied[0] = 0;
+  const a = slope(run.t, run.v);
+  const r = { F: run.F, m: run.m, a, col: run.col, tFlag: run.tFlag };
+  recs.unshift(r); recs.length = Math.min(recs.length, 12);
+  if (hit) { clack(.5); toast(`碰到終點！加速度 ${a.toFixed(2)} m/s²`); } else toast(`加速度 ${a.toFixed(2)} m/s²`);
+  if (r.m === 4 && r.tFlag != null && Math.abs(r.tFlag - 2) <= .1) { chime(); toast(`剛好 ${r.tFlag.toFixed(2)} 秒到達 2 公尺旗子！`); }
+  table(); plot(); check(); hud();
+}
+
+// ---------- 畫面 ----------
+function place() {
+  const x = lab.qpos[0], on = run && run.on;
+  cart.position.x = x;
+  for (const w of wheels) w.rotation.y = -x / .045;
+  weights.forEach((w, i) => w.visible = i < P.w);
+  mLbl.position.set(.05, 0, .25 + P.w * .06 + .05);
+  const F = run ? run.F : P.F, L = .1 + F * .12;
+  arrow.setLength(L, .08, .06); fLbl.position.set(.24 + L / 2, 0, .25);
+  wind.visible = !!on;
+}
+const lastTxt = { m: '', F: '' };
+function labels() {
+  const m = `${mass()} kg`, F = `${run ? run.F : P.F} N`;
+  if (lastTxt.m !== m) { mLbl.set(m); lastTxt.m = m; }
+  if (lastTxt.F !== F) { fLbl.set('推力 ' + F, '#e0592a'); lastTxt.F = F; }
+}
+function look() {                                    // 寬畫面看整條軌道；窄的（手機）跟著車子
+  const c = lab.camera, a = c.aspect, vf = c.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * a);
+  const wide = a >= 1.3, half = wide ? 3 : .85, d = Math.max(half / Math.tan(hf), .6 / Math.tan(vf));
+  const tx = wide ? 2.35 : Math.min(4.2, Math.max(.5, lab.qpos[0] + .35));
+  const dir = new THREE.Vector3().subVectors(c.position, lab.orbit.target);
+  if (!look.done || dir.length() < .1) dir.set(0, -1, .32);
+  dir.normalize().multiplyScalar(d);
+  lab.orbit.target.set(tx, 0, .2); c.position.copy(lab.orbit.target).add(dir); lab.orbit.update(); look.done = true;
+}
+function follow() {
+  if (lab.camera.aspect >= 1.3) return;
+  const tx = Math.min(4.2, Math.max(.5, lab.qpos[0] + .35)), dx = tx - lab.orbit.target.x;
+  lab.orbit.target.x += dx; lab.camera.position.x += dx;
+}
+function plot() {
+  const c = $('plot'), r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
+  let tm = 3; for (const q of runs) if (q.pts.length) tm = Math.max(tm, q.pts[q.pts.length - 2]); tm = Math.ceil(tm);
+  const vm = 6, L = 30, B = 18, X = t => L + t / tm * (W - L - 8), Y = v => 6 + (1 - Math.min(vm, v) / vm) * (H - 6 - B);
+  x.font = '11px system-ui,sans-serif'; x.lineWidth = 1;
+  for (let t = 0; t <= tm; t++) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(X(t), 6); x.lineTo(X(t), H - B); x.stroke(); x.fillStyle = '#53657e'; x.fillText(t + 's', X(t) - 6, H - 4); }
+  for (let v = 0; v <= vm; v += 2) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(W - 8, Y(v)); x.stroke(); x.fillStyle = '#53657e'; x.fillText(String(v), 6, Y(v) + 4); }
+  for (let k = runs.length - 1; k >= 0; k--) { const a = runs[k].pts; if (a.length < 4) continue;
+    x.strokeStyle = runs[k].col; x.lineWidth = k ? 2 : 3; x.beginPath();
+    for (let i = 0; i < a.length; i += 2) i ? x.lineTo(X(a[i]), Y(a[i + 1])) : x.moveTo(X(a[i]), Y(a[i + 1])); x.stroke(); }
+}
+function table() {
+  $('rec').innerHTML = recs.length ? recs.map(r => `<tr><td><span class="dot" style="background:${runs.some(q => q.col === r.col) ? r.col : '#cbd5e1'}"></span>${r.F} N</td><td>${r.m} kg</td><td><b>${r.a.toFixed(2)}</b> m/s²</td><td>${(r.F / r.m).toFixed(2)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="note">還沒有紀錄：按「開始推」。</td></tr>';
+}
+function hud() {
+  const on = run && run.on, v = lab.qvel[0], r = recs[0];
+  $('hud').innerHTML = `<div class="r"><span>推力</span><b>${run ? run.F : P.F} N</b></div><div class="r"><span>總質量</span><b>${run ? run.m : mass()} kg</b></div>` +
+    `<div class="r"><span>時間</span><b>${lab.t.toFixed(2)} 秒</b></div><div class="r"><span>速度</span><b class="big">${v.toFixed(2)} m/s</b></div>` +
+    (!on && r && run ? `<div class="r"><span>加速度</span><b>${r.a.toFixed(2)} m/s²</b></div>` : on ? `<div class="r"><span>位置</span><b>${lab.qpos[0].toFixed(2)} m</b></div>` : '');
+}
+let fr = 0;
+lab.onFrame = () => {
+  if (!lab.m) return;
+  place(); labels(); follow();
+  if (run && run.on) {
+    fan.rotation.x += .25 + run.F * .12;
+    wind.children.forEach(s => { s.userData.p = (s.userData.p + .04) % 1; s.position.set(-.3 - s.userData.p * .6, s.userData.y, s.userData.z); s.material.opacity = .7 * (1 - s.userData.p); });
+    if (fr % 3 === 0) plot();
+  }
+  if (++fr % 4 === 0) hud();
+};
+new ResizeObserver(() => { look(); plot(); }).observe($('view'));
+
+// ---------- 操作 ----------
+const sF = slider($('ctl'), { label: '推力', min: .5, max: 4, step: .5, value: P.F, fmt: v => v + ' N', on: v => { P.F = v; if (!(run && run.on)) { place(); labels(); hud(); } } });
+const sW = seg($('ctl'), '砝碼', [[0, '0 個'], [1, '1 個'], [2, '2 個'], [3, '3 個']], P.w, v => { P.w = +v; if (!(run && run.on)) reset(); });
+$('go').onclick = go;
+$('again').onclick = () => { reset(); look(); };
+
+const M = new Missions($('ms'), 'cart-stars', [
+  { t: '推力變成 2 倍', p: '車上的砝碼不變，用兩種推力各推一次，其中一次的推力是另一次的 <b>2 倍</b>（例如 1 N 和 2 N）。',
+    hint: '看紀錄表的「量到的加速度」。',
+    q: '質量不變，推力變成 2 倍，加速度會怎樣？', a: ['也變成 2 倍', '不變', '變成一半'],
+    why: '推力越大，速度增加得越快。質量一樣時，加速度和推力成正比：推力 2 倍，加速度就 2 倍。所以用力踩腳踏車，車子很快就加速起來。' },
+  { t: '質量變成 2 倍', p: '推力不變，換砝碼各推一次，其中一次的總質量是另一次的 <b>2 倍</b>（例如 1 kg 和 2 kg，或 2 kg 和 4 kg）。',
+    hint: '推車本身 1 公斤，加 1 個砝碼就是 2 公斤，加 3 個是 4 公斤。',
+    q: '推力不變，質量變成 2 倍，加速度會怎樣？', a: ['變成一半', '也變成 2 倍', '不變'],
+    why: '越重的東西越難改變它的速度（慣性越大）。推力一樣時，加速度和質量成反比：質量 2 倍，加速度只剩一半。所以載滿貨的卡車要花比較久的時間才能加速。這兩個任務合起來就是<b>牛頓第二定律：加速度 ＝ 力 ÷ 質量</b>，也常寫成 F ＝ m × a。' },
+  { t: '準時到站', p: '車上放 <b>3 個砝碼</b>（總質量 4 公斤），調整推力，讓推車從起點出發後<b>剛好 2 秒</b>（1.9～2.1 秒）到達 2 公尺的綠色旗子。',
+    hint: '從靜止開始，2 秒走 2 公尺，加速度要多少？可以先用公式算，再推一次確認。',
+    q: '4 公斤的推車要有 1 m/s² 的加速度，推力要多大？', a: ['4 N', '0.25 N', '5 N'],
+    why: '從靜止出發，走的距離 ＝ ½ × 加速度 × 時間²。2 公尺 ＝ ½ × a × 2²，所以 a ＝ 1 m/s²。再用 F ＝ m × a：4 公斤 × 1 m/s² ＝ 4 牛頓。工程師設計火車、電梯、火箭時，也是先決定要多大的加速度，再用這個公式算出需要多大的力。' },
+]);
+function check() {
+  const pair = (same, ratio) => recs.some(a => recs.some(b => b !== a && a[same] === b[same] && Math.abs(a[ratio] / b[ratio] - 2) < 1e-6));
+  const m1 = pair('m', 'F'), m2 = pair('F', 'm'), m3 = recs.some(r => r.m === 4 && r.tFlag != null && Math.abs(r.tFlag - 2) <= .1);
+  if (m1) M.reach(0); if (m2) M.reach(1); if (m3) M.reach(2);
+  M.setProg(0, m1 ? '✔ 找到推力差 2 倍的兩次紀錄' : `已經推了 ${recs.length} 次，還沒有「質量一樣、推力 2 倍」的兩次`);
+  M.setProg(1, m2 ? '✔ 找到質量差 2 倍的兩次紀錄' : `已經推了 ${recs.length} 次，還沒有「推力一樣、質量 2 倍」的兩次`);
+  const t4 = recs.find(r => r.m === 4 && r.tFlag != null);
+  M.setProg(2, m3 ? '✔ 準時到站' : t4 ? `上一次 4 公斤：${t4.tFlag.toFixed(2)} 秒到達旗子` : '還沒有 4 公斤的紀錄');
+}
+reset(); look(); table(); plot(); check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); go(); } });
+
+// 測試用
+window.lab = lab; window.M = M;
+window.ct = { P, recs, go, reset, check, setF: v => sF.set(v), setW: v => sW.set(v),
+  run() { go(); lab.advance(TMAX + .1); place(); hud(); return recs[0]; } };
+</script>
+</body>
+</html>

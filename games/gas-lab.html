@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>氣體分子與壓力</title>
+<meta name="description" content="物理實驗室：盒子裡的氣體分子不停亂跑、撞牆。加熱、推活塞、打進更多分子，量出壓力，發現波以耳定律。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.plotc{width:100%;height:170px;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:0}
+.gauge{height:8px;border-radius:4px;background:#e3ebf4;overflow:hidden;margin-top:3px}
+.gauge i{display:block;height:100%;background:#2f7fd1;transition:width .3s}
+.st-wait{color:#c2410c!important}.st-ok{color:#2f8f5b!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">分子運動模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">記錄這一筆</button><button type="button" id="again">重新開始</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>氣體分子與壓力<small>實驗 17</small></h1>
+    <p class="sub">空氣看不見，為什麼可以把輪胎撐得硬硬的？</p>
+    <details class="card" open><summary>說明</summary>
+      <p>空氣是由非常多、非常小的<b>分子</b>組成的。它們一直亂跑，撞到牆就彈回來。每一次撞牆都會推牆一下，很多分子一起撞，就形成了<b>壓力</b>。</p>
+      <p>盒子底下是加熱和冷卻板，可以控制<b>溫度</b>；上面的<b>活塞</b>可以往下推，讓空間（<b>體積</b>）變小。分子的顏色代表速度：藍色慢、紅色快。</p>
+      <p>每改一次設定，壓力計要量幾秒，左上角顯示「穩定」以後，按「記錄這一筆」。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div>
+      <p class="note">K 是「絕對溫度」：0 K 是 −273 °C，300 K 大約是室溫 27 °C。</p>
+    </section>
+    <section class="card"><h2>壓力和體積的圖</h2><canvas class="plotc" id="plot"></canvas>
+      <p class="note">每一個點是一筆紀錄。顏色代表溫度：<span class="dot" style="background:#2f7fd1"></span>低溫 <span class="dot" style="background:#2f8f5b"></span>室溫 <span class="dot" style="background:#e0592a"></span>高溫。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>分子</th><th>溫度</th><th>體積</th><th>壓力</th><th>壓力 × 體積</th></tr></thead><tbody id="rec"></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">分子運動：本頁自己寫的硬球碰撞模擬；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, slider, seg, Missions, toast, beep, chime, clack } from './physics-lab/lab.js?v=lab1';
+import { OrbitControls } from './duck-yard/vendor/OrbitControls.js';
+
+// ================= 模擬的設定 =================
+const R = .02, VR300 = 1.8, DT = .002, NMAX = 120;   // 分子半徑、300 K 時的方均根速度（盒子邊長 / 秒）、時間步
+const TAU = .5;                                        // 加熱冷卻板讓溫度靠近設定值的快慢（秒）
+const K_KPA = 100 / (60 * VR300 * VR300 / 3);          // 換算：60 個分子、300 K、10 公升時約 100 kPa
+const P = { N: 60, T: 300, V: 10 };
+const vrms = T => VR300 * Math.sqrt(T / 300);
+const narrow = () => matchMedia('(max-width:900px)').matches;
+
+// ================= 畫面 =================
+const view = $('view'), touch = matchMedia('(pointer:coarse)').matches;
+const gl = new THREE.WebGLRenderer({ antialias: true });
+gl.setPixelRatio(Math.min(devicePixelRatio || 1, touch ? 1.5 : 2));
+view.prepend(gl.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9f3fc');
+const camera = new THREE.PerspectiveCamera(38, 1, .02, 50); camera.up.set(0, 0, 1);
+const orbit = new OrbitControls(camera, gl.domElement);
+Object.assign(orbit, { enableDamping: true, enablePan: false, minDistance: 1.2, maxDistance: 8, maxPolarAngle: 1.52 });
+scene.add(new THREE.HemisphereLight(0xf2f8ff, 0xb9c6d6, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(2, -3, 5); scene.add(sun);
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .5, ...o });
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function label(text, h = .09, col = '#26364d') {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false })); s.renderOrder = 5; s.txt = '';
+  s.set = (t, c = col) => { if (s.txt === t + c) return; s.txt = t + c; s.material.map && s.material.map.dispose(); s.material.map = canvasTex(384, 96, (x, w, hh) => { x.font = 'bold 52px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.92)'; x.strokeText(t, w / 2, hh / 2); x.fillStyle = c; x.fillText(t, w / 2, hh / 2); }); s.material.needsUpdate = true; };
+  s.set(text); s.scale.set(h * 4, h, 1); return s;
+}
+// 桌面
+const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.6, .06), mat('#c9a77c', { roughness: .8 })); table.position.z = -.13; scene.add(table);
+// 加熱板
+const plate = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.12, .1), mat('#94a3b8', { emissive: '#000000' })); plate.position.z = -.05; scene.add(plate);
+// 玻璃盒（四面牆＋邊框）
+const glass = new THREE.MeshPhysicalMaterial({ color: '#dbeafe', transparent: true, opacity: .16, roughness: .05, side: THREE.DoubleSide, depthWrite: false });
+const walls = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1.15).translate(0, 0, .575), glass); walls.renderOrder = 2; scene.add(walls);
+const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1.15).translate(0, 0, .575)), new THREE.LineBasicMaterial({ color: '#7d93ad' })); scene.add(edges);
+// 刻度：每 1 公升
+const scale = new THREE.Mesh(new THREE.PlaneGeometry(.12, 1), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(60, 500, (x, w, h) => {
+  x.fillStyle = '#4b5d75'; for (let i = 0; i <= 10; i++) { const y = h - i / 10 * h; x.fillRect(0, Math.max(0, Math.min(h - 3, y - 1.5)), i % 5 === 0 ? w : w * .55, 3); }
+}) }));
+scale.rotation.x = Math.PI / 2; scale.position.set(-.44, -.502, .5); scene.add(scale);
+for (const v of [5, 10]) { const l = label(v + ' L', .07, '#4b5d75'); l.position.set(-.62, -.5, v / 10); scene.add(l); }
+// 活塞
+const piston = new THREE.Group(); scene.add(piston);
+const pPlate = new THREE.Mesh(new THREE.BoxGeometry(.99, .99, .05), mat('#56657a', { metalness: .4, roughness: .35 })); pPlate.position.z = .025; piston.add(pPlate);
+const rod = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.2, 16).rotateX(Math.PI / 2), mat('#8b98aa', { metalness: .6, roughness: .3 })); rod.position.z = .65; piston.add(rod);
+const knob = new THREE.Mesh(new THREE.BoxGeometry(.3, .08, .06), mat('#e0592a')); knob.position.z = 1.25; piston.add(knob);
+const vLbl = label('10 L', .1); scene.add(vLbl);
+// 分子
+const geo = new THREE.SphereGeometry(R * 1.35, 14, 10);   // 畫得比計算用的大一點，手機上比較看得清楚
+const mols = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .4 }), NMAX); mols.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mols);
+const tmpM = new THREE.Matrix4(), tmpC = new THREE.Color();
+const C_SLOW = new THREE.Color('#2f7fd1'), C_MID = new THREE.Color('#f4d03f'), C_FAST = new THREE.Color('#e0592a');
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return;
+  gl.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+function fit() {
+  const a = camera.aspect, vf = camera.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * a);
+  const d = Math.max(1.0 / Math.tan(vf), 1.05 / Math.tan(hf)) * (a < 1.3 ? 1.12 : 1);
+  const dir = new THREE.Vector3(.55, -1, .5).normalize();
+  orbit.target.set(0, 0, a < 1.3 ? .62 : .55); camera.position.copy(orbit.target).addScaledVector(dir, d); orbit.update();
+}
+new ResizeObserver(() => { resize(); fit(); plot(); }).observe(view);
+resize(); fit();
+
+// ================= 分子模擬（硬球彈性碰撞） =================
+const S = {
+  n: 0, x: new Float64Array(NMAX * 3), v: new Float64Array(NMAX * 3),
+  h: 1, hv: 0, t: 0,                                   // 活塞高度與速度
+  imp: 0, aDt: 0, bins: [], settle: 0, binT: 0,        // 壓力量測：衝量、面積 × 時間
+};
+const gauss = () => { let a = 0; while (!a) a = Math.random(); return Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * Math.random()); };
+function init() {
+  S.n = P.N; S.h = P.V / 10; S.hv = 0; S.t = 0; S.settle = 0;
+  const sd = vrms(P.T) / Math.sqrt(3);
+  for (let i = 0; i < S.n; i++) {
+    let ok = false, tries = 0;
+    while (!ok && tries++ < 200) {
+      S.x[3 * i] = Math.random() - .5; S.x[3 * i + 1] = Math.random() - .5; S.x[3 * i + 2] = Math.random() * S.h;
+      ok = true;
+      for (let j = 0; j < i && ok; j++) { const dx = S.x[3 * i] - S.x[3 * j], dy = S.x[3 * i + 1] - S.x[3 * j + 1], dz = S.x[3 * i + 2] - S.x[3 * j + 2]; if (dx * dx + dy * dy + dz * dz < 4 * R * R) ok = false; }
+    }
+    for (let k = 0; k < 3; k++) S.v[3 * i + k] = gauss() * sd;
+  }
+  disturb(1);
+}
+function disturb(wait) { S.bins = []; S.imp = 0; S.aDt = 0; S.binT = 0; S.settle = Math.max(S.settle - S.t > 0 ? S.settle : 0, S.t + wait); }
+function kin() { let s = 0; for (let i = 0; i < 3 * S.n; i++) s += S.v[i] * S.v[i]; return s / S.n; }   // 平均的 v²
+function step() {
+  const n = S.n, x = S.x, v = S.v, H = P.V / 10;
+  // 活塞：慢慢移到設定的位置
+  const dh = H - S.h, sp = .35;
+  S.hv = Math.abs(dh) < 1e-4 ? 0 : Math.sign(dh) * Math.min(sp, Math.abs(dh) / DT);
+  S.h += S.hv * DT; if (S.hv) S.settle = Math.max(S.settle, S.t + 1);
+  let imp = 0;
+  for (let i = 0; i < n; i++) {
+    const a = 3 * i;
+    x[a] += v[a] * DT; x[a + 1] += v[a + 1] * DT; x[a + 2] += v[a + 2] * DT;
+    for (let k = 0; k < 2; k++) {
+      const lo = -.5, hi = .5;                         // 牆：分子的中心碰到牆面就反彈（體積才會剛好是盒子的大小）
+      if (x[a + k] < lo && v[a + k] < 0) { x[a + k] = 2 * lo - x[a + k]; imp += -2 * v[a + k]; v[a + k] = -v[a + k]; }
+      else if (x[a + k] > hi && v[a + k] > 0) { x[a + k] = 2 * hi - x[a + k]; imp += 2 * v[a + k]; v[a + k] = -v[a + k]; }
+    }
+    if (x[a + 2] < 0 && v[a + 2] < 0) { x[a + 2] = -x[a + 2]; imp += -2 * v[a + 2]; v[a + 2] = -v[a + 2]; }
+    const top = S.h;
+    if (x[a + 2] > top) {
+      if (v[a + 2] > S.hv) { const rel = v[a + 2] - S.hv; imp += 2 * rel; v[a + 2] = S.hv - rel; }
+      x[a + 2] = Math.min(x[a + 2], top);
+    }
+  }
+  // 分子之間的碰撞：一樣重的球，沿著連心線交換速度
+  const d2 = 4 * R * R;
+  for (let i = 0; i < n; i++) {
+    const a = 3 * i;
+    for (let j = i + 1; j < n; j++) {
+      const b = 3 * j, dx = x[b] - x[a]; if (dx > 2 * R || dx < -2 * R) continue;
+      const dy = x[b + 1] - x[a + 1]; if (dy > 2 * R || dy < -2 * R) continue;
+      const dz = x[b + 2] - x[a + 2], r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 >= d2 || r2 < 1e-12) continue;
+      const dvx = v[b] - v[a], dvy = v[b + 1] - v[a + 1], dvz = v[b + 2] - v[a + 2], dot = dvx * dx + dvy * dy + dvz * dz;
+      if (dot >= 0) continue;                          // 已經在分開了
+      const k = dot / r2;
+      v[a] += k * dx; v[a + 1] += k * dy; v[a + 2] += k * dz; v[b] -= k * dx; v[b + 1] -= k * dy; v[b + 2] -= k * dz;
+    }
+  }
+  // 加熱冷卻板：讓平均動能慢慢靠近設定的溫度
+  const want = vrms(P.T) ** 2, now = kin();
+  if (now > 0) { const s = Math.sqrt(1 + DT / TAU * (want / now - 1)); for (let i = 0; i < 3 * n; i++) v[i] *= s; }
+  S.t += DT;
+  // 壓力量測（穩定以後才算）：衝量 ÷（牆的總面積 × 時間）
+  if (S.t >= S.settle) {
+    S.imp += imp; S.aDt += (2 + 4 * S.h) * DT; S.binT += DT;
+    if (S.binT >= .1) { S.bins.push([S.imp, S.aDt]); if (S.bins.length > 80) S.bins.shift(); S.imp = S.aDt = S.binT = 0; }
+  }
+}
+function pressure() {                                   // kPa；還沒有資料時回傳 null
+  if (S.bins.length < 5) return null;
+  let i = 0, a = 0; for (const [p, q] of S.bins) { i += p; a += q; }
+  return i / a * K_KPA;
+}
+const stable = () => S.bins.length >= 40;               // 量了 4 秒以上
+const tempNow = () => 300 * kin() / (VR300 * VR300);
+
+// ================= 畫面更新 =================
+function draw() {
+  const n = S.n, v300 = VR300;
+  for (let i = 0; i < NMAX; i++) {
+    if (i >= n) { tmpM.makeScale(0, 0, 0); mols.setMatrixAt(i, tmpM); continue; }
+    const k = 1 - 2 * R;                               // 畫的時候把中心往內縮一個半徑，球才不會穿進牆裡
+    tmpM.makeTranslation(S.x[3 * i] * k, S.x[3 * i + 1] * k, R + S.x[3 * i + 2] * (S.h - 2 * R) / S.h); mols.setMatrixAt(i, tmpM);
+    const sp = Math.hypot(S.v[3 * i], S.v[3 * i + 1], S.v[3 * i + 2]) / (v300 * 1.6), u = Math.min(1, sp);
+    if (u < .5) tmpC.copy(C_SLOW).lerp(C_MID, u * 2); else tmpC.copy(C_MID).lerp(C_FAST, (u - .5) * 2);
+    mols.setColorAt(i, tmpC);
+  }
+  mols.count = NMAX; mols.instanceMatrix.needsUpdate = true; if (mols.instanceColor) mols.instanceColor.needsUpdate = true;
+  piston.position.z = S.h; vLbl.position.set(.62, -.5, S.h / 2); vLbl.set((S.h * 10).toFixed(1) + ' L');
+  const hot = (P.T - 300) / 300;
+  plate.material.emissive.set(hot > 0 ? '#ff4d1a' : '#1a6dff'); plate.material.emissiveIntensity = Math.min(1, Math.abs(hot) * 1.2);
+}
+function hud() {
+  const p = pressure(), ok = stable(), Tm = tempNow();
+  $('hud').innerHTML = `<div class="r"><span>溫度</span><b>${Tm.toFixed(0)} K（${(Tm - 273).toFixed(0)} °C）</b></div>` +
+    `<div class="r"><span>體積</span><b>${(S.h * 10).toFixed(1)} L</b></div><div class="r"><span>分子</span><b>${S.n} 個</b></div>` +
+    `<div class="r"><span>壓力</span><b class="big">${p == null ? '—' : p.toFixed(0) + ' kPa'}</b></div>` +
+    `<div class="gauge"><i style="width:${p == null ? 0 : Math.min(100, p / 6).toFixed(0)}%"></i></div>` +
+    `<div class="r"><span></span><b class="${ok ? 'st-ok' : 'st-wait'}" style="font-size:12.5px">${ok ? '● 穩定，可以記錄' : '● 量測中…'}</b></div>`;
+}
+const recs = [];
+const tcol = T => T < 250 ? '#2f7fd1' : T <= 350 ? '#2f8f5b' : '#e0592a';
+function plot() {
+  const c = $('plot'), r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
+  let pm = 400; for (const q of recs) pm = Math.max(pm, Math.ceil(q.p / 200) * 200);
+  const L = 36, B = 30, X = v => L + v / 10 * (W - L - 10), Y = p => 6 + (1 - p / pm) * (H - 6 - B);
+  x.font = '11px system-ui,sans-serif'; x.lineWidth = 1;
+  for (let v = 0; v <= 10; v += 2.5) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(X(v), 6); x.lineTo(X(v), H - B); x.stroke(); x.fillStyle = '#53657e'; x.fillText(v + ' L', X(v) - 9, H - B + 13); }
+  for (let p = 0; p <= pm; p += pm / 4) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(L, Y(p)); x.lineTo(W - 10, Y(p)); x.stroke(); x.fillStyle = '#53657e'; x.fillText(String(p), 2, Y(p) + 4); }
+  x.fillText('體積 →', W - 50, H - 3); x.fillText('壓力 kPa', L + 4, 16);
+  for (const q of recs) { x.fillStyle = tcol(q.T); x.beginPath(); x.arc(X(q.V), Y(q.p), 4.5, 0, 7); x.fill(); }
+}
+function tableR() {
+  $('rec').innerHTML = recs.length ? recs.map(r => `<tr><td>${r.N}</td><td><span class="dot" style="background:${tcol(r.T)}"></span>${r.T} K</td><td>${r.V} L</td><td><b>${r.p.toFixed(0)}</b> kPa</td><td>${(r.p * r.V).toFixed(0)}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="note">還沒有紀錄：等壓力穩定後按「記錄這一筆」。</td></tr>';
+}
+function record() {
+  if (!stable() || S.hv) { toast('壓力計還在量，等左上角顯示「穩定」再記錄'); beep(220, .15, .1, 'square'); return; }
+  const r = { N: S.n, T: P.T, V: P.V, p: pressure() };
+  const same = recs.findIndex(q => q.N === r.N && q.T === r.T && q.V === r.V);
+  if (same >= 0) recs.splice(same, 1);
+  recs.unshift(r); recs.length = Math.min(recs.length, 16);
+  clack(.25); toast(`記下來了：${r.p.toFixed(0)} kPa`);
+  tableR(); plot(); check();
+  return r;
+}
+
+// ================= 操作 =================
+const sT = slider($('ctl'), { label: '溫度', min: 100, max: 600, step: 50, value: P.T, fmt: v => v + ' K', on: v => { P.T = v; disturb(1.5); } });
+const sV = slider($('ctl'), { label: '體積（推活塞）', min: 2.5, max: 10, step: .5, value: P.V, fmt: v => v + ' L', on: v => { P.V = v; disturb(1); } });
+const sN = seg($('ctl'), '分子數量', [[30, '30 個'], [60, '60 個'], [120, '120 個']], P.N, v => { P.N = +v; init(); });
+$('go').onclick = record;
+$('again').onclick = () => { init(); toast('重新開始'); };
+
+const M = new Missions($('ms'), 'gas-stars', [
+  { t: '把氣體加熱', p: '分子數量和體積都不變，在兩種溫度下各記錄一次壓力，其中一個溫度是另一個的 <b>2 倍以上</b>（例如 150 K 和 300 K）。',
+    hint: '看分子的顏色和速度怎麼變。改溫度以後要等「穩定」再記錄。',
+    q: '溫度變高，壓力為什麼變大？', a: ['分子跑得更快，撞牆更用力、也撞得更頻繁', '分子變大了，把盒子撐滿', '分子的數量變多了'],
+    why: '溫度其實就是分子跑得多快：溫度越高，分子越快。跑得快的分子每次撞牆推得更用力，而且每秒撞牆的次數也變多，所以壓力變大。在體積不變時，壓力和絕對溫度（K）成正比：300 K 變成 600 K，壓力也變成 2 倍。所以夏天輪胎打太飽，在大太陽下可能會爆胎。' },
+  { t: '波以耳定律', p: '溫度和分子數量都不變，推活塞改變體積，記錄<b>三種以上的體積</b>，而且最大的體積至少是最小的 <b>2 倍</b>。',
+    hint: '看紀錄表最右邊的「壓力 × 體積」。',
+    q: '溫度不變時，把體積壓成一半，壓力會變成多少？', a: ['2 倍', '一半', '不變'],
+    why: '空間變小一半，分子跑一趟撞到牆的路變短，每秒撞牆的次數變成 2 倍，所以壓力也變成 2 倍。紀錄表裡「壓力 × 體積」幾乎都一樣，這就是 1662 年英國科學家波以耳發現的<b>波以耳定律</b>：溫度不變時，壓力 × 體積 ＝ 固定的數。打針的針筒、潛水員的氣瓶都和它有關。' },
+  { t: '幫輪胎打氣', p: '打氣就是把更多空氣分子擠進去。把分子數量換成 <b>120 個</b>，溫度維持室溫 <b>300 K</b>，調整體積，讓壓力在 <b>280～320 kPa</b>（汽車輪胎差不多的壓力），再記錄下來。',
+    hint: '120 個分子、10 公升時大約 200 kPa。要到 300 kPa，體積要變成幾分之幾？',
+    q: '用打氣筒打氣以後，輪胎為什麼會變硬？', a: ['裡面的分子變多，每秒撞到輪胎內壁的次數變多', '打進去的空氣比較熱', '輪胎的橡皮變厚了'],
+    why: '溫度一樣時，分子跑得一樣快，但是分子的數量變成 2 倍，每秒撞牆的次數就變成 2 倍，壓力也變成 2 倍。把這三個任務合起來：壓力和分子數量、絕對溫度成正比，和體積成反比，這就是<b>理想氣體定律</b>。' },
+]);
+function check() {
+  const m1 = recs.some(a => recs.some(b => a.N === b.N && a.V === b.V && a.T >= 2 * b.T));
+  let m2 = false;
+  for (const a of recs) { const g = recs.filter(b => b.N === a.N && b.T === a.T), vs = [...new Set(g.map(b => b.V))]; if (vs.length >= 3 && Math.max(...vs) >= 2 * Math.min(...vs)) m2 = true; }
+  const m3 = recs.some(r => r.N === 120 && r.T === 300 && r.p >= 280 && r.p <= 320);
+  if (m1) M.reach(0); if (m2) M.reach(1); if (m3) M.reach(2);
+  M.setProg(0, m1 ? '✔ 找到溫度差 2 倍的兩筆紀錄' : `已經記錄 ${recs.length} 筆`);
+  M.setProg(1, m2 ? '✔ 三種體積都量好了' : `已經記錄 ${recs.length} 筆`);
+  const t3 = recs.find(r => r.N === 120 && r.T === 300);
+  M.setProg(2, m3 ? '✔ 輪胎打好氣了' : t3 ? `上一次：${t3.p.toFixed(0)} kPa（${t3.V} L）` : '還沒有「120 個分子、300 K」的紀錄');
+}
+init(); tableR(); plot(); check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); record(); } });
+
+// ================= 主迴圈 =================
+let last = performance.now(), acc = 0, fr = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; acc += dt;
+  let k = 0; while (acc >= DT && k < 40) { step(); acc -= DT; k++; }
+  if (k >= 40) acc = 0;
+  draw(); orbit.update(); gl.render(scene, camera);
+  if (++fr % 6 === 0) hud();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// 測試用：不用等畫面，直接算 sec 秒
+window.M = M;
+window.gs = { P, S, recs, init, record, check, pressure, stable, tempNow, setT: v => sT.set(v), setV: v => sV.set(v), setN: v => sN.set(v),
+  advance(sec) { for (let i = 0; i < Math.round(sec / DT); i++) step(); draw(); hud(); return pressure(); } };
+</script>
+</body>
+</html>

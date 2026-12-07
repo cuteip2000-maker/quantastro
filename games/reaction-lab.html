@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>作用力與反作用力</title>
+<meta name="description" content="物理實驗室：兩個人站在滑板上互推，調整兩邊的體重，量出兩邊受的力；再做一個氣球火箭。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.plotc{width:100%;height:150px;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">推！</button><button type="button" id="again">重來</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>作用力與反作用力<small>實驗 16</small></h1>
+    <p class="sub">你推別人的時候，別人也在推你嗎？氣球火箭是誰在推它？</p>
+    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <section class="card" data-mode="0"><h2>調整</h2><div id="ctl0"></div>
+      <p class="note">滑板幾乎沒有摩擦。「推的力氣」是出力的人手臂最用力時的力，推的時間是 0.5 秒。</p>
+    </section>
+    <section class="card" data-mode="0"><h2>力的圖</h2><canvas class="plotc" id="plot"></canvas>
+      <p class="note"><span class="dot" style="background:#2f7fd1"></span>A 受到的力　<span class="dot" style="background:#e0592a"></span>B 受到的力。往右是正、往左是負。每個人受的力是用他自己的「質量 × 加速度」算出來的。</p>
+    </section>
+    <section class="card" data-mode="1"><h2>調整</h2><div id="ctl1"></div>
+      <p class="note">氣球和吸管 6 公克，1 公升空氣約 1.2 公克。氣球口直徑 6 公釐，空氣噴出的速度約每秒 70 公尺。吸管和繩子之間有一點摩擦。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead id="rech"></thead><tbody id="rec"></tbody></table>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, DEG, start, slider, seg, Missions, toast, beep, chime, clack } from './physics-lab/lab.js?v=lab1';
+
+const MARM = 1, TPUSH = .5, TSK = 3, XLIM = 5.5;       // 手臂 1 kg、推 0.5 秒、滑 3 秒
+const RHO = 1.2, U = 70, AN = Math.PI * .003 * .003, MB = .006, FR = .03, CD = .8, LINE = 10, ZONE = [5, 6];
+const lab = await start($('view'), { cam: [0, -7, 2], target: [0, 0, .8], fov: 40, shadow: 7, minD: 1.5, maxD: 30 });
+const P = { mA: 40, mB: 40, F: 200, who: 'A', L: 1.5, load: 0 };
+let mode = -1, run = null;
+const recs0 = [], recs1 = [];
+
+// ---------- 小工具 ----------
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, ...o });
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function label(text, h = .25, col = '#26364d') {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false })); s.renderOrder = 5; s.txt = '';
+  s.set = (t, c = col) => {                            // 字多的時候畫布跟著變寬
+    if (s.txt === t + c) return; s.txt = t + c; s.material.map && s.material.map.dispose();
+    const W = Math.max(192, Math.ceil(t.length * 50 / 64) * 64 + 32);
+    s.material.map = canvasTex(W, 96, (x, w, hh) => { x.font = 'bold 52px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.92)'; x.strokeText(t, w / 2, hh / 2); x.fillStyle = c; x.fillText(t, w / 2, hh / 2); });
+    s.material.needsUpdate = true; s.scale.set(h * W / 96, h, 1); };
+  s.set(text); return s;
+}
+const cyl = (r, h, c) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16).rotateX(Math.PI / 2), mat(c));
+const ARROW = (col) => { const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1, col, .18, .12); a.cone.material.depthTest = a.line.material.depthTest = false; a.renderOrder = 4; return a; };
+
+// ---------- 場景 0：滑板互推 ----------
+const G0 = new THREE.Group(); lab.extra.add(G0);
+const floorLine = new THREE.Mesh(new THREE.PlaneGeometry(12, .6), new THREE.MeshBasicMaterial({ map: canvasTex(1200, 60, (x, w, h) => {
+  x.fillStyle = '#fffbe9'; x.fillRect(0, 0, w, h); x.fillStyle = '#5b6b80';
+  for (let i = 0; i <= 120; i++) { const px = i / 120 * w; x.fillRect(px - 1, 0, 2, i % 10 === 0 ? h : i % 5 === 0 ? h * .5 : h * .25); }
+}) }));
+floorLine.position.set(0, -.7, .003); G0.add(floorLine);
+for (let m = -6; m <= 6; m += 2) { const l = label((m > 0 ? '+' : '') + m + ' m', .22, '#53657e'); l.position.set(m, -1.15, .05); G0.add(l); }
+function person(col, dir) {                             // dir：+1 面向右（A），-1 面向左（B）
+  const g = new THREE.Group(); G0.add(g);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(.8, .24, .03), mat('#3b3f4a')); deck.position.z = .1; deck.castShadow = true; g.add(deck);
+  const wh = [];
+  for (const x of [-.28, .28]) for (const y of [-.09, .09]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .03, 16), mat('#f2c14e')); w.position.set(x, y, .045); g.add(w); wh.push(w); }
+  const fig = new THREE.Group(); g.add(fig);
+  const legs = [-.08, .08].map(y => { const l = cyl(.055, .62, '#334155'); l.position.set(0, y, .43); l.castShadow = true; fig.add(l); return l; });
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .32, 6, 16).rotateX(Math.PI / 2), mat(col)); torso.position.z = 1.0; torso.castShadow = true; fig.add(torso);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 24, 16), mat('#f3c9a5')); head.position.z = 1.45; head.castShadow = true; fig.add(head);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), mat('#1f2937')); eye.position.set(dir * .12, -.04, 1.48); fig.add(eye);
+  const eye2 = eye.clone(); eye2.position.y = .04; fig.add(eye2);
+  const arms = [-1, 1].map(s => { const a = cyl(.035, 1, col); a.castShadow = true; fig.add(a); return a; });
+  const hands = [-1, 1].map(() => { const h = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), mat('#f3c9a5')); fig.add(h); return h; });
+  const lb = label('A', .2); lb.position.set(0, -.45, .32); g.add(lb);
+  return { g, fig, torso, arms, hands, wh, lb, dir };
+}
+const A = person('#2f7fd1', 1), B = person('#e0592a', -1);
+const arA = ARROW(0x2f7fd1), arB = ARROW(0xe0592a); G0.add(arA, arB);
+const fA = label('', .2, '#2f7fd1'), fB = label('', .2, '#e0592a'); G0.add(fA, fB);
+
+// ---------- 場景 1：氣球火箭 ----------
+const G1 = new THREE.Group(); lab.extra.add(G1);
+const ZL = 1.4;
+const line = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, LINE + .6, 6).rotateZ(Math.PI / 2), mat('#6b7280')); line.position.set(LINE / 2 - .2, 0, ZL); G1.add(line);
+for (const x of [-.5, LINE + .1]) { const p = cyl(.04, ZL + .1, '#8a6a48'); p.position.set(x, 0, (ZL + .1) / 2); p.castShadow = true; G1.add(p); }
+const zone = new THREE.Mesh(new THREE.PlaneGeometry(ZONE[1] - ZONE[0], 1.4), new THREE.MeshBasicMaterial({ color: '#7cc98f', transparent: true, opacity: .55 })); zone.position.set((ZONE[0] + ZONE[1]) / 2, 0, .004); G1.add(zone);
+const zl = label('終點區 5～6 m', .26, '#2f8f5b'); zl.position.set(5.5, .2, .35); G1.add(zl);
+const ruler1 = new THREE.Mesh(new THREE.PlaneGeometry(LINE, .3), new THREE.MeshBasicMaterial({ map: canvasTex(1000, 30, (x, w, h) => { x.fillStyle = '#fffbe9'; x.fillRect(0, 0, w, h); x.fillStyle = '#5b6b80'; for (let i = 0; i <= 100; i++) x.fillRect(i / 100 * w - 1, 0, 2, i % 10 === 0 ? h : i % 5 === 0 ? h * .55 : h * .3); }) }));
+ruler1.position.set(LINE / 2, -.85, .004); G1.add(ruler1);
+for (let m = 0; m <= LINE; m++) { const l = label(m + ' m', .18, '#53657e'); l.position.set(m, -1.15, .05); G1.add(l); }
+const bal = new THREE.Group(); G1.add(bal);
+const skin = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), mat('#e5484d', { roughness: .35, transparent: true, opacity: .92 })); skin.castShadow = true; bal.add(skin);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(.012, .02, .05, 12).rotateZ(Math.PI / 2), mat('#c2353a')); bal.add(neck);
+const straw = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .25, 8).rotateZ(Math.PI / 2), mat('#f2f2f2')); straw.position.z = 0; bal.add(straw);
+const tape = new THREE.Mesh(new THREE.BoxGeometry(.04, .03, .05), mat('#f8fafc', { transparent: true, opacity: .8 })); bal.add(tape);
+const clips = []; for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(.018, .004, 6, 16), mat('#9aa4b2', { metalness: .8, roughness: .3 })); bal.add(c); clips.push(c); }
+const jetN = 60, jetPos = new Float32Array(jetN * 3), jetAge = new Float32Array(jetN).fill(9);
+const jetGeo = new THREE.BufferGeometry(); jetGeo.setAttribute('position', new THREE.BufferAttribute(jetPos, 3));
+const jet = new THREE.Points(jetGeo, new THREE.PointsMaterial({ color: '#7fb3e6', size: .035, transparent: true, opacity: .8 })); jet.frustumCulled = false; G1.add(jet);
+const arT = ARROW(0xe0592a), arR = ARROW(0x2f7fd1); G1.add(arT, arR);
+const lT = label('', .17, '#e0592a'), lR = label('', .17, '#2f7fd1'); G1.add(lT, lR);
+
+// ---------- 物理模型 ----------
+function xml() {
+  if (mode === 0) {
+    const cA = P.who !== 'B' ? 2 : 0, cB = P.who !== 'A' ? 2 : 0;
+    return `<mujoco><option timestep="0.001" gravity="0 0 -9.81" integrator="RK4"/><default><geom contype="0" conaffinity="0" friction="0" condim="1" solref="0.01 1"/></default><worldbody>
+ <body name="A" pos="-.35 0 0"><joint type="slide" axis="1 0 0"/><geom type="box" size=".15 .2 .55" pos="0 0 .65" mass="${P.mA - MARM}" contype="2" conaffinity="2"/>
+  <body pos="0 0 1.15"><joint type="slide" axis="1 0 0" range="-.02 .45" limited="true" damping="2"/><geom name="hA" type="box" size=".05 .05 .05" pos=".5 .1 0" mass="${MARM}" contype="${cA}"/></body></body>
+ <body name="B" pos=".35 0 0"><joint type="slide" axis="1 0 0"/><geom type="box" size=".15 .2 .55" pos="0 0 .65" mass="${P.mB - MARM}" contype="2" conaffinity="2"/>
+  <body pos="0 0 1.15"><joint type="slide" axis="-1 0 0" range="-.02 .45" limited="true" damping="2"/><geom name="hB" type="box" size=".05 .05 .05" pos="-.5 -.1 0" mass="${MARM}" contype="${cB}"/></body></body>
+</worldbody></mujoco>`;
+  }
+  return `<mujoco><option timestep="0.001" gravity="0 0 -9.81" integrator="RK4"/><worldbody>
+ <body name="bal" pos="0 0 ${ZL}"><joint type="slide" axis="1 0 0"/><geom type="sphere" size=".1" mass="${MB + P.load}" contype="0" conaffinity="0"/></body></worldbody></mujoco>`;
+}
+const vcm = () => { const q = lab.qvel; return [q[0] + q[1] * MARM / P.mA, q[2] - q[3] * MARM / P.mB]; };
+function reset() {
+  run = null; lab.running = false;
+  lab.load(xml(), () => ({ hide: true }));
+  lab.forward(); place(); hud();
+}
+function go() {
+  if (run && run.on) return;
+  reset();
+  if (mode === 0) run = { on: true, mA: P.mA, mB: P.mB, who: P.who, F: P.F, pk: [0, 0], fa: 0, fb: 0, pts: [[], []], next: 0 };
+  else { const ma = P.L * 1e-3 * RHO; run = { on: true, L: P.L, load: P.load, ma, ma0: ma, T: 0, vmax: 0, x: 0 }; }
+  lab.running = true; beep(mode ? 600 : 300, .12, .08, 'triangle');
+}
+lab.onStep = l => {
+  if (!run || !run.on) return;
+  const d = l.d, q = l.qpos, v = l.qvel, f = d.qfrc_applied, dt = l.dt;
+  if (mode === 0) {
+    const t = l.t, push = t < TPUSH ? run.F * Math.sin(Math.PI * t / TPUSH) ** 2 : 0;
+    f[1] = run.who !== 'B' ? push : 0; f[3] = run.who !== 'A' ? push : 0;
+    const a = d.qacc, FA = (run.mA - MARM) * a[0] + MARM * (a[0] + a[1]), FB = (run.mB - MARM) * a[2] + MARM * (a[2] - a[3]);
+    run.fa = FA; run.fb = FB;
+    if (Math.abs(FA) > Math.abs(run.pk[0])) run.pk[0] = FA; if (Math.abs(FB) > Math.abs(run.pk[1])) run.pk[1] = FB;
+    if (t >= run.next - 1e-9 && t <= 1.0001) { run.pts[0].push(t, FA); run.pts[1].push(t, FB); run.next += .01; }
+    if (t >= TSK || Math.max(-q[0], q[2]) > XLIM) { finish0(); return false; }
+    return;
+  }
+  // 氣球：噴出的空氣推氣球（推力 = 每秒噴出的質量 × 噴出速度），質量會越來越小
+  const mdot = run.ma > 0 ? RHO * AN * U : 0, T = mdot * U, M0 = MB + run.load, Mt = M0 + Math.max(0, run.ma);
+  const R = rad(run.ma), D = .5 * RHO * CD * Math.PI * R * R * v[0] * v[0];
+  let Fn;
+  if (v[0] > 1e-6) Fn = T - D - FR; else if (T > FR) Fn = T - FR; else { Fn = 0; v[0] = 0; }
+  f[0] = Fn * M0 / Mt;                               // 模型的質量固定，用比例換成真正（含空氣）的加速度
+  run.T = T; run.ma -= mdot * dt; run.vmax = Math.max(run.vmax, v[0]);
+  if (v[0] < 0) v[0] = 0;
+  if (q[0] >= LINE - .3) { finish1(true); return false; }
+  if (run.ma <= 0 && v[0] <= 1e-6) { finish1(false); return false; }
+  if (l.t > 20) { finish1(false); return false; }
+};
+const rad = ma => Math.cbrt(3 * Math.max(0, ma) / RHO / (4 * Math.PI)) + .03;   // 氣球半徑：裡面空氣的體積＋氣球本身
+function finish0() {
+  run.on = false; lab.running = false;
+  const [vA, vB] = vcm();
+  const r = { mA: run.mA, mB: run.mB, who: run.who, pA: run.pk[0], pB: run.pk[1], vA, vB };
+  recs0.unshift(r); recs0.length = Math.min(recs0.length, 12);
+  toast(`A 的速度 ${Math.abs(vA).toFixed(2)} m/s，B 的速度 ${Math.abs(vB).toFixed(2)} m/s`, 2800);
+  table(); plot(); check(); hud();
+}
+function finish1(hit) {
+  run.on = false; lab.running = false;
+  const x = lab.qpos[0], r = { L: run.L, load: run.load, x, vmax: run.vmax, hit, ok: !hit && x >= ZONE[0] && x <= ZONE[1] };
+  recs1.unshift(r); recs1.length = Math.min(recs1.length, 12);
+  if (hit) { clack(.4); toast('撞到繩子的盡頭了！'); } else if (r.ok) { chime(); toast(`停在 ${x.toFixed(2)} 公尺，在終點區裡！`); } else toast(`停在 ${x.toFixed(2)} 公尺`);
+  table(); check(); hud();
+}
+
+// ---------- 畫面 ----------
+const Z1 = new THREE.Vector3(0, 0, 1);
+function setArm(p, i, sx, sy, sz, hx, hy, hz) {
+  const a = p.arms[i], h = p.hands[i], s = new THREE.Vector3(sx, sy, sz), e = new THREE.Vector3(hx, hy, hz), m = s.clone().add(e).multiplyScalar(.5), L = s.distanceTo(e);
+  a.position.copy(m); a.scale.set(1, 1, L); a.quaternion.setFromUnitVectors(Z1, e.clone().sub(s).normalize()); h.position.copy(e);
+}
+function drawPerson(p, x, m, armQ, pushing) {
+  p.g.position.x = x;
+  const w = Math.sqrt(m / 40);
+  p.torso.scale.set(.75 + .25 * w, .75 + .25 * w, 1); p.torso.position.x = -p.dir * .17 * (w - 1);
+  p.wh.forEach(c => c.rotation.y = -x / .04);
+  const sh = 1.15, sx = p.dir * .05;
+  // 出力的人：手往前伸（右手 y=+0.1 給 A、y=-0.1 給 B）；沒出力的人：手放旁邊
+  const yF = p.dir > 0 ? .1 : -.1;
+  if (pushing) setArm(p, p.dir > 0 ? 1 : 0, sx, yF * 1.9, sh, p.dir * (.55 + armQ), yF, sh);
+  else setArm(p, p.dir > 0 ? 1 : 0, sx, yF * 1.9, sh, sx + p.dir * .08, yF * 2.1, .72);
+  setArm(p, p.dir > 0 ? 0 : 1, sx, -yF * 1.9, sh, sx + p.dir * .08, -yF * 2.1, .72);
+}
+function place() {
+  if (!lab.m) return;
+  const q = lab.qpos;
+  if (mode === 0) {
+    const on = run && run.on, who = run ? run.who : P.who, mA = run ? run.mA : P.mA, mB = run ? run.mB : P.mB;
+    drawPerson(A, q[0] - .35, mA, q[1], who !== 'B'); drawPerson(B, q[2] + .35, mB, q[3], who !== 'A');
+    A.lb.set(`A ${mA} kg${who !== 'B' ? '・出力' : ''}`, '#2f7fd1'); B.lb.set(`B ${mB} kg${who !== 'A' ? '・出力' : ''}`, '#e0592a');
+    const s = .004, fa = on ? run.fa : 0, fb = on ? run.fb : 0, show = Math.abs(fa) > 2;
+    arA.visible = arB.visible = fA.visible = fB.visible = show;
+    if (show) {
+      const za = 1.0;
+      arA.position.set(q[0] - .35 + .2 * Math.sign(fa), 0, za); arA.setDirection(new THREE.Vector3(Math.sign(fa), 0, 0)); arA.setLength(Math.max(.25, Math.abs(fa) * s), .18, .12);
+      arB.position.set(q[2] + .35 + .2 * Math.sign(fb), 0, za); arB.setDirection(new THREE.Vector3(Math.sign(fb), 0, 0)); arB.setLength(Math.max(.25, Math.abs(fb) * s), .18, .12);
+      fA.set(Math.abs(fa).toFixed(0) + ' N', '#2f7fd1'); fA.position.set(q[0] - .35 - .4, 0, za + .35);
+      fB.set(Math.abs(fb).toFixed(0) + ' N', '#e0592a'); fB.position.set(q[2] + .35 + .4, 0, za + .35);
+    }
+    return;
+  }
+  const x = q[0], ma = run ? Math.max(0, run.ma) : P.L * 1e-3 * RHO, R = rad(ma), load = run ? run.load : P.load;
+  bal.position.set(x, 0, ZL);
+  skin.scale.set(R * 1.35, R, R); skin.position.set(0, 0, -R - .01);
+  neck.position.set(-R * 1.35 - .02, 0, -R - .01); straw.position.z = 0; tape.position.z = -.015;
+  clips.forEach((c, i) => { c.visible = i < Math.round(load / .01); c.position.set(-.05 + i * .035, 0, -2 * R - .04); });
+  const on = run && run.on && ma > 0, T = on ? run.T : 0;
+  arT.visible = arR.visible = lT.visible = lR.visible = on;
+  if (on) {
+    const L = Math.max(.25, T * 3);
+    arT.position.set(x + R * 1.35 + .05, 0, ZL - R); arT.setLength(L, .14, .1);
+    arR.position.set(x - R * 1.35 - .06, 0, ZL - R); arR.setDirection(new THREE.Vector3(-1, 0, 0)); arR.setLength(L, .14, .1);
+    lT.set(`空氣推氣球 ${T.toFixed(2)} N →`, '#e0592a'); lT.position.set(x + .2, 0, ZL + .28);
+    lR.set(`← 氣球推空氣 ${T.toFixed(2)} N`, '#2f7fd1'); lR.position.set(x - .2, 0, ZL - 2 * R - .25);
+  }
+}
+function jets(dt) {
+  const on = mode === 1 && run && run.on && run.ma > 0;
+  const R = rad(run ? run.ma : 0), x0 = lab.qpos[0] - R * 1.35 - .05;
+  for (let i = 0; i < jetN; i++) {
+    jetAge[i] += dt;
+    if (jetAge[i] > .35) { if (on && Math.random() < .5) { jetAge[i] = Math.random() * .05; jetPos.set([x0, (Math.random() - .5) * .02, ZL - R - .01], i * 3); } else jetPos[i * 3 + 2] = -10; continue; }
+    jetPos[i * 3] -= dt * 6; jetPos[i * 3 + 1] += (Math.random() - .5) * .01; jetPos[i * 3 + 2] += (Math.random() - .5) * .01;
+  }
+  jetGeo.attributes.position.needsUpdate = true;
+}
+function look(jump) {
+  const c = lab.camera, a = c.aspect, vf = c.fov * DEG / 2, hf = Math.atan(Math.tan(vf) * a), q = lab.qpos;
+  let tx, half, tz;
+  if (mode === 0) { half = Math.max(a < 1.3 ? 1.6 : 2.6, (lab.m ? Math.max(-q[0], q[2]) : 0) + 1.1); tx = lab.m ? (q[0] + q[2]) / 2 : 0; tz = .85; }
+  else { half = a < 1.3 ? 1.05 : 2.2; tx = Math.min(LINE - half + .3, Math.max(half - .9, (lab.m ? q[0] : 0) + .4)); tz = a < 1.3 ? 1.32 : 1.15; }
+  const d = Math.max(half / Math.tan(hf), 1.1 / Math.tan(vf));
+  const T = new THREE.Vector3(tx, 0, tz);
+  if (jump || !look.d) { lab.orbit.target.copy(T); c.position.set(tx, -d, tz + d * .22); look.d = d; }
+  else {                                              // 只沿著 x 跟著走、距離慢慢放大
+    const dv = T.clone().sub(lab.orbit.target); c.position.add(dv); lab.orbit.target.copy(T);
+    if (d > look.d * 1.01) { const k = d / look.d; c.position.sub(T).multiplyScalar(k).add(T); look.d = d; }
+  }
+  lab.orbit.update();
+}
+function plot() {
+  const c = $('plot'), r = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, W, H);
+  const fm = 700, L = 36, B = 18, X = t => L + t * (W - L - 8), Y = f => 6 + (1 - (f + fm) / (2 * fm)) * (H - 6 - B);
+  x.font = '11px system-ui,sans-serif'; x.lineWidth = 1;
+  for (let t = 0; t <= 1.001; t += .25) { x.strokeStyle = '#e3ebf4'; x.beginPath(); x.moveTo(X(t), 6); x.lineTo(X(t), H - B); x.stroke(); x.fillStyle = '#53657e'; x.fillText(t + 's', X(t) - 8, H - 4); }
+  for (let f = -600; f <= 600; f += 300) { x.strokeStyle = f ? '#e3ebf4' : '#b8c7d8'; x.beginPath(); x.moveTo(L, Y(f)); x.lineTo(W - 8, Y(f)); x.stroke(); x.fillStyle = '#53657e'; x.fillText(String(f), 2, Y(f) + 4); }
+  if (!run || mode !== 0) return;
+  [[0, '#2f7fd1'], [1, '#e0592a']].forEach(([k, col]) => { const a = run.pts[k]; if (a.length < 4) return; x.strokeStyle = col; x.lineWidth = 2.5; x.beginPath();
+    for (let i = 0; i < a.length; i += 2) i ? x.lineTo(X(a[i]), Y(a[i + 1])) : x.moveTo(X(a[i]), Y(a[i + 1])); x.stroke(); });
+}
+const WHO = { A: 'A', B: 'B', both: '兩個人' };
+function table() {
+  if (mode === 0) {
+    $('rech').innerHTML = '<tr><th>體重 A・B</th><th>誰出力</th><th>最大的力 A・B</th><th>速度 A・B</th></tr>';
+    $('rec').innerHTML = recs0.length ? recs0.map(r => `<tr><td>${r.mA}・${r.mB} kg</td><td>${WHO[r.who]}</td><td>${Math.abs(r.pA).toFixed(0)}・${Math.abs(r.pB).toFixed(0)} N</td><td>${Math.abs(r.vA).toFixed(2)}・${Math.abs(r.vB).toFixed(2)} m/s</td></tr>`).join('')
+      : '<tr><td colspan="4" class="note">還沒有紀錄：按「推！」。</td></tr>';
+  } else {
+    $('rech').innerHTML = '<tr><th>吹氣</th><th>迴紋針</th><th>最快</th><th>停在</th></tr>';
+    $('rec').innerHTML = recs1.length ? recs1.map(r => `<tr${r.ok ? ' style="background:#e3f4ea"' : ''}><td>${r.L} L</td><td>${Math.round(r.load / .01)} 個</td><td>${r.vmax.toFixed(1)} m/s</td><td>${r.hit ? '撞到盡頭' : r.x.toFixed(2) + ' m'}${r.ok ? ' ✔' : ''}</td></tr>`).join('')
+      : '<tr><td colspan="4" class="note">還沒有紀錄：按「放手」。</td></tr>';
+  }
+}
+function hud() {
+  if (!lab.m) return;
+  if (mode === 0) {
+    const on = run && run.on, [vA, vB] = vcm();
+    $('hud').innerHTML = `<div class="r"><span>A 受的力</span><b>${on ? Math.abs(run.fa).toFixed(0) : 0} N</b></div><div class="r"><span>B 受的力</span><b>${on ? Math.abs(run.fb).toFixed(0) : 0} N</b></div>` +
+      `<div class="r"><span>A 的速度</span><b>${Math.abs(vA).toFixed(2)} m/s</b></div><div class="r"><span>B 的速度</span><b>${Math.abs(vB).toFixed(2)} m/s</b></div>`;
+    return;
+  }
+  const on = run && run.on, ma = run ? Math.max(0, run.ma) : P.L * 1e-3 * RHO;
+  $('hud').innerHTML = `<div class="r"><span>位置</span><b>${lab.qpos[0].toFixed(2)} m</b></div><div class="r"><span>速度</span><b class="big">${lab.qvel[0].toFixed(2)} m/s</b></div>` +
+    `<div class="r"><span>剩下的空氣</span><b>${(ma / RHO * 1000).toFixed(2)} L</b></div><div class="r"><span>推力</span><b>${on ? run.T.toFixed(2) : '0.00'} N</b></div>`;
+}
+let fr = 0, last = performance.now();
+lab.onFrame = () => {
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!lab.m) return;
+  place(); jets(dt); look(false);
+  if (run && run.on && mode === 0 && fr % 3 === 0) plot();
+  if (++fr % 4 === 0) hud();
+};
+new ResizeObserver(() => { look(true); plot(); }).observe($('view'));
+
+// ---------- 操作 ----------
+const INFO = [
+  `<p>A 和 B 各站在一塊滑板上。選「誰出力」，按「推！」，出力的人會把手臂伸直推對方 0.5 秒。</p>
+   <p>注意看：<b>兩個人都會往後滑</b>。左上角和力的圖會顯示兩個人各自受到的力：這個力是從每個人自己的「質量 × 加速度」量出來的。改變兩個人的體重，比一比誰的力大、誰滑得快。</p>`,
+  `<p>把氣球吹大，用膠帶黏在吸管上，吸管穿過一條繩子。放手後，<b>氣球把裡面的空氣往後擠出去</b>，空氣就反過來<b>把氣球往前推</b>。</p>
+   <p>調整吹氣的量和夾在氣球下面的迴紋針（加重），讓氣球火箭停在 5～6 公尺的綠色終點區。</p>`];
+const sA = slider($('ctl0'), { label: 'A 的體重', min: 20, max: 80, step: 5, value: P.mA, fmt: v => v + ' kg', on: v => { P.mA = v; if (!(run && run.on)) reset(); } });
+const sB = slider($('ctl0'), { label: 'B 的體重', min: 20, max: 80, step: 5, value: P.mB, fmt: v => v + ' kg', on: v => { P.mB = v; if (!(run && run.on)) reset(); } });
+const sF = slider($('ctl0'), { label: '推的力氣', min: 100, max: 300, step: 50, value: P.F, fmt: v => v + ' N', on: v => { P.F = v; } });
+const sW = seg($('ctl0'), '誰出力', [['A', 'A'], ['B', 'B'], ['both', '兩個人']], P.who, v => { P.who = v; if (!(run && run.on)) reset(); });
+const sL = slider($('ctl1'), { label: '吹氣', min: .5, max: 3, step: .5, value: P.L, fmt: v => v + ' 公升', on: v => { P.L = v; if (!(run && run.on)) reset(); } });
+const sC = seg($('ctl1'), '迴紋針', [[0, '0 個'], [.01, '1 個'], [.02, '2 個'], [.04, '4 個']], P.load, v => { P.load = +v; if (!(run && run.on)) reset(); });
+
+function setMode(i) {
+  const m = i === 2 ? 1 : 0;
+  if (m === mode) return;
+  mode = m;
+  document.querySelectorAll('[data-mode]').forEach(e => e.hidden = +e.dataset.mode !== m);
+  $('info').innerHTML = INFO[m]; $('go').textContent = m ? '放手' : '推！';
+  G0.visible = m === 0; G1.visible = m === 1;
+  lab.scene.background = new THREE.Color(m ? '#eaf2e4' : '#e9f3fc');
+  reset(); table(); look(true); plot();
+}
+$('go').onclick = go;
+$('again').onclick = () => { reset(); look(true); };
+
+const M = new Missions($('ms'), 'reaction-stars', [
+  { t: '只有一個人出力', p: '讓<b>只有一個人</b>出力推對方（選 A 或 B），看看兩個人怎麼動。',
+    hint: '先讓兩個人一樣重，比較容易看出來。',
+    q: '只有 A 用手推 B，為什麼 A 自己也會往後滑？', a: ['A 推 B 的同時，B 也用一樣大的力推回 A', 'A 推完之後自己往後跳', 'B 比較重，所以把 A 彈開'],
+    why: '力一定是<b>成對</b>出現的：A 推 B（作用力），B 也同時推 A（反作用力）。兩個力一樣大、方向相反，而且同時出現、同時消失，就算 B 沒有出力也一樣。這就是<b>牛頓第三定律</b>。所以溜冰的時候推牆，自己會往後滑。' },
+  { t: '大人和小孩互推', p: '讓一個人的體重是另一個人的 <b>2 倍以上</b>（例如 60 公斤和 30 公斤），推一次，看紀錄表。',
+    hint: '比較「最大的力」和「速度」兩欄。',
+    q: '60 公斤的大人和 30 公斤的小孩互推，誰受到的力比較大？', a: ['一樣大', '大人', '小孩'],
+    why: '兩個人受的力永遠一樣大。但是力一樣時，質量越小，加速度越大（牛頓第二定律），所以<b>比較輕的人滑得比較快</b>：小孩的體重是大人的一半，速度就是大人的 2 倍。你也可以算算看：體重 × 速度，兩個人會一樣（這叫做動量守恆）。' },
+  { t: '氣球火箭', p: '調整吹氣的量和迴紋針，讓氣球火箭停在 <b>5～6 公尺</b>的綠色終點區。',
+    hint: '吹太多氣會一路衝到盡頭；加迴紋針可以讓它慢一點。',
+    q: '氣球火箭往前飛，是什麼在推它？', a: ['被擠出去的空氣，反過來推氣球', '氣球後面的空氣擋住它、把它往前推', '繩子把氣球往前拉'],
+    why: '氣球的橡皮把裡面的空氣用力往後擠出去（作用力），空氣同時用一樣大的力把氣球往前推（反作用力）。畫面上兩個箭頭一樣長。真正的火箭也是這樣：把燃燒後的熱氣體用很快的速度往後噴，氣體就把火箭往前推。所以在沒有空氣的太空中，火箭一樣可以加速。' },
+]);
+function check() {
+  const m1 = recs0.some(r => r.who !== 'both'), m2 = recs0.some(r => Math.max(r.mA, r.mB) >= 2 * Math.min(r.mA, r.mB)), m3 = recs1.some(r => r.ok);
+  if (m1) M.reach(0); if (m2) M.reach(1); if (m3) M.reach(2);
+  M.setProg(0, m1 ? '✔ 只有一個人出力推過了' : '還沒有「只有一個人出力」的紀錄');
+  M.setProg(1, m2 ? '✔ 體重差 2 倍以上推過了' : '還沒有體重差 2 倍以上的紀錄');
+  M.setProg(2, m3 ? '✔ 停在終點區' : recs1.length ? `上一次：${recs1[0].hit ? '撞到盡頭' : '停在 ' + recs1[0].x.toFixed(2) + ' 公尺'}` : '還沒有放過氣球');
+}
+const pick0 = M.pick.bind(M);
+M.pick = i => { pick0(i); setMode(i); };
+const reach0 = M.reach.bind(M);
+M.reach = i => { const was = M.cur; reach0(i); if (M.cur !== was) setMode(M.cur); };
+setMode(M.cur); check();
+addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return; if (e.code === 'Space') { e.preventDefault(); go(); } });
+
+// 測試用
+window.lab = lab; window.M = M;
+window.rx = { P, recs0, recs1, go, reset, setMode, check, setA: v => sA.set(v), setB: v => sB.set(v), setF: v => sF.set(v), setWho: v => sW.set(v), setL: v => sL.set(v), setClip: v => sC.set(v),
+  run() { go(); lab.advance(mode ? 21 : TSK + .1); place(); hud(); return mode ? recs1[0] : recs0[0]; } };
+</script>
+</body>
+</html>
