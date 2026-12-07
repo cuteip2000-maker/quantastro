@@ -383,6 +383,23 @@ window.ISLAND_ZONES=[
   ]
  },
  {
+  "id": "dogpark",
+  "name": "機器狗公園",
+  "tag": "AI 機器人",
+  "color": "#ffd9a0",
+  "x": -5.2,
+  "z": 0.7,
+  "games": [
+   {
+    "title": "機器狗公園",
+    "desc": "遙控四足機器狗爬樓梯、上山坡、走石頭路；推牠一下、丟球給牠撿，還能用手勢和聲音指揮牠",
+    "url": "games/dog-park.html",
+    "isNew": true,
+    "image": "images/dog-park.jpg"
+   }
+  ]
+ },
+ {
   "id": "maze",
   "name": "數學迷宮花園",
   "tag": "數學與邏輯",

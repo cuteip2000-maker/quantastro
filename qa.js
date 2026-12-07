@@ -257,7 +257,8 @@
         guess: '猜測', nets: '展開圖', lock: '潮汐鎖定', half: '過半抵達', solved: '全對', distance: '量出距離', target: '打靶',
         wobble: '讓水球晃動', split: '拆成小水珠', merge: '合而為一', juice: '柳橙汁水球',
         eat: '鴨子吃掉飼料', kick: '看鴨子踢球', sleep: '看鴨子睡覺', pet: '摸鴨子', scare: '嚇到鴨子', eye: '用鴨眼看世界', fetch: '鴨子叼木樁回窩', emote: '看到鴨子的表情（種）',
-        race: '完成溜冰比賽', winner: '猜中溜冰賽冠軍', speed: '溜冰最快平均速度（公分/秒）', hand: '用手勢和鴨子互動（種）', mic: '用聲音和鴨子互動（種）' };
+        race: '完成溜冰比賽', winner: '猜中溜冰賽冠軍', speed: '溜冰最快平均速度（公分/秒）', hand: '用手勢和鴨子互動（種）', mic: '用聲音和鴨子互動（種）',
+        dogpush: '推機器狗（次）', dogfetch: '機器狗把球撿回來（次）', dogup: '看機器狗自己爬起來（次）', doghand: '用手勢指揮機器狗（種）', dogmic: '用聲音指揮機器狗（種）' };
       return list.slice().sort(function (a, b) { return a.key < b.key ? -1 : 1; }).map(function (a) {
         var m = a.key.match(/^([a-z_-]+?)(\d*)$/), v = a.value && a.value !== '1' ? ' ' + a.value : '';
         if (!m) return a.key + v;

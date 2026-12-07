@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>機器狗公園：來源與授權</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0 auto;max-width:42rem;padding:24px max(16px,env(safe-area-inset-left));color:#16203f;background:#f4f7fc;font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-wrap:anywhere}
+h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p{margin-top:.3em}a{color:#1a4d8f}pre{white-space:pre-wrap;font-size:13px;background:#fff;padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<p><a href="../dog-park.html">回機器狗公園</a></p>
+<h1>來源與授權</h1>
+<p><strong>本頁供教學與科普使用，免費開放，非商業用途。</strong></p>
+<h2>機器狗模型（BSD-3-Clause）</h2>
+<p>Unitree Go1 的模擬模型與外型網格，來自 Google DeepMind <a href="https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_go1">MuJoCo Menagerie</a>（由 Unitree 公開的 URDF 簡化而來）。<strong>已修改：</strong>外型網格的三角面簡化（<code>data/go1.bin</code>）、關節位置控制的強度改為 35（參考 MuJoCo Playground）、腳的接觸改為三方向摩擦、加上腳底感測器。授權全文如下：</p>
+<pre>BSD 3-Clause License
+
+Copyright (c) 2016-2022 HangZhou YuShu TECHNOLOGY CO.,LTD. ("Unitree Robotics")
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre>
+<h2>走路 AI 與爬起來 AI（本站自行訓練）</h2>
+<p>兩個 AI 都是本站在自己的電腦上，用強化學習（PPO）從零開始訓練的：「走路 AI」在平地、斜坡、樓梯、石頭路上練習照指令走路，訓練中會被隨機推；「爬起來 AI」從各種倒地姿勢練習站起來。獎勵的設計參考 legged_gym 與 MuJoCo Playground 的公開做法。網頁用一個自己寫的小型神經網路程式執行它們（<code>data/walk.bin</code>、<code>data/getup.bin</code>）。</p>
+<p>公園的地形、撿球的規則、任務和手勢、聲音的對應都是本網頁自己設計的。</p>
+<h2>攝影機手勢</h2>
+<p>按「手勢」後，用 Google <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer">MediaPipe 手勢辨識</a>（@mediapipe/tasks-vision 0.10.14 與 gesture_recognizer 模型，Apache 2.0）辨認手的位置和手勢，程式和模型在使用時從 jsDelivr、Google 下載。<strong>攝影機影像只在這台裝置的瀏覽器裡分析，不會上傳或儲存。</strong></p>
+<h2>麥克風</h2>
+<p>按「聲音」後，網頁只計算聲音的大小（分貝）。<strong>不錄音、不上傳，也聽不懂說的是什麼字。</strong></p>
+<h2>音效</h2>
+<p>狗叫聲和碰撞聲都用瀏覽器的 Web Audio 即時合成，沒有使用錄音檔。預設靜音。</p>
+<h2>物理引擎與畫面</h2>
+<p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版，Apache 2.0。<a href="https://github.com/mrdoob/three.js">three.js</a> r180，MIT。</p>
+<p>本頁與 Unitree Robotics、Google DeepMind 沒有從屬或合作關係。「Unitree」「Go1」是其所有者的商標，這裡只用來說明模型的來源。</p>
+</body>
+</html>

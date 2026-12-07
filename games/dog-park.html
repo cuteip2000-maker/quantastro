@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>機器狗公園</title>
+<meta name="description" content="四足機器狗在瀏覽器裡用 AI 走路：遙控牠、推牠一下、丟球給牠撿，看牠爬樓梯、上山坡，跌倒了自己爬起來。">
+<link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+:root{--ink:#16203f;--gut:max(10px,env(safe-area-inset-left),env(safe-area-inset-right));--low:env(safe-area-inset-bottom,0px);--top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe0f5;color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.card{position:fixed;background:rgba(255,255,255,.93);border-radius:12px;padding:8px 10px;z-index:2}
+#top{top:calc(10px + var(--top));left:var(--gut);width:250px;font-size:14px;max-height:calc(100% - 250px);overflow:auto}
+#top h1{font-size:16px;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#top h1 button{min-height:32px;padding:0 10px;font-size:13px}
+#ms{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+#ms button{width:100%;text-align:left;min-height:36px;padding:2px 8px;display:flex;justify-content:space-between;gap:6px;font-size:14px}
+#ms button[aria-pressed=true]{background:#ffd166}
+#ms s{text-decoration:none;color:#d9820f;letter-spacing:-1px;white-space:nowrap}
+#ms s.no{color:#b8c0d4}
+#perf{color:#4a587e;font-size:12px;font-variant-numeric:tabular-nums;margin-top:4px}
+body.fold #ms,body.fold #perf{display:none}
+#status{top:calc(10px + var(--top));right:var(--gut);font-size:14px;width:190px}
+#status b{font-size:15px}
+#status .ai{display:inline-block;border-radius:6px;padding:0 6px;color:#fff;background:#2f8f5b}
+#status .ai.up{background:#d9520f}
+#cmd{font-variant-numeric:tabular-nums;font-size:13px;color:#4a587e}
+#cam{top:calc(118px + var(--top));right:var(--gut);padding:3px;background:#16203f;color:#fff;width:206px;pointer-events:none}
+#cam .v{position:relative;width:200px;height:150px}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);border-radius:8px}
+#camGest{display:block;font-size:12px;line-height:1.35;padding:3px 4px 1px}
+#ctl{bottom:calc(44px + var(--low));left:50%;translate:-50%;display:grid;gap:6px;width:max-content;max-width:calc(100vw - 2*var(--gut))}
+.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;color:inherit;border:0;border-radius:9px;background:#e6ebf6;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+@media(hover:hover){button:hover{background:#d7dff0}}
+button[aria-pressed=true]{background:#ffd166}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#joy{position:fixed;left:calc(var(--gut) + 6px);bottom:calc(150px + var(--low));width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid rgba(22,32,63,.35);touch-action:none;z-index:2}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#16203f;opacity:.8}
+#joy span{position:absolute;inset:auto 0 -22px;text-align:center;font-size:12px;color:var(--ink);text-shadow:0 0 3px #fff}
+#pushLv{display:flex;gap:4px}
+#micMeter{align-self:center;width:60px;height:10px;border-radius:5px;background:#c9d2e6;overflow:hidden}#micMeter i{display:block;height:100%;width:0;background:#2f8f5b;transition:width .08s}
+#credit{position:fixed;bottom:calc(6px + var(--low));inset-inline:var(--gut);text-align:center;font-size:12px;line-height:1.3;z-index:2}
+#credit a{color:inherit;padding-block:6px}
+.tag{position:fixed;left:0;top:0;background:rgba(255,255,255,.9);border-radius:8px;padding:0 8px;font-size:13px;white-space:nowrap;pointer-events:none;z-index:1}
+.tag.dog{background:#16203f;color:#fff}
+#load,#msg{left:50%;top:50%;translate:-50% -50%;text-align:center;width:max-content;max-width:calc(100vw - 32px)}
+#msg{top:auto;bottom:calc(190px + var(--low));translate:-50% 0;pointer-events:none}
+#win{left:50%;top:40%;translate:-50% -50%;text-align:center;font-size:18px;padding:16px 22px;max-width:calc(100vw - 32px)}
+#win s{text-decoration:none;color:#d9820f;font-size:28px;display:block}
+#win p{font-size:15px;margin:6px 0 10px;text-align:left}
+@media(max-width:640px){
+  button{padding:0 10px;font-size:15px}
+  #top{width:200px;font-size:13px;max-height:calc(100% - 300px)}#ms button{font-size:13px;min-height:34px}
+  #status{width:150px;font-size:13px}#cam{width:142px;top:calc(112px + var(--top))}#cam .v{width:136px;height:102px}#camGest{font-size:11px}
+  #joy{width:110px;height:110px;bottom:calc(206px + var(--low))}#msg{bottom:calc(336px + var(--low))}
+}
+@media(max-height:560px){
+  #ctl{grid-auto-flow:column;bottom:calc(30px + var(--low))}#joy{bottom:calc(80px + var(--low))}#msg{bottom:calc(110px + var(--low))}#top{max-height:calc(100% - 120px)}
+}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="機器狗公園 3D 畫面"></canvas>
+<div id="top" class="card" hidden>
+  <h1>任務 <button id="fold" aria-expanded="true">收起</button></h1>
+  <ul id="ms"></ul>
+  <div id="perf"></div>
+</div>
+<div id="status" class="card" hidden aria-live="polite"><b>機器狗 Go1</b><br><span id="ai" class="ai">走路 AI</span> <span id="state"></span><div id="cmd"></div></div>
+<div id="joy" hidden aria-label="遙控搖桿：往上前進、往下後退、左右轉彎"><i></i><span>遙控（或方向鍵）</span></div>
+<div id="ctl" class="card" hidden>
+  <div class="row" id="tools" role="group" aria-label="工具">
+    <button data-tool="drive" aria-pressed="true">🎮 遙控</button><button data-tool="push">👋 推牠</button><button data-tool="ball">⚽ 丟球</button><button id="fetchBtn" aria-pressed="false">🐕 去撿球</button>
+    <span id="pushLv" hidden role="group" aria-label="推的力氣"><button data-lv="0.7">輕</button><button data-lv="1.4" aria-pressed="true">中</button><button data-lv="2.6">大力</button></span>
+  </div>
+  <div class="row">
+    <button id="view">🎥 跟著狗</button><button id="camBtn" aria-pressed="false">✋ 手勢</button><button id="micBtn" aria-pressed="false">🎤 聲音</button><span id="micMeter" hidden title="聲音大小"><i></i></span><button id="sound" aria-pressed="false">🔈 音效</button><button id="reset">重來</button>
+  </div>
+</div>
+<div id="cam" class="card" hidden aria-label="攝影機畫面"><div class="v"><video id="camVid" playsinline muted></video><canvas id="camOver" width="200" height="150"></canvas></div><span id="camGest" aria-live="polite"></span></div>
+<div id="msg" class="card" role="status" hidden></div>
+<div id="win" class="card" role="dialog" hidden><b id="winT"></b><s id="winS"></s><p id="winP"></p><button id="winOk">好</button></div>
+<div id="credit">機器狗模型：MuJoCo Menagerie 的 Unitree Go1（BSD-3）　走路 AI 為本站自行訓練　教學用　<a href="dog-park/license.html">授權</a></div>
+<div id="load" class="card" role="status">載入中…</div>
+<script type="module" src="dog-park/app.js?v=dog1"></script>
+</body>
+</html>
