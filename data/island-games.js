@@ -267,6 +267,12 @@ window.ISLAND_ZONES=[
     "desc": "3D 雷射實驗：調入射角、換水玻璃鑽石，看光轉彎和全反射，再解開彎掉的筷子、叉中變淺的魚",
     "url": "games/light-refraction.html",
     "isNew": false
+   },
+   {
+    "title": "凸透鏡成像",
+    "desc": "3D 光學桌：移動蠟燭和紙屏、換透鏡，找出清楚的倒立實像，看懂照相機、投影機和放大鏡",
+    "url": "games/convex-lens.html",
+    "isNew": true
    }
   ]
  },
