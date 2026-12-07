@@ -1,0 +1,463 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>電磁鐵大力士</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: 3D lab table on the left (battery – switch – rheostat – coil on a nail, paper clips, compasses), controls + readouts + missions on the right; stacks on phones. */
+:root{
+  --bg:#0b1020;--panel:#131a30;--panel2:#1b2442;--rule:#2c3963;
+  --ink:#f1f4fc;--dim:#a4afcc;--sun:#ffd34d;--sky:#7cc4ff;--leaf:#9be37a;--rose:#ff8fa8;--cu:#f0a060;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;overflow-x:hidden}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.view{position:relative;min-height:0;min-width:0;overflow:hidden;background:#070b18}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:12px;top:10px;background:rgba(10,14,30,.82);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.tag b{color:var(--sun)}
+.tag .ok{color:var(--leaf);font-weight:700}
+.tag .bad{color:var(--rose);font-weight:700}
+.vbtns{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 20px)}
+.vbtns button{background:rgba(10,14,30,.85);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--cu)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{width:64px;flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--sky);min-width:0}
+.row output{width:70px;flex:none;text-align:right;font-family:var(--f-num);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .lb{font-size:12.5px;color:var(--dim);width:100%;margin-bottom:-2px}
+.chip{background:#222c52;border:1px solid var(--rule);border-radius:999px;padding:3px 12px;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--sky);color:#06213a;border-color:var(--sky);font-weight:700}
+.sw{display:block;width:100%;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:900;border:2px solid var(--rule);background:#2a1f2a;letter-spacing:.05em}
+.sw[aria-pressed="true"]{background:#1f3d2c;border-color:var(--leaf);color:var(--leaf)}
+.ck{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:8px;cursor:pointer}
+.ck input{accent-color:var(--sky);width:17px;height:17px;flex:none}
+.law{font-family:var(--f-num);font-size:14px;text-align:center;background:#10162b;border-radius:10px;padding:6px 8px;margin-bottom:8px}
+.law b{color:var(--sun)}
+.big{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.big .n{font-family:var(--f-num);font-size:40px;font-weight:700;color:var(--sun);line-height:1;min-width:64px;text-align:center}
+.big .cap{font-size:13px;color:var(--dim);flex:1}
+.big .cap b{display:block;font-size:15px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.bar{height:10px;border-radius:5px;background:#2a3358;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .2s}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:#222c52;border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--sun);box-shadow:inset 0 -3px 0 var(--sun)}
+.mtabs .st{display:block;color:var(--sun);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:#222c52;border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f3d2c}
+.quiz button.no{border-color:var(--rose);background:#3d1f29;opacity:.8}
+.explain{font-size:13.5px;background:#10162b;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--sun);float:right;font-size:14px}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .view{height:56vh;min-height:320px;border-bottom:1px solid var(--rule)}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .tag{font-size:12px;padding:5px 9px}
+}
+</style>
+
+<div class="app">
+  <div class="view" id="vw">
+    <canvas id="cv"></canvas>
+    <div class="tag" id="tag"></div>
+    <div class="vbtns"><button id="bTilt">斜著看</button><button id="bTop">從上面看磁力線</button><button id="bClip">近看迴紋針</button></div>
+  </div>
+
+  <aside class="rail">
+    <h1><span>電磁鐵</span>大力士</h1>
+    <p class="sub">把電線繞在鐵釘上、接上電池，鐵釘就變成磁鐵！調整圈數、電流和鐵芯，看能吸起幾根迴紋針，再用指南針找出 N 極和 S 極。</p>
+
+    <div class="card">
+      <h2>控制台</h2>
+      <button class="sw" id="bSw" aria-pressed="false">開關：斷開（按這裡接通）</button>
+      <div class="row" style="margin-top:10px"><label for="inI">電流</label><input type="range" id="inI" min="0.25" max="2" step="0.25"><output id="oI"></output></div>
+      <div class="hint">轉動可變電阻改變電流（電阻越小，電流越大）。也可以點 3D 畫面裡的開關。鍵盤：空白鍵開關、← → 電流、↑ ↓ 圈數。</div>
+      <div class="chips"><span class="lb">線圈圈數</span>
+        <button class="chip" data-n="50">50 圈</button><button class="chip" data-n="100">100 圈</button>
+        <button class="chip" data-n="150">150 圈</button><button class="chip" data-n="200">200 圈</button>
+      </div>
+      <div class="chips"><span class="lb">線圈裡面放什麼</span>
+        <button class="chip" data-core="iron">鐵釘</button><button class="chip" data-core="wood">木棒</button><button class="chip" data-core="none">空心（什麼都不放）</button>
+      </div>
+      <div class="chips"><span class="lb">電流方向</span>
+        <button class="chip" data-dir="1">正接</button><button class="chip" data-dir="-1">反接（電池倒過來）</button>
+      </div>
+      <label class="ck"><input type="checkbox" id="inL"> 顯示磁力線</label>
+      <label class="ck"><input type="checkbox" id="inC"> 顯示電流流動（黃色小點）</label>
+      <label class="ck"><input type="checkbox" id="inP"> 顯示 N / S 標記</label>
+    </div>
+
+    <div class="card">
+      <h2>讀數</h2>
+      <div class="law" id="law"></div>
+      <div class="big"><div class="n" id="cnt">0</div><div class="cap"><b>根迴紋針被吸起</b><span id="cntCap"></span><div class="bar"><i id="barC"></i></div></div></div>
+      <dl class="stats" id="stats"></dl>
+    </div>
+
+    <div class="card mission" id="mBox">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const Y=new THREE.Vector3(0,1,0);
+// lengths in cm; 3D world: 1 unit = 5 cm. Coil axis along x at height AY, nail tip at +x, north (Earth) is −z (back of the table).
+const U=0.2, W=(x,y,z=0)=>new THREE.Vector3(x*U,y*U,z*U);
+const AY=10, CL=8, CR=1.05, V=6, RC=1;           // axis height, coil length, coil radius, battery volts, coil resistance (cm, V, Ω)
+const PILE=24, PER=25, MU={iron:100,wood:1,none:1};  // clips in the dish; ampere-turns per clip with an iron core; core multiplier
+const S={on:false,I:0.5,N:100,core:'iron',dir:1,lines:true,flow:true,poles:true};
+
+/* ---------- physics ---------- */
+// strength ∝ N × I × core; clip count with an iron core = N·I / 25 (about 1 clip per 25 ampere-turns)
+function phys(){const I=S.on?S.I:0,ni=S.N*I,mu=MU[S.core],str=ni*mu;
+  const clips=Math.min(PILE,Math.floor(str/(PER*MU.iron)+1e-9));
+  // poles at the ends of the core (iron) or of the coil; dir=1 makes the tip (+x) the N pole (right-hand rule)
+  const xt=S.core==='iron'?6.8:S.core==='wood'?5.8:CL/2,xh=S.core==='iron'?-5.8:S.core==='wood'?-5.8:-CL/2;
+  return {I,ni,mu,str,clips,xt,xh,q:0.175*str,tipN:S.dir>0};}
+// horizontal field (x,z) in the plane of the axis: two magnetic "charges" at the pole positions, + Earth's field toward −z
+function field(o,x,z,earth=true){let bx=0,bz=0;const qt=o.tipN?o.q:-o.q;
+  [[o.xt,qt],[o.xh,-qt]].forEach(([px,q])=>{const dx=x-px,dz=z,r2=dx*dx+dz*dz+0.3,r3=r2*Math.sqrt(r2);bx+=q*dx/r3;bz+=q*dz/r3;});
+  if(earth)bz-=1;return [bx,bz];}
+
+/* ---------- helpers ---------- */
+function label(text,color='#f1f4fc',scale=1){
+  const c=document.createElement('canvas'),x=c.getContext('2d');c.width=512;c.height=128;
+  const tex=new THREE.CanvasTexture(c);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,depthTest:false,transparent:true}));
+  s.renderOrder=20;s.scale.set(4*scale,1*scale,1);
+  s.set=t=>{if(s.txt===t)return;s.txt=t;x.clearRect(0,0,512,128);x.font='900 58px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';
+    x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.9)';x.strokeText(t,256,64);x.fillStyle=color;x.fillText(t,256,64);tex.needsUpdate=true;};
+  s.set(text);return s;}
+const lam=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w*U,h*U,d*U),typeof c==='number'?lam(c):c);m.position.copy(W(x,y,z));return m;}
+function tube(pts,r,c){const cv=new THREE.CatmullRomCurve3(pts.map(p=>W(...p)),false,'centripetal');return {mesh:new THREE.Mesh(new THREE.TubeGeometry(cv,80,r*U,8,false),lam(c)),curve:cv};}
+
+/* ---------- scene ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1024);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=2;ctl.maxDistance=40;
+sc.add(new THREE.AmbientLight(0xffffff,.55));{const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(4,10,8);sc.add(d);}
+// table
+{const t=box(56,1.5,42,0x5a4330,-2,-0.75,-4);sc.add(t);
+  const n=label('↑ 北','#9fb3e0',.4);n.position.copy(W(-26,0.6,-22));sc.add(n);}
+// battery (6 V) – it is turned around when the current is reversed
+const batt=new THREE.Group();batt.position.copy(W(-18,0,-14));sc.add(batt);
+{const b=box(8,5,4.5,0x2a5db0,0,2.5,0);const cap=box(8.1,1.2,4.6,0xe6b33a,0,4.2,0);batt.add(b,cap);
+  [-3,3].forEach(x=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(0.45*U,0.45*U,1*U,12),lam(0xcfd6e6));t.position.copy(W(x,5.4,0));batt.add(t);});}
+const battLab=label('電池 6 V','#9fc4ff',.42);battLab.position.copy(W(-18,9.5,-14));sc.add(battLab);
+const plusLab=label('＋','#ff8f8f',.3),minusLab=label('－','#9fc4ff',.3);sc.add(plusLab,minusLab);
+// knife switch
+const swG=new THREE.Group();sc.add(swG);
+swG.add(box(8,0.8,3,0x7a5a3a,-6,0.4,-15));
+[-8.6,-3.4].forEach(x=>swG.add(box(0.6,1.6,1.2,0xb8bfcc,x,1.6,-15)));
+const lever=new THREE.Group();lever.position.copy(W(-8.6,2.2,-15));swG.add(lever);
+{const bl=box(5.4,0.25,0.8,0xd8dde8,2.7,0,0);const h=box(0.8,1.6,0.8,0x222222,5.2,0.6,0);lever.add(bl,h);}
+const swLab=label('開關','#e8e2d0',.36);swLab.position.copy(W(-6,6.5,-15));sc.add(swLab);
+// rheostat (sliding resistor)
+const RH0=2,RH1=14;
+sc.add(box(13,1,3.2,0x3a3f4a,8,0.5,-15));
+{const c=new THREE.Mesh(new THREE.CylinderGeometry(1.2*U,1.2*U,11*U,20),lam(0xb87333));c.rotation.z=Math.PI/2;c.position.copy(W(8,2.3,-15));sc.add(c);
+  sc.add(box(0.5,5.5,2.6,0x3a3f4a,RH0-0.6,2.75,-15),box(0.5,5.5,2.6,0x3a3f4a,RH1+0.6,2.75,-15));
+  const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.25*U,0.25*U,13*U,8),lam(0xcfd6e6));bar.rotation.z=Math.PI/2;bar.position.copy(W(8,5.2,-15));sc.add(bar);}
+const slider=box(1.2,2.2,1.6,0x222831,0,4.2,-15);sc.add(slider);
+const rhLab=label('可變電阻','#e8e2d0',.42);rhLab.position.copy(W(8,9,-15));sc.add(rhLab);
+// wooden support under the coil + dish for the paper clips
+sc.add(box(4.5,AY-1.4,3,0x8a6a48,-1.2,(AY-1.4)/2,0));
+const DX=7.2;
+{const d=new THREE.Mesh(new THREE.CylinderGeometry(4.2*U,3.6*U,0.6*U,32),lam(0xdfe6f0));d.position.copy(W(DX,0.3,0));sc.add(d);}
+const clipLab=label('迴紋針','#e8e2d0',.36);clipLab.position.copy(W(DX+4,2.5,5.5));sc.add(clipLab);
+// cores
+const coreG={iron:new THREE.Group(),wood:new THREE.Group(),none:new THREE.Group()};
+{const ir=new THREE.MeshPhongMaterial({color:0x9aa3ad,shininess:80,specular:0xffffff});
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(0.45*U,0.45*U,12*U,16),ir);c.rotation.z=Math.PI/2;c.position.copy(W(0.2,AY));
+  const tip=new THREE.Mesh(new THREE.ConeGeometry(0.45*U,1.5*U,16),ir);tip.rotation.z=-Math.PI/2;tip.position.copy(W(6.95,AY));
+  const head=new THREE.Mesh(new THREE.CylinderGeometry(1.05*U,1.05*U,0.35*U,24),ir);head.rotation.z=Math.PI/2;head.position.copy(W(-5.95,AY));
+  coreG.iron.add(c,tip,head);
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(0.6*U,0.6*U,12*U,16),lam(0xb07a42));w.rotation.z=Math.PI/2;w.position.copy(W(0,AY));coreG.wood.add(w);
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(0.85*U,0.85*U,(CL+0.6)*U,24,1,true),new THREE.MeshLambertMaterial({color:0xe8dcc0,side:THREE.DoubleSide}));p.rotation.z=Math.PI/2;p.position.copy(W(0,AY));coreG.none.add(p);
+  Object.values(coreG).forEach(g=>sc.add(g));}
+const coreLab=label('','#d8e0ea',.4);coreLab.position.copy(W(-6.5,AY-3.2,2));sc.add(coreLab);
+const coilLab=label('','#f0a060',.42);coilLab.position.copy(W(0,AY+3.2));sc.add(coilLab);
+const poleLab=[label('N','#ff6b6b',.42),label('S','#6bb0ff',.42)];sc.add(...poleLab);
+// coil (helix) – rebuilt when the number of turns changes; current flowing toward larger t makes +x the N end
+let coilMesh=null,coilCurve=null;
+const coilR=()=>CR+0.15*(S.N/50-1);
+function helixPt(t,n,r){const a=2*Math.PI*n*t;return [-CL/2+CL*t,AY+r*Math.cos(a),r*Math.sin(a)];}
+function buildCoil(){if(coilMesh){sc.remove(coilMesh);coilMesh.geometry.dispose();}
+  const n=S.N/5,r=coilR(),pts=[];for(let i=0;i<=n*24;i++)pts.push(W(...helixPt(i/(n*24),n,r)));
+  coilCurve=new THREE.CatmullRomCurve3(pts);
+  coilMesh=new THREE.Mesh(new THREE.TubeGeometry(coilCurve,n*24,Math.min(0.14,0.38/(n/10))*U*1.6,6,false),new THREE.MeshPhongMaterial({color:0xd9823b,shininess:60}));sc.add(coilMesh);}
+// wires: battery + → switch → rheostat → coil start …… coil end → battery −
+const PLUS=[-15,5.9,-14],MINUS=[-21,5.9,-14];
+let leadA1,leadA2,leadA3,leadB,wireMeshes=[];
+function buildWires(){wireMeshes.forEach(m=>{sc.remove(m);m.geometry.dispose();});
+  const r=coilR(),c0=helixPt(0,1,r),c1=helixPt(1,1,r);
+  leadA1=tube([PLUS,[-14,8,-15],[-11,6,-15.5],[-8.6,2.6,-15]],0.22,0xd84040);
+  leadA2=tube([[-3.4,2.6,-15],[-2,4,-16],[0,3.8,-16],[RH0-0.6,2.6,-15]],0.22,0xd84040);
+  leadA3=tube([[RH0-1,5.2,-15],[-1,8,-14],[-4.5,AY+4,-6],[c0[0]-0.4,c0[1]+1,-0.5],c0],0.22,0xd84040);
+  leadB=tube([c1,[c1[0]+0.4,c1[1]+1,-0.5],[6,AY+4,-6],[16,7,-14],[18,3,-20],[0,2,-22],[-21,3,-19.5],MINUS],0.22,0x2f2f38);
+  wireMeshes=[leadA1.mesh,leadA2.mesh,leadA3.mesh,leadB.mesh];wireMeshes.forEach(m=>sc.add(m));}
+// current path for the moving dots (sampled points + cumulative length)
+let path=[],plen=[];
+function buildPath(sx){path=[];const add=a=>a.forEach(p=>path.push(p.clone?p.clone():W(...p)));
+  add(leadA1.curve.getSpacedPoints(30));add([W(-3.4,2.6,-15)]);add(leadA2.curve.getSpacedPoints(16));
+  add([W(RH0,2.3,-15),W(sx,2.3,-15),W(sx,5.2,-15),W(RH0-1,5.2,-15)]);
+  add(leadA3.curve.getSpacedPoints(30));add(coilCurve.getSpacedPoints(S.N/5*20));add(leadB.curve.getSpacedPoints(60));
+  plen=[0];for(let i=1;i<path.length;i++)plen.push(plen[i-1]+path[i].distanceTo(path[i-1]));}
+function pathAt(s){const L=plen[plen.length-1];s=((s%L)+L)%L;let lo=0,hi=plen.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(plen[m]<=s)lo=m;else hi=m;}
+  const t=(s-plen[lo])/Math.max(1e-6,plen[hi]-plen[lo]);return path[lo].clone().lerp(path[hi],t);}
+const DOTS=[];{const g=new THREE.SphereGeometry(0.28*U,8,6),m=new THREE.MeshBasicMaterial({color:0xffe14d,depthTest:false});
+  for(let i=0;i<90;i++){const d=new THREE.Mesh(g,m);d.renderOrder=11;DOTS.push(d);sc.add(d);}}
+// paper clips
+function clipGeo(){const p=[],arc=(cx,cy,r,a0,a1)=>{for(let i=0;i<=10;i++){const a=a0+(a1-a0)*i/10;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)]);}},
+  line=(x0,y0,x1,y1)=>{for(let i=1;i<4;i++)p.push([x0+(x1-x0)*i/4,y0+(y1-y0)*i/4]);};
+  p.push([0.15,-0.55]);line(0.15,-0.55,0.15,0.95);arc(-0.07,0.95,0.22,0,Math.PI);line(-0.29,0.95,-0.29,-1.15);arc(0.04,-1.15,0.33,Math.PI,2*Math.PI);line(0.37,-1.15,0.37,1.25);
+  arc(0.04,1.25,0.33,0,Math.PI*0.9);
+  const cv=new THREE.CatmullRomCurve3(p.map(([x,y])=>new THREE.Vector3(x*1.15*U,y*1.15*U,0)));return new THREE.TubeGeometry(cv,120,0.045*U,5,false);}
+const CG=clipGeo(),CM=new THREE.MeshPhongMaterial({color:0xd0d8e4,shininess:90,specular:0xffffff});
+const CLIPS=[];
+for(let i=0;i<PILE;i++){const m=new THREE.Mesh(CG,CM);const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*2.8;
+  m.home=W(DX+r*Math.cos(a),0.7+(i%3)*0.12,r*Math.sin(a));m.homeQ=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,Math.random()*Math.PI*2));
+  // hanging slot: 8 chains along the end of the nail, 3 clips deep
+  const c=i%8,d=Math.floor(i/8);m.slot=W(4.9+(c%4)*0.78+(Math.random()-.5)*0.2,AY-0.45-1.35-2.45*d,(c<4?-0.55:0.55)+(Math.random()-.5)*0.3);
+  m.slotQ=new THREE.Quaternion().setFromEuler(new THREE.Euler((Math.random()-.5)*0.3,(c<4?0.4:-0.4)+(Math.random()-.5)*0.6,(Math.random()-.5)*0.25));
+  m.position.copy(m.home);m.quaternion.copy(m.homeQ);m.vy=0;m.held=false;CLIPS.push(m);sc.add(m);}
+// compasses on clear posts at axis height
+const COMP=[[17,0],[-16,0],[0,9],[9,8.5]].map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(W(x,0,z));sc.add(g);
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.35*U,0.6*U,(AY-0.6)*U,10),new THREE.MeshPhongMaterial({color:0xbfe0ff,transparent:true,opacity:.35,depthWrite:false}));post.position.y=(AY-0.6)/2*U;
+  const disk=new THREE.Mesh(new THREE.CylinderGeometry(2*U,2*U,0.5*U,32),lam(0xf3efe2));disk.position.y=(AY-0.4)*U;
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(2*U,0.18*U,8,32),lam(0x8a6a3a));rim.rotation.x=Math.PI/2;rim.position.y=(AY-0.2)*U;
+  const nd=new THREE.Group();nd.position.y=(AY+0.05)*U;
+  const nN=new THREE.Mesh(new THREE.ConeGeometry(0.3*U,1.7*U,4),new THREE.MeshBasicMaterial({color:0xe23b3b}));nN.rotation.z=-Math.PI/2;nN.position.x=0.85*U;
+  const nS=new THREE.Mesh(new THREE.ConeGeometry(0.3*U,1.7*U,4),new THREE.MeshBasicMaterial({color:0x3b6fe2}));nS.rotation.z=Math.PI/2;nS.position.x=-0.85*U;
+  nd.add(nN,nS);g.add(post,disk,rim,nd);g.needle=nd;g.x=x;g.z=z;g.ang=Math.PI/2;nd.rotation.y=g.ang;
+  if(i===0){const l=label('指南針 A','#e8e2d0',.36);l.position.copy(W(x,AY+3,z));sc.add(l);}
+  if(i===1){const l=label('指南針 B','#e8e2d0',.36);l.position.copy(W(x,AY+3,z));sc.add(l);}
+  return g;});
+// field lines in the horizontal plane through the axis
+const FLG=new THREE.Group();sc.add(FLG);let flKey='';
+function buildLines(o){const key=`${S.core}|${S.dir}`;if(key===flKey)return;flKey=key;
+  while(FLG.children.length){const c=FLG.children.pop();c.geometry.dispose();}
+  const unit={q:1,xt:o.xt,xh:o.xh,tipN:o.tipN},nP=o.tipN?o.xt:o.xh,sP=o.tipN?o.xh:o.xt,away=Math.sign(nP-sP);
+  const mat=new THREE.LineBasicMaterial({color:0x9fe0ff,transparent:true,opacity:.8,depthTest:false});
+  const am=new THREE.MeshBasicMaterial({color:0x9fe0ff,transparent:true,opacity:.9,depthTest:false});
+  for(let k=0;k<16;k++){const a=k/16*Math.PI*2;if(Math.cos(a)*away<-0.85)continue;  // skip lines that would run back through the magnet
+    let x=nP+0.7*Math.cos(a),z=0.7*Math.sin(a);const pts=[W(x,AY,z)];
+    for(let i=0;i<500;i++){const [bx,bz]=field(unit,x,z,false),b=Math.hypot(bx,bz);x+=0.35*bx/b;z+=0.35*bz/b;pts.push(W(x,AY,z));
+      if(Math.hypot(x-sP,z)<0.6||Math.abs(x)>30||Math.abs(z)>21)break;}
+    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat);l.renderOrder=9;FLG.add(l);
+    const j=Math.floor(pts.length*0.35);if(j>0&&j<pts.length-1){const cn=new THREE.Mesh(new THREE.ConeGeometry(0.35*U,1*U,8),am);cn.renderOrder=10;
+      cn.position.copy(pts[j]);cn.quaternion.setFromUnitVectors(Y,pts[j+1].clone().sub(pts[j]).normalize());FLG.add(cn);}}
+  // the line inside the magnet runs from S to N
+  const inside=new THREE.Line(new THREE.BufferGeometry().setFromPoints([W(sP,AY),W(nP,AY)]),mat);inside.renderOrder=9;FLG.add(inside);
+  FLG.mats=[mat,am];}
+
+/* ---------- camera ---------- */
+let view='tilt',goal=null;
+function camPreset(k){view=k;if(k!=='free')frame(true);}
+function frame(jump){if(view==='free')return;let tgt,dir,halfW,halfH;
+  if(view==='clip'){tgt=W(6,6,0);dir=new THREE.Vector3(0.45,0.25,1);halfW=9;halfH=7;}
+  else if(view==='top'){tgt=W(0,AY,-2);dir=new THREE.Vector3(0,1,0.04);halfW=31;halfH=22;}
+  else{tgt=W(-1,4,-4);dir=new THREE.Vector3(-0.2,0.62,1);halfW=27;halfH=16;}
+  const t=Math.tan(cam.fov*Math.PI/360),d=Math.max(halfW*U/(t*cam.aspect),halfH*U/t)*1.05;
+  const pos=tgt.clone().addScaledVector(dir.normalize(),d);goal={tgt,pos};if(jump){ctl.target.copy(tgt);cam.position.copy(pos);ctl.update();}}
+ctl.addEventListener('start',()=>{view='free';goal=null;});
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'通電吸起來',goal:'線圈裡放鐵釘，把開關接通，讓鐵釘吸起至少 1 根迴紋針。',hint:'按控制台的開關，或點 3D 畫面裡的開關把手。',
+  ok:o=>S.on&&o.clips>=1,
+  got:o=>`鐵釘吸起了 ${o.clips} 根迴紋針！`,
+  q:'為什麼接通電流後，鐵釘就能吸起迴紋針？',
+  a:['電流流過線圈會產生磁場，把鐵釘磁化成磁鐵','電流讓鐵釘帶靜電，把迴紋針吸過來','電池裡的磁力沿著電線傳到鐵釘上'],
+  ex:'電流流過導線時，導線周圍會產生磁場（電流的磁效應，厄斯特發現的）。把導線繞成線圈，每一圈的磁場疊在一起就更強。線圈裡的鐵釘被磁化，也變成磁鐵，就能吸起迴紋針。這種「通電才有磁性」的磁鐵叫做電磁鐵。'},
+ {t:'大力士',goal:'讓電磁鐵一次吸起至少 10 根迴紋針。',hint:'可以增加線圈圈數，或用可變電阻把電流調大。',
+  ok:o=>S.on&&o.clips>=10,
+  got:o=>`${S.N} 圈 × ${S.I} A，吸起 ${o.clips} 根！`,
+  q:'下面哪一種做法能讓電磁鐵的磁力變強？',
+  a:['增加線圈圈數，或加大電流','把電池正負極反過來接','把線圈的電線換成更長的，但圈數不變'],
+  ex:'電磁鐵的磁力大約和「線圈圈數 × 電流」成正比：圈數越多、電流越大，磁力越強，吸起的迴紋針越多。把電池反過來接只會讓 N、S 極對調，磁力大小不變。'},
+ {t:'圈數加倍',goal:'先讓電磁鐵吸起迴紋針，記住數量；然後電流和鐵芯都不動，只把圈數變成原來的 2 倍（例如 50 → 100 圈），比較數量。',hint:'電流滑桿和「線圈裡面放什麼」都不要動，只按圈數。',
+  ok:o=>MSt[cur].dbl!=null,
+  got:()=>{const d=MSt[cur].dbl;return `${d.n0} 圈吸 ${d.c0} 根 → ${d.n1} 圈吸 ${d.c1} 根，大約變成 2 倍！`;},
+  q:'電流和鐵芯不變，只把線圈圈數加倍，電磁鐵的磁力大約會怎樣？',
+  a:['大約變成原來的 2 倍','完全不變','反而變成一半'],
+  ex:'每一圈線圈都會產生磁場，圈數加倍，疊加起來的磁場也大約加倍，所以吸起的迴紋針大約變成 2 倍（迴紋針只能一根一根算，所以不一定剛好 2 倍）。做實驗時一次只改一個條件、其他保持不變，叫做「控制變因」。'},
+ {t:'拿掉鐵芯',goal:'先用鐵釘吸起迴紋針，然後圈數和電流不動，把鐵釘換成木棒或空心，看還吸得起來嗎？',hint:'在「線圈裡面放什麼」換掉鐵釘，開關保持接通。',
+  ok:o=>MSt[cur].noIron,
+  got:o=>`換成${S.core==='wood'?'木棒':'空心'}後，一根都吸不起來了！`,
+  q:'為什麼線圈裡放鐵釘，磁力會強很多？',
+  a:['鐵釘被線圈的磁場磁化，自己也變成磁鐵，磁力加在一起','鐵釘比木棒重，所以吸力比較大','鐵釘會讓電流變大，所以磁力變強'],
+  ex:'鐵是容易被磁化的物質。線圈的磁場讓鐵釘裡許多小磁區排整齊，鐵釘自己變成很強的磁鐵，磁力可以增強上百倍。木頭不會被磁化，空心線圈只有線圈本身微弱的磁場，所以吸不起迴紋針（看指南針，它的磁場還是在，只是很弱）。'},
+ {t:'判斷極性',goal:'看指南針 A（鐵釘尖端那一側）。想辦法讓指南針 A 的紅色 N 極指向鐵釘尖端。',hint:'紅色是指南針的 N 極。異極相吸：N 極會被磁鐵的哪一極吸過去？試試改變電流方向。',
+  ok:o=>S.on&&MSt[cur].aimOK,
+  got:()=>'指南針 A 的 N 極指向鐵釘尖端了！',
+  q:'這時候鐵釘尖端是電磁鐵的哪一極？',
+  a:['S 極，因為指南針的 N 極被它吸引','N 極，因為指南針的 N 極指向它','沒有極，指南針只是指向北方'],
+  ex:'異極相吸，指南針的 N 極指向哪裡，那裡就是磁鐵的 S 極。電磁鐵的極性可以用「右手定則」判斷：右手四指順著線圈中電流的方向握住線圈，大拇指指的那一端就是 N 極。把電池反過來接，電流方向相反，N、S 極就對調。'},
+ {t:'起重機放手',goal:'廢鐵場的起重機用電磁鐵搬廢鐵。先吸起至少 5 根迴紋針，再把開關斷開，讓迴紋針掉回盤子裡。',hint:'吸起 5 根以上後，按開關斷電。',
+  ok:o=>!S.on&&MSt[cur].had5,
+  got:()=>'斷電後，迴紋針全部掉下來了！',
+  q:'廢鐵場的起重機為什麼用電磁鐵，而不用一般的永久磁鐵？',
+  a:['電磁鐵可以用開關控制，通電吸起、斷電就放下','電磁鐵不需要用電，比較省錢','永久磁鐵吸不起鐵製品'],
+  ex:'電磁鐵的磁性可以用開關控制：通電時吸起廢鐵，搬到定點後斷電，鐵芯的磁性消失，廢鐵就放下來了。磁力大小也能用電流調整。用永久磁鐵的話，吸上去就很難拿下來。電磁鐵的鐵芯要用斷電後不容易留下磁性的「軟鐵」。'},
+];
+const KEY='electromagnet-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>Math.max(0,Math.min(3,v|0)));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const freshSt=()=>({met:false,tries:0,done:false,seen:{},dbl:null,iron:new Set(),noIron:false,aimOK:false,had5:false});
+const MSt=MS.map(freshSt);
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>{cur=i;MSt[i]=freshSt();renderM();update();};$('#mTabs').appendChild(b);});
+
+let ac=null;
+const actx=()=>ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+function ding(ok){try{const a=actx(),t=a.currentTime;(ok?[660,880,1320]:[220]).forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.type=ok?'triangle':'square';g.gain.setValueAtTime(0.0001,t+i*.09);g.gain.exponentialRampToValueAtTime(ok?.18:.06,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+i*.09+.3);o.connect(g).connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.32);});}catch(e){}}
+function clack(f=900,v=.1){try{const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.08);}catch(e){}}
+function hum(on){try{const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(on?120:180,t);o.frequency.exponentialRampToValueAtTime(on?180:90,t+.25);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.32);}catch(e){}}
+
+function progText(){const st=MSt[cur],k=Object.keys(st.seen);
+  if(cur===2)return k.length?`已記錄：${k.map(s=>{const [I,c,N]=s.split('|');return `${N} 圈 → ${st.seen[s]} 根`;}).join('、')}`:'先接通開關，吸起幾根迴紋針。';
+  if(cur===3)return st.iron.size?'鐵釘吸起來了 ✓ 現在換掉鐵釘。':'先用鐵釘吸起迴紋針。';
+  if(cur===5)return st.had5?'已吸起 5 根以上 ✓ 現在斷電。':'先吸起至少 5 根。';
+  return '';}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(!st.met&&progText())h+=`<div class="hint" id="progTxt">${progText()}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！你是電磁鐵大力士了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{cur++;MSt[cur]=freshSt();renderM();update();};
+}
+function answer(k){const st=MSt[cur];if(st.done||!st.met)return;st.tries++;
+  if(k===0){st.done=true;const s=st.tries===1?3:st.tries===2?2:1;stars[cur]=Math.max(stars[cur],s);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}
+  renderM();}
+
+/* ---------- update ---------- */
+const CORE_T={iron:'鐵釘',wood:'木棒',none:'空心'};
+let lastN=0,lastClips=0,O=null;
+function update(){
+  const o=phys();O=o;
+  if(S.N!==lastN){buildCoil();buildWires();lastN=S.N;}
+  const Rv=V/S.I-RC,sx=RH0+(RH1-RH0)*Math.min(1,(Rv-2)/21);slider.position.x=sx*U;buildPath(sx);
+  Object.entries(coreG).forEach(([k,g])=>g.visible=k===S.core);
+  coreLab.set(CORE_T[S.core]);coilLab.set(`線圈 ${S.N} 圈`);
+  lever.rotation.z=S.on?0:0.85;
+  batt.rotation.y=S.dir>0?0:Math.PI;
+  plusLab.position.copy(W(S.dir>0?PLUS[0]:MINUS[0],7.3,-14));minusLab.position.copy(W(S.dir>0?MINUS[0]:PLUS[0],7.3,-14));
+  // poles + field lines
+  const showMag=S.on&&o.q>0,nX=o.tipN?o.xt:o.xh,sX=o.tipN?o.xh:o.xt;
+  poleLab[0].visible=poleLab[1].visible=showMag&&S.poles;
+  poleLab[0].position.copy(W(nX+Math.sign(nX)*1.6,AY+2.2));poleLab[1].position.copy(W(sX+Math.sign(sX)*1.6,AY+2.2));
+  buildLines(o);FLG.visible=showMag&&S.lines;
+  if(FLG.mats){const op=Math.min(.9,.18+.22*Math.log10(Math.max(1,o.q/10)));FLG.mats[0].opacity=op;FLG.mats[1].opacity=Math.min(1,op+.1);}
+  COMP.forEach(c=>{const [bx,bz]=field(o,c.x,c.z);c.tgt=Math.atan2(-bz,bx);c.bx=bx;c.bz=bz;});
+  // clips
+  CLIPS.forEach((m,i)=>{const h=i<o.clips;if(m.held&&!h)m.vy=0;m.held=h;});
+  if(o.clips>lastClips)clack(1400,.08);lastClips=o.clips;
+  // readouts
+  const tip=o.tipN?'N 極':'S 極';
+  $('#law').innerHTML=S.on?`吸力 ∝ 圈數 × 電流 × 鐵芯<br><b>${S.N}</b> 圈 × <b>${S.I}</b> A × ${S.core==='iron'?'<b>約 100 倍</b>（鐵釘）':`<b>1</b>（${CORE_T[S.core]}）`}`:'開關斷開：沒有電流，就沒有磁力';
+  $('#cnt').textContent=o.clips;$('#barC').style.width=(o.clips/PILE*100)+'%';
+  $('#cntCap').textContent=!S.on?'斷電了，迴紋針全部掉下來':o.clips?`盤子裡共 ${PILE} 根`:S.core==='iron'?'磁力還不夠，再加大電流或圈數':'沒有鐵芯，磁力太弱了';
+  $('#stats').innerHTML=`<dt>開關</dt><dd style="font-family:var(--f-body)">${S.on?'接通':'斷開'}</dd><dt>電流（安培計讀數）</dt><dd>${o.I.toFixed(2)} A</dd>
+    <dt>可變電阻</dt><dd>${Rv.toFixed(0)} Ω</dd><dt>線圈圈數</dt><dd>${S.N} 圈</dd><dt>線圈裡面</dt><dd style="font-family:var(--f-body)">${CORE_T[S.core]}</dd>
+    <dt>電流方向</dt><dd style="font-family:var(--f-body)">${S.dir>0?'正接':'反接'}</dd><dt>鐵釘尖端那一端</dt><dd style="font-family:var(--f-body)">${S.on?tip:'沒有磁性'}</dd>`;
+  $('#tag').innerHTML=S.on?`<b>通電中</b>　${S.N} 圈 × ${S.I} A　${CORE_T[S.core]}　吸起 <b>${o.clips}</b> 根`:'<span class="bad">開關斷開</span>　沒有電流，沒有磁力';
+  const sw=$('#bSw');sw.setAttribute('aria-pressed',S.on);sw.textContent=S.on?'開關：接通中（按這裡斷開）':'開關：斷開（按這裡接通）';
+  $('#inI').value=S.I;$('#oI').textContent=S.I.toFixed(2)+' A';
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.N));
+  document.querySelectorAll('[data-core]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.core===S.core));
+  document.querySelectorAll('[data-dir]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dir===S.dir));
+  $('#inL').checked=S.lines;$('#inC').checked=S.flow;$('#inP').checked=S.poles;
+  frame(false);
+  // missions
+  const st=MSt[cur];
+  if(S.on&&o.clips>0){const pk=`${S.I}|${S.core}|${S.N/2}`;
+    if(st.seen[pk]&&o.clips>st.seen[pk]&&!st.dbl)st.dbl={n0:S.N/2,c0:st.seen[pk],n1:S.N,c1:o.clips};
+    st.seen[`${S.I}|${S.core}|${S.N}`]=o.clips;}
+  if(S.on&&S.core==='iron'&&o.clips>0)st.iron.add(`${S.N}|${S.I}`);
+  if(S.on&&S.core!=='iron'&&st.iron.has(`${S.N}|${S.I}`))st.noIron=true;
+  {const c=COMP[0],b=Math.hypot(c.bx,c.bz);st.aimOK=S.on&&(-c.bx/b)>0.8;}
+  if(S.on&&o.clips>=5)st.had5=true;
+  const pt=$('#progTxt');if(pt)pt.textContent=progText();
+  const m=MS[cur];
+  if(!st.met&&m.ok(o)){st.met=true;st.gotText=m.got(o);st.order=[0,1,2];for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st.order[i],st.order[j]]=[st.order[j],st.order[i]];}ding(true);renderM();}
+}
+
+/* ---------- input ---------- */
+function toggle(){S.on=!S.on;clack(S.on?700:500,.12);hum(S.on);update();}
+$('#bSw').onclick=toggle;
+$('#inI').oninput=e=>{S.I=+e.target.value;update();};
+$('#inL').onchange=e=>{S.lines=e.target.checked;update();};
+$('#inC').onchange=e=>{S.flow=e.target.checked;update();};
+$('#inP').onchange=e=>{S.poles=e.target.checked;update();};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.N=+b.dataset.n;update();});
+document.querySelectorAll('[data-core]').forEach(b=>b.onclick=()=>{S.core=b.dataset.core;update();});
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{S.dir=+b.dataset.dir;update();});
+$('#bTilt').onclick=()=>camPreset('tilt');$('#bTop').onclick=()=>camPreset('top');$('#bClip').onclick=()=>camPreset('clip');
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+  if(e.key===' '){if(e.target.closest&&e.target.closest('button'))return;e.preventDefault();toggle();return;}
+  const ki=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,kn=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!ki&&!kn)return;e.preventDefault();
+  if(ki)S.I=Math.max(0.25,Math.min(2,S.I+ki*0.25));if(kn)S.N=Math.max(50,Math.min(200,S.N+kn*50));update();});
+// click the switch in the 3D view (a tap, not a drag)
+{let down=null;const rc=new THREE.Raycaster();
+  R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;down=null;
+    const r=R.domElement.getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+    if(rc.intersectObject(swG,true).length)toggle();});}
+
+function fit(){const el=$('#vw'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame(true);}
+new ResizeObserver(fit).observe(document.body);
+
+let flowS=0,lastT=0;
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+  // current dots
+  const flow=S.on&&S.flow;flowS+=dt*S.dir*(4+6*S.I)*U;const L=plen.length?plen[plen.length-1]:1;
+  DOTS.forEach((d,i)=>{d.visible=flow;if(flow)d.position.copy(pathAt(flowS+i*L/DOTS.length));});
+  // compass needles swing toward the field (slightly springy)
+  COMP.forEach(c=>{let d=c.tgt-c.ang;d=Math.atan2(Math.sin(d),Math.cos(d));c.ang+=d*Math.min(1,dt*6);c.needle.rotation.y=c.ang;});
+  // paper clips: fly to the nail when held, fall back when released
+  CLIPS.forEach((m,i)=>{if(m.held){m.position.lerp(m.slot,Math.min(1,dt*(8-i%8*0.4)));m.quaternion.slerp(m.slotQ,Math.min(1,dt*8));}
+    else{if(m.position.y>m.home.y+1e-3){m.vy-=dt*9.8*U*12;m.position.y=Math.max(m.home.y,m.position.y+m.vy*dt);m.position.x+=(m.home.x-m.position.x)*Math.min(1,dt*3);m.position.z+=(m.home.z-m.position.z)*Math.min(1,dt*3);
+        m.quaternion.slerp(m.homeQ,Math.min(1,dt*4));if(m.position.y<=m.home.y){m.vy=0;m.position.copy(m.home);m.quaternion.copy(m.homeQ);}}}});
+  if(goal){cam.position.lerp(goal.pos,.12);ctl.target.lerp(goal.tgt,.12);}
+  ctl.update();R.render(sc,cam);requestAnimationFrame(loop);}
+camPreset('tilt');renderM();update();fit();requestAnimationFrame(loop);
+</script>
