@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>飛天跑車：向心力與軟著陸</title>
+<meta name="description" content="物理實驗室：小跑車衝上倒掛的弧形軌道、飛越一排小車，再用噴氣減速降落。調整出發速度、吸地風扇和噴氣，學向心力、能量互換、拋體運動、作用力與反作用力、衝量。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.gas{display:grid;grid-template-columns:2.6em 1fr 2.8em;gap:6px;align-items:center;font-size:12px;margin:2px 0}
+.gas i{display:block;height:9px;border-radius:5px;background:#e3ebf4;overflow:hidden}
+.gas i b{display:block;height:100%;width:0;border-radius:5px;background:#3fb3c9}
+.gas em{font-style:normal;font-family:var(--f-num);text-align:right}
+.hud .ok{color:var(--ok)}.hud .bad{color:var(--warn)}
+.vbar button.jet{background:#ff7a1a;border-color:#ff7a1a;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+.vbar button.jet.on{background:#c2410c;border-color:#c2410c}
+.lvres{font-size:14px;margin:6px 0 0}
+@media (max-width:900px){.hud{min-width:150px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="vbar"><button type="button" class="go" id="go">出發</button><button type="button" id="reset">回起點</button><button type="button" id="slow" aria-pressed="false">慢動作</button><button type="button" id="follow" aria-pressed="false">跟著車</button><button type="button" class="jet" id="jet" hidden aria-label="按住噴氣">噴氣</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>飛天跑車<small>實驗 18</small></h1>
+    <p class="sub">衝上倒掛的弧形軌道、飛越一排小車，再噴氣輕輕降落。</p>
+    <details class="card" open><summary>說明</summary>
+      <p>跑車被彈射出去，衝進一段<b>彎上去、最後倒掛</b>的弧形軌道。車子在彎道上轉彎，需要一個指向圓心的力，叫做<b>向心力</b>。倒掛的時候，速度要夠快（<b>v²/r 要夠大</b>）才貼得住軌道，不然會掉下來。車底的<b>吸地風扇</b>把車子往軌道吸，可以幫忙。</p>
+      <p>爬高時<b>動能變成位能</b>，所以車子越爬越慢。飛出軌道後是<b>拋體運動</b>：水平方向幾乎等速，垂直方向被重力往下拉。</p>
+      <p>快落地時，車子四個角的<b>噴嘴</b>把壓縮空氣往下噴，空氣也把車子往上推（<b>作用力與反作用力</b>），落地前先減速，<b>落地衝擊</b>就變小。</p>
+    </details>
+    <section class="card"><h2>模式</h2><div id="modeBox"></div>
+      <div id="lvBox" hidden></div>
+    </section>
+    <section class="card"><h2>調整</h2><div id="ctl"></div></section>
+    <section class="card"><h2>高度與速度 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note"><span style="color:#2f7fd1">■</span> 高度（m）　<span style="color:#e0731f">■</span> 速度（m/s）。爬高時速度變慢、往下掉時速度變快。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>出發</th><th>風扇</th><th>噴氣</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="4" class="note">還沒有紀錄：按「出發」試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card" id="msCard"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。車子和場景是自己設計的示意模型。簡化：車子當作一個點在軌道上滑（沒有摩擦、沒有空氣阻力）；弧形軌道半徑 5 公尺，轉到 150° 時離開；噴氣推力是車重的 2.5 倍，滿滿的氣體可以噴 2 秒；車子在空中會用小噴嘴自動翻正（不算在氣體裡）。落地衝擊：假設懸吊在 0.5 公尺內把車子往下的速度停住，算出要用幾倍車重（g）的力；2.5 g 以內算軟著陸。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, seg, Plot, Missions, toast, beep, chime } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches || $('view').clientWidth < 1.3 * $('view').clientHeight;
+const lab = await start($('view'), { cam: [6, -22, 6], target: [6, 0, 4.5], shadow: 30, minD: 4, maxD: 120, floor: false });
+lab.camera.far = 400; lab.camera.updateProjectionMatrix();
+lab.scene.background = new THREE.Color('#cfe6fb');
+
+// ---------- 物理常數（單位：公尺、秒；車子質量當作 1，力就是加速度） ----------
+const g = 9.81, R = 5, C = .45, R2 = R - C, PHI_END = 150 * Math.PI / 180;
+const KS = 2e5, KD = 60, KG = 100, CG = 8, ZC = C + g / KG;     // 軌道很硬；落地用懸吊（彈簧＋阻尼）
+const X_START = 7.5, X_LAUNCH = 1;                               // 彈射軌道：x 7.5 → 1
+const CAR0 = 11, CSP = 4.4, CL = 3.6, CH = 1.5, HALF = 1.6;     // 停著的小車：第一台中心、間隔、長、高；跑車半長
+const THRUST = 2.5 * g, TANK = 2.0;                              // 噴氣推力 2.5 倍車重；氣體滿的可以噴 2 秒
+const SOFT = 2.5, HARD = 5, STOP = .5;                           // 落地衝擊：2.5 g 以內軟著陸，超過 5 g 太重；懸吊在 0.5 m 內把車停住
+const impactG = vT => 1 + vT * vT / (2 * g * STOP);
+const DIRS = { down: [0, 1], diag: [-Math.SQRT1_2, Math.SQRT1_2], fwd: [-1, 0], up: [0, -1] };   // 車子被推的方向（噴氣方向的相反）
+const DIRNAME = { down: '往下噴', diag: '往斜前下方噴', fwd: '往前噴', up: '往上噴' };
+const FANNAME = { 0: '關', .5: '弱', 1: '強' };
+const LV = [
+  { t: '第 1 關', p: '飛過 3 台小車，軟著陸。', cars: 3, tank: 1, s3: .6, s2: .35 },
+  { t: '第 2 關', p: '飛過 5 台小車，軟著陸。', cars: 5, tank: 1, s3: .6, s2: .35 },
+  { t: '第 3 關', p: '飛過 5 台小車，可是氣體只有一半！', cars: 5, tank: .5, s3: .35, s2: .15 },
+];
+const LVKEY = 'flycar-lv-stars';
+
+const P = { v0: 60, fan: 0, cars: 3, trig: 0, dir: 'down', mode: 'lab', lv: 0 };
+let st = 'ready', run = null, trials = [], gas = TANK, thr = false, hold = false, Na = 0, Fg = 0, air = 0, tFly = 0, fellPsi = 0, maxH = 0, lastF = [0, 0];
+const ncars = () => P.mode === 'lv' ? LV[P.lv].cars : P.cars;
+const kmh = v => v * 3.6;
+
+function xml() {
+  return `<mujoco><option timestep="0.0005"/>
+<worldbody>
+ <body name="car" pos="${X_START} 0 ${C}">
+  <joint name="jx" type="slide" axis="1 0 0"/><joint name="jz" type="slide" axis="0 0 1"/>
+  <geom name="pt" type="sphere" size=".2" mass="1" contype="0" conaffinity="0" rgba="0 0 0 0"/>
+ </body>
+</worldbody></mujoco>`;
+}
+const pos = () => [X_START + lab.d.qpos[0], C + lab.d.qpos[1]];
+// 弧形軌道：圓心 (0, R)，從最低點 φ=0 往左上彎，到 φ=150° 倒掛時離開
+const arcPhi = (x, z) => Math.atan2(-x, -(z - R));
+
+// 每一小步算一次外力（MuJoCo 負責重力和運動）
+function forces() {
+  const d = lab.d, [x, z] = pos(), vx = d.qvel[0], vz = d.qvel[1], v0 = P.v0 / 3.6;
+  let fx = 0, fz = 0;
+  // 地面：懸吊彈簧（有預壓，停著時剛好撐住車重）；壓太深就是底盤撞地
+  Fg = 0;
+  const pen = ZC - z;
+  if (pen > 0) { Fg = Math.max(0, KG * pen - CG * vz); if (z < .1) Fg += Math.max(0, 3000 * (.1 - z) - (vz < 0 ? 80 * vz : 0)); }
+  fz += Fg;
+  // 彈射器
+  if (st === 'run' && !run.launched && x > X_LAUNCH) fx -= v0 * v0 / (2 * (X_START - X_LAUNCH));
+  // 弧形軌道（車子在圓的內側，軌道只能「推」不能「拉」）
+  Na = 0;
+  const dx = x, dz = z - R, r = Math.hypot(dx, dz), phi = arcPhi(x, z);
+  const arcOn = (st === 'run' || st === 'arc' || st === 'back' || (st === 'fell' && phi < Math.PI / 2)) && dx <= 0 && phi >= 0 && phi <= PHI_END;
+  if (arcOn && r > 1e-6) {
+    const nx = -dx / r, nz = -dz / r, p2 = r - R2;        // n：指向圓心
+    if (p2 > 0) { const vn = vx * nx + vz * nz; Na = Math.max(0, KS * p2 - (vn < 0 ? KD * vn : 0)); fx += Na * nx; fz += Na * nz; }
+    if (P.fan > 0 && st !== 'fell' && p2 > -.3) { fx -= P.fan * g * nx; fz -= P.fan * g * nz; }   // 吸地風扇：把車子往軌道吸
+  }
+  // 噴氣
+  thr = false;
+  if (st === 'fly' && gas > 0) {
+    thr = P.mode === 'lv' ? hold : (P.trig > 0 && vz < 0 && z - C <= P.trig);
+    if (thr) { const [ux, uz] = DIRS[P.dir]; fx += THRUST * ux; fz += THRUST * uz; gas = Math.max(0, gas - lab.dt); run.used = true; lastF = [ux, uz]; }
+  }
+  // 落地後踩煞車
+  if (st === 'land' || st === 'short') fx -= .6 * g * Math.tanh(vx / .3);
+  d.qfrc_applied[0] = fx; d.qfrc_applied[1] = fz;
+  return phi;
+}
+
+lab.onStep = () => {
+  const phi = forces();
+  const [x, z] = pos(), vx = lab.qvel[0], vz = lab.qvel[1], t = lab.t, v = Math.hypot(vx, vz);
+  if (st === 'run') {
+    if (x < X_LAUNCH) run.launched = true;
+    if (x < 0) st = 'arc';
+  } else if (st === 'arc') {
+    run.maxPhi = Math.max(run.maxPhi, phi);
+    if (phi >= PHI_END) { st = 'fly'; tFly = t; run.vExit = v; run.passed = true; maxH = z - C; toast('飛出去了！', 1200); beep(660, .15, .1, 'triangle'); check(); }
+    else if (phi > Math.PI / 2 && Na === 0) { air += lab.dt; if (air > .05) { st = 'fell'; tFly = t; fellPsi = phi; toast('速度不夠，車子在弧頂掉下來了！', 2600); beep(170, .35, .15, 'triangle'); } }
+    else air = 0;
+    if (x > .3 && vx > 0) { st = 'back'; tFly = t; finish('back'); }
+  } else if (st === 'fly') {
+    maxH = Math.max(maxH, z - C);
+    for (let i = 0; i < ncars(); i++) {
+      if (Math.abs(x - (CAR0 + i * CSP)) < CL / 2 + HALF && z - C < CH) { st = 'crash'; tFly = t; run.hit = i + 1; finish('car'); lab.d.qvel[0] *= .1; break; }
+    }
+    if (st === 'fly' && z < ZC) { run.xTouch = x; run.vTouch = -vz; st = x < CAR0 - CL / 2 ? 'short' : 'land'; tFly = t; }
+  } else if (st === 'land' || st === 'short') {
+    if (!run.res && t - tFly > .7) finish(st === 'short' ? 'short' : 'land');
+    if (run.res && Math.abs(vx) < .05) return false;
+  } else if (st === 'fell') {
+    if (!run.res && z < ZC + .02) { tFly = t; run.res = 'wait'; run.vTouch = Math.max(0, -vz); }
+    if (run.res === 'wait' && t - tFly > .5) finish('fell');
+    if (run.res && run.res !== 'wait' && v < .05) return false;
+  } else if (st === 'back' || st === 'crash') {
+    if (t - tFly > 1.2) return false;
+  }
+  if (t > 20) return false;
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 40 === 0) { plot.push(0, t, Math.max(0, z - C)); plot.push(1, t, v); }
+};
+
+function finish(res) {
+  const r = run; r.res = res; r.gasLeft = gas; r.cars = ncars();
+  if (res === 'land' || res === 'short' || res === 'fell') r.impact = impactG(r.vTouch);
+  const ig = r.impact;
+  if (res === 'back') { r.text = '沒衝上去，滑回來'; toast('速度太慢，沒衝上倒掛的地方，滑回來了', 2600); }
+  else if (res === 'fell') { r.text = '在弧頂掉下來'; }
+  else if (res === 'car') { r.text = `撞到第 ${r.hit} 台小車`; toast('撞到小車了！要飛得更遠', 2600); beep(140, .4, .18, 'sawtooth'); }
+  else if (res === 'short') { r.text = `飛不夠遠（${ig.toFixed(1)} g）`; toast('飛不夠遠，還沒越過小車就落地了', 2600); beep(170, .3, .14, 'triangle'); }
+  else {
+    r.cleared = true;
+    if (ig <= SOFT) { r.soft = true; r.text = `軟著陸 ${ig.toFixed(1)} g`; toast(`軟著陸！落地衝擊只有 ${ig.toFixed(1)} g`, 2600); chime(); }
+    else if (ig <= HARD) { r.text = `有點重 ${ig.toFixed(1)} g`; toast(`飛過去了！落地有點重：${ig.toFixed(1)} g`, 2600); beep(330, .2, .12, 'triangle'); }
+    else { r.text = `太重 ${ig.toFixed(0)} g`; toast(`落地太重了（${ig.toFixed(0)} g），車子受損！`, 2800); beep(120, .45, .2, 'sawtooth'); }
+  }
+  if (!trials.includes(r)) { trials.unshift(r); trials.length = Math.min(trials.length, 12); }
+  table(); check(); if (P.mode === 'lv') lvResult(r);
+}
+function table() {
+  $('rec').innerHTML = trials.map(r => `<tr><td>${r.v0} km/h</td><td>${FANNAME[r.fan]}</td><td>${r.mode === 'lv' ? (r.used ? '自己按' : '沒噴') : r.trig ? `${r.trig} m ${DIRNAME[r.dir].slice(1, 2)}` : '不噴'}</td><td>${r.text}</td></tr>`).join('');
+}
+
+// ---------- 場景 ----------
+const deco = new THREE.Group(); lab.extra.add(deco);
+const sun = lab.scene.children.find(o => o.isDirectionalLight);
+sun.position.set(30, -25, 45); sun.target.position.set(16, 0, 0); lab.scene.add(sun.target);
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 120 }); sun.shadow.camera.updateProjectionMatrix();
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, ...o });
+function textTex(text, w = 256, h = 64, color = '#fff', size = 40, bg = null) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  if (bg) { x.fillStyle = bg; x.fillRect(0, 0, w, h); }
+  x.fillStyle = color; x.font = `900 ${size}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+{ // 地面
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#dfe6ee'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#cbd5e1'; x.lineWidth = 3; x.strokeRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(120, 50); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(240, 100), new THREE.MeshStandardMaterial({ map: t, roughness: .95 }));
+  f.position.set(40, 10, -.002); f.receiveShadow = true; deco.add(f);
+  // 跑道（深色）
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(64, 4.2), std('#59626e', { roughness: .9 })); road.position.set(22, 0, 0); road.receiveShadow = true; deco.add(road);
+  // 距離刻度：從弧頂出口正下方（x = -2.5）算起
+  for (let k = 5; k <= 50; k += 5) {
+    const xm = -2.5 + k, line = new THREE.Mesh(new THREE.PlaneGeometry(.12, 4.2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55 }));
+    line.position.set(xm, 0, .004); deco.add(line);
+    const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .6), new THREE.MeshBasicMaterial({ map: textTex(k + ' m', 256, 64, '#53657e', 44), transparent: true }));
+    lb.position.set(xm, -2.7, .006); deco.add(lb);
+  }
+  // 彈射軌道
+  const rail = std('#2b3440', { metalness: .5 });
+  for (const y of [-.55, .55]) { const m = new THREE.Mesh(new THREE.BoxGeometry(X_START - X_LAUNCH + 1.2, .14, .08), rail); m.position.set((X_START + X_LAUNCH) / 2, y, .04); deco.add(m); }
+  for (let xx = X_LAUNCH + .3; xx < X_START + .4; xx += .9) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.35, 1.6), new THREE.MeshBasicMaterial({ color: '#ffc93c' })); m.position.set(xx, 0, .005); m.rotation.z = .5; deco.add(m); }
+  const launchLb = new THREE.Mesh(new THREE.PlaneGeometry(3.4, .8), new THREE.MeshBasicMaterial({ map: textTex('彈射器', 256, 64, '#c2410c', 46), transparent: true }));
+  launchLb.position.set((X_START + X_LAUNCH) / 2, 2.6, .006); deco.add(launchLb);
+}
+// 弧形軌道：鋼板＋兩條邊管＋外框＋兩側支柱
+{
+  const N = 60, W = 1.5, pts = [], idx = [];
+  for (let k = 0; k <= N; k++) {
+    const ph = PHI_END * k / N, x = -R * Math.sin(ph), z = R - R * Math.cos(ph);
+    pts.push(x, -W, z, x, W, z);
+    if (k < N) { const a = 2 * k; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const plate = new THREE.Mesh(geo, std('#9fb2c6', { metalness: .55, roughness: .4, side: THREE.DoubleSide })); plate.castShadow = true; plate.receiveShadow = true; deco.add(plate);
+  const tube = (rad, y, r) => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 31 }, (_, k) => { const ph = PHI_END * k / 30; return new THREE.Vector3(-rad * Math.sin(ph), y, R - rad * Math.cos(ph)); })); const m = new THREE.Mesh(new THREE.TubeGeometry(c, 90, r, 8), std('#ff7a1a', { metalness: .3 })); m.castShadow = true; deco.add(m); };
+  for (const y of [-W, W]) { tube(R - .02, y, .07); tube(R + .55, y, .09); }
+  const post = std('#7b8794', { metalness: .4 }), pg = new THREE.CylinderGeometry(.09, .09, 1, 8).rotateX(Math.PI / 2), rib = new THREE.CylinderGeometry(.05, .05, 1, 6);
+  for (let a = 15; a <= 150; a += 15) {
+    const ph = a * Math.PI / 180, x = -(R + .55) * Math.sin(ph), z = R - (R + .55) * Math.cos(ph), x0 = -R * Math.sin(ph), z0 = R - R * Math.cos(ph);
+    for (const y of [-W, W]) {
+      const rb = new THREE.Mesh(rib, post); rb.position.set((x + x0) / 2, y, (z + z0) / 2); rb.scale.y = .58; rb.rotation.y = 0; rb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x - x0, 0, z - z0).normalize()); deco.add(rb);
+      const yy = y * 1.55, m = new THREE.Mesh(pg, post); m.scale.z = z; m.position.set(x, yy, z / 2); m.castShadow = true; deco.add(m);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.12, Math.abs(yy - y), .12), post); arm.position.set(x, (y + yy) / 2, z); deco.add(arm);
+    }
+  }
+}
+// 停著的小車（障礙）
+const parked = new THREE.Group(); deco.add(parked);
+const PCOL = ['#e9536b', '#4c9be8', '#47b881', '#f2b134', '#9b6be0'];
+function drawParked() {
+  parked.clear();
+  const n = ncars(), wheelG = new THREE.CylinderGeometry(.34, .34, .25, 16), wm = std('#1e242b');
+  for (let i = 0; i < n; i++) {
+    const g0 = new THREE.Group(); g0.position.set(CAR0 + i * CSP, 0, 0);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(CL, 1.7, .62), std(PCOL[i % 5], { roughness: .45 })); b.position.z = .66; b.castShadow = true; g0.add(b);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, .55), std('#dbe9f6', { roughness: .2, metalness: .2 })); cab.position.set(-.2, 0, 1.22); cab.castShadow = true; g0.add(cab);
+    for (const x of [-1.2, 1.2]) for (const y of [-.85, .85]) { const w = new THREE.Mesh(wheelG, wm); w.position.set(x, y, .34); g0.add(w); }
+    parked.add(g0);
+  }
+  // 降落區
+  const x0 = CAR0 + (n - 1) * CSP + CL / 2 + HALF, zone = new THREE.Mesh(new THREE.PlaneGeometry(14, 4.2), new THREE.MeshBasicMaterial({ color: '#47b881', transparent: true, opacity: .35 }));
+  zone.position.set(x0 + 7, 0, .003); parked.add(zone);
+  const lb = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: textTex('降落區', 256, 64, '#2f8f5b', 46), transparent: true }));
+  lb.position.set(x0 + 7, 2.8, .007); parked.add(lb);
+}
+
+// 跑車（自己設計的未來感小跑車）：本地座標 +X 車頭、+Z 車頂，原點在車輪底部
+const car = new THREE.Group(); lab.extra.add(car);
+const fanDisc = new THREE.Group(), nozzles = [];
+const fanMat = new THREE.MeshStandardMaterial({ color: '#2a3340', emissive: '#28d7ff', emissiveIntensity: 0 });
+{
+  const prof = (pts, depth, mat, y0 = 0) => {
+    const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+    const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 2 });
+    geo.translate(0, 0, -depth / 2); geo.rotateX(Math.PI / 2);          // 形狀畫在 x-z 平面，往 y 方向擠出
+    const m = new THREE.Mesh(geo, mat); m.position.y = y0; m.castShadow = true; car.add(m); return m;
+  };
+  prof([[-1.7, .28], [1.62, .28], [1.75, .42], [1.3, .6], [.2, .72], [-1.2, .8], [-1.72, .74]], 1.66, std('#ff7a1a', { roughness: .35, metalness: .25 }));
+  prof([[.75, .7], [-.05, 1.06], [-.95, 1.08], [-1.45, .8]], 1.3, std('#18232f', { roughness: .15, metalness: .5 }));
+  const strip = (x, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.05, 1.5, .06), new THREE.MeshBasicMaterial({ color: col })); m.position.set(x, 0, .55); car.add(m); };
+  strip(1.69, '#e9fbff'); strip(-1.76, '#ff3346');
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(.38, 1.7, .05), std('#18232f')); wing.position.set(-1.5, 0, .98); car.add(wing);
+  for (const y of [-.6, .6]) { const s = new THREE.Mesh(new THREE.BoxGeometry(.08, .06, .2), std('#18232f')); s.position.set(-1.45, y, .86); car.add(s); }
+  const wg = new THREE.CylinderGeometry(.3, .3, .26, 18), wm = std('#1e242b', { roughness: .8 }), hub = std('#c8d2dc', { metalness: .7 });
+  for (const x of [-1.12, 1.1]) for (const y of [-.84, .84]) { const w = new THREE.Mesh(wg, wm); w.position.set(x, y, .3); car.add(w); const h = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .27, 10), hub); h.position.copy(w.position); car.add(h); }
+  // 車底吸地風扇
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .06, 24).rotateX(Math.PI / 2), fanMat); fanDisc.add(disc);
+  for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.85, .1, .03), std('#9fb2c6', { metalness: .6 })); b.rotation.z = k * Math.PI / 4; b.position.z = -.04; fanDisc.add(b); }
+  fanDisc.position.set(-.1, 0, .22); car.add(fanDisc);
+  // 四個角的噴嘴
+  for (const x of [-1.45, 1.4]) for (const y of [-.78, .78]) { const n = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, .14, 10).rotateX(Math.PI / 2), std('#cfd8e3', { metalness: .7 })); n.position.set(x, y, .26); car.add(n); nozzles.push(n); }
+}
+// 噴出的氣體（白色小團）
+const puffs = [], puffG = new THREE.SphereGeometry(.22, 10, 8);
+for (let i = 0; i < 90; i++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData = { v: new THREE.Vector3(), life: 0 }; lab.extra.add(m); puffs.push(m); }
+let puffI = 0;
+const tmpV = new THREE.Vector3();
+function emit(jx, jz) {
+  for (const n of nozzles) {
+    const p = puffs[puffI++ % puffs.length]; n.getWorldPosition(p.position);
+    p.userData.v.set(jx * 9 + (Math.random() - .5) * 2, (Math.random() - .5) * 2, jz * 9 + (Math.random() - .5) * 2);
+    p.userData.life = 1; p.visible = true; p.scale.setScalar(.6);
+  }
+}
+
+// 車子的方向：ψ 是「車頂方向」轉了多少（0＝正立、車頭朝左），ρ 是沿車身翻滾的角度
+let psi = 0, rho = 0;
+const fw = new THREE.Vector3(), upv = new THREE.Vector3(), sd = new THREE.Vector3(), tmp = new THREE.Vector3(), basis = new THREE.Matrix4();
+function placeCar() {
+  const [x, z] = pos();
+  const sm = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  let tp = psi, tr = rho;
+  if (st === 'ready' || st === 'run' || st === 'back') { tp = 0; tr = 0; }
+  else if (st === 'arc') { tp = Math.max(0, arcPhi(x, z)); tr = 0; }
+  else if (st === 'fly' || st === 'land' || st === 'short' || st === 'crash') { const k = sm((lab.t - tFly) / 1.0); if (st === 'fly') { tp = PHI_END + (Math.PI - PHI_END) * k; tr = Math.PI * k; } else { tp = Math.PI; tr = Math.PI; } }
+  else if (st === 'fell') { tp = z > ZC + .05 ? fellPsi + (lab.t - tFly) * 2.2 : psi; }
+  psi = tp; rho = tr;
+  fw.set(-Math.cos(psi), 0, Math.sin(psi)); upv.set(Math.sin(psi), 0, Math.cos(psi)); sd.crossVectors(upv, fw);
+  if (rho) { const c = Math.cos(rho), s = Math.sin(rho); tmp.crossVectors(fw, upv); upv.multiplyScalar(c).addScaledVector(tmp, s); tmp.crossVectors(fw, sd); sd.multiplyScalar(c).addScaledVector(tmp, s); }
+  basis.makeBasis(fw, sd, upv); car.setRotationFromMatrix(basis);
+  car.position.set(x - upv.x * C, 0, z - upv.z * C);
+  return [x, z];
+}
+
+const plot = new Plot($('plot'), { span: 8, ymin: 0, ymax: 30, ylabel: 'm, m/s', zero: false, series: [{ color: '#2f7fd1' }, { color: '#e0731f' }] });
+
+function reset() {
+  lab.load(xml(), () => null);
+  st = 'ready'; run = null; gas = P.mode === 'lv' ? LV[P.lv].tank * TANK : TANK; thr = false; hold = false; air = 0; maxH = 0; psi = 0; rho = 0;
+  forces(); lab.running = false; $('go').textContent = '出發';
+  for (const p of puffs) { p.visible = false; p.userData.life = 0; }
+  drawParked(); plot.clear(); placeCar(); hud();
+  if (follow) { const dx = X_START - 2 - lab.orbit.target.x; lab.orbit.target.x += dx; lab.camera.position.x += dx; }
+}
+function hud() {
+  const [x, z] = lab.m ? pos() : [X_START, C], v = lab.m ? Math.hypot(lab.qvel[0], lab.qvel[1]) : 0;
+  const phi = arcPhi(x, z), onArc = st === 'arc' && phi > .05;
+  const cen = onArc ? v * v / R2 / g : null;
+  const ig = run && run.impact != null ? run.impact : null;
+  const igTxt = ig == null ? '—' : `<b class="${ig <= SOFT ? 'ok' : ig > HARD ? 'bad' : ''}">${ig.toFixed(1)}</b> g`;
+  const gp = gas / TANK * 100;
+  $('hud').innerHTML = `<div class="r"><span>速度</span><span><b class="big">${kmh(v).toFixed(0)}</b> km/h</span></div>
+    <div class="r"><span>高度</span><span><b>${Math.max(0, z - C).toFixed(1)}</b> m</span></div>
+    <div class="r"><span>v²/r</span><span>${cen == null ? '—' : `<b>${cen.toFixed(2)}</b> g`}</span></div>
+    <div class="r"><span>落地衝擊</span><span>${igTxt}</span></div>
+    <div class="gas"><span>氣體</span><i><b style="width:${gp}%;${thr ? 'background:#ff7a1a' : ''}"></b></i><em>${Math.round(gp)}%</em></div>`;
+}
+let fr = 0, follow = narrow, lastNow = performance.now();
+$('follow').setAttribute('aria-pressed', follow);
+lab.onFrame = () => {
+  const now = performance.now(), dt = Math.min(.05, (now - lastNow) / 1000) * (lab.running ? lab.speed : 1); lastNow = now;
+  const [x, z] = placeCar();
+  fanMat.emissiveIntensity = P.fan * (st === 'arc' || st === 'run' || st === 'ready' ? 1.4 : .3);
+  if (lab.running && P.fan) fanDisc.rotation.z += dt * 40 * P.fan;
+  if (thr && lab.running) emit(-lastF[0], -lastF[1]);
+  for (const p of puffs) {
+    if (!p.visible) continue; const u = p.userData;
+    u.life -= dt * 1.6; if (u.life <= 0) { p.visible = false; continue; }
+    p.position.addScaledVector(u.v, dt); u.v.multiplyScalar(1 - dt * 2.5); p.scale.setScalar(.6 + (1 - u.life) * 2.4); p.material.opacity = .75 * u.life;
+  }
+  if (follow) {
+    const dx = (x - 1 - lab.orbit.target.x) * .08, dz = (Math.max(3, z * .7 + 1.5) - lab.orbit.target.z) * .06;
+    lab.orbit.target.x += dx; lab.camera.position.x += dx; lab.orbit.target.z += dz; lab.camera.position.z += dz;
+  }
+  if (++fr % 3 === 0) { hud(); plot.draw(); }
+};
+function wideView() {
+  const asp = $('view').clientWidth / $('view').clientHeight, dd = Math.max(32, 25 / (Math.tan(20 * Math.PI / 180) * asp));
+  lab.orbit.target.set(15, 0, 5); lab.camera.position.set(15, -dd, 5 + dd * .14);
+}
+if (narrow) { lab.orbit.target.set(X_START - 2, 0, 4); lab.camera.position.set(X_START - 2, -24, 6.5); } else wideView();
+
+// ---------- 調整 ----------
+const ctl = $('ctl');
+const sV = slider(ctl, { label: '出發速度', min: 30, max: 110, step: 1, value: P.v0, fmt: v => v + ' km/h', on: v => { P.v0 = v; reset(); } });
+const sF = seg(ctl, '吸地風扇', [[0, '關'], [.5, '弱'], [1, '強']], P.fan, v => { P.fan = +v; reset(); });
+const sC = slider(ctl, { label: '障礙小車', min: 1, max: 5, step: 1, value: P.cars, fmt: v => v + ' 台', on: v => { P.cars = v; reset(); } });
+const sT = slider(ctl, { label: '噴氣開始', min: 0, max: 12, step: .5, value: P.trig, fmt: v => v ? `離地 ${v} m` : '不噴', on: v => { P.trig = v; reset(); } });
+const sD = seg(ctl, '噴氣方向', [['down', '↓ 往下'], ['diag', '↘ 斜前下'], ['fwd', '→ 往前'], ['up', '↑ 往上']], P.dir, v => { P.dir = v; if (st === 'ready') reset(); });
+const info = document.createElement('p'); info.className = 'note'; ctl.appendChild(info);
+function showInfo() {
+  info.innerHTML = P.mode === 'lv'
+    ? '挑戰關卡：車子飛出去以後，<b>按住「噴氣」按鈕</b>（或空白鍵）噴氣，放開就停。氣體用完就沒了。'
+    : '吸地風扇：弱＝吸力是車重的一半，強＝和車重一樣大。噴氣：車子往下掉、離地到設定的高度時開始噴，氣體用完或落地就停。';
+  sC.el.hidden = sT.el.hidden = P.mode === 'lv';
+}
+
+// ---------- 模式：實驗任務／挑戰關卡 ----------
+let lvStars = (() => { try { const s = JSON.parse(localStorage.getItem(LVKEY)); if (Array.isArray(s) && s.length === LV.length) return s.map(v => Math.max(0, Math.min(3, v | 0))); } catch (e) {} return LV.map(() => 0); })();
+let lvMsg = '';
+const sM = seg($('modeBox'), '模式', [['lab', '實驗任務'], ['lv', '挑戰關卡']], P.mode, v => { P.mode = v; lvMsg = ''; setMode(); });
+function setMode() {
+  const lv = P.mode === 'lv';
+  $('lvBox').hidden = !lv; $('msCard').hidden = lv; $('jet').hidden = !lv;
+  showInfo(); lvRender(); reset();
+}
+function lvRender() {
+  const stx = n => '★'.repeat(n) + '☆'.repeat(3 - n), L = LV[P.lv];
+  $('lvBox').innerHTML = `<div class="mtabs" role="group" aria-label="關卡">${LV.map((o, k) => `<button type="button" data-i="${k}" aria-pressed="${k === P.lv}">${o.t}<span class="st">${stx(lvStars[k])}</span></button>`).join('')}</div>
+    <div class="mission"><p>${L.p}</p><p class="hint">落地衝擊 ${SOFT} g 以內才算軟著陸。剩下的氣體越多，星星越多（${Math.round(L.s3 * L.tank * 100)}% 以上 3 星、${Math.round(L.s2 * L.tank * 100)}% 以上 2 星）。</p><p class="lvres">${lvMsg}</p></div>`;
+  $('lvBox').querySelectorAll('.mtabs button').forEach(b => b.onclick = () => { P.lv = +b.dataset.i; lvMsg = ''; lvRender(); reset(); });
+}
+function lvResult(r) {
+  const L = LV[P.lv];
+  if (r.res === 'land' && r.soft) {
+    const left = r.gasLeft / TANK / L.tank, s = left >= L.s3 ? 3 : left >= L.s2 ? 2 : 1;
+    lvStars[P.lv] = Math.max(lvStars[P.lv], s); try { localStorage.setItem(LVKEY, JSON.stringify(lvStars)); } catch (e) {}
+    lvMsg = `<b style="color:var(--ok)">過關！得到 ${'★'.repeat(s)}</b>（剩下氣體 ${Math.round(r.gasLeft / TANK * 100)}%）`;
+  } else lvMsg = `<b style="color:var(--warn)">還沒過關：</b>${r.text}。再試一次！`;
+  lvRender();
+}
+
+// ---------- 任務 ----------
+const M = new Missions($('ms'), 'flycar-stars', [
+  { t: '在弧頂掉下來', p: '把吸地風扇<b>關掉</b>，用比較慢的速度出發，讓車子在倒掛的地方掉下來一次。',
+    hint: '試試 50 km/h 左右。看左上角的 v²/r：倒掛時它變得太小，車子就貼不住了。',
+    q: '車子為什麼會在倒掛的地方掉下來？', a: ['速度太慢，轉彎需要的向心力（v²/r）比重力還小，貼不住軌道', '車子太重了', '軌道太滑了'],
+    why: '車子在弧形軌道上轉彎，需要一個指向圓心的力（向心力），大小是 m·v²/r。倒掛時，重力本身就指向圓心；如果 v²/r 比 g 還小，光是重力就「轉得太多」，車子會離開軌道往下掉。速度夠快、v²/r ≥ g，軌道才需要用力推著車子，車子就貼得住。' },
+  { t: '吸地風扇來幫忙', p: '打開<b>吸地風扇</b>，用 <b>50 km/h 以下</b>的速度，成功通過倒掛的地方飛出去。',
+    hint: '先關風扇試 50 km/h（會掉下來），再把風扇打開，用一樣的速度試試。',
+    q: '為什麼開了吸地風扇，比較慢也不會掉下來？', a: ['風扇把車子吸向軌道，和軌道的推力一起幫忙貼住，不必全靠速度', '風扇讓車子變輕了', '風扇讓車子跑得更快'],
+    why: '吸地風扇把車底的空氣抽走，外面的空氣把車子往軌道壓。倒掛時，就算速度比較慢、v²/r 比 g 小一點，風扇的吸力也能把車子拉住，不會掉下來。真的賽車也用類似的「下壓力」讓車子在彎道貼地。' },
+  { t: '動能和位能', p: '讓車子成功飛出弧形軌道，比較<b>出發速度</b>和<b>飛出去時的速度</b>。',
+    hint: '看下面的「高度與速度」圖：高度往上時，速度往下。',
+    q: '車子飛出軌道時，為什麼比出發時慢很多？', a: ['爬高了，一部分動能變成位能', '風扇把速度吸走了', '軌道有摩擦，把速度變成熱'],
+    why: '車子從地面爬到大約 9 公尺高，高度增加，位能變多；能量是守恆的，所以動能（速度）就變少了。這個實驗沒有摩擦和空氣阻力，車子飛下來時，位能又會變回動能，越掉越快。' },
+  { t: '飛越 5 台車', p: '把障礙小車調到 <b>5 台</b>，讓車子飛過全部的小車再落地（落地重不重沒關係）。',
+    hint: '飛出去時的速度越快，飛得越遠。看地上的刻度，5 台車大約到 33 公尺。',
+    q: '車子在空中飛的時候，下面哪一個說法是對的？', a: ['水平方向速度幾乎不變，垂直方向被重力越拉越快往下', '水平速度越來越快', '車子在最高點時完全停住，速度是 0'],
+    why: '飛出去以後是拋體運動：水平方向沒有力（不算空氣阻力），所以水平速度不變；垂直方向一直受重力，先往上越來越慢，到最高點後往下越來越快。最高點時垂直速度是 0，但水平速度還在，所以車子並沒有停住。' },
+  { t: '噴氣的方向', p: '把噴氣方向設成「<b>往上</b>」，讓車子飛出去並真的噴氣一次，看看落地衝擊有什麼變化。',
+    hint: '噴氣開始高度設 5 m 左右。也可以再用「往下」比一比。',
+    q: '噴嘴把氣體往上噴，車子會怎麼樣？', a: ['氣體把車子往下推，掉得更快，落地更重', '車子被往上推，落地更輕', '沒有影響'],
+    why: '噴嘴推氣體出去（作用力），氣體同時用一樣大的力反推噴嘴（反作用力），方向相反。氣體往上噴，車子就被往下推；氣體往下噴，車子才會被往上推、減速。火箭和噴氣降落都是用這個道理。' },
+  { t: '軟著陸', p: '飛過 <b>5 台</b>小車，並且讓落地衝擊在 <b>2.5 g 以內</b>。',
+    hint: '不噴氣大約 25 g。「往下」噴、在離地 5 m 左右開始噴試試看。太早噴會把氣體用完。',
+    q: '為什麼落地前噴氣減速，落地衝擊就變小？', a: ['落地時速度變小，要「停下來」的動量變少，地面推車子的力就小（衝量）', '噴氣讓車子變輕', '噴氣讓地面變軟'],
+    why: '要讓車子停下來，地面要給車子一個衝量（力 × 時間），大小等於車子的動量變化（m × 落地速度）。落地前先用噴氣把速度減小，需要的衝量就少，懸吊在同樣的時間裡只要出比較小的力，衝擊就輕了。安全氣囊和跳遠沙坑則是把「時間」拉長來減小力。' },
+]);
+function check() {
+  const T = trials.concat(run && run.passed && !trials.includes(run) ? [run] : []);
+  if (T.some(r => r.fan === 0 && r.res === 'fell')) M.reach(0);
+  const fellNoFan = T.filter(r => r.fan === 0 && r.res === 'fell').map(r => r.v0), passNoFan = T.filter(r => r.fan === 0 && r.passed).map(r => r.v0);
+  M.setProg(0, `沒開風扇：掉下來的最快速度 ${fellNoFan.length ? Math.max(...fellNoFan) + ' km/h' : '—'}；過得去的最慢速度 ${passNoFan.length ? Math.min(...passNoFan) + ' km/h' : '—'}`);
+  if (T.some(r => r.fan > 0 && r.passed && r.v0 <= 50)) M.reach(1);
+  const passFan = T.filter(r => r.fan > 0 && r.passed).map(r => r.v0);
+  M.setProg(1, `開風扇過得去的最慢速度：${passFan.length ? Math.min(...passFan) + ' km/h' : '—'}`);
+  const p = T.find(r => r.passed);
+  if (p) M.reach(2);
+  M.setProg(2, p ? `出發 ${p.v0} km/h → 飛出去時 ${kmh(p.vExit).toFixed(0)} km/h` : '車子還沒有飛出軌道');
+  if (T.some(r => r.cars === 5 && r.cleared)) M.reach(3);
+  const far = T.filter(r => r.xTouch != null).map(r => r.xTouch + 2.5);
+  M.setProg(3, `最遠飛到 ${far.length ? Math.max(...far).toFixed(1) + ' m' : '—'}（5 台車要超過 33 m）`);
+  if (T.some(r => r.dir === 'up' && r.used && r.res && r.res !== 'back')) M.reach(4);
+  M.setProg(4, P.dir === 'up' ? '方向已經是「往上」，記得設定噴氣開始高度' : '噴氣方向還不是「往上」');
+  if (T.some(r => r.cars === 5 && r.cleared && r.impact <= SOFT)) M.reach(5);
+  const c5 = T.filter(r => r.cars === 5 && r.cleared).map(r => r.impact);
+  M.setProg(5, `飛過 5 台車時，最輕的落地衝擊：${c5.length ? Math.min(...c5).toFixed(1) + ' g' : '—'}`);
+}
+check();
+
+function go() {
+  if (st !== 'ready' && !lab.running && run && run.res && run.res !== 'wait') { reset(); }
+  if (!run) { run = { v0: P.v0, fan: P.fan, trig: P.trig, dir: P.dir, mode: P.mode, cars: ncars(), maxPhi: 0, text: '還在跑' }; st = 'run'; }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+lab.onStepEnd = null;
+setInterval(() => { if (!lab.running && run && st !== 'ready') $('go').textContent = run.res && run.res !== 'wait' ? '再一次' : '繼續'; }, 300);
+$('go').onclick = go;
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .25 : 1; };
+$('follow').onclick = e => { follow = !follow; e.currentTarget.setAttribute('aria-pressed', follow); if (!follow && !narrow) wideView(); };
+const jet = $('jet'), jetOn = v => { hold = v; jet.classList.toggle('on', v); };
+jet.addEventListener('pointerdown', e => { e.preventDefault(); jet.setPointerCapture && jet.setPointerCapture(e.pointerId); jetOn(true); });
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) jet.addEventListener(ev, () => jetOn(false));
+jet.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); if (P.mode === 'lv' && lab.running && st === 'fly') jetOn(true); else if (!e.repeat) $('go').click(); }
+});
+addEventListener('keyup', e => { if (e.code === 'Space') jetOn(false); });
+setMode();
+window.lab = lab; window.M = M;
+window.fc = { P, reset, go, get trials() { return trials; }, get run() { return run; }, get st() { return st; }, get gas() { return gas; }, hold: jetOn, lvStars: () => lvStars,
+  set(o) { if ('mode' in o) sM.set(o.mode); if ('lv' in o) { P.lv = o.lv; lvRender(); } if ('v0' in o) sV.set(o.v0); if ('fan' in o) sF.set(o.fan); if ('cars' in o) sC.set(o.cars); if ('trig' in o) sT.set(o.trig); if ('dir' in o) sD.set(o.dir); },
+  // 測試用：直接算完一次；holdAt(st, 高度, vz) 回傳 true 就噴（挑戰模式）
+  sim(o, sec = 8, holdAt) { this.set(o); reset(); go(); for (let k = 0; k < sec * 50; k++) { if (holdAt) hold = holdAt(st, pos()[1] - C, lab.qvel[1]); lab.advance(.02); if (!lab.running) break; } lab.running = false; hold = false;
+    const r = run; return { st, res: r.res, text: r.text, vExit: r.vExit && kmh(r.vExit), x: r.xTouch, vTouch: r.vTouch, impact: r.impact, gas: gas / TANK, maxH, maxPhi: r.maxPhi * 180 / Math.PI }; } };
+</script>
+</body>
+</html>
