@@ -164,7 +164,7 @@ dialog::backdrop{background:rgba(5,8,22,.86)}
 
 <script src="qa.js?v=2b647610"></script>
 <script src="data/island-games.js?v=f1282a38"></script>
-<script src="data/catalog.js?v=081114f2"></script>
+<script src="data/catalog.js?v=1227fec9"></script>
 <script src="data/changelog.js?v=4bc00b5b"></script>
 <script>
 const TYPES=[['all','全部'],['world','互動世界'],['game','遊戲'],['video','影片'],['resource','教學資源'],['product','作品']];
@@ -195,7 +195,7 @@ function sky(){let h='',seed=7;const rnd=()=>(seed=seed*16807%2147483647)/214748
 
 const ISLE=`<svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="280" fill="#a9e2f0"/><circle cx="330" cy="54" r="26" fill="#fff4cf"/><ellipse cx="200" cy="205" rx="186" ry="58" fill="#7fd0e3"/><path d="M52 196c16-44 76-62 148-62s136 20 150 62c-24 30-82 42-150 42S74 226 52 196z" fill="#f6dfae"/><path d="M78 186c16-34 66-50 122-50s108 16 122 50c-24 20-70 30-122 30s-100-10-122-30z" fill="#9bd77c"/><path d="M178 148l24-58 26 58z" fill="#c9b8ff"/><circle cx="203" cy="88" r="9" fill="#fff"/><path d="M286 172v-54l15 22v32z" fill="#fff"/><path d="M286 118l-11 20h22z" fill="#ff8fab"/><circle cx="118" cy="164" r="19" fill="#62b868"/><circle cx="142" cy="172" r="14" fill="#74c776"/><path d="M118 178h6v18h-6z" fill="#9a6a44"/><circle cx="232" cy="186" r="11" fill="#ffe08a"/><circle cx="256" cy="194" r="7" fill="#ffb4c8"/><path d="M160 208a22 16 0 0 1 44 0z" fill="#5d7fa8"/></svg>`;
 
-function features(){const f=ITEMS.filter(i=>i.featured);$('featured').hidden=!f.length;
+function features(){const f=ITEMS.filter(i=>i.featured).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));$('featured').hidden=!f.length;
  $('features').innerHTML=f.map(i=>{const v=ytId(i.youtube),art=i.image?`<img src="${esc(safe(i.image))}" alt="" loading="lazy">`:v?`<img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<=120)this.remove()">`:ISLE;
   const body=`<div class="fart">${art}</div><div class="fbody"><span class="kind">${esc(TYPE_NAME[i.type])}</span><h3>${esc(i.title)}</h3><p>${esc(i.desc)}</p><span class="go">${v?'播放影片':'開始探索'} →</span></div>`;
   return v?`<button class="feature" style="width:100%;padding:0;text-align:left;cursor:pointer" data-v="${v}" data-t="${esc(i.title)}">${body}</button>`:`<a class="feature" href="${esc(safe(i.url))}" target="_blank" rel="noopener">${body}</a>`;}).join('');}
