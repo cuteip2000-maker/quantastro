@@ -13,7 +13,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <body>
 <p><a href="../../island/#lab">回好奇島・物理實驗室</a></p>
 <h1>來源與授權</h1>
-<p><strong>物理實驗室的十九個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
+<p><strong>物理實驗室的二十個實驗供教學與科普使用，非商業用途，免費開放。</strong></p>
 <ul>
 <li><a href="../pendulum-lab.html">單擺的週期</a></li>
 <li><a href="../incline-lab.html">斜面滾球與摩擦</a></li>
@@ -34,6 +34,7 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li><a href="../gas-lab.html">氣體分子與壓力</a></li>
 <li><a href="../flycar-lab.html">飛天跑車：向心力與軟著陸</a></li>
 <li><a href="../stunt-lab.html">翻滾特技車：拋體與轉動</a></li>
+<li><a href="../spectrum-lab.html">光譜：把光拆開來</a></li>
 </ul>
 <h2>物理引擎</h2>
 <p><a href="https://github.com/google-deepmind/mujoco">MuJoCo</a> 4.0.1 網頁版（WebAssembly），© Google DeepMind，<a href="../duck-yard/LICENSE-Apache-2.0.txt">Apache License 2.0</a>，未修改。和本站的「鴨子院子」共用同一份檔案。單擺、斜面、牛頓擺、撞球台、蹺蹺板、不倒翁、彈簧、拋體、滑輪、桌巾、雲霄飛車、旋轉盤、共振擺、降落傘、推車、滑板、氣球火箭和特技車的模型都是在網頁裡即時產生的，物理計算全部由 MuJoCo 完成。</p>
@@ -46,6 +47,14 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 </ul>
 <h2>氣體分子實驗的計算</h2>
 <p>「氣體分子與壓力」不使用 MuJoCo，分子的運動是本頁自己寫的硬球碰撞模擬：分子之間做完全彈性碰撞，碰到牆就反彈，壓力是把一段時間內分子撞牆的衝量加起來，除以牆的面積和時間。用的是標準的氣體動力論，沒有參考或複製別人的程式碼。</p>
+<h2>光譜實驗用到的資料</h2>
+<p>「光譜：把光拆開來」不使用 MuJoCo（MuJoCo 不計算光），光線的折射、反射和都卜勒效應都在網頁裡自己算，用的是下面公開發表的資料：</p>
+<ul>
+<li>玻璃的折射率：SCHOTT 光學玻璃的 Sellmeier 公式係數（N-BK7 冕牌玻璃、F2 火石玻璃；SCHOTT Zemax catalog 2017-01-20b），係數從 <a href="https://refractiveindex.info/?shelf=specs&amp;book=schott&amp;page=N-BK7">refractiveindex.info</a> 抄錄，並和 SCHOTT 公布的 n<sub>d</sub>（1.5168、1.62004）核對過。</li>
+<li>水的折射率：M. Daimon and A. Masumura, “Measurement of the refractive index of distilled water from the near-infrared region to the ultraviolet region,” <i>Applied Optics</i> 46(18):3811–3820 (2007)，doi:10.1364/AO.46.003811，用 20 °C 的係數（同樣從 <a href="https://refractiveindex.info/?shelf=main&amp;book=H2O&amp;page=Daimon-20.0C">refractiveindex.info</a> 抄錄）。</li>
+<li>元素的譜線波長和相對強度：NIST <a href="https://physics.nist.gov/PhysRefData/Handbook/index.html">Handbook of Basic Atomic Spectroscopic Data</a>（J. E. Sansonetti and W. C. Martin, <i>J. Phys. Chem. Ref. Data</i> 34, 1559 (2005)）的 Strong Lines 表，用空氣中的波長，把 Å 除以 10 換成 nm。用到氫、氦、鋰、鈉、鉀、氖、汞、鈣（含 Ca⁺）、鎂（含 Mg⁺）、鐵的可見光譜線；每一條線的波長和強度都列在實驗頁的「譜線」表裡。</li>
+<li>星星的表面溫度（太陽 5772 K、織女星約 9600 K、大角星約 4286 K）和星系的視線速度（仙女座星系約 −300 km/s、M87 約 +1280 km/s、后髮座星系團約 +6900 km/s）是公開文獻與 NASA/IPAC 河外星系資料庫（NED）的約略值。</li>
+</ul>
 <h2>畫面</h2>
 <p><a href="https://github.com/mrdoob/three.js">three.js</a> r180，© three.js authors，<a href="../duck-yard/vendor/three-LICENSE.txt">MIT License</a>，未修改（含 OrbitControls）。</p>
 <h2>本網頁自己製作的部分</h2>
@@ -73,7 +82,12 @@ h1{font-size:1.5rem}h2{font-size:1.1rem;margin-bottom:0}p,li{margin-top:.3em}a{c
 <li>氣球火箭的推力用「每秒噴出的空氣質量 × 噴出速度」計算：噴出速度固定為每秒 70 公尺（氣球裡的壓力約 3 kPa），氣球口直徑 6 公釐。氣球的空氣阻力用 ½ × 空氣密度 × 0.8 × 面積 × 速度²，吸管和繩子的摩擦力固定為 0.03 牛頓。氣球裡的空氣跑掉後會變輕；MuJoCo 模型的質量固定，所以把力依「模型質量 ÷ 真正的質量」換算，讓加速度和真正的質量一致。</li>
 <li>氣體分子實驗的分子是一樣重的小硬球（數量 30～120 個，遠少於真實空氣），盒子底面 1 × 1、高 0.25～1（顯示成 2.5～10 公升）。分子速度和顯示的溫度是示意的比例（方均根速度和絕對溫度的平方根成正比），壓力也依比例換算成 kPa，讓 60 個分子、300 K、10 公升時約 100 kPa。加熱冷卻板讓分子的平均動能慢慢接近設定的溫度；推活塞時活塞會把分子推得更快，溫度會暫時升高。分子本身有一點大小，所以體積很小時壓力會比理想氣體略高幾個百分比；量測也有幾個百分比的起伏。</li>
 <li>飛天跑車實驗的車子、軌道和障礙小車都是自己設計的示意模型，不代表任何真實的車款。車子當作一個點，只計算前後和上下的運動，沒有摩擦和空氣阻力；弧形軌道半徑 5 公尺，軌道和懸吊的力每一步加在車子上，移動由 MuJoCo 計算。吸地風扇的吸力固定為車重的 0.5 或 1 倍，只在車子貼著弧形軌道時有作用。噴氣的推力固定為車重的 2.5 倍（真實的冷氣體推進器通常小很多），氣體滿的時候可以噴 2 秒；車子在空中自動翻正不計算。「落地衝擊」假設懸吊在 0.5 公尺內把往下的速度停住：1 + 落地速度² ÷（2 × 9.81 × 0.5），2.5 g 以內算軟著陸，是本實驗自訂的標準。</li>
+<li>光譜實驗的三稜鏡和水滴都只在一個平面上計算（二維），光線是一條很細的光，不計算光在表面被反射掉的那一部分。白光用 400～700 nm、每 10 nm 一條的光代表。波長換成螢幕顏色用的是常見的近似方法，螢幕顯示不出真正的單色光，顏色只是接近。</li>
+<li>彩虹的「天空」畫面把每一種顏色畫成半徑等於最大回來角度的圓圈，寬度約 0.5 度（太陽的大小）；只畫主虹，沒有畫副虹，也不計算水滴大小造成的差異。</li>
+<li>元素光譜裡亮線的亮度是依 NIST 的相對強度取對數畫的，只是示意；火焰或放電管的顏色是把這些亮線的顏色混合算出來的。銅、鍶等火焰的顏色大多來自分子發的光，所以本實驗只放鈉、鋰、鉀三種火焰。</li>
+<li>星星光譜的連續光照黑體輻射（普朗克公式）的形狀畫；暗線的位置是 NIST 的波長，但每條暗線的深度和寬度是照真實光譜的樣子示意的，不是用星星大氣模型算出來的。地球大氣造成的暗線（例如氧的 A、B 線）沒有畫。</li>
+<li>紅移用相對論的都卜勒公式計算：波長變成 √((1+v/c)/(1−v/c)) 倍。星系的光譜用像太陽一樣的星光代表；「對齊了」允許 4%（至少 40 km/s）的誤差。</li>
 </ul>
-<p>本頁與 Google DeepMind、three.js、WarpX、Bosch 與 Hale 的論文作者沒有從屬或合作關係。</p>
+<p>本頁與 Google DeepMind、three.js、WarpX、Bosch 與 Hale 的論文作者、SCHOTT、NIST、refractiveindex.info 沒有從屬或合作關係。</p>
 </body>
 </html>

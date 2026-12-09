@@ -701,7 +701,12 @@ window.ISLAND_ZONES=[
    {
     "title": "翻滾特技車：拋體與轉動",
     "desc": "特技車衝上跳台飛出去，在空中翻滾再漂亮落地：拋體運動、最遠的角度、角動量守恆、陀螺飛輪",
-    "url": "games/stunt-lab.html",
+    "url": "games/stunt-lab.html"
+   },
+   {
+    "title": "光譜：把光拆開來",
+    "desc": "三稜鏡把白光分成七彩、找出彩虹的 42 度、看元素的亮線、用暗線認出星星裡的元素、用紅移量星系的速度",
+    "url": "games/spectrum-lab.html",
     "isNew": true
    }
   ]

@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>光譜：把光拆開來</title>
+<meta name="description" content="物理實驗室：用三稜鏡把白光分成七彩、找出彩虹的 42 度、看元素的亮線、從星光的暗線認出星星裡的元素、用紅移量星系的速度。折射率和譜線都用真實資料。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.view{background:#0d1526}
+.mtabs{grid-template-columns:repeat(5,1fr)}
+.mtabs button{font-size:12.5px}
+.plotc{width:100%;height:160px;display:block;background:#fff;border:1px solid var(--rule);border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:40px;min-width:3.4em;padding:0 10px;border-radius:10px;border:1px solid var(--rule);background:#fff;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.chips button.see[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.sw{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid rgba(0,0,0,.15)}
+.hud .s{font-size:12px;color:var(--dim)}
+.fine{display:flex;gap:6px;margin:2px 0 6px 5.6em}
+.fine button{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--rule);background:#fff;font-size:13px}
+@media (max-width:900px){.hud{max-width:64%}.fine{margin-left:0}.mtabs button{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag" id="tag">網頁即時計算</div>
+    <div class="vbar" id="vbar"></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>光譜：把光拆開來<small>實驗 20</small></h1>
+    <p class="sub">白光裡藏著什麼？天文學家怎麼知道遙遠的星星是什麼做的？</p>
+    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <section class="card"><h2>調整</h2>
+      <div id="ctl0"></div><div id="ctl1"></div><div id="ctl2"></div><div id="ctl3"></div><div id="ctl4"></div>
+    </section>
+    <section class="card" id="plotcard"><h2 id="plotT"></h2><canvas class="plotc" id="plot"></canvas><p class="note" id="plotN"></p></section>
+    <section class="card" id="anscard" hidden><h2 id="ansT"></h2><div id="ans"></div></section>
+    <section class="card" id="tblcard" hidden><h2 id="tblT">譜線</h2>
+      <table class="rec"><thead><tr><th>顏色</th><th>波長</th><th>原子</th><th>NIST 強度</th></tr></thead><tbody id="tbl"></tbody></table>
+      <p class="note">波長是在空氣中量的，來源：NIST（美國國家標準與技術研究院）<a href="https://physics.nist.gov/PhysRefData/Handbook/index.html" target="_blank" rel="noopener">Handbook of Basic Atomic Spectroscopic Data</a>。「強度」是 NIST 表上的相對亮度，不同元素之間不能直接比較。</p>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">折射率：SCHOTT 玻璃資料、Daimon &amp; Masumura（2007）的水；譜線：NIST。這個實驗不用 MuJoCo，光線怎麼走都是網頁裡自己算的。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { $, slider, seg, Missions, toast, chime, beep } from './physics-lab/lab.js?v=lab1';
+
+const DEG = Math.PI / 180;
+const narrow = () => matchMedia('(max-width:900px)').matches;
+
+// ================= 真實資料 =================
+// 折射率：Sellmeier 公式 n² − 1 = Σ B λ² / (λ² − C)，λ 用微米
+// 玻璃：SCHOTT Zemax catalog 2017-01-20b（N-BK7、F2）；水：Daimon & Masumura, Appl. Opt. 46, 3811 (2007)，20 °C
+const SELL = {
+  bk7: [[1.03961212, .00600069867], [.231792344, .0200179144], [1.01046945, 103.560653]],
+  f2: [[1.34533359, .00997743871], [.209073176, .0470450767], [.937357162, 111.886764]],
+  water: [[.5684027565, .005101829712], [.1726177391, .01821153936], [.02086189578, .02620722293], [.1130748688, 10.69792721]],
+};
+function nIdx(mat, nm) { const l2 = (nm / 1000) ** 2; let s = 1; for (const [B, C] of SELL[mat]) s += B * l2 / (l2 - C); return Math.sqrt(s); }
+
+// 譜線：空氣中的波長（nm，由 NIST 表上的 Å 除以 10）、NIST 相對強度
+// 來源：NIST Handbook of Basic Atomic Spectroscopic Data, Strong Lines（https://physics.nist.gov/PhysRefData/Handbook/Tables/）
+const EL = {
+  H: { name: '氫', kind: 'tube', l: [[656.285, 180], [486.128, 30], [434.046, 30], [410.174, 15], [397.007, 8]] },
+  He: { name: '氦', kind: 'tube', l: [[587.561, 500], [388.865, 300], [447.148, 200], [667.815, 200], [501.568, 100], [706.518, 100], [402.619, 50], [728.135, 50]] },
+  Li: { name: '鋰', kind: 'flame', l: [[670.793, 1000], [610.365, 400], [460.290, 30]] },
+  Na: { name: '鈉', kind: 'flame', l: [[588.995, 1000], [589.592, 500]] },
+  K: { name: '鉀', kind: 'flame', l: [[766.490, 1000], [769.896, 1000], [404.414, 700], [404.721, 700]] },
+  Ne: { name: '氖', kind: 'tube', l: [[692.947, 1000], [703.241, 800], [717.394, 800], [724.517, 800], [702.405, 300], [748.887, 300], [753.577, 300], [640.225, 200], [585.249, 200], [540.056, 200], [650.653, 150]] },
+  Hg: { name: '汞', kind: 'tube', l: [[435.833, 1000], [546.074, 500], [404.656, 400], [434.749, 100], [433.922, 60], [579.066, 60], [576.960, 50], [708.190, 25]] },
+  Ca: { name: '鈣', kind: 'flame', l: [[393.366, 1000, 'Ca⁺'], [396.847, 1000, 'Ca⁺'], [422.673, 1000], [643.907, 700], [646.257, 700], [610.272, 500], [657.278, 500], [442.544, 500], [443.496, 500], [443.569, 500], [558.876, 500]] },
+  Mg: { name: '鎂', kind: 'flame', l: [[518.360, 70], [517.268, 40], [516.732, 12], [448.12, 14, 'Mg⁺']] },
+  Fe: { name: '鐵', kind: 'flame', l: [[385.991, 500], [388.628, 300], [404.581, 300], [516.749, 250], [438.354, 200], [393.030, 200], [495.760, 150], [440.475, 120], [430.790, 120], [527.036, 80], [532.804, 80]] },
+};
+const SRC = ['Na', 'Li', 'K', 'H', 'He', 'Ne', 'Hg'];          // 第 3 關可以看的光源
+const CMP = ['H', 'He', 'Li', 'Na', 'K', 'Mg', 'Ca', 'Fe', 'Hg', 'Ne'];  // 第 4 關可以比對的元素
+// 星星的暗線：[元素, 波長, 深度 0~1, 寬度 nm]。位置是上面 NIST 的波長；深度和寬度是示意（照真實光譜的樣子調）
+const STARS = {
+  sun: { name: '太陽', T: 5772, has: ['H', 'Na', 'Mg', 'Ca', 'Fe'], l: [
+    ['H', 656.285, .75, .45], ['H', 486.128, .7, .45], ['H', 434.046, .6, .4], ['H', 410.174, .5, .4],
+    ['Na', 588.995, .8, .35], ['Na', 589.592, .7, .3], ['Mg', 518.360, .8, .35], ['Mg', 517.268, .7, .3], ['Mg', 516.732, .55, .25],
+    ['Ca', 393.366, .95, 1.4], ['Ca', 396.847, .95, 1.2], ['Ca', 422.673, .7, .3],
+    ['Fe', 404.581, .6, .25], ['Fe', 438.354, .6, .25], ['Fe', 440.475, .5, .2], ['Fe', 430.790, .6, .3], ['Fe', 495.760, .45, .2],
+    ['Fe', 527.036, .5, .2], ['Fe', 532.804, .45, .2], ['Fe', 516.749, .5, .2], ['Fe', 385.991, .6, .3], ['Fe', 388.628, .5, .25]] },
+  vega: { name: '織女星', T: 9600, has: ['H', 'Ca', 'Mg'], l: [
+    ['H', 656.285, .75, 2.2], ['H', 486.128, .8, 3.2], ['H', 434.046, .8, 3.2], ['H', 410.174, .8, 3.0], ['H', 397.007, .75, 2.6],
+    ['Ca', 393.366, .3, .35], ['Mg', 448.12, .3, .3]] },
+  arct: { name: '大角星', T: 4286, has: ['H', 'Na', 'Mg', 'Ca', 'Fe'], l: [
+    ['H', 656.285, .45, .3], ['H', 486.128, .4, .3], ['H', 434.046, .35, .25], ['H', 410.174, .3, .25],
+    ['Na', 588.995, .92, .7], ['Na', 589.592, .9, .6], ['Mg', 518.360, .92, .6], ['Mg', 517.268, .88, .5], ['Mg', 516.732, .8, .4],
+    ['Ca', 393.366, .98, 2.2], ['Ca', 396.847, .98, 2.0], ['Ca', 422.673, .9, .8], ['Ca', 643.907, .5, .2], ['Ca', 646.257, .5, .2], ['Ca', 610.272, .45, .2],
+    ['Fe', 404.581, .8, .35], ['Fe', 438.354, .8, .35], ['Fe', 440.475, .7, .3], ['Fe', 430.790, .8, .4], ['Fe', 495.760, .65, .25],
+    ['Fe', 527.036, .7, .25], ['Fe', 532.804, .65, .25], ['Fe', 516.749, .7, .25], ['Fe', 385.991, .8, .35], ['Fe', 388.628, .7, .3]] },
+};
+// 星系：視線速度（km/s，約略值）。光譜用像太陽一樣的星光，暗線位置用 NIST 的波長
+const GAL = {
+  lab: { name: '實驗室（不動）', v: 0 },
+  m31: { name: '仙女座星系', v: -300 },
+  m87: { name: 'M87 星系', v: 1280 },
+  coma: { name: '后髮座星系團', v: 6900 },
+};
+const GLINES = [['Ca', 393.366, .9, 1.4], ['Ca', 396.847, .9, 1.2], ['Ca', 422.673, .6, .5], ['H', 486.128, .6, .5], ['H', 434.046, .5, .5], ['H', 410.174, .45, .45],
+  ['H', 656.285, .65, .6], ['Mg', 518.360, .7, .5], ['Mg', 517.268, .6, .45], ['Na', 588.995, .7, .5], ['Na', 589.592, .6, .45], ['Fe', 527.036, .45, .3], ['Fe', 438.354, .45, .3]];
+const C_KMS = 299792.458;
+const dop = v => Math.sqrt((1 + v / C_KMS) / (1 - v / C_KMS));    // 都卜勒：波長變成幾倍
+
+// ================= 顏色 =================
+// 波長 → 螢幕顏色（常見的分段近似法，380~780 nm 兩端變暗）
+function wl2rgb(l) {
+  let r = 0, g = 0, b = 0;
+  if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = (510 - l) / 20; }
+  else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = (645 - l) / 65; } else r = 1;
+  const f = l < 420 ? .3 + .7 * (l - 380) / 40 : l > 700 ? .3 + .7 * (780 - l) / 80 : 1;
+  const k = Math.max(0, Math.min(1, f));
+  return [r, g, b].map(c => Math.pow(Math.max(0, c) * k, .8));
+}
+const css = (c, a = 1) => `rgba(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)},${a})`;
+const planck = (nm, T) => { const l = nm * 1e-9; return 1 / (l ** 5 * (Math.exp(1.438777e-2 / (l * T)) - 1)); };
+function mixColor(list) {                                   // 很多條線混在一起，眼睛看到的顏色
+  let s = [0, 0, 0]; const m = Math.max(...list.map(x => x[1]));
+  for (const [l, I] of list) { const c = wl2rgb(l), w = Math.sqrt(I / m); s = s.map((v, k) => v + c[k] * w); }
+  const mx = Math.max(...s) || 1; return s.map(v => v / mx);
+}
+function starColor(T) {
+  let s = [0, 0, 0]; for (let l = 380; l <= 780; l += 5) { const c = wl2rgb(l), w = planck(l, T); s = s.map((v, k) => v + c[k] * w); }
+  const mx = Math.max(...s); return s.map(v => .35 + .65 * v / mx);
+}
+
+// ================= 畫布 =================
+const view = $('view'), cv = document.createElement('canvas'); view.prepend(cv);
+const g = cv.getContext('2d');
+let W = 1, H = 1, DPR = 1;
+function resize() {
+  W = view.clientWidth; H = view.clientHeight; if (!W || !H) return;
+  DPR = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  draw(); plot();
+}
+new ResizeObserver(resize).observe(view);
+// 世界座標（y 往上）→ 畫面
+let T = { sc: 1, cx: 0, cy: 0 };
+function fitBox(x0, x1, y0, y1, topN = 8) {
+  const top = narrow() ? topN : 10, bot = 58, sc = Math.min(W / (x1 - x0), (H - top - bot) / (y1 - y0));
+  T = { sc, cx: W / 2 - (x0 + x1) / 2 * sc, cy: top + (H - top - bot) / 2 + (y0 + y1) / 2 * sc };
+}
+const sx = x => T.cx + x * T.sc, sy = y => T.cy - y * T.sc;
+const wx = px => (px - T.cx) / T.sc, wy = py => (T.cy - py) / T.sc;
+function line(a, b, c, w = 1) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx(a[0]), sy(a[1])); g.lineTo(sx(b[0]), sy(b[1])); g.stroke(); }
+function path(pts, c, w = 1) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1]))); g.stroke(); }
+function text(t, x, y, { c = '#dfe8f5', size = 13, align = 'left', bold = false, base = 'alphabetic' } = {}) {
+  g.font = `${bold ? 700 : 400} ${size}px "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif`; g.fillStyle = c; g.textAlign = align; g.textBaseline = base; g.fillText(t, x, y);
+}
+
+// 畫一條光譜（畫面座標）。opt.cont(λ) → 0~1 的連續光亮度；opt.em：亮線 [λ, 亮度]；opt.abs：暗線 [λ, 深度, 寬度]
+function strip(x, y, w, h, l0, l1, opt = {}) {
+  const X = l => x + (l - l0) / (l1 - l0) * w;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.fillStyle = '#000'; g.fillRect(x, y, w, h);
+  if (opt.cont) {
+    const step = Math.max(.02, (l1 - l0) / w / 1.5);
+    for (let l = l0; l < l1; l += step) {
+      let v = opt.cont(l);
+      if (opt.abs) for (const [la, d, wd] of opt.abs) { const z = (l - la) / (wd / 2.355); if (z > -4 && z < 4) v *= 1 - d * Math.exp(-z * z / 2); }
+      g.fillStyle = css(wl2rgb(l), Math.max(0, Math.min(1, v))); g.fillRect(X(l), y, Math.max(1, w / (l1 - l0) * step) + .6, h);
+    }
+  }
+  if (opt.em) {
+    g.globalCompositeOperation = 'lighter';
+    const lw = Math.max(2, Math.min(5, w / (l1 - l0) * .9));
+    for (const [l, b] of opt.em) {
+      if (l < l0 - 2 || l > l1 + 2) continue;
+      const c = wl2rgb(l), xx = X(l);
+      g.fillStyle = css(c, .25 * b); g.fillRect(xx - lw * 1.6, y, lw * 3.2, h);
+      g.fillStyle = css(c.map(v => Math.min(1, v + .15)), Math.min(1, .35 + b)); g.fillRect(xx - lw / 2, y, lw, h);
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  if (opt.marks) for (const [l, c] of opt.marks) { g.fillStyle = c; g.fillRect(X(l) - 1, y, 2, h); }
+  g.restore();
+  g.strokeStyle = 'rgba(180,200,230,.5)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, w - 1, h - 1);
+  return X;
+}
+function axis(X, y, l0, l1, step, { c = '#9fb3cf', unit = true } = {}) {
+  for (let l = Math.ceil(l0 / step) * step; l <= l1; l += step) {
+    const xx = X(l); g.fillStyle = c; g.fillRect(xx - .5, y, 1, 4);
+    if (!unit || X(l1) - xx > 26) text(String(l), xx, y + 15, { c, size: 11, align: 'center' });
+  }
+  if (unit) text('nm', X(l1) - 2, y + 15, { c, size: 11, align: 'right' });
+}
+
+// ================= 光線計算 =================
+function refract(d, nrm, eta) {                              // d：前進方向；nrm：和 d 相反那一面的法線；eta = n1 / n2
+  const ci = -(d[0] * nrm[0] + d[1] * nrm[1]), k = 1 - eta * eta * (1 - ci * ci);
+  if (k < 0) return { tir: true, d: [d[0] + 2 * ci * nrm[0], d[1] + 2 * ci * nrm[1]] };
+  const a = eta * ci - Math.sqrt(k); return { tir: false, d: [eta * d[0] + a * nrm[0], eta * d[1] + a * nrm[1]] };
+}
+const ang = d => Math.atan2(d[1], d[0]) / DEG;
+
+// ---------- 第 1 關：三稜鏡 ----------
+const P0 = { glass: 'bk7', A: 60, rot: 0, ys: -1.35, aim: 19, light: 'white' };
+const SCREEN_X = 6.2, PL = 3.2;                               // 白幕的位置、稜鏡的邊長（1 單位 = 10 公分）
+const WL = []; for (let l = 400; l <= 700; l += 10) WL.push(l);
+function prismPts() {
+  const a = P0.A / 2 * DEG, yA = 2 / 3 * PL * Math.cos(a), c = Math.cos(P0.rot * DEG), s = Math.sin(P0.rot * DEG);
+  return [[0, yA], [-PL * Math.sin(a), yA - PL * Math.cos(a)], [PL * Math.sin(a), yA - PL * Math.cos(a)]].map(([x, y]) => [x * c - y * s, x * s + y * c]);
+}
+function tracePrism(nm, pts = prismPts()) {
+  const n = nIdx(P0.glass, nm), d0 = [Math.cos(P0.aim * DEG), Math.sin(P0.aim * DEG)];
+  let p = [-6.4, P0.ys], d = d0.slice(), inside = false, entered = false, bounces = 0;
+  const out = [p.slice()];
+  for (let k = 0; k < 8; k++) {
+    let best = null;
+    for (let e = 0; e < 3; e++) {
+      const a = pts[e], b = pts[(e + 1) % 3], ex = b[0] - a[0], ey = b[1] - a[1], den = d[0] * ey - d[1] * ex;
+      if (Math.abs(den) < 1e-12) continue;
+      const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / den, u = ((a[0] - p[0]) * d[1] - (a[1] - p[1]) * d[0]) / den;
+      if (t > 1e-7 && u >= 0 && u <= 1 && (!best || t < best.t)) { const L = Math.hypot(ex, ey); best = { t, nrm: [ey / L, -ex / L] }; }
+    }
+    if (!best) break;
+    p = [p[0] + d[0] * best.t, p[1] + d[1] * best.t]; out.push(p.slice());
+    let nr = best.nrm; if (d[0] * nr[0] + d[1] * nr[1] > 0) nr = [-nr[0], -nr[1]];
+    const r = refract(d, nr, inside ? n : 1 / n);
+    d = r.d; const L = Math.hypot(d[0], d[1]); d = [d[0] / L, d[1] / L];
+    if (r.tir) bounces++; else { inside = !inside; if (inside) entered = true; }
+  }
+  let hitY = null;
+  if (!inside && d[0] > 1e-6) { const t = (SCREEN_X - p[0]) / d[0]; hitY = p[1] + d[1] * t; out.push([SCREEN_X, hitY]); if (Math.abs(hitY) > 3.3) hitY = null; }
+  else if (!inside) { out.push([p[0] + d[0] * 20, p[1] + d[1] * 20]); }
+  const dev = ((ang(d0) - ang(d)) % 360 + 540) % 360 - 180;
+  return { pts: out, hitY, through: entered && !inside, bounces, dev, n };
+}
+function prismState() {
+  const pts = prismPts(), rays = WL.map(l => ({ l, ...tracePrism(l, pts) }));
+  const red = tracePrism(650, pts), vio = tracePrism(420, pts);
+  const onScreen = rays.filter(r => r.through && r.hitY != null).length;
+  return { pts, rays, red, vio, onScreen };
+}
+
+// ---------- 第 2 關：彩虹 ----------
+const P1 = { b: .5, view: 'drop', many: false, sun: 20 };
+const DR = 2.3, DC = [1.6, 0];
+function rainbowAngle(nm, b) { const n = nIdx('water', nm), i = Math.asin(b), r = Math.asin(b / n); return (4 * r - 2 * i) / DEG; }
+const THMAX = {};
+function thMax(nm) {
+  if (THMAX[nm]) return THMAX[nm];
+  let best = 0, bb = 0; for (let k = 0; k <= 4000; k++) { const b = k / 4000, t = rainbowAngle(nm, b); if (t > best) { best = t; bb = b; } }
+  return THMAX[nm] = { th: best, b: bb };
+}
+function traceDrop(nm, b) {                                    // 太陽光從左邊來，打在高度 b × 半徑
+  const n = nIdx('water', nm), y = b * DR, x = DC[0] - Math.sqrt(DR * DR - y * y), pts = [[-7.5, y], [x, y]];
+  let p = [x, y], nr = [(x - DC[0]) / DR, y / DR], r = refract([1, 0], nr, 1 / n), d = r.d;
+  const chord = (p, d) => { const ox = p[0] - DC[0], oy = p[1] - DC[1], s = -2 * (ox * d[0] + oy * d[1]); return [p[0] + d[0] * s, p[1] + d[1] * s]; };
+  p = chord(p, d); pts.push(p);
+  nr = [(p[0] - DC[0]) / DR, (p[1] - DC[1]) / DR];
+  const dot = d[0] * nr[0] + d[1] * nr[1]; d = [d[0] - 2 * dot * nr[0], d[1] - 2 * dot * nr[1]];     // 在水滴背面反射
+  p = chord(p, d); pts.push(p);
+  nr = [-(p[0] - DC[0]) / DR, -(p[1] - DC[1]) / DR];
+  r = refract(d, nr, n); d = r.d;
+  pts.push([p[0] + d[0] * 14, p[1] + d[1] * 14]);
+  const th = Math.acos(Math.max(-1, Math.min(1, -d[0]))) / DEG;      // 和「回到太陽的方向」的夾角
+  return { pts, th, exit: p, d };
+}
+
+// ---------- 第 3 關：元素的亮線 ----------
+const P2 = { src: 'Na', seen: new Set(), mys: null, ok: 0, lastMys: null };
+const emOf = key => { const l = EL[key].l, m = Math.max(...l.map(x => x[1])); return l.map(([w, I]) => [w, .25 + .75 * Math.log10(1 + 9 * I / m)]); };
+const COL = {}; for (const k in EL) COL[k] = mixColor(EL[k].l.filter(x => x[0] < 780).map(x => [x[0], x[1]]));
+
+// ---------- 第 4 關：認星星 ----------
+const P3 = { star: 'sun', cmp: 'H', pick: new Set(), solved: false };
+// ---------- 第 5 關：紅移 ----------
+const P4 = { gal: 'm31', guess: 0, done: new Set() };
+
+// ================= 畫面 =================
+let mode = 0, tm = 0;
+function draw() {
+  if (!W || !H) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  [drawPrism, drawRainbow, drawElem, drawStar, drawRed][mode]();
+}
+function bgDark(c = '#0d1526') { g.fillStyle = c; g.fillRect(0, 0, W, H); }
+
+function drawPrism() {
+  bgDark('#0b1220');
+  fitBox(-6.9, 6.7, -3.4, 3.4, 84);
+  const S = prismState();
+  // 白幕
+  g.fillStyle = '#e8edf5'; g.fillRect(sx(SCREEN_X), sy(3.3), Math.max(4, .12 * T.sc), sy(-3.3) - sy(3.3));
+  text('白幕', sx(SCREEN_X) - 4, sy(3.3) - 6, { c: '#9fb3cf', size: 12, align: 'right' });
+  // 稜鏡
+  g.beginPath(); S.pts.forEach((p, i) => i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1]))); g.closePath();
+  g.fillStyle = P0.glass === 'f2' ? 'rgba(170,200,255,.2)' : 'rgba(190,225,255,.14)'; g.fill(); g.strokeStyle = 'rgba(200,225,255,.85)'; g.lineWidth = 1.5; g.stroke();
+  // 光線
+  g.globalCompositeOperation = 'lighter';
+  const list = P0.light === 'white' ? S.rays : [{ l: +P0.light, ...tracePrism(+P0.light, S.pts) }];
+  const a = P0.light === 'white' ? .32 : .95;
+  for (const r of list) {
+    const c = wl2rgb(r.l);
+    // 進入稜鏡之前畫成白光
+    if (P0.light === 'white') { path(r.pts.slice(1), css(c, a), 2.2); }
+    else path(r.pts, css(c, a), 2.4);
+  }
+  if (P0.light === 'white') { const r0 = S.rays[0].pts; line(r0[0], r0[1], 'rgba(255,255,255,.95)', 2.6); }
+  // 白幕上的光點
+  for (const r of list) if (r.hitY != null) { const c = wl2rgb(r.l); g.fillStyle = css(c, P0.light === 'white' ? .5 : 1); g.fillRect(sx(SCREEN_X) - 2, sy(r.hitY) - 2, Math.max(4, .12 * T.sc) + 4, 4); }
+  g.globalCompositeOperation = 'source-over';
+  // 手電筒
+  const fx = sx(-6.4), fy = sy(P0.ys);
+  g.save(); g.translate(fx, fy); g.rotate(-P0.aim * DEG);
+  g.fillStyle = '#56657a'; g.fillRect(-26, -7, 26, 14); g.fillStyle = '#f4d03f'; g.fillRect(-2, -9, 6, 18); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.setLineDash([3, 4]); g.beginPath(); g.arc(fx, fy, 22, 0, 7); g.stroke(); g.setLineDash([]);
+  if (!S.red.through) text('光沒有穿過稜鏡：拖動手電筒或改「光的角度」', W / 2, H - 70, { c: '#ffd27a', size: 13, align: 'center' });
+  else if (S.red.bounces) text('有一部分光在稜鏡裡面被反射回去了（全反射）', W / 2, H - 70, { c: '#ffd27a', size: 13, align: 'center' });
+}
+
+function drawRainbow() {
+  if (P1.view === 'sky') return drawSky();
+  bgDark('#0b1220');
+  fitBox(-6.8, 4.7, -3.1, 3.1, 64);
+  // 太陽光（背景很多平行光）
+  for (let k = -6; k <= 6; k++) { const y = k / 6 * DR * .98; line([-6.8, y], [DC[0] - Math.sqrt(DR * DR - y * y), y], 'rgba(255,240,200,.08)', 1); }
+  text('☀ 太陽光 →', sx(-6.7), narrow() ? sy(-DR) + 4 : sy(DR) - 10, { c: '#ffe7a3', size: 13, bold: true });
+  // 水滴
+  g.beginPath(); g.arc(sx(DC[0]), sy(DC[1]), DR * T.sc, 0, 7); g.fillStyle = 'rgba(120,180,255,.13)'; g.fill(); g.strokeStyle = 'rgba(170,210,255,.8)'; g.lineWidth = 1.5; g.stroke();
+  text('水滴（放大）', sx(DC[0]), sy(-DR) + 18, { c: '#9fb3cf', size: 12, align: 'center' });
+  g.globalCompositeOperation = 'lighter';
+  if (P1.many) {
+    for (let k = 1; k <= 30; k++) { const r = traceDrop(650, k / 30.5); path(r.pts.slice(1), 'rgba(255,90,60,.4)', 1.3); }
+  }
+  const tr = WL.map(l => ({ l, ...traceDrop(l, P1.b) }));
+  for (const r of tr) path(r.pts.slice(1), css(wl2rgb(r.l), .3), 2);
+  g.globalCompositeOperation = 'source-over';
+  line(tr[0].pts[0], tr[0].pts[1], 'rgba(255,255,255,.95)', 2.6);
+  // 量角度：從出口往太陽的方向畫虛線
+  const red = traceDrop(650, P1.b), e = red.exit;
+  g.setLineDash([5, 5]); line(e, [e[0] - 5.5, e[1]], 'rgba(255,255,255,.5)', 1.2); g.setLineDash([]);
+  g.strokeStyle = '#ffd27a'; g.lineWidth = 1.5; g.beginPath(); g.arc(sx(e[0]), sy(e[1]), 1.6 * T.sc, Math.PI - red.th * DEG, Math.PI); g.stroke();
+  text(red.th.toFixed(1) + '°', sx(e[0] - 1.9), sy(e[1]) + 26, { c: '#ffd27a', size: 15, bold: true, align: 'right' });
+  // 拖動的把手
+  const hy = sy(P1.b * DR); g.fillStyle = '#ffe7a3'; g.beginPath(); g.arc(sx(-6.3), hy, 8, 0, 7); g.fill();
+  text('↕ 上下拖', sx(-6.3) + 12, hy - 10, { c: '#ffe7a3', size: 12 });
+}
+function drawSky() {
+  const hY = H * (narrow() ? .74 : .72), ppd = Math.min(W / 108, (hY - 18) / 50);
+  const sk = g.createLinearGradient(0, 0, 0, hY); sk.addColorStop(0, '#3b4658'); sk.addColorStop(1, '#8a97a8');
+  g.fillStyle = sk; g.fillRect(0, 0, W, hY);
+  const gr = g.createLinearGradient(0, hY, 0, H); gr.addColorStop(0, '#5f8a4c'); gr.addColorStop(1, '#3d6531');
+  g.fillStyle = gr; g.fillRect(0, hY, W, H - hY);
+  const ax = W / 2, ay = hY + P1.sun * ppd;                 // 「反太陽點」：你頭的影子指向的地方
+  g.save(); g.beginPath(); g.rect(0, 0, W, hY); g.clip();
+  g.globalCompositeOperation = 'lighter';
+  for (const l of WL) { const t = thMax(l).th; g.strokeStyle = css(wl2rgb(l), .2); g.lineWidth = Math.max(2, .55 * ppd); g.beginPath(); g.arc(ax, ay, t * ppd, Math.PI, 2 * Math.PI); g.stroke(); }
+  g.globalCompositeOperation = 'source-over'; g.restore();
+  // 影子和 42°
+  g.fillStyle = 'rgba(20,30,20,.55)'; g.beginPath(); g.ellipse(ax, Math.min(H - 10, ay), 9, 6, 0, 0, 7); g.fill();
+  if (ay < H - 4) text('你的影子', ax + 12, Math.min(H - 6, ay + 4), { c: '#eef6e8', size: 12 });
+  const a = -Math.PI / 2 - 25 * DEG, r = thMax(650).th * ppd;
+  g.setLineDash([5, 5]); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + Math.cos(a) * r, ay + Math.sin(a) * r); g.stroke(); g.setLineDash([]);
+  const mx = ax + Math.cos(a) * r * .55, my = ay + Math.sin(a) * r * .55;
+  if (my < hY) text('42°', mx - 6, my, { c: '#fff', size: 14, bold: true, align: 'right' });
+  text(`太陽在你背後，高度 ${P1.sun}°`, W - 10, H - 68, { c: '#fff', size: 13, bold: true, align: 'right' });
+  if (thMax(700).th < P1.sun) text('太陽太高了：彩虹整個在地平線下面', W / 2, hY - 14, { c: '#fff', size: 14, bold: true, align: 'center' });
+}
+
+function drawSource(x, y, s, key, hide) {
+  const el = EL[key], c = COL[key], fl = Math.sin(tm * 9) * .04 + Math.sin(tm * 23) * .03;
+  if (el.kind === 'flame') {
+    g.fillStyle = '#56657a'; g.fillRect(x - s * .12, y, s * .24, s * .7); g.fillStyle = '#3d4a5c'; g.fillRect(x - s * .3, y + s * .7, s * .6, s * .1);
+    const gr = g.createRadialGradient(x, y - s * .35, 2, x, y - s * .35, s * .55);
+    gr.addColorStop(0, css(c.map(v => Math.min(1, v * .7 + .4)), .95)); gr.addColorStop(.5, css(c, .7)); gr.addColorStop(1, css(c, 0));
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y - s * .38, s * (.2 + fl), s * (.45 - fl), 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(90,140,255,.55)'; g.beginPath(); g.ellipse(x, y - s * .08, s * .07, s * .1, 0, 0, 7); g.fill();
+    text(hide ? '？' : el.name + '的化合物', x, y + s * .95, { c: '#dfe8f5', size: 12, align: 'center' });
+  } else {
+    g.fillStyle = '#3d4a5c'; g.fillRect(x - s * .16, y + s * .45, s * .32, s * .16); g.fillRect(x - s * .16, y - s * .75, s * .32, s * .16);
+    const gr = g.createRadialGradient(x, y - s * .15, 2, x, y - s * .15, s * .6);
+    gr.addColorStop(0, css(c.map(v => Math.min(1, v * .6 + .4)), .9)); gr.addColorStop(.35, css(c, .35)); gr.addColorStop(1, css(c, 0));
+    g.fillStyle = gr; g.fillRect(x - s * .6, y - s * .8, s * 1.2, s * 1.3);
+    g.fillStyle = css(c.map(v => Math.min(1, v * .5 + .5)), 1); g.fillRect(x - s * .05, y - s * .6, s * .1, s * 1.05);
+    text(hide ? '？' : el.name + '氣體放電管', x, y + s * .82, { c: '#dfe8f5', size: 12, align: 'center' });
+  }
+}
+function scope(x, y, w, h) {                                    // 分光鏡（光柵分光）
+  g.fillStyle = '#2a3446'; g.strokeStyle = '#6f7f96'; g.lineWidth = 1.5;
+  g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 8) : g.rect(x, y, w, h); g.fill(); g.stroke();
+  g.fillStyle = '#0b1220'; g.fillRect(x - 3, y + h / 2 - 7, 6, 14);
+  text('分光鏡', x + w / 2, y + h / 2 + 5, { c: '#dfe8f5', size: 13, bold: true, align: 'center' });
+}
+function drawElem() {
+  bgDark();
+  const key = P2.mys || P2.src, nr = narrow(), top = nr ? 16 : 70, s = Math.min(H * .28, W * .2);
+  const sxp = nr ? W * .58 : Math.max(s * .7, W * .16), syp = top + s * .75;
+  drawSource(sxp, syp, s, key, !!P2.mys);
+  const scx = sxp + s * .9, scw = Math.min(W * .34, 220, W - scx - 12), sch = s * .55;
+  g.strokeStyle = css(P2.mys ? COL[P2.mys] : COL[key], .6); g.lineWidth = 3; g.beginPath(); g.moveTo(sxp + s * .2, syp - s * .25); g.lineTo(scx, syp - s * .25); g.stroke();
+  scope(scx, syp - s * .25 - sch / 2, scw, sch);
+  // 光譜
+  const x = 16, w = W - 32, y = Math.max(syp + s * .95, H * .55), h = Math.min(70, H - y - 96);
+  text(P2.mys ? '神秘樣品的光譜' : EL[key].name + '的光譜（亮線）', x, y - 8, { c: '#dfe8f5', size: 13, bold: true });
+  const X = strip(x, y, w, Math.max(30, h), 380, 780, { em: emOf(key) });
+  axis(X, y + Math.max(30, h), 380, 780, narrow() ? 100 : 50);
+  // 參考用的彩色尺
+  const yr = y + Math.max(30, h) + 20;
+  strip(x, yr, w, 7, 380, 780, { cont: () => .8 });
+}
+function drawStar() {
+  bgDark('#060b18');
+  const st = STARS[P3.star], col = starColor(st.T), top = narrow() ? 64 : 76;
+  // 天空和星星
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 70; k++) { g.fillStyle = `rgba(255,255,255,${.2 + .5 * rnd()})`; g.fillRect(rnd() * W, rnd() * H * .45, 1.5, 1.5); }
+  const cx = W * .72, cy = top + (H * .28 - top) / 2 + 10, R = Math.min(W, H) * .07;
+  const gr = g.createRadialGradient(cx, cy, 1, cx, cy, R * 2.6); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, css(col, .95)); gr.addColorStop(1, css(col, 0));
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R * 2.6, 0, 7); g.fill();
+  text(`${st.name}（表面約 ${st.T.toLocaleString('zh-TW')} K）`, cx, cy + R * 2.2 + 8, { c: '#dfe8f5', size: 13, bold: true, align: 'center' });
+  // 兩條光譜
+  const x = 16, w = W - 32, l0 = 380, l1 = 700, h = Math.min(64, H * .13);
+  let y = Math.max(H * .42, cy + R * 2.2 + 34);
+  text('星星的光譜：暗線＝被星星外層的原子吸收掉的光', x, y - 7, { c: '#dfe8f5', size: 12.5, bold: true });
+  const Bm = Math.max(...[400, 450, 500, 550, 600, 650, 700].map(l => planck(l, st.T)));
+  const X = strip(x, y, w, h, l0, l1, { cont: l => .3 + .7 * Math.min(1, planck(l, st.T) / Bm), abs: st.l.map(([, l, d, wd]) => [l, d, wd]) });
+  axis(X, y + h, l0, l1, narrow() ? 100 : 50);
+  y += h + 36;
+  const cm = EL[P3.cmp];
+  text(`實驗室裡${cm.name}的亮線（拿來比對）`, x, y - 7, { c: '#9fd2ff', size: 12.5, bold: true });
+  strip(x, y, w, h * .7, l0, l1, { em: emOf(P3.cmp) });
+  // 對齊用的細線
+  g.globalAlpha = .35; for (const [l] of cm.l) if (l >= l0 && l <= l1) { g.fillStyle = '#9fd2ff'; g.fillRect(X(l) - .5, y - h - 36, 1, h + 36); } g.globalAlpha = 1;
+}
+function drawGalaxy(cx, cy, R, key) {
+  if (key === 'lab') { drawSource(cx, cy + R * .6, R * 1.6, 'H'); return; }
+  g.save(); g.translate(cx, cy);
+  if (key === 'm31') {
+    g.rotate(-.5); g.scale(1, .38);
+    const gr = g.createRadialGradient(0, 0, 1, 0, 0, R * 1.6); gr.addColorStop(0, '#fff6dc'); gr.addColorStop(.25, 'rgba(255,228,180,.8)'); gr.addColorStop(.7, 'rgba(160,180,255,.25)'); gr.addColorStop(1, 'rgba(120,140,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 1.6, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(40,30,30,.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(0, 0, R * .9, R * .75, 0, .2, 3.2); g.stroke();
+  } else if (key === 'm87') {
+    const gr = g.createRadialGradient(0, 0, 1, 0, 0, R * 1.3); gr.addColorStop(0, '#fff4dc'); gr.addColorStop(.3, 'rgba(255,225,180,.7)'); gr.addColorStop(1, 'rgba(255,200,150,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * 1.3, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(150,190,255,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(R * .9, -R * .5); g.stroke();
+  } else {
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 18; k++) {
+      const a = rnd() * 7, r = Math.sqrt(rnd()) * R * 1.4, x = Math.cos(a) * r, y = Math.sin(a) * r * .7, s = R * (.12 + .25 * rnd());
+      const gr = g.createRadialGradient(x, y, .5, x, y, s); gr.addColorStop(0, 'rgba(255,240,215,.9)'); gr.addColorStop(1, 'rgba(255,220,180,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+    }
+  }
+  g.restore();
+}
+function drawRed() {
+  bgDark('#060b18');
+  const G = GAL[P4.gal], top = narrow() ? 60 : 72, R = Math.min(W * .09, H * .09);
+  const cx = W * .72, cy = top + R * .4;
+  drawGalaxy(cx, cy, R, P4.gal);
+  text(G.name, cx, cy + R * 1.35 + 6, { c: '#dfe8f5', size: 13, bold: true, align: 'center' });
+  const x = 16, w = W - 32, h = Math.min(48, H * .1), f = dop(G.v), fg = dop(P4.guess);
+  const cont = l => .35 + .65 * Math.min(1, planck(l / f, 5200) / planck(560, 5200));
+  const abs = GLINES.map(([, l, d, wd]) => [l * f, d, wd * f]);
+  let y = Math.max(H * .3, cy + R * 1.35 + 28);
+  text(P4.gal === 'lab' ? '光譜（不動的光源）' : G.name + '的光譜', x, y - 7, { c: '#dfe8f5', size: 12.5, bold: true });
+  const X = strip(x, y, w, h, 380, 700, { cont, abs, marks: GLINES.map(([, l]) => [l * fg, 'rgba(110,220,255,.9)']) });
+  axis(X, y + h, 380, 700, narrow() ? 100 : 50);
+  // 放大：鈣的兩條暗線附近
+  y += h + 40;
+  const z0 = 386, z1 = 404;
+  text(narrow() ? '放大看鈣的兩條暗線（藍線＝比對尺）' : '放大看 386～404 nm（鈣的兩條暗線）　藍色細線＝你的比對尺', x, y - 7, { c: '#9fd2ff', size: 12.5, bold: true });
+  const Z = strip(x, y, w, h * 1.3, z0, z1, { cont, abs, marks: GLINES.map(([, l]) => [l * fg, 'rgba(110,220,255,.95)']) });
+  axis(Z, y + h * 1.3, z0, z1, narrow() ? 4 : 2);
+  // 原本的位置
+}
+
+// ================= 右邊的圖（第 1、2 關） =================
+function plot() {
+  const c = $('plot'), r = devicePixelRatio || 1, Wc = c.clientWidth, Hc = c.clientHeight; if (!Wc || $('plotcard').hidden) return;
+  if (c.width !== Math.round(Wc * r)) { c.width = Math.round(Wc * r); c.height = Math.round(Hc * r); }
+  const x = c.getContext('2d'); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, Wc, Hc);
+  x.font = '11px system-ui,sans-serif';
+  if (mode === 0) {
+    // 白幕放大：位置（公分）
+    const S = prismState(), list = P0.light === 'white' ? S.rays : [{ l: +P0.light, ...tracePrism(+P0.light) }];
+    const hits = list.filter(q => q.through && q.hitY != null);
+    x.fillStyle = '#111827'; x.fillRect(0, 0, Wc, Hc - 22);
+    if (!hits.length) { x.fillStyle = '#cbd5e1'; x.fillText('白幕上還沒有穿過稜鏡的光', 10, 24); return; }
+    let ys = S.rays.filter(q => q.through && q.hitY != null).map(q => q.hitY * 10); if (!ys.length) ys = hits.map(q => q.hitY * 10);
+    const mid = (Math.max(...ys) + Math.min(...ys)) / 2;
+    const span = Math.max(4, (Math.max(...ys) - Math.min(...ys)) * 1.4);
+    const X = v => Wc / 2 + (v - mid) / span * Wc;
+    x.globalCompositeOperation = 'lighter';
+    for (const q of hits) { const cc = wl2rgb(q.l), xx = X(q.hitY * 10); const gr = x.createLinearGradient(xx - 8, 0, xx + 8, 0); gr.addColorStop(0, css(cc, 0)); gr.addColorStop(.5, css(cc, P0.light === 'white' ? .55 : 1)); gr.addColorStop(1, css(cc, 0)); x.fillStyle = gr; x.fillRect(xx - 8, 6, 16, Hc - 34); }
+    x.globalCompositeOperation = 'source-over';
+    x.fillStyle = '#53657e'; const st = span > 12 ? 2 : span > 6 ? 1 : .5;
+    for (let v = Math.ceil((mid - span / 2) / st) * st; v <= mid + span / 2; v += st) { x.fillRect(X(v), Hc - 22, 1, 5); x.fillText((v - mid).toFixed(st < 1 ? 1 : 0), X(v) - 6, Hc - 6); }
+    x.fillText('公分', Wc - 28, Hc - 6);
+  } else if (mode === 1) {
+    const L = 34, B = 22, X = b => L + b * (Wc - L - 10), Y = t => 8 + (1 - t / 45) * (Hc - 8 - B);
+    x.strokeStyle = '#e3ebf4'; x.lineWidth = 1; x.fillStyle = '#53657e';
+    for (let t = 0; t <= 45; t += 15) { x.beginPath(); x.moveTo(L, Y(t)); x.lineTo(Wc - 10, Y(t)); x.stroke(); x.fillText(t + '°', 4, Y(t) + 4); }
+    for (let b = 0; b <= 1; b += .25) x.fillText(b.toFixed(2), X(b) - 10, Hc - 6);
+    x.strokeStyle = '#e0a100'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(42)); x.lineTo(Wc - 10, Y(42)); x.stroke(); x.setLineDash([]);
+    for (const [l, cc] of [[650, '#e0402a'], [420, '#7b3fd1']]) {
+      x.strokeStyle = cc; x.lineWidth = 2; x.beginPath();
+      for (let k = 0; k <= 200; k++) { const b = k / 200 * .999, t = rainbowAngle(l, b); k ? x.lineTo(X(b), Y(t)) : x.moveTo(X(b), Y(t)); }
+      x.stroke();
+    }
+    const t = rainbowAngle(650, P1.b); x.fillStyle = '#16263d'; x.beginPath(); x.arc(X(P1.b), Y(t), 5, 0, 7); x.fill();
+  }
+}
+
+// ================= 抬頭顯示 =================
+function hud() {
+  let h = '';
+  if (mode === 0) {
+    const S = prismState();
+    h = (narrow() ? '' : `<div class="r"><span>玻璃</span><b>${P0.glass === 'bk7' ? '冕牌 N-BK7' : '火石 F2'}</b></div>
+      <div class="r s"><span>折射率 紅 650 nm／紫 420 nm</span><span>${nIdx(P0.glass, 650).toFixed(4)}／${nIdx(P0.glass, 420).toFixed(4)}</span></div>`) +
+      `<div class="r"><span>紅光偏折</span><b>${S.red.through ? S.red.dev.toFixed(1) + '°' : '—'}</b></div>
+      <div class="r"><span>紫光偏折</span><b>${S.vio.through ? S.vio.dev.toFixed(1) + '°' : '—'}</b></div>
+      <div class="r"><span>紫比紅多偏</span><b class="big">${S.red.through && S.vio.through ? (S.vio.dev - S.red.dev).toFixed(2) + '°' : '—'}</b></div>`;
+  } else if (mode === 1) {
+    if (P1.view === 'drop') {
+      const r = rainbowAngle(650, P1.b), v = rainbowAngle(420, P1.b);
+      h = `<div class="r"><span>光打在水滴的高度</span><b>${(P1.b * 100).toFixed(0)}%</b></div>
+        <div class="r"><span>紅光回來的角度</span><b class="big">${r.toFixed(1)}°</b></div>
+        <div class="r"><span>紫光回來的角度</span><b>${v.toFixed(1)}°</b></div>
+        <div class="r s"><span>水的折射率 紅／紫</span><span>${nIdx('water', 650).toFixed(4)}／${nIdx('water', 420).toFixed(4)}</span></div>`;
+    } else {
+      h = `<div class="r"><span>太陽高度</span><b class="big">${P1.sun}°</b></div>
+        <div class="r s"><span>紅色圈的半徑</span><span>${thMax(650).th.toFixed(1)}°</span></div>
+        <div class="r s"><span>紫色圈的半徑</span><span>${thMax(420).th.toFixed(1)}°</span></div>
+        <div class="r"><span>看得到彩虹？</span><b>${thMax(700).th > P1.sun ? '看得到' : '看不到'}</b></div>`;
+    }
+  } else if (mode === 2) {
+    const k = P2.mys || P2.src, top = EL[k].l.slice().sort((a, b) => b[1] - a[1]).slice(0, 3);
+    h = `<div class="r"><span>光源</span><b>${P2.mys ? '神秘樣品 ？' : EL[k].name + '（' + k + '）'}</b></div>` +
+      (narrow() ? '' : P2.mys ? `<div class="r s"><span>看亮線的位置，猜猜是哪一種元素</span></div>` :
+        `<div class="r s"><span>最亮的線</span><span>${top.map(x => x[0].toFixed(1)).join('、')} nm</span></div>`) +
+      `<div class="r"><span>看過</span><b>${P2.seen.size} / ${SRC.length}</b></div><div class="r"><span>認出神秘樣品</span><b>${P2.ok} / 2</b></div>`;
+  } else if (mode === 3) {
+    const st = STARS[P3.star];
+    h = `<div class="r"><span>星星</span><b>${st.name}</b></div><div class="r"><span>比對</span><b>${EL[P3.cmp].name}</b></div>
+      <div class="r s"><span>藍線都對到暗線 → 星星裡有它</span></div>`;
+  } else {
+    const G = GAL[P4.gal], f = dop(P4.guess);
+    h = `<div class="r"><span>比對尺的速度</span><b class="big">${P4.guess > 0 ? '+' : ''}${P4.guess.toLocaleString('zh-TW')}</b></div>
+      <div class="r s"><span>公里／秒（＋遠離、−靠近）</span></div>
+      <div class="r"><span>鈣 393.4 nm 移到</span><b>${(393.366 * f).toFixed(2)} nm</b></div>
+      <div class="r"><span>量好的星系</span><b>${P4.done.size} 個</b></div>`;
+  }
+  $('hud').innerHTML = h;
+}
+
+// ================= 操作 =================
+const INFO = [
+  `<p>白光其實是很多顏色的光混在一起。光從空氣進入玻璃會<b>轉彎</b>（折射），而且每種顏色轉彎的程度不一樣，所以穿過三稜鏡以後，顏色就分開了，變成一條彩色的<b>光譜</b>。</p>
+   <p>拖動左邊的手電筒（或用滑桿）改變光的位置和角度，也可以轉動稜鏡。右邊白幕上的彩色光帶，在下面的「白幕放大」看得最清楚。</p>`,
+  `<p>彩虹是太陽光照進很多小水滴，在水滴裡<b>折射、反射、再折射</b>回來形成的。水滴就像一個小三稜鏡，把白光分成七彩。</p>
+   <p>「一顆水滴」：上下拖動左邊的黃色把手，改變光打在水滴的位置，看光回來的角度。「天空」：調整太陽的高度，看彩虹出現在哪裡。</p>`,
+  `<p>把鈉、鋰、鉀的化合物放進火焰，或讓氫、氦、氖、汞的氣體通電，它們會發光。用<b>分光鏡</b>把光拆開，看到的不是連續的彩虹，而是一條一條的<b>亮線</b>。</p>
+   <p>每一種元素的亮線位置都不一樣，就像<b>指紋</b>。譜線的波長是 NIST 量出來的真實數字。</p>`,
+  `<p>星星的光穿過它外層比較冷的氣體時，某些顏色會被原子吸收掉，光譜上就出現<b>暗線</b>。暗線的位置剛好和同一種元素在實驗室裡的<b>亮線</b>一樣。</p>
+   <p>選一個元素來比對：如果它的亮線（藍色細線）都對到星星光譜上的暗線，這個元素就在星星裡。</p>`,
+  `<p>星系離我們非常遠，用尺量不到它跑多快。可是如果星系<b>遠離</b>我們，它的光譜線會往<b>紅色</b>（波長變長）那邊移動，叫<b>紅移</b>；如果<b>靠近</b>，就往藍色移動，叫<b>藍移</b>。移得越多，跑得越快。</p>
+   <p>拉「比對尺的速度」，讓藍色細線剛好對準星系的暗線（看放大的那一條），再按「對齊了！」。</p>`,
+];
+const TAG = ['折射率：SCHOTT 玻璃資料', '水的折射率：Daimon & Masumura', '譜線：NIST', '譜線：NIST', '都卜勒效應'];
+// 第 1 關
+const c0 = $('ctl0');
+const sGlass = seg(c0, '玻璃', [['bk7', '冕牌'], ['f2', '火石']], P0.glass, v => { P0.glass = v; upd(); });
+const sLight = seg(c0, '光', [['white', '白光'], ['650', '紅'], ['530', '綠'], ['420', '紫']], P0.light, v => { P0.light = v; upd(); });
+const sA = slider(c0, { label: '稜鏡頂角', min: 40, max: 70, step: 1, value: P0.A, fmt: v => v + '°', on: v => { P0.A = v; upd(); } });
+const sRot = slider(c0, { label: '轉動稜鏡', min: -30, max: 30, step: 1, value: P0.rot, fmt: v => v + '°', on: v => { P0.rot = v; upd(); } });
+const sAim = slider(c0, { label: '光的角度', min: -10, max: 40, step: .5, value: P0.aim, fmt: v => v + '°', on: v => { P0.aim = v; upd(); } });
+const sYs = slider(c0, { label: '手電筒高度', min: -3, max: 2, step: .05, value: P0.ys, fmt: v => (v * 10).toFixed(0) + ' cm', on: v => { P0.ys = v; upd(); } });
+c0.insertAdjacentHTML('beforeend', '<p class="note">冕牌玻璃（N-BK7）是一般眼鏡、鏡頭常用的玻璃；火石玻璃（F2）含鉛，折射率比較大。畫面上 1 格約 10 公分。</p>');
+// 第 2 關
+const c1 = $('ctl1');
+const sView = seg(c1, '看', [['drop', '一顆水滴'], ['sky', '天空']], P1.view, v => { P1.view = v; setMode(1, true); });
+const sB = slider(c1, { label: '打光高度', min: 0, max: .99, step: .01, value: P1.b, fmt: v => (v * 100).toFixed(0) + '%', on: v => { P1.b = v; upd(); } });
+const sMany = seg(c1, '光線', [[0, '一條白光'], [1, '＋很多紅光']], 0, v => { P1.many = !!+v; upd(); });
+const sSun = slider(c1, { label: '太陽高度', min: 0, max: 60, step: 1, value: P1.sun, fmt: v => v + '°', on: v => { P1.sun = v; upd(); } });
+// 第 3 關
+const c2 = $('ctl2');
+const sSrc = seg(c2, '光源', SRC.map(k => [k, EL[k].name]), P2.src, v => { P2.src = v; P2.mys = null; P2.seen.add(v); upd(); renderAns(); });
+c2.insertAdjacentHTML('beforeend', '<p class="note">鈉、鋰、鉀放在火焰裡；氫、氦、氖、汞是裝在玻璃管裡通電的氣體（霓虹燈就是這樣發光的）。</p>');
+// 第 4 關
+const c3 = $('ctl3');
+const sStar = seg(c3, '星星', Object.entries(STARS).map(([k, s]) => [k, s.name]), P3.star, v => { P3.star = v; P3.pick.clear(); upd(); renderAns(); });
+const sCmp = seg(c3, '比對', CMP.map(k => [k, EL[k].name]), P3.cmp, v => { P3.cmp = v; upd(); });
+// 第 5 關
+const c4 = $('ctl4');
+const sGal = seg(c4, '看哪裡', Object.entries(GAL).map(([k, s]) => [k, s.name]), P4.gal, v => { P4.gal = v; upd(); });
+const sV = slider(c4, { label: '比對尺速度', min: -1000, max: 10000, step: 10, value: 0, fmt: v => (v > 0 ? '+' : '') + v + ' km/s', on: v => { P4.guess = v; upd(); } });
+c4.insertAdjacentHTML('beforeend', '<div class="fine"><button type="button" data-d="-100">−100</button><button type="button" data-d="-10">−10</button><button type="button" data-d="10">+10</button><button type="button" data-d="100">+100</button></div><p class="note">km/s 是「公里／秒」。光速大約每秒 30 萬公里。</p>');
+c4.querySelectorAll('.fine button').forEach(b => b.onclick = () => sV.set(Math.max(-1000, Math.min(10000, P4.guess + +b.dataset.d))));
+
+function newMystery() {
+  let k; do k = SRC[Math.floor(Math.random() * SRC.length)]; while (k === P2.lastMys);
+  P2.mys = k; P2.lastMys = k; sSrc.set(null, false); upd(); renderAns();
+}
+function renderAns() {
+  const card = $('anscard');
+  if (mode === 2) {
+    card.hidden = false; $('ansT').textContent = '神秘樣品';
+    $('ans').innerHTML = P2.mys
+      ? `<p class="note">這是哪一種元素？和上面每一種光源的亮線比一比。</p><div class="chips">${SRC.map(k => `<button type="button" data-k="${k}">${EL[k].name}</button>`).join('')}</div>`
+      : `<p class="note">看過幾種光源以後，按畫面上的「神秘樣品」來考考自己。</p>`;
+    $('ans').querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+      if (b.dataset.k === P2.mys) { P2.ok++; chime(); toast(`答對了！是${EL[P2.mys].name}`); P2.src = P2.mys; P2.mys = null; sSrc.set(P2.src, false); P2.seen.add(P2.src); check(); upd(); renderAns(); }
+      else { beep(220, .18, .12, 'square'); toast('不對喔，再比一比亮線的位置'); b.disabled = true; }
+    });
+  } else if (mode === 3) {
+    card.hidden = false; $('ansT').textContent = `${STARS[P3.star].name}裡有哪些元素？`;
+    $('ans').innerHTML = `<p class="note">一個一個比對，把你認為有的元素按成綠色，再按「檢查答案」。</p><div class="chips">${CMP.map(k => `<button type="button" data-k="${k}" aria-pressed="${P3.pick.has(k)}">${EL[k].name}</button>`).join('')}</div>`;
+    $('ans').querySelectorAll('.chips button').forEach(b => b.onclick = () => { const k = b.dataset.k; P3.pick.has(k) ? P3.pick.delete(k) : P3.pick.add(k); b.setAttribute('aria-pressed', P3.pick.has(k)); });
+  } else card.hidden = true;
+}
+function checkStar() {
+  const st = STARS[P3.star], want = new Set(st.has), miss = [...want].filter(k => !P3.pick.has(k)), extra = [...P3.pick].filter(k => !want.has(k));
+  if (!miss.length && !extra.length) { chime(); toast(`全對！${st.name}裡有${st.has.map(k => EL[k].name).join('、')}`, 3000); if (P3.star === 'sun') P3.solved = true; check(); }
+  else { beep(220, .18, .12, 'square'); toast(extra.length ? `有 ${extra.length} 個元素的線對不上暗線喔` : `還少了 ${miss.length} 個元素`, 2600); }
+}
+function checkRed() {
+  const G = GAL[P4.gal];
+  if (P4.gal === 'lab') { toast('這是不動的光源，速度是 0。換一個星系試試'); return; }
+  const tol = Math.max(40, Math.abs(G.v) * .04);
+  if (Math.abs(P4.guess - G.v) <= tol) { P4.done.add(P4.gal); chime(); toast(`對齊了！${G.name}約 ${G.v > 0 ? '+' : ''}${G.v.toLocaleString('zh-TW')} km/s，${G.v < 0 ? '正在靠近我們（藍移）' : '正在遠離我們（紅移）'}`, 3400); check(); }
+  else { beep(220, .18, .12, 'square'); toast(P4.guess < G.v ? '還沒對齊：星系的暗線比較偏紅，速度要再大一點' : '還沒對齊：速度太大了，往回調一點', 2600); }
+}
+
+const VBAR = [
+  [['reset0', '重設', () => { sGlass.set('bk7'); sLight.set('white'); sA.set(60); sRot.set(0); sAim.set(19); sYs.set(-1.35); }]],
+  [['vdrop', '一顆水滴', () => sView.set('drop')], ['vsky', '天空', () => sView.set('sky')]],
+  [['mys', '神秘樣品', newMystery, 'go']],
+  [['chk', '檢查答案', checkStar, 'go']],
+  [['align', '對齊了！', checkRed, 'go']],
+];
+function setMode(i, force) {
+  if (i === mode && !force) return; mode = i;
+  for (let k = 0; k < 5; k++) $('ctl' + k).hidden = k !== i;
+  $('info').innerHTML = INFO[i]; $('tag').textContent = TAG[i];
+  $('vbar').innerHTML = VBAR[i].map(([id, t, , cls]) => `<button type="button" id="${id}" class="${cls || ''}">${t}</button>`).join('');
+  VBAR[i].forEach(([id, , fn]) => $(id).onclick = fn);
+  if (i === 1) { $('vdrop').setAttribute('aria-pressed', P1.view === 'drop'); $('vsky').setAttribute('aria-pressed', P1.view === 'sky'); sB.el.hidden = sMany.el.hidden = P1.view !== 'drop'; sSun.el.hidden = P1.view !== 'sky'; }
+  $('plotcard').hidden = !(i === 0 || (i === 1 && P1.view === 'drop'));
+  $('plotT').textContent = i === 0 ? '白幕放大（離稜鏡約 50 公分）' : '光回來的角度和打光高度';
+  $('plotN').innerHTML = i === 0 ? '中間是 0，往左右量公分。白光的話，看看紅色和紫色分開多遠。' : '<span style="color:#e0402a">紅線</span>是紅光、<span style="color:#7b3fd1">紫線</span>是紫光，黑點是現在這條光。看看曲線最高點在哪裡，那附近擠了最多光。';
+  if (i === 2) P2.seen.add(P2.src);
+  renderAns(); table(); upd();
+}
+function table() {
+  const card = $('tblcard');
+  const key = mode === 2 ? (P2.mys ? null : P2.src) : mode === 3 ? P3.cmp : null;
+  card.hidden = !key; if (!key) return;
+  $('tblT').textContent = `${EL[key].name}（${key}）的譜線`;
+  $('tbl').innerHTML = EL[key].l.slice().sort((a, b) => a[0] - b[0]).map(([l, I, ion]) =>
+    `<tr><td><span class="sw" style="background:${css(wl2rgb(l))}"></span>${l > 700 ? '深紅（快看不到）' : l < 400 ? '紫（快看不到）' : ''}</td><td class="num">${l.toFixed(3)} nm</td><td>${ion || key}</td><td class="num">${I}</td></tr>`).join('');
+}
+function upd() { draw(); plot(); hud(); if (mode === 3) table(); if (mode === 2) table(); }
+
+// ---------- 拖動 ----------
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (mode === 0) {
+    if (Math.hypot(px - sx(-6.4), py - sy(P0.ys)) < 40) drag = { k: 'src' };
+    else drag = { k: 'rot', x: px, r0: P0.rot };
+  } else if (mode === 1 && P1.view === 'drop') drag = { k: 'b' };
+  else if (mode === 1) drag = { k: 'sun', y: py, s0: P1.sun };
+  else return;
+  cv.setPointerCapture(e.pointerId); move(e);
+});
+function move(e) {
+  if (!drag) return;
+  const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (drag.k === 'src') sYs.set(Math.max(-3, Math.min(2, Math.round(wy(py) / .05) * .05)));
+  if (drag.k === 'rot') sRot.set(Math.max(-30, Math.min(30, Math.round(drag.r0 + (px - drag.x) * .25))));
+  if (drag.k === 'b') sB.set(Math.max(0, Math.min(.99, Math.round(wy(py) / DR * 100) / 100)));
+  if (drag.k === 'sun') sSun.set(Math.max(0, Math.min(60, Math.round(drag.s0 + (py - drag.y) * .15))));
+}
+cv.addEventListener('pointermove', move);
+cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('pointercancel', () => drag = null);
+
+// ================= 任務 =================
+const F = { bk7: false, f2: false, peak: false, skyYes: false, skyNo: false };
+const M = new Missions($('ms'), 'spectrum-stars', [
+  { t: '三稜鏡分光', p: '用<b>白光</b>穿過三稜鏡，讓彩色光帶照在白幕上。<b>冕牌</b>和<b>火石</b>兩種玻璃都要試一次。',
+    hint: '光要從稜鏡左邊那一面進去，從右邊那一面出來。用「紅」「紫」看看單一顏色的光各轉了多少度。',
+    q: '白光穿過三稜鏡以後，哪一種顏色的光偏折（轉彎）最多？', a: ['紫光（波長最短的）', '紅光（波長最長的）', '每一種顏色轉得一樣多'],
+    why: '玻璃對不同顏色的光，折射率不一樣：波長越短（越偏紫），折射率越大，轉彎越多。所以紫光偏折最多、紅光最少，白光就被拆成紅、橙、黃、綠、藍、靛、紫。火石玻璃的折射率差得更多，光帶拉得更開。1666 年牛頓用三稜鏡做了這個實驗，證明白光是由很多顏色組成的。' },
+  { t: '彩虹的 42 度', p: '① 在「一顆水滴」裡，找到讓<b>紅光回來的角度最大</b>的打光高度（42° 左右）。② 到「天空」看到彩虹，再把太陽升高到<b>彩虹不見</b>。',
+    hint: '看右邊的曲線，最高點在哪裡？打開「很多紅光」，看看回來的光擠在哪個方向。',
+    q: '看見彩虹的時候，太陽應該在哪裡？', a: ['在你背後，而且離地平線不能太高（低於約 42 度）', '在你前面，就在彩虹的正中央', '在頭頂正上方的時候最容易看見'],
+    why: '光在水滴裡折射、反射、再折射，回來的方向和太陽光最多只差約 42 度，而很多光都擠在這個角度附近，所以這裡特別亮。因此彩虹是一個以「你的影子的頭」為中心、半徑約 42 度的圓圈。太陽要在你背後；太陽高度超過 42 度，整圈彩虹都在地平線下面，所以夏天中午很難看到彩虹，傍晚或早上比較容易。紅色的角度比紫色大一點，所以彩虹外圈紅、內圈紫。' },
+  { t: '元素的指紋', p: '看過<b>至少 4 種</b>光源的光譜，然後按「神秘樣品」，<b>認出 2 次</b>是哪一種元素。',
+    hint: '鈉只有黃色的兩條線（靠得很近）；氫有紅、青、藍、紫；汞有很亮的綠線和藍紫線；氖有一大堆紅橙色的線。',
+    q: '為什麼每一種元素的亮線位置都不一樣？', a: ['每一種原子的電子能階不一樣，電子跳下來時放出的光顏色是固定的', '火焰的溫度不一樣，所以顏色不一樣', '分光鏡每次轉的角度不一樣'],
+    why: '原子裡的電子只能待在某些固定的「能階」。電子被加熱或通電後跳到高的能階，再跳回來時，會放出一份能量剛好的光，能量決定了顏色（波長）。每種原子的能階都不同，所以亮線就像指紋一樣。煙火的顏色也是這樣來的：鈉是黃色、鋰和鍶是紅色、銅是綠藍色。' },
+  { t: '用光譜認星星', p: '比對<b>太陽</b>光譜上的暗線，找出太陽裡的<b>全部 5 種</b>元素，按「檢查答案」。',
+    hint: '一個一個選「比對」的元素，看藍色細線是不是都落在暗線上。只要有幾條明顯的亮線對不到暗線，就是沒有。',
+    q: '天文學家怎麼知道幾百光年外的星星是由什麼組成的？', a: ['看星光光譜上的暗線，和實驗室裡各種元素的譜線比對', '派太空船去星星上採樣本', '從星星的亮度就能算出來'],
+    why: '星星外層比較冷的氣體，會吸收掉特定顏色的光，在光譜上留下暗線；它的位置和同一種元素在實驗室裡的亮線一模一樣。1814 年夫朗和斐在太陽光譜裡看到幾百條暗線，後來克希何夫和本生發現它們就是元素的指紋。氦（Helium）就是 1868 年先在太陽的光譜裡發現的，名字來自希臘文的「太陽」。' },
+  { t: '紅移：量星系的速度', p: '用比對尺量出<b>仙女座星系</b>和另外<b>一個星系</b>的速度（按「對齊了！」）。',
+    hint: '先看「實驗室（不動）」：藍色細線剛好對準暗線。換成星系以後，看放大那一條，慢慢調速度，用 ±10、±100 微調。',
+    q: '星系光譜上的暗線往紅色那邊移動，代表什麼？', a: ['星系正在遠離我們', '星系正在靠近我們', '星系的溫度變低了'],
+    why: '這是光的都卜勒效應，就像救護車開走時警笛聲變低：光源遠離時，光波被拉長，往紅色移（紅移）；靠近時被壓短，往藍色移（藍移）。仙女座星系正以每秒約 300 公里靠近我們，大約 45 億年後會和銀河系相撞合併。1929 年哈伯發現，越遠的星系紅移越大、跑得越快，這表示宇宙正在膨脹。' },
+]);
+function check() {
+  if (mode === 0) {
+    const S = prismState();
+    if (P0.light === 'white' && S.onScreen >= WL.length - 2 && S.red.bounces === 0) F[P0.glass] = true;
+  }
+  if (mode === 1) {
+    if (P1.view === 'drop' && rainbowAngle(650, P1.b) >= 42.0) F.peak = true;
+    if (P1.view === 'sky') { if (P1.sun <= 35) F.skyYes = true; if (thMax(700).th < P1.sun) F.skyNo = true; }
+  }
+  if (F.bk7 && F.f2) M.reach(0);
+  M.setProg(0, `冕牌玻璃：${F.bk7 ? '✔' : '還沒'}　火石玻璃：${F.f2 ? '✔' : '還沒'}`);
+  if (F.peak && F.skyYes && F.skyNo) M.reach(1);
+  M.setProg(1, `① 最大角度：${F.peak ? '✔' : `${rainbowAngle(650, P1.b).toFixed(1)}°`}　② 看到彩虹：${F.skyYes ? '✔' : '還沒'}　彩虹不見：${F.skyNo ? '✔' : '還沒'}`);
+  if (P2.seen.size >= 4 && P2.ok >= 2) M.reach(2);
+  M.setProg(2, `看過的光源：${Math.min(P2.seen.size, 7)} / 4　認出神秘樣品：${P2.ok} / 2`);
+  if (P3.solved) M.reach(3);
+  M.setProg(3, P3.solved ? '✔ 太陽的元素都找到了' : '還沒找齊');
+  const m5 = P4.done.has('m31') && (P4.done.has('m87') || P4.done.has('coma'));
+  if (m5) M.reach(4);
+  M.setProg(4, `仙女座星系：${P4.done.has('m31') ? '✔' : '還沒'}　另一個星系：${P4.done.has('m87') || P4.done.has('coma') ? '✔' : '還沒'}`);
+}
+const pick0 = M.pick.bind(M);
+M.pick = i => { pick0(i); setMode(i); };
+const reach0 = M.reach.bind(M);
+M.reach = i => { const was = M.cur; reach0(i); if (M.cur !== was) setMode(M.cur); };
+
+// ================= 開始 =================
+resize();
+setMode(M.cur, true); check();
+let last = performance.now(), chk = 0, fr = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; tm += dt;
+  if (mode === 2) draw();                                    // 火焰會閃
+  if ((chk += dt) > .4) { chk = 0; check(); }
+  if (++fr % 10 === 0 && mode === 2) hud();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// 測試用
+window.M = M;
+window.sp = { P0, P1, P2, P3, P4, F, EL, STARS, GAL, nIdx, tracePrism, prismState, rainbowAngle, thMax, traceDrop, setMode, check, checkStar, checkRed, newMystery, dop,
+  set: { glass: v => sGlass.set(v), light: v => sLight.set(v), A: v => sA.set(v), rot: v => sRot.set(v), aim: v => sAim.set(v), ys: v => sYs.set(v), view: v => sView.set(v), b: v => sB.set(v), sun: v => sSun.set(v), src: v => sSrc.set(v), star: v => sStar.set(v), cmp: v => sCmp.set(v), gal: v => sGal.set(v), v: v => sV.set(v) } };
+</script>
+</body>
+</html>
