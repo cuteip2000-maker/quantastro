@@ -379,7 +379,8 @@ function build3D(){
 
   const hemi=new T.HemisphereLight(DAY.hemiS,DAY.hemiG,.75);scene.add(hemi);
   const sun=new T.DirectionalLight(DAY.sun,1.1);sun.position.set(16,30,13);sun.castShadow=true;
-  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});sun.shadow.bias=-.0008;
+  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25,near:1,far:90});sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;
+  const rim=new T.DirectionalLight('#bcd8ff',.3);rim.position.set(-14,5,-18);scene.add(rim); // 背後的冷色補光，讓建築和樹的暗面有層次
   scene.add(sun);
 
   const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},o));
@@ -388,9 +389,40 @@ function build3D(){
 
   /* sea */
   const seaGeo=new T.PlaneGeometry(220,220,70,70);seaGeo.rotateX(-Math.PI/2);
-  const seaMat=M(DAY.sea.clone(),{roughness:.3,metalness:.08,transparent:true,opacity:.84});
+  const seaMat=M(DAY.sea.clone(),{roughness:.6,metalness:.05,transparent:true,opacity:.84});
   const sea=new T.Mesh(seaGeo,seaMat);sea.receiveShadow=true;scene.add(sea);
   const seaBase=seaGeo.attributes.position.array.slice();
+  // 海面：離岸越近越淺綠、越遠越深藍；岸邊有往沙灘推的浪花；白天有陽光碎光。沿用原本的材質，所以陰影、霧、晚上的顏色都照舊。
+  const IR={math:3.3,gifted:3.1,gnature:3.0};
+  const ISL=ZONES.filter(z=>z.plan).map(z=>new T.Vector3(z.x,z.z,IR[z.id]||3.1)).concat([new T.Vector3(SOON.x,SOON.z,2.1)]).slice(0,4);
+  while(ISL.length<4)ISL.push(new T.Vector3(999,999,0));
+  const seaU={uT:{value:0},uNight:{value:0},uIsl:{value:ISL},uR:{value:new T.Vector2(RX,RZ)}};
+  seaMat.onBeforeCompile=sd=>{Object.assign(sd.uniforms,seaU);
+    sd.vertexShader=sd.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
+    sd.fragmentShader=sd.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWP;uniform float uT,uNight;uniform vec3 uIsl[4];uniform vec2 uR;
+float sQ(vec2 p){float a=atan(p.y/uR.y,p.x/uR.x);float r=1.+.07*sin(3.*a+1.)+.05*sin(5.*a+2.2)+.03*sin(8.*a);return length(p/uR)/r;}
+float sH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*.9+uT*.3)*.5;}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+{vec2 p=vWP.xz;float d=(sQ(p)-1.)*min(uR.x,uR.y);
+ for(int i=0;i<4;i++){d=min(d,length(p-uIsl[i].xy)-uIsl[i].z);}
+ float n=sN(p);
+ float sl=1.-smoothstep(0.,3.4,d+n*.4);
+ float dp=smoothstep(2.5,26.,d);
+ vec3 base=diffuseColor.rgb;
+ vec3 c=mix(base,base*vec3(.42,.6,.98),dp);
+ c=mix(c,mix(base,vec3(.16,.74,.74),.78*(1.-uNight*.75)),sl*sl);
+ float f=smoothstep(.55,0.,d+n*.25)*.9;
+ f+=smoothstep(.82,1.,sin(d*1.6+uT*.9+n*1.2))*smoothstep(4.6,.6,d)*smoothstep(-.2,.5,d)*.8;
+ f*=.75+.25*sin(p.x*5.+p.y*4.+uT);
+ c=mix(c,vec3(1.),clamp(f,0.,1.)*(1.-.45*uNight));
+ diffuseColor.rgb=c;diffuseColor.a=mix(.72,.95,smoothstep(0.,6.,d));}`)
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+{vec2 p=vWP.xz*1.15+vec2(uT*.12,uT*.07);vec2 ic=floor(p),fc=fract(p);float h=sH(ic);
+ vec2 o=vec2(sH(ic+7.3),sH(ic+19.1))*.7+.15;float tw=max(0.,sin(uT*(1.5+h*2.)+h*40.));
+ float g=step(.72,h)*smoothstep(.16,.02,length(fc-o))*tw*tw;
+ totalEmissiveRadiance+=vec3(1.,.97,.86)*g*.9*(1.-.8*uNight);}`);};
 
   /* island */
   const rAt=(a,k=1)=>k*(1+.07*Math.sin(3*a+1)+.05*Math.sin(5*a+2.2)+.03*Math.sin(8*a));
@@ -404,9 +436,7 @@ function build3D(){
   const shelfG=new T.ShapeGeometry(blob(RX*1.24,RZ*1.27,1));shelfG.rotateX(-Math.PI/2);
   const shelf=new T.Mesh(shelfG,M('#2ec7c2'));shelf.position.y=-.5;scene.add(shelf);
   const SB=.5; // 沙灘高度
-  // foam ring
-  const foam=new T.Mesh(new T.RingGeometry(1,1.12,72),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6}));
-  foam.rotation.x=-Math.PI/2;foam.scale.set(RX+1.25,RZ+1.15,1);foam.position.y=.08;scene.add(foam);
+  ISL.forEach(i=>{if(!i.z)return;const g=new T.CircleGeometry(i.z+2.2,28);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,shelf.material);m.position.set(i.x,-.5,i.y);scene.add(m);});
 
   /* stepping-stone paths */
   const stoneG=new T.CylinderGeometry(.28,.32,.12,7),stoneM=M('#f4e6c4');
@@ -661,6 +691,11 @@ function build3D(){
   const CLK=[1.1,7.1],POND=[1.7,-2.7];let hourNow=12;
   let seed=20261209;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const MAIN=ZONES.filter(z=>!z.plan);
+  // 建築底部的柔和陰影（假的環境陰影）：一張漸層貼圖，幾乎不花效能
+  {const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(64,64,6,64,64,64);
+   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
+   const aoM=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),color:'#1f4a2c',transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+   MAIN.forEach(z=>{const r=z.id==='stars'?4.6:z.id==='maze'?3.3:2.7,g=new T.CircleGeometry(r,24);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,aoM);m.position.set(z.x,G+.03,z.z);m.renderOrder=1;scene.add(m);});}
   const segD=(x,z,bx,bz)=>{const l=bx*bx+bz*bz,t=Math.max(0,Math.min(1,(x*bx+z*bz)/l));return Math.hypot(x-bx*t,z-bz*t);};
   const keep=[[0,0,1.9],[CLK[0],CLK[1],2.5],[POND[0],POND[1],1.5],[-1.4,.6,.5]];
   function free(x,z,r){
@@ -857,20 +892,24 @@ function build3D(){
 
   /* loop */
   const clock=new T.Clock(),v=new T.Vector3(),pos=seaGeo.attributes.position;
+  // 跑不動就自動降級：連續量 90 格，平均低於約 24 fps 就降一級（先降解析度，再降陰影）。分頁沒在看或被瀏覽器限速時不算。
+  let ql=0,qN=0,qS=0,qLast=0;
+  function degrade(){ql++;if(ql===1){renderer.setPixelRatio(1);}else{renderer.setPixelRatio(.75);sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}fit();}
   function frame(){
     const t=clock.getElapsedTime();
+    {const now=performance.now(),dt=now-qLast;qLast=now;if(ql<2&&t>2&&!document.hidden&&dt<250){qS+=dt;qN++;if(qN>=90){if(qS/qN>42)degrade();qS=0;qN=0;}}}
     // waves
     const A=reduce?0:.12;
     for(let i=0;i<pos.count;i++){const x=seaBase[i*3],z=seaBase[i*3+2];pos.array[i*3+1]=A*(Math.sin(x*.35+t*1.2)+Math.cos(z*.3+t*.9))-.05;}
     pos.needsUpdate=true;seaGeo.computeVertexNormals();
-    foam.scale.set(RX+1.25+Math.sin(t*1.2)*.15,RZ+1.15+Math.sin(t*1.2)*.12,1);
+    seaU.uT.value=reduce?0:t;seaU.uNight.value=night;
     anim.forEach(f=>f(t));
     // hover lift
     ZONES.forEach(z=>{const g=groups[z.id],k=g.userData.hot?1.06:1;g.scale.lerp(v.set(k,k,k),.15);});
     // night lerp
     scene.background.copy(DAY.bg).lerp(NIGHT.bg,night);scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,night);
-    sun.color.copy(DAY.sun).lerp(NIGHT.sun,night);sun.intensity=.92-.6*night;
-    hemi.color.copy(DAY.hemiS).lerp(NIGHT.hemiS,night);hemi.groundColor.copy(DAY.hemiG).lerp(NIGHT.hemiG,night);hemi.intensity=.6-.18*night;
+    sun.color.copy(DAY.sun).lerp(NIGHT.sun,night);sun.intensity=1-.66*night;rim.intensity=.3-.2*night;
+    hemi.color.copy(DAY.hemiS).lerp(NIGHT.hemiS,night);hemi.groundColor.copy(DAY.hemiG).lerp(NIGHT.hemiG,night);hemi.intensity=.54-.14*night;
     seaMat.color.copy(DAY.sea).lerp(NIGHT.sea,night);
     {const tw=4*night*(1-night);if(tw>.01){scene.background.lerp(DUSK.bg,tw*.92);scene.fog.color.lerp(DUSK.fog,tw*.92);sun.color.lerp(DUSK.sun,tw*.8);hemi.color.lerp(DUSK.fog,tw*.35);seaMat.color.lerp(DUSK.sun,tw*.16);}}
     starMat.opacity=night;moon.material.opacity=night;cloudM.opacity=.95-.6*night;
