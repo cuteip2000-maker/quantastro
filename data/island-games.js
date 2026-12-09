@@ -678,17 +678,20 @@ window.ISLAND_ZONES=[
    {
     "title": "牛頓第二定律：推車",
     "desc": "調風扇推車的推力和砝碼，看速度圖量出加速度：加速度 = 力 ÷ 質量",
-    "url": "games/cart-lab.html"
+    "url": "games/cart-lab.html",
+    "isNew": false
    },
    {
     "title": "作用力與反作用力",
     "desc": "兩個人站在滑板上互推，誰受的力大？再調吹氣量讓氣球火箭停在終點區",
-    "url": "games/reaction-lab.html"
+    "url": "games/reaction-lab.html",
+    "isNew": false
    },
    {
     "title": "氣體分子與壓力",
     "desc": "加熱、推活塞、打進更多分子，量出壓力，發現波以耳定律",
-    "url": "games/gas-lab.html"
+    "url": "games/gas-lab.html",
+    "isNew": false
    },
    {
     "title": "飛天跑車：向心力與軟著陸",
