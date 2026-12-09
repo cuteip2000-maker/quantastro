@@ -73,12 +73,6 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
-    "title": "科學新聞星星站：2026 年 12 月",
-    "desc": "國中生讀得懂的本月天文新聞：羅馬望遠鏡第一批照片、天問二號採樣、歐羅巴快船、Terra 退休，附引用、先備與延伸知識，答題拿星星",
-    "url": "games/science-news-2026-12.html",
-    "isNew": true
-   },
-   {
     "title": "雙子座流星雨",
     "desc": "被太陽烤裂的小行星法厄同留下碎屑帶：3D 看地球穿過去，在台中星空找輻射點、數流星",
     "url": "games/geminids.html",

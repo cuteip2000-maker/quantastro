@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script src="../qa.js"></script>
+<head>
 <meta charset="utf-8">
+<script src="../qa.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>科學新聞星星站：2026 年 12 月</title>
+<title>科學新聞星星站：2026/12/9 這一週</title>
 <meta name="claude:search" content="給國中生讀的本週天文與太空新聞摘要，2026 年 12 月初的四則新聞加上一則觀星提醒，每則附資料來源、先備知識、延伸加廣和想一想。讀完回答選擇題，答對就能得到星星，星星會裝進頁首的星星罐。像是科學版的閱讀測驗或新聞學習單。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -82,6 +83,7 @@ footer .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <svg class="sky" id="sky" aria-hidden="true"></svg>
   <div class="wrap hero">
     <div>
+      <a href="../" style="color:#c9d4e6;font-size:15px;text-decoration:none">← 回 Quantastro 首頁</a>
       <div class="date">2026 年 12 月 9 日 整理</div>
       <h1>科學新聞星星站</h1>
       <p class="lead">這一週太空很熱鬧：新望遠鏡拍下第一批照片、探測器摸到小行星、太空船借地球加速、老衛星光榮退休。用國中生讀得懂的話整理好了，讀完回答問題：第一次就答對得 3 顆星，第二次答對得 2 顆，之後答對得 1 顆。</p>
@@ -180,7 +182,7 @@ qs:[
 {q:"我們看到的流星，其實是什麼？",o:["星星掉下來了","太空中的小顆粒衝進大氣層燃燒發光","飛機的燈光","衛星爆炸"],a:1,e:"流星多半只是沙粒大小的碎屑，高速進入大氣層後發熱發光。"}],
 src:[["Royal Museums Greenwich：Night sky highlights – December 2026","https://www.rmg.co.uk/stories/space-astronomy/astronomy/night-sky-highlights-december-2026"],["BBC Sky at Night：December 2026 stargazing round-up","https://www.skyatnightmagazine.com/news/stargazing-december-2026"]]}
 ];
-const KEY="sci-news-202612-stars",SKEY="sci-news-202612-state";
+const KEY="sci-news-20261209-stars",SKEY="sci-news-20261209-state";
 const ORDER=[];NEWS.forEach(n=>n.qs.forEach((q,i)=>ORDER.push(n.id+"-"+i)));
 const TOTAL=ORDER.length,MAX=TOTAL*3;
 let st={},stars=new Array(TOTAL).fill(0);
