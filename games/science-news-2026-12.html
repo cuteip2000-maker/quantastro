@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科學新聞星星站：2026 年 12 月</title>
+<meta name="claude:search" content="給國中生讀的本週天文與太空新聞摘要，2026 年 12 月初的四則新聞加上一則觀星提醒，每則附資料來源、先備知識、延伸加廣和想一想。讀完回答選擇題，答對就能得到星星，星星會裝進頁首的星星罐。像是科學版的閱讀測驗或新聞學習單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 親切的科學老師，清楚、不幼稚，像學校的科學週報
+   IDEA: 一張「觀測學習單」：每則新聞是一張觀測卡，答對就把星星投進罐子
+   PICTURE: 頁首夜空裡的星星罐，答對的星星會一顆顆裝進去
+   COLOUR and TYPE: 夜空藍 #10223b 為主、紙白為輔、星星金 #f2b705 為點綴；Noto Sans TC
+   LAYOUT: 夜空頁首(標題＋星星罐) → 新聞目錄 → 四張新聞卡＋一張觀星卡 → 成績 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0c1422);--card:light-dark(#ffffff,#152033);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6372,#a3adbd);--line:light-dark(#e1dfd6,#26344c);--night:#10223b;--gold:#f2b705;--goldInk:light-dark(#8a6500,#f2c94c);--ok:light-dark(#1d7a4f,#5fd39b);--bad:light-dark(#c2412d,#ff8a75);--soft:light-dark(#f1efe6,#1b2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:inherit}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--night);color:#f3f6fb;position:relative;overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;font-weight:900;margin:6px 0 14px;text-wrap:balance}
+.date{color:#c9d4e6;font-size:15px}
+.lead{color:#dbe3ef;max-width:34em;margin:0 0 18px}
+.how{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.how li{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:15px}
+.jarbox{text-align:center}
+.jarbox svg{width:100%;max-width:300px;height:auto}
+.score{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--gold);line-height:1.1}
+.rank{color:#dbe3ef;font-size:15px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1200px;margin:0 auto}
+.scroll a{flex:none;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px;background:var(--soft);display:flex;gap:6px;align-items:center}
+.scroll a b{color:var(--goldInk);font-weight:700}
+@media(max-width:900px){nav.toc{position:static}}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.5vw,40px);margin:0 auto 28px;max-width:1100px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:15px}
+.tag{background:var(--night);color:#fff;border-radius:6px;padding:1px 10px;font-weight:700}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.25;margin:8px 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.key{background:var(--soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.key ul{margin:4px 0 0;padding-left:1.2em}
+.box{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:0 0 18px}
+.box h3{margin-top:0}
+.box p,.box ul{margin:6px 0}
+.box ul{padding-left:1.2em}
+.think{background:var(--soft);border-radius:12px;padding:12px 18px}
+sup a{color:var(--goldInk);text-decoration:none;font-weight:700;padding:0 1px}
+.quiz{margin-top:26px;border-top:2px dashed var(--line);padding-top:6px}
+.q{margin:18px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;line-height:1.45}
+.opts button:hover:not(:disabled){border-color:var(--gold)}
+.opts button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.opts button.right{border-color:var(--ok);background:light-dark(#e8f6ee,#173829)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fdecea,#3a1f1b)}
+.fb{margin:8px 0 0;font-size:16px}
+.fb.ok b{color:var(--ok)}.fb.no b{color:var(--bad)}
+.src{margin-top:24px;font-size:15px;color:var(--mute)}
+.src ol{padding-left:1.4em;margin:6px 0}
+.src a{overflow-wrap:anywhere}
+footer.band{background:var(--night);color:#e6ecf5;text-align:center}
+footer .btn{font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;margin-top:10px}
+footer .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.small{font-size:14px;color:#b8c3d6}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}to{transform:none;opacity:1}}
+.newstar{animation:drop .7s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.newstar{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.jarbox svg{max-width:220px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="wrap hero">
+    <div>
+      <div class="date">2026 年 12 月 9 日 整理</div>
+      <h1>科學新聞星星站</h1>
+      <p class="lead">這一週太空很熱鬧：新望遠鏡拍下第一批照片、探測器摸到小行星、太空船借地球加速、老衛星光榮退休。用國中生讀得懂的話整理好了，讀完回答問題：第一次就答對得 3 顆星，第二次答對得 2 顆，之後答對得 1 顆。</p>
+      <ul class="how"><li>1. 讀新聞速讀</li><li>2. 看先備與延伸</li><li>3. 回答問題拿星星</li></ul>
+    </div>
+    <div class="jarbox">
+      <svg id="jar" viewBox="0 0 240 280" role="img" aria-label="星星罐"></svg>
+      <div class="score" id="score">0 / 0</div>
+      <div class="rank" id="rank">星星見習生</div>
+    </div>
+  </div>
+</header>
+<nav class="toc"><div class="scroll" id="toc"></div></nav>
+<main class="band" id="main"></main>
+<footer class="band">
+  <div class="wrap">
+    <div class="score" id="score2">0 / 0</div>
+    <p id="rank2" style="margin:4px 0 0">星星見習生</p>
+    <button class="btn" id="reset" type="button">全部重新挑戰</button>
+    <p class="small">星星數是你每題的最佳紀錄，登入好奇島時會記進你的成就；重新挑戰只會清掉作答，不會扣掉已經拿到的星星。新聞內容依各篇附的資料來源整理，數字如有不同報導，以括號說明。</p>
+  </div>
+</footer>
+<script>
+{
+const NEWS=[
+{id:"roman",tag:"天文",date:"2026/12/7",title:"羅馬太空望遠鏡交出第一批照片：一張就有 3 億顆星",
+sum:[
+"美國 NASA 在 12 月 7 日公布了「南希．格雷斯．羅馬太空望遠鏡」的第一批照片，一共七張<sup><a href='#roman-s1'>[1]</a></sup>。",
+"最受注目的是一張銀河系中心的大拼圖：由很多張照片拼起來，裡面大約有 3 億顆星星，總共 100 億個像素<sup><a href='#roman-s2'>[2]</a></sup>。另一張拍的是距離地球約 8 億光年的星系團 Abell 3128，照片背景還藏著好幾千個更遠的星系<sup><a href='#roman-s2'>[2]</a></sup>。",
+"羅馬望遠鏡的主鏡和哈伯太空望遠鏡一樣是 2.4 公尺，但一次能拍的天空範圍大約是哈伯的 100 倍，所以它最擅長「拍很大一片天空」。它還有一個叫「日冕儀」的裝置，測試時擋掉了一顆亮星 99.9999% 的光，未來有機會直接拍到繞著其他恆星轉的行星<sup><a href='#roman-s1'>[1]</a></sup>。"],
+key:["新望遠鏡第一批照片公布，共 7 張","一張照片拼出銀河系中心約 3 億顆星","強項：拍得「廣」，範圍約是哈伯的 100 倍"],
+pre:["<b>光年</b>：光走一年的距離，大約 9.5 兆公里。它是「距離」單位，不是時間單位。","<b>星系與星系團</b>：星系是上千億顆恆星聚在一起的大家庭，我們住在銀河系。很多星系再聚在一起，就叫星系團。","<b>像素</b>：數位照片裡最小的一個色點。像素越多，放大後越清楚。"],
+ext:["<b>看遠＝看過去</b>：Abell 3128 的光要走約 8 億年才到地球，所以我們看到的是它 8 億年前的樣子。","<b>為什麼要擋光？</b>恆星比旁邊的行星亮上億倍，就像想在探照燈旁邊看見一隻螢火蟲。先把探照燈遮住，螢火蟲才看得到。","<b>名字的由來</b>：南希．羅馬是 NASA 早期的天文部門主管，大力推動太空望遠鏡計畫，被稱為「哈伯之母」。"],
+think:"如果你可以指定羅馬望遠鏡拍一張照片，你想拍天空的哪裡？為什麼「拍得廣」和「拍得深」都很重要？",
+qs:[
+{q:"羅馬太空望遠鏡和哈伯相比，最大的特色是什麼？",o:["主鏡比哈伯大 10 倍","一次能拍的天空範圍約是哈伯的 100 倍","可以錄下太空的聲音","它放在月球表面"],a:1,e:"兩者主鏡一樣是 2.4 公尺，羅馬的強項是視野很廣，一次拍一大片。"},
+{q:"「Abell 3128 距離我們約 8 億光年」代表什麼？",o:["它已經 8 億歲了","8 億年後它會撞上地球","我們現在看到的，是它大約 8 億年前發出的光","搭火箭要飛 8 億年才到"],a:2,e:"光年是距離單位。光走了 8 億年才到地球，所以看到的是它過去的樣子。"},
+{q:"日冕儀擋住明亮恆星的光，主要是為了什麼？",o:["保護望遠鏡不被曬壞","讓恆星旁邊很暗的行星能被看見","讓照片顏色比較好看","節省望遠鏡的電力"],a:1,e:"恆星太亮會把旁邊的行星淹沒，擋掉星光才找得到行星。"}],
+src:[["NASA JPL：NASA Releases First Images From Nancy Grace Roman Space Telescope","https://www.jpl.nasa.gov/news/nasa-releases-first-images-from-nancy-grace-roman-space-telescope/"],["NASA Science：Roman's First Images（照片集）","https://science.nasa.gov/mission/roman-space-telescope/first-images/"],["Space.com：NASA unveils stunning 1st images from Roman","https://www.space.com/astronomy/nasa-unveils-first-photos-nancy-grace-roman-space-telescope-stunning-images"]]},
+
+{id:"tianwen",tag:"太空任務",date:"2026/12/5",title:"天問二號摸到「準衛星」小行星，帶走一把太空沙",
+sum:[
+"中國的探測器「天問二號」在 12 月 5 日，從小行星「卡莫奧阿雷瓦」（Kamoʻoalewa）的表面採到了樣本<sup><a href='#tianwen-s1'>[1]</a></sup>。中國因此成為繼日本、美國之後，第三個成功從小行星取樣的國家<sup><a href='#tianwen-s2'>[2]</a></sup>。",
+"這顆小行星非常小，直徑大約只有 20～30 公尺（各報導估計不同），差不多是一棟十層樓高的大小<sup><a href='#tianwen-s3'>[3]</a></sup>。它是地球的「準衛星」：其實是繞著太陽轉，但因為軌道和地球很像，從地球看起來好像一直在我們附近繞圈。",
+"科學家特別好奇它的身世：有研究推測，它可能是很久以前月球被撞擊時噴出來的碎片。天問二號預計 2027 年 4 月離開小行星，2027 年底把樣本送回地球，到時候就能在實驗室裡檢驗<sup><a href='#tianwen-s2'>[2]</a></sup>。"],
+key:["12 月 5 日從小行星表面採到樣本","中國成為第 3 個取得小行星樣本的國家","這顆小行星可能是月球的碎片"],
+pre:["<b>小行星</b>：繞著太陽轉的岩石或金屬塊，比行星小很多，大部分在火星和木星之間。","<b>公轉</b>：一個天體繞著另一個天體轉圈。地球繞太陽一圈約一年。","<b>撞擊坑</b>：月球上一個個圓坑，是被隕石撞出來的。撞得夠用力時，碎片可能飛離月球。"],
+ext:["<b>前輩們</b>：日本的隼鳥號、隼鳥二號帶回小行星糸川、龍宮的樣本；美國的 OSIRIS-REx 在 2023 年帶回小行星貝努的樣本。","<b>為什麼一定要帶回地球？</b>地球實驗室的儀器比能塞進太空船的精密得多，樣本也能保存下來，留給未來更好的技術研究。","<b>還沒結束</b>：天問二號送回樣本後，還計畫繼續飛去拜訪一顆彗星。"],
+think:"如果檢驗後發現它真的是月球碎片，這能告訴我們什麼？如果不是，又可能是哪裡來的？",
+qs:[
+{q:"天問二號成功採樣後，中國成為第幾個取得小行星樣本的國家？",o:["第一個","第二個","第三個","第五個"],a:2,e:"在中國之前，日本和美國已經帶回過小行星樣本。"},
+{q:"Kamoʻoalewa 被稱為地球的「準衛星」，意思是？",o:["它繞地球轉，和月球一樣","它其實繞太陽轉，但從地球看好像一直在附近繞圈","它是人造衛星的殘骸","它下個月會掉到地球上"],a:1,e:"它的軌道和地球很像，所以從地球看起來像是跟著我們跑。"},
+{q:"科學家為什麼對這顆小行星特別有興趣？",o:["它是金子做的","它上面可能有外星人","它可能是月球被撞擊時噴出的碎片","它是太陽系裡最大的小行星"],a:2,e:"有研究推測它來自月球，帶回樣本就能驗證。"}],
+src:[["SpaceNews：Tianwen-2 collects first samples from tiny asteroid Kamoʻoalewa","https://spacenews.com/tianwen-2-collects-first-samples-from-tiny-asteroid-kamooalewa/"],["The Planetary Society：Tianwen-2 has collected a sample from Kamoʻoalewa","https://www.planetary.org/articles/tianwen-2-has-collected-asteroid-samples-from-kamooalewa"],["EarthSky：China collects asteroid sample from 2016 HO3 Kamoʻoalewa","https://earthsky.org/space/asteroid-sample-china-2016-ho3-kamooalewa/"]]},
+
+{id:"clipper",tag:"太空任務",date:"2026/12/3",title:"歐羅巴快船回家「甩一圈」，借地球的力量衝向木星",
+sum:[
+"NASA 的「歐羅巴快船」在 2024 年 10 月發射，目的地是木星的衛星歐羅巴（木衛二）。12 月 3 日，它從地球上空約 3,228 公里處飛過<sup><a href='#clipper-s1'>[1]</a></sup>。",
+"這不是回家看看，而是「重力助推」：太空船靠近地球時被地球重力拉一下，再借勢甩出去，速度和方向都改變了，卻幾乎不用花自己的燃料<sup><a href='#clipper-s2'>[2]</a></sup>。這是它旅途中最後一次借行星的力，之前在 2025 年 3 月借過火星。",
+"科學家也趁這次經過，用地球的磁場來校正太空船上的儀器。NASA 表示太空船一切正常，預計 2030 年抵達木星<sup><a href='#clipper-s2'>[2]</a></sup>。"],
+key:["12 月 3 日飛過地球上空約 3,228 公里","用地球重力加速，省下大量燃料","預計 2030 年抵達木星，研究歐羅巴"],
+pre:["<b>重力</b>：有質量的物體會互相吸引。地球越大、靠得越近，拉力越強。","<b>衛星</b>：繞著行星轉的天體。月球是地球的天然衛星，歐羅巴是木星的天然衛星。","<b>冰會浮在水上</b>：冰的密度比水小，所以一層冰殼可以蓋在液態水上面，像結冰的湖。"],
+ext:["<b>重力助推像什麼？</b>想像溜冰時拉住旁邊同學的手繞半圈再放開，你會被甩出去、速度變快。太空船就是「拉」了地球一下。","<b>歐羅巴為什麼重要？</b>它的冰殼底下可能有一整片液態海洋，水量可能比地球所有海洋加起來還多。有水、有能量、有化學物質，就可能適合生命。","<b>任務目標</b>：快船不是去找外星生物，而是檢查歐羅巴的環境「適不適合」生命存在。"],
+think:"去木星的路上要繞火星、繞地球，為什麼不直接飛過去就好？想想看燃料、重量和費用的關係。",
+qs:[
+{q:"歐羅巴快船飛過地球做「重力助推」，最大的好處是什麼？",o:["讓太空船回地球加油","幾乎不用自己的燃料就能加速、轉向","讓太空人下來休息","把地球的照片傳回去"],a:1,e:"借行星的重力改變速度和方向，可以省下非常多燃料。"},
+{q:"歐羅巴（木衛二）是什麼？",o:["一顆小行星","木星的一顆衛星","一顆恆星","土星的環"],a:1,e:"歐羅巴繞著木星轉，是木星的天然衛星。"},
+{q:"科學家為什麼對歐羅巴特別感興趣？",o:["上面有很多金礦","冰層底下可能藏著液態海洋","它是太陽系最熱的地方","它即將撞上木星"],a:1,e:"有液態水的地方，可能有適合生命的環境。"}],
+src:[["NASA Science：Europa Clipper Earth Flyby","https://science.nasa.gov/mission/europa-clipper/earth-flyby/"],["Technology.org：Europa Clipper Completes Earth Gravity Assist","https://www.technology.org/2026/12/04/europa-clipper-earth-gravity-assist-jupiter/"]]},
+
+{id:"terra",tag:"地球科學",date:"2026/12/1",title:"看了地球 27 年，Terra 衛星光榮退休",
+sum:[
+"NASA 的地球觀測衛星 Terra 在 1999 年 12 月發射，原本預計只工作 6 年，結果一做就是將近 27 年。2026 年 12 月 1 日，它正式停止收集新的科學資料<sup><a href='#terra-s1'>[1]</a></sup>。",
+"Terra 每天繞著地球拍照和量測，記錄森林大火、雲和雨、冰雪、植物、空氣污染等變化，是研究氣候變遷的重要幫手<sup><a href='#terra-s2'>[2]</a></sup>。",
+"它退休的原因是燃料快用完、軌道慢慢偏移。NASA 打算用剩下的燃料把它的軌道降低，再把系統全部關機（報導指在 2027 年 1 月）。好消息是：它過去 27 年的資料仍然免費開放，其他衛星也會接手類似的工作<sup><a href='#terra-s1'>[1]</a></sup>。"],
+key:["12 月 1 日停止收集新資料","原本預計 6 年，實際工作將近 27 年","過去的資料仍免費開放給大家用"],
+pre:["<b>人造衛星</b>：人類發射到太空、繞著地球轉的機器，用來通訊、導航或觀測。","<b>軌道</b>：衛星繞地球的固定路線。需要一點燃料偶爾修正，才不會越飄越偏。","<b>遙測</b>：不用親手碰到，從遠處（例如太空）量測地表或大氣的方法。"],
+ext:["<b>為什麼退休前要先降低軌道？</b>為了讓它離其他衛星常用的路線遠一點，減少「太空垃圾」互相碰撞的風險。","<b>你也可以用</b>：NASA 的 Worldview 網站可以查看過去的衛星照片，例如颱風的雲、空氣污染飄到哪裡。","<b>接班人</b>：它的「姊妹衛星」Aqua 和其他新衛星，會繼續做類似的觀測。"],
+think:"如果你能用 Terra 27 年的資料做一個研究，你想研究台灣的什麼？（例如：森林、空氣品質、颱風）",
+qs:[
+{q:"Terra 衛星主要在觀測什麼？",o:["遙遠的星系","地球的陸地、海洋和大氣","火星表面","太陽黑子"],a:1,e:"Terra 是地球觀測衛星，鏡頭是朝著地球看的。"},
+{q:"Terra 為什麼要退休？",o:["被太空垃圾撞壞了","燃料快用完、軌道慢慢偏移","NASA 不需要地球資料了","被外星人借走了"],a:1,e:"燃料不足就無法修正軌道，觀測也會越來越不準。"},
+{q:"Terra 退休以後，它過去拍的資料會怎樣？",o:["全部刪除","只有 NASA 員工能看","仍然免費開放給大家使用","賣給私人公司"],a:2,e:"NASA 表示過去的資料庫仍然免費公開。"}],
+src:[["NASA Science：Terra: The End of an Era","https://science.nasa.gov/science-research/earth-science/terra-the-end-of-an-era"],["NASA：Terra: the EOS Flagship（任務網站）","https://terra.nasa.gov/"]]},
+
+{id:"sky",tag:"本週抬頭看",date:"2026/12/13–14 夜",title:"雙子座流星雨：今年最值得熬夜的流星雨",
+sum:[
+"雙子座流星雨是一年中最穩定、最豐富的流星雨之一，今年的極大期在 12 月 13 日晚上到 14 日清晨<sup><a href='#sky-s1'>[1]</a></sup>。",
+"在非常暗、沒有光害的地方，每小時最多可能看到 120～150 顆流星；在城市裡看到的會少很多<sup><a href='#sky-s2'>[2]</a></sup>。",
+"不需要望遠鏡，只要找個暗一點的地方，躺下來看大片天空，讓眼睛適應黑暗 20 分鐘左右，就有機會看到。記得穿暖一點！"],
+key:["極大期：12 月 13 日晚上到 14 日清晨","最好的地點：沒有光害的暗處","用眼睛看就好，不用望遠鏡"],
+pre:["<b>流星</b>：太空中的小顆粒（很多只有沙子大小）高速衝進大氣層，和空氣摩擦發熱發光。","<b>光害</b>：路燈、招牌等人造光讓夜空變亮，暗的星星和流星就看不見了。"],
+ext:["<b>雙子座流星雨的「媽媽」很特別</b>：大多數流星雨來自彗星留下的碎屑，雙子座流星雨卻來自一顆小行星「法厄同」（3200 Phaethon）。","<b>為什麼叫雙子座？</b>流星看起來像是從雙子座的方向噴出來，這個點叫「輻射點」。其實是地球穿過一大片碎屑帶造成的透視效果。"],
+think:"如果你要辦一場班級觀星活動，你會怎麼選地點和時間？要準備什麼？",
+qs:[
+{q:"我們看到的流星，其實是什麼？",o:["星星掉下來了","太空中的小顆粒衝進大氣層燃燒發光","飛機的燈光","衛星爆炸"],a:1,e:"流星多半只是沙粒大小的碎屑，高速進入大氣層後發熱發光。"}],
+src:[["Royal Museums Greenwich：Night sky highlights – December 2026","https://www.rmg.co.uk/stories/space-astronomy/astronomy/night-sky-highlights-december-2026"],["BBC Sky at Night：December 2026 stargazing round-up","https://www.skyatnightmagazine.com/news/stargazing-december-2026"]]}
+];
+const KEY="sci-news-202612-stars",SKEY="sci-news-202612-state";
+const ORDER=[];NEWS.forEach(n=>n.qs.forEach((q,i)=>ORDER.push(n.id+"-"+i)));
+const TOTAL=ORDER.length,MAX=TOTAL*3;
+let st={},stars=new Array(TOTAL).fill(0);
+try{st=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}}catch(e){st={}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))s.forEach((v,i)=>{if(i<TOTAL)stars[i]=+v||0})}catch(e){}
+const ent=k=>st[k]||(st[k]={w:[],ok:false});
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(st));localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}};
+const solved=k=>!!(st[k]&&st[k].ok);
+const sumOf=n=>n.qs.reduce((a,q,i)=>a+stars[ORDER.indexOf(n.id+"-"+i)],0);
+const L="ABCD";
+const art=n=>`<article id="${n.id}">
+<div class="meta"><span class="tag">${n.tag}</span><span>${n.date}</span><span id="${n.id}-got"></span></div>
+<h2>${n.title}</h2>
+<div class="grid"><div>
+<h3>新聞速讀</h3>${n.sum.map(p=>`<p>${p}</p>`).join("")}
+<div class="key"><b>三句話記重點</b><ul>${n.key.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+</div><div>
+<div class="box"><h3>先備知識</h3><ul>${n.pre.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="box"><h3>延伸加廣</h3><ul>${n.ext.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="think"><b>想一想（沒有標準答案）</b><br>${n.think}</div>
+</div></div>
+<div class="quiz"><h3>小測驗：一次答對得 3 顆星</h3>
+${n.qs.map((q,i)=>`<div class="q" data-k="${n.id}-${i}"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" data-j="${j}">${L[j]}. ${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("")}
+</div>
+<div class="src"><b>資料來源</b><ol>${n.src.map((s,i)=>`<li id="${n.id}-s${i+1}"><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ol></div>
+</article>`;
+document.getElementById("main").innerHTML=NEWS.map(art).join("");
+const Q={};NEWS.forEach(n=>n.qs.forEach((q,i)=>Q[n.id+"-"+i]=q));
+const starPath=(cx,cy,r)=>{let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1)}return d+"Z"};
+const slots=[];for(let row=0;slots.length<TOTAL;row++){const n=row%2?3:4,x0=row%2?84:66;for(let c=0;c<n&&slots.length<TOTAL;c++)slots.push([x0+c*36,232-row*34])}
+let lastCount=-1;
+function drawJar(){
+  const got=ORDER.filter(solved).length,pts=stars.reduce((a,b)=>a+b,0);
+  const s=document.getElementById("jar");
+  let h=`<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+  <rect x="78" y="14" width="84" height="22" rx="6" fill="#c98f2a"/><rect x="78" y="14" width="84" height="7" rx="3" fill="#e6b450"/>
+  <path d="M84 36 h72 v14 q38 10 38 48 v138 q0 26 -26 26 h-96 q-26 0 -26 -26 v-138 q0 -38 38 -48 z" fill="url(#gl)" stroke="#cfe0f5" stroke-opacity=".7" stroke-width="3"/>`;
+  for(let i=0;i<TOTAL;i++){const [x,y]=slots[i];const on=i<got;
+    h+=`<path class="${on&&i>=lastCount&&lastCount>=0?"newstar":""}" d="${starPath(x,y,on?17:13)}" fill="${on?"#f2b705":"none"}" stroke="${on?"#ffe08a":"#cfe0f5"}" stroke-opacity="${on?1:.25}" stroke-width="2" stroke-linejoin="round"/>`}
+  h+=`<path d="M60 110 q-6 50 0 110" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  s.innerHTML=h;lastCount=got;
+  const ranks=[[0,"星星見習生"],[10,"觀星小隊員"],[20,"太空研究員"],[30,"新聞達人"],[MAX,"宇宙小博士！全部一次答對"]];
+  let r="";for(const [m,t] of ranks)if(pts>=m)r=t;
+  for(const id of["score","score2"])document.getElementById(id).textContent=`★ ${pts} / ${MAX}`;
+  for(const id of["rank","rank2"])document.getElementById(id).textContent=`${r}（答對 ${got} / ${TOTAL} 題）`;
+  document.getElementById("toc").innerHTML=NEWS.map(n=>`<a href="#${n.id}">${n.tag}：${n.title.split(/[，：]/)[0]} <b>★${sumOf(n)}/${n.qs.length*3}</b></a>`).join("");
+  NEWS.forEach(n=>{document.getElementById(n.id+"-got").textContent=`本篇星星 ★ ${sumOf(n)} / ${n.qs.length*3}`});
+}
+function paint(div){
+  const k=div.dataset.k,q=Q[k],s=st[k]||{w:[],ok:false},fb=div.querySelector(".fb");
+  div.querySelectorAll("button").forEach(b=>{const j=+b.dataset.j;b.disabled=s.ok||s.w.includes(j);b.classList.toggle("right",s.ok&&j===q.a);b.classList.toggle("wrong",s.w.includes(j))});
+  if(s.ok){const got=stars[ORDER.indexOf(k)];fb.className="fb ok";fb.innerHTML=`<b>答對了！這題得到 ${"★".repeat(got)}（${got} 顆星）。</b> ${q.e}`}
+  else if(s.w.length){fb.className="fb no";fb.innerHTML="<b>還不對喔！</b>回去看看上面的新聞速讀和先備知識，再選一次。"}
+  else{fb.className="fb";fb.innerHTML=""}
+}
+const all=()=>document.querySelectorAll(".q").forEach(paint);
+document.getElementById("main").addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".opts button");if(!b)return;
+  const div=b.closest(".q"),k=div.dataset.k,s=ent(k),j=+b.dataset.j;if(s.ok||s.w.includes(j))return;
+  if(j===Q[k].a){s.ok=true;const i=ORDER.indexOf(k),earn=Math.max(1,3-s.w.length);stars[i]=Math.max(stars[i],earn)}
+  else s.w.push(j);
+  save();paint(div);drawJar();
+});
+let armed=false;const rb=document.getElementById("reset");
+rb.addEventListener("click",()=>{
+  if(!armed){armed=true;rb.textContent="確定要清空星星？再按一次";setTimeout(()=>{armed=false;rb.textContent="全部重新挑戰"},4000);return}
+  armed=false;rb.textContent="全部重新挑戰";st={};lastCount=-1;save();
+  all();drawJar();window.scrollTo(0,0);
+});
+const sky=document.getElementById("sky");
+const drawSky=()=>{const W=sky.clientWidth,H=sky.clientHeight;let h="",seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<Math.round(W*H/2600);i++){const r=rnd()*1.4+.3;h+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*H).toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`}
+  sky.setAttribute("viewBox",`0 0 ${W} ${H}`);sky.innerHTML=h};
+const ro=new ResizeObserver(drawSky);ro.observe(sky);
+all();drawJar();
+}
+</script>
+</body>
+</html>

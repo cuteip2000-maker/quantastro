@@ -73,6 +73,12 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
+    "title": "科學新聞星星站：2026 年 12 月",
+    "desc": "國中生讀得懂的本月天文新聞：羅馬望遠鏡第一批照片、天問二號採樣、歐羅巴快船、Terra 退休，附引用、先備與延伸知識，答題拿星星",
+    "url": "games/science-news-2026-12.html",
+    "isNew": true
+   },
+   {
     "title": "雙子座流星雨",
     "desc": "被太陽烤裂的小行星法厄同留下碎屑帶：3D 看地球穿過去，在台中星空找輻射點、數流星",
     "url": "games/geminids.html",
@@ -696,12 +702,14 @@ window.ISLAND_ZONES=[
    {
     "title": "飛天跑車：向心力與軟著陸",
     "desc": "跑車衝上倒掛的弧形軌道、飛越一排小車，再噴氣減速軟著陸：向心力、拋體、作用力與反作用力、衝量",
-    "url": "games/flycar-lab.html"
+    "url": "games/flycar-lab.html",
+    "isNew": false
    },
    {
     "title": "翻滾特技車：拋體與轉動",
     "desc": "特技車衝上跳台飛出去，在空中翻滾再漂亮落地：拋體運動、最遠的角度、角動量守恆、陀螺飛輪",
-    "url": "games/stunt-lab.html"
+    "url": "games/stunt-lab.html",
+    "isNew": false
    },
    {
     "title": "光譜：把光拆開來",
