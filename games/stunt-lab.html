@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>翻滾特技車：拋體與轉動</title>
+<meta name="description" content="物理實驗室：特技車衝上跳台飛出去，在空中翻滾再落地。調整速度、跳台角度和扭轉，用車裡的陀螺飛輪控制翻轉，學拋體運動、能量互換、角動量守恆。MuJoCo 物理引擎即時模擬。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.view{background:#2a2350}
+.hud{background:rgba(24,18,52,.78);border-color:rgba(255,255,255,.18);color:#eef0ff}
+.hud b{color:#7ff0e0}
+.hud .ok{color:#8dffb0}.hud .bad{color:#ffb38a}
+.tag{background:rgba(255,255,255,.18)}
+.vbar{right:84px}
+.fwbox{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.fwbox button{min-height:56px;min-width:64px;border-radius:14px;border:1px solid #ff5fa2;background:#ff5fa2;color:#fff;font-size:24px;font-weight:900;user-select:none;-webkit-user-select:none;touch-action:none}
+.fwbox button.on{background:#c21d6c;border-color:#c21d6c}
+.score{position:absolute;left:50%;top:9%;transform:translateX(-50%);text-align:center;color:#fff;pointer-events:none;z-index:3;text-shadow:0 2px 10px rgba(0,0,0,.6);transition:opacity .4s;opacity:0;white-space:nowrap}
+.score .s1{font-size:13px;letter-spacing:.2em;color:#ffd36b;font-weight:700}
+.score .s2{font-size:30px;font-weight:900;font-family:var(--f-num)}
+.score .s3{font-size:16px;font-weight:900;letter-spacing:.05em}
+.score .s4{font-size:13px;color:#cfd6ff}
+.best{font-size:14px;margin:4px 0}
+@media (max-width:900px){.tag{top:10px;bottom:auto}.vbar{right:76px}.vbar button{padding:0 10px}.fwbox{right:8px;bottom:8px}.fwbox button{min-height:50px;min-width:58px}.score{top:24%}.score .s2{font-size:24px}.score .s3{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag">MuJoCo 物理模擬</div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="vbar"><button type="button" class="go" id="go">出發</button><button type="button" id="reset">回起點</button><button type="button" id="side" aria-pressed="false">側面看</button><button type="button" id="slow" aria-pressed="false">慢動作</button></div>
+    <div class="fwbox"><button type="button" id="fwL" aria-label="按住：飛輪讓車子往左翻">⟲</button><button type="button" id="fwR" aria-label="按住：飛輪讓車子往右翻">⟳</button></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><a href="physics-lab/license.html">來源與授權</a></nav>
+    <h1>翻滾特技車<small>實驗 19</small></h1>
+    <p class="sub">衝上跳台飛出去，在空中翻滾幾圈，再穩穩落地！</p>
+    <details class="card" open><summary>說明</summary>
+      <p>特技車衝上<b>跳台</b>，爬高時一部分<b>動能變成位能</b>，速度會變慢一點。飛出去以後是<b>拋體運動</b>：水平方向幾乎等速前進，垂直方向被重力往下拉。飛得多遠，看<b>水平速度 × 在空中的時間</b>。</p>
+      <p><b>扭轉跳台</b>會讓車子一離開跳台就帶著轉動。在空中沒有東西扭它，車子會用<b>一樣的轉速一直翻</b>（角動量守恆）。</p>
+      <p>車子裡有一個<b>陀螺飛輪</b>：按住 ⟲ 或 ⟳（鍵盤 ← →），飛輪往一邊加速轉，車身就被反過來扭向另一邊。翻滾的角度要在落地時轉回正，才能<b>漂亮落地</b>。</p>
+    </details>
+    <section class="card"><h2>調整</h2><div id="ctl"></div>
+      <p class="best" id="best"></p>
+    </section>
+    <section class="card"><h2>高度與翻滾 隨 時間</h2>
+      <canvas class="plot" id="plot"></canvas>
+      <p class="note"><span style="color:#2f7fd1">■</span> 高度（m）　<span style="color:#d6337a">■</span> 翻了幾圈（×5，1 圈畫成 5 格）。在空中時，沒按飛輪的話，粉紅線是一條斜直線＝轉速不變。</p>
+    </section>
+    <section class="card"><h2>紀錄表</h2>
+      <table class="rec"><thead><tr><th>速度</th><th>角度</th><th>扭轉</th><th>距離</th><th>空中</th><th>結果</th></tr></thead><tbody id="rec"><tr><td colspan="6" class="note">還沒有紀錄：按「出發」試試看。</td></tr></tbody></table>
+    </section>
+    <section class="card" id="msCard"><h2>任務</h2><div id="ms"></div></section>
+    <p class="foot">物理計算：MuJoCo（Google DeepMind，Apache 2.0）；畫面：three.js（MIT）。教學用、非商業用途。特技車和場地是自己設計的示意模型。簡化：沒有空氣阻力；車子在跳台上當作沒有摩擦地滑上去（速度只因為爬高而變慢）；跳台出口一律離地 2 公尺；車尾的小尾翼會自動把車頭慢慢擺平，落地時車頭剛好平的（這個不算在飛輪裡）；陀螺飛輪讓車身最多每秒多轉約 230°。落地時車身傾斜 30° 以內、而且沒有翻車，才算漂亮落地。</p>
+  </aside>
+</div>
+<script type="module">
+import { THREE, $, start, slider, seg, Plot, Missions, toast, beep, clack, chime } from './physics-lab/lab.js?v=lab1';
+
+const narrow = matchMedia('(max-width:900px)').matches || $('view').clientWidth < 1.3 * $('view').clientHeight;
+const lab = await start($('view'), { cam: [-46, 0, 6], target: [-30, 0, 1.5], fov: narrow ? 58 : 50, shadow: 14, minD: 3, maxD: 400, floor: false });
+lab.camera.far = 600; lab.camera.updateProjectionMatrix();
+lab.orbit.enabled = false;
+
+// ---------- 常數（公尺、秒、公斤） ----------
+const g = 9.81, H = 2, RR = 3.5, X_START = -40;              // 跳台出口離地 2 m，在 x = 0；跳台下面那段彎道半徑 3.5 m
+const B0 = 7, BSP = 2.4;                                     // 油桶：第一個在 x = 7，間隔 1.8 m
+const FW = 4.0;                                              // 飛輪讓車身轉的角加速度（rad/s²，約 230°/s²）
+const CLEAN = 30 * Math.PI / 180;
+const P = { v0: 70, ang: 20, spin: 0, bar: 4 };
+let st = 'ready', run = null, trials = [], s = 0, vNow = 0, tAir = 0, tLand = 0, Tair = 1, roll = 0, fwIn = 0, fwSpin = 0, best = +(localStorage.getItem('stunt-best') || 0) || 0;
+const kmh = v => v * 3.6, rad = d => d * Math.PI / 180;
+
+// 跳台路線：平地 → 半徑 RR 的彎道（0 → θ）→ 斜直線到出口 (0, H)
+function path() {
+  const th = rad(P.ang), hArc = RR * (1 - Math.cos(th)), Ls = (H - hArc) / Math.sin(th);
+  const xArcEnd = -Ls * Math.cos(th), xA = xArcEnd - RR * Math.sin(th), sA = xA - X_START, sB = sA + RR * th, sL = sB + Ls;
+  return { th, Ls, xA, sA, sB, sL, at(s) {           // 回傳 [x, z, 坡度角]
+    if (s <= sA) return [X_START + s, 0, 0];
+    if (s <= sB) { const a = (s - sA) / RR; return [xA + RR * Math.sin(a), RR * (1 - Math.cos(a)), a]; }
+    const u = Math.min(s, sL) - sB; return [xArcEnd + u * Math.cos(th), hArc + u * Math.sin(th), th];
+  } };
+}
+let PA = path();
+
+function xml() {
+  let bars = '';
+  for (let i = 0; i < P.bar; i++) bars += `<body name="b${i}" pos="${B0 + i * BSP} 0 .55"><freejoint/><geom name="bar${i}" type="cylinder" size=".38 .55" mass="30" friction=".6" rgba="${['1 .42 .66 1', '.35 .9 .85 1', '1 .82 .3 1'][i % 3]}"/></body>`;
+  return `<mujoco><option timestep="0.002" gravity="0 0 -9.81"/>
+<default><geom solref=".006 1" friction=".7 .005 .0001"/></default>
+<worldbody>
+ <geom name="floor" type="plane" size="400 40 .1" pos="100 0 0" rgba="0 0 0 0"/>
+ <body name="car" pos="${X_START} 0 0"><freejoint/>
+  <geom name="chassis" type="box" size="2.0 .85 .3" pos="0 0 .72" mass="900" rgba="0 0 0 0"/>
+  <geom name="cabin" type="box" size=".9 .7 .28" pos="-.25 0 1.25" mass="80" rgba="0 0 0 0"/>
+  ${[[1.35, .85], [1.35, -.85], [-1.35, .85], [-1.35, -.85]].map(([x, y], k) => `<geom name="w${k}" type="sphere" size=".4" pos="${x} ${y} .4" mass="30" rgba="0 0 0 0"/>`).join('')}
+ </body>
+ ${bars}
+</worldbody></mujoco>`;
+}
+let carB = 0, barB = [];
+const xpos = b => [lab.d.xpos[3 * b], lab.d.xpos[3 * b + 1], lab.d.xpos[3 * b + 2]];
+const xmat = b => lab.d.xmat.slice(9 * b, 9 * b + 9);   // 列優先：第 j 欄是本地第 j 軸
+const axis = (M, j) => [M[j], M[3 + j], M[6 + j]];
+const BOX = []; for (const x of [-2, 2]) for (const y of [-.85, .85]) for (const z of [.42, 1.53]) BOX.push([x, y, z]);
+function lowest() {   // 車子最低點離地多高（車輪球＋車身方塊的角）
+  const p = xpos(carB), M = xmat(carB); let lo = 1e9;
+  const w = ([a, b, c]) => p[2] + M[6] * a + M[7] * b + M[8] * c;
+  for (const [x, y] of [[1.35, .85], [1.35, -.85], [-1.35, .85], [-1.35, -.85]]) lo = Math.min(lo, w([x, y, .4]) - .4);
+  for (const c of BOX) lo = Math.min(lo, w(c));
+  return lo;
+}
+
+// 在跳台上：照路線把車子放好（速度只因爬高而變慢）
+function placeOnPath() {
+  const [x, z, a] = PA.at(s), d = lab.d, v = vNow;
+  d.qpos[0] = x; d.qpos[1] = 0; d.qpos[2] = z; d.qpos[3] = Math.cos(-a / 2); d.qpos[4] = 0; d.qpos[5] = Math.sin(-a / 2); d.qpos[6] = 0;
+  d.qvel[0] = v * Math.cos(a); d.qvel[1] = 0; d.qvel[2] = v * Math.sin(a); d.qvel[3] = d.qvel[4] = d.qvel[5] = 0;
+}
+function release() {
+  const th = PA.th, d = lab.d;
+  d.qvel[0] = vNow * Math.cos(th); d.qvel[2] = vNow * Math.sin(th); d.qvel[3] = rad(P.spin);     // 自由關節的角速度是車子自己的座標：x＝車頭方向
+  const vz = vNow * Math.sin(th); Tair = (vz + Math.sqrt(vz * vz + 2 * g * H)) / g;
+  run.vLip = vNow; st = 'fly'; tAir = lab.t; roll = 0; beep(520, .12, .08, 'triangle');
+}
+function airForces() {      // 陀螺飛輪（繞車頭方向）＋尾翼把車頭擺平（繞水平的側向軸）
+  const d = lab.d, M = xmat(carB), f = axis(M, 0), I = 1550, Ix = 330;
+  const o = 6 * carB; for (let k = 0; k < 6; k++) d.xfrc_applied[o + k] = 0;
+  if (st !== 'fly') return;
+  const t = lab.t - tAir, tgt = PA.th * Math.max(0, 1 - t / Tair), pitch = Math.asin(Math.max(-1, Math.min(1, f[2])));
+  let ax = [f[1], -f[0], 0]; const n = Math.hypot(ax[0], ax[1]) || 1; ax = ax.map(v => v / n);   // 轉這個軸，車頭會往上
+  // 世界座標的角速度 = M × 本地角速度
+  const wl = [d.qvel[3], d.qvel[4], d.qvel[5]], ww = [0, 1, 2].map(r => M[3 * r] * wl[0] + M[3 * r + 1] * wl[1] + M[3 * r + 2] * wl[2]);
+  const wa = ww[0] * ax[0] + ww[1] * ax[1] + ww[2] * ax[2];
+  const tq = I * (30 * (tgt - pitch) - 10 * (wa + PA.th / Tair));
+  let T = [tq * ax[0], tq * ax[1], tq * ax[2]];
+  if (fwIn) { const k = Ix * FW * fwIn; T = [T[0] + k * f[0], T[1] + k * f[1], T[2] + k * f[2]]; run.used = true; }
+  d.xfrc_applied[o + 3] = T[0]; d.xfrc_applied[o + 4] = T[1]; d.xfrc_applied[o + 5] = T[2];
+}
+
+lab.onStep = () => {
+  const t = lab.t, d = lab.d;
+  if (st === 'run') {
+    s += vNow * lab.dt;
+    const z = PA.at(s)[1]; vNow = Math.sqrt(Math.max(.01, (run.v / 3.6) ** 2 - 2 * g * z));
+    if (s >= PA.sL) { s = PA.sL; placeOnPath(); release(); } else placeOnPath();
+  } else if (st === 'fly') {
+    roll += d.qvel[3] * lab.dt;
+    airForces();
+    run.maxH = Math.max(run.maxH, xpos(carB)[2]);
+    if (lowest() < .03 && t - tAir > .2) land();
+  } else if (st === 'landed') {
+    airForces();
+    if (t - tLand > 2.2) { finish(); return false; }
+  } else if (st === 'ready') placeOnPath();
+  if (st !== 'ready') {
+    for (let i = 0; i < barB.length; i++) { const p = xpos(barB[i]); if (!run.hit && (Math.hypot(p[0] - (B0 + i * BSP), p[1]) > .2 || p[2] < .5)) { run.hit = true; clack(.5); beep(150, .3, .15, 'sawtooth'); } }
+  }
+  if (t > 25) { if (st === 'fly' || st === 'landed') finish(); return false; }
+  if ((lab.stepN = (lab.stepN || 0) + 1) % 25 === 0 && st !== 'ready') { plot.push(0, t, Math.max(0, lowest())); plot.push(1, t, roll / (2 * Math.PI) * 5); }
+};
+function land() {
+  const r = run, M = xmat(carB), up = axis(M, 2), p = xpos(carB);
+  st = 'landed'; tLand = lab.t;
+  r.air = lab.t - tAir; r.dist = p[0]; r.rolls = roll / (2 * Math.PI); r.tilt = Math.acos(Math.max(-1, Math.min(1, up[2])));
+  r.cleanTouch = r.tilt < CLEAN;
+  beep(r.cleanTouch ? 300 : 120, .25, .16, r.cleanTouch ? 'triangle' : 'sawtooth');
+  for (let i = 0; i < 12; i++) { const m = dust[dustI++ % dust.length]; m.visible = true; m.userData.life = 1; m.position.set(p[0] + (Math.random() - .5) * 3, p[1] + (Math.random() - .5) * 2, .3); m.userData.v.set((Math.random() - .5) * 4, (Math.random() - .5) * 6, Math.random() * 2); }
+}
+function finish() {
+  if (st === 'done') return;
+  const r = run, up = axis(xmat(carB), 2);
+  st = 'done'; r.upright = up[2] > .5;
+  if (r.dist == null) { r.air = lab.t - tAir; r.dist = xpos(carB)[0]; r.rolls = roll / (2 * Math.PI); r.cleanTouch = false; }
+  r.clean = r.cleanTouch && r.upright;
+  r.n = Math.round(Math.abs(r.rolls));
+  r.cleared = r.bar > 0 && !r.hit && r.dist > B0 + (r.bar - 1) * BSP + 2.5;
+  r.score = Math.round(r.dist * 10 + r.air * 100 + (r.clean ? 300 + 500 * r.n : 0) + (r.cleared ? 100 * r.bar : 0));
+  if (!r.upright) r.score = Math.round(r.score * .3);
+  r.text = !r.upright ? '翻車' : r.clean ? (r.n ? `漂亮落地＋${r.n} 圈` : '漂亮落地') : '落地歪了';
+  if (r.hit) r.text += '，撞到油桶';
+  if (r.score > best) { best = r.score; try { localStorage.setItem('stunt-best', best); } catch (e) {} }
+  showScore(r); trials.unshift(r); trials.length = Math.min(trials.length, 12); table(); check(); bestTxt();
+  if (r.clean) { chime(); confetti(); } else if (!r.upright) beep(110, .5, .18, 'sawtooth');
+}
+function showScore(r) {
+  const el = $('score');
+  el.innerHTML = `<div class="s1">${r.clean ? '★ 漂亮落地 ★' : r.upright ? '落地' : '翻車了'}</div><div class="s2">+${r.score}</div>
+    <div class="s3">${r.clean && r.n ? `空中翻滾 ${r.n} 圈！` : r.cleared ? `飛越 ${r.bar} 個油桶！` : r.hit ? '撞到油桶了' : ''}</div>
+    <div class="s4">飛了 ${r.dist.toFixed(1)} m・空中 ${r.air.toFixed(2)} 秒</div>`;
+  el.style.opacity = 1; clearTimeout(showScore.t); showScore.t = setTimeout(() => el.style.opacity = 0, 4000);
+}
+function table() {
+  $('rec').innerHTML = trials.map(r => `<tr><td>${r.v}</td><td>${r.ang}°</td><td>${r.spin ? r.spin + '°/s' : '—'}${r.used ? '＋飛輪' : ''}</td><td>${r.dist.toFixed(1)}</td><td>${r.air.toFixed(2)}</td><td>${r.text}</td></tr>`).join('');
+}
+const bestTxt = () => $('best').innerHTML = `最高分：<b class="num">${best}</b>　（距離 ×10、空中每秒 100、漂亮落地 300、每翻一圈 500、飛越油桶每個 100；翻車只剩 3 成）`;
+
+// ---------- 場景：黃昏的星光特技場（自己設計） ----------
+const scene = lab.scene, deco = new THREE.Group(); lab.extra.add(deco);
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#1d1846'); gr.addColorStop(.45, '#5a3f8f'); gr.addColorStop(.75, '#ef8fa6'); gr.addColorStop(1, '#ffd09a');
+  x.fillStyle = gr; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  sky.rotation.x = Math.PI / 2; sky.position.set(60, 0, -60); scene.add(sky);
+  const sp = []; for (let i = 0; i < 400; i++) { const a = Math.random() * Math.PI * 2, e = .25 + Math.random() * 1.1; sp.push(60 + 480 * Math.cos(e) * Math.cos(a), 480 * Math.cos(e) * Math.sin(a), 480 * Math.sin(e) - 60); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#fff7d6', size: 1.6, sizeAttenuation: false, fog: false })));
+}
+scene.background = new THREE.Color('#2a2350');
+scene.fog = new THREE.Fog('#6b4f8f', 80, 330);
+const hemi = scene.children.find(o => o.isHemisphereLight); hemi.color.set('#d9d2ff'); hemi.groundColor.set('#5b4a6e'); hemi.intensity = 1.6;
+const sun = scene.children.find(o => o.isDirectionalLight); sun.color.set('#ffd2a6'); sun.intensity = 2.4; scene.add(sun.target);
+Object.assign(sun.shadow.camera, { near: 1, far: 80 }); sun.shadow.camera.updateProjectionMatrix();
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .6, ...o });
+function textTex(text, w = 256, h = 64, color = '#fff', size = 40) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = color; x.font = `900 ${size}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, w / 2, h / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const W = 9;    // 跑道寬
+{
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#3b3f5c'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .05})`; x.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(80, 30); t.colorSpace = THREE.SRGBColorSpace;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(400, 160), new THREE.MeshStandardMaterial({ map: t, roughness: .95, color: '#9a95c0' }));
+  f.position.set(60, 0, -.01); f.receiveShadow = true; deco.add(f);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(240, W), std('#2c2f45', { roughness: .85 })); road.position.set(70, 0, -.005); road.receiveShadow = true; deco.add(road);
+  for (const y of [-W / 2 + .25, W / 2 - .25]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(240, .18), new THREE.MeshBasicMaterial({ color: '#7ff0e0' })); l.position.set(70, y, .002); deco.add(l); }
+  for (let k = 10; k <= 100; k += 10) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.22, W), new THREE.MeshBasicMaterial({ color: k % 50 ? '#ffffff' : '#ffd36b', transparent: true, opacity: .7 })); m.position.set(k, 0, .003); deco.add(m);
+    const lb = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshBasicMaterial({ map: textTex(k + ' m', 256, 64, '#ffe9a8', 46), transparent: true }));
+    lb.position.set(k + 1.6, W / 2 + .9, .004); lb.rotation.z = Math.PI / 2; deco.add(lb);
+  }
+  // 兩邊的護欄（粉紅、白相間）和燈柱
+  const red = std('#ff5fa2', { roughness: .4 }), wht = std('#f3f0ff', { roughness: .4 });
+  for (let x = -60; x < 180; x += 4) for (const y of [-W / 2 - 1.2, W / 2 + 1.2]) { const b = new THREE.Mesh(new THREE.BoxGeometry(4, .5, .9), ((x / 4) & 1) ? red : wht); b.position.set(x + 2, y, .45); b.receiveShadow = true; deco.add(b); }
+  const pole = std('#3a3456', { metalness: .5 }), glowM = new THREE.MeshBasicMaterial({ color: '#fff4c8' });
+  for (let x = -50; x < 180; x += 25) for (const y of [-W / 2 - 3, W / 2 + 3]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.18, .25, 14, 8).rotateX(Math.PI / 2), pole); p.position.set(x, y, 7); deco.add(p);
+    const h = new THREE.Mesh(new THREE.BoxGeometry(1.6, .9, .5), glowM); h.position.set(x, y * .93, 14); deco.add(h);
+  }
+  // 遠方的看台（剪影）
+  for (const y of [-40, 40]) for (let x = -40; x < 200; x += 30) { const s = new THREE.Mesh(new THREE.BoxGeometry(28, 10, 4 + Math.random() * 5), std('#4a3d6e', { roughness: 1 })); s.position.set(x, y, 2); deco.add(s); }
+}
+// 跳台（照目前的角度重畫）：糖果條紋的彎曲斜坡＋支架
+const rampG = new THREE.Group(); deco.add(rampG);
+const stripeT = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#ffd36b'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#ff5fa2'; x.fillRect(0, 0, 32, 64); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+function drawRamp() {
+  rampG.clear(); PA = path();
+  const N = 50, RW = 4.2, pts = [], uv = [], idx = [], len = PA.sL - PA.sA, side = [];
+  for (let k = 0; k <= N; k++) {
+    const ss = PA.sA + len * k / N, [x, z] = PA.at(ss);
+    pts.push(x, -RW / 2, z, x, RW / 2, z); uv.push(ss / 1.2, 0, ss / 1.2, 1); side.push([x, z]);
+    if (k < N) { const a = 2 * k; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const top = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: stripeT, roughness: .5, side: THREE.DoubleSide })); top.receiveShadow = true; top.castShadow = true; rampG.add(top);
+  // 側板
+  const sh = new THREE.Shape(); sh.moveTo(side[0][0], 0); for (const [x, z] of side) sh.lineTo(x, z); sh.lineTo(side[N][0], 0); sh.lineTo(side[0][0], 0);
+  const sg = new THREE.ExtrudeGeometry(sh, { depth: RW, bevelEnabled: false }); sg.rotateX(Math.PI / 2); sg.translate(0, RW / 2, -.03);
+  const body = new THREE.Mesh(sg, std('#5b3f9a', { roughness: .7 })); body.castShadow = true; rampG.add(body);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(.25, RW + .3, .12), new THREE.MeshBasicMaterial({ color: '#7ff0e0' })); lip.position.set(0, 0, H + .02); rampG.add(lip);
+  const lb = new THREE.Mesh(new THREE.PlaneGeometry(3, .8), new THREE.MeshBasicMaterial({ map: textTex(P.ang + '°', 256, 64, '#ffe9a8', 50), transparent: true }));
+  lb.position.set(-2, -RW / 2 - .02, H * .45); lb.rotation.x = Math.PI / 2; rampG.add(lb);
+}
+
+// 特技車（自己設計的圓胖越野車）：本地 +X 車頭、+Z 車頂，原點在車輪底部
+const car = new THREE.Group(); lab.extra.add(car);
+const flyW = new THREE.Group();
+{
+  const prof = (pts, depth, mat) => {
+    const sh = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+    const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: .12, bevelSize: .1, bevelSegments: 3 });
+    geo.translate(0, 0, -depth / 2); geo.rotateX(Math.PI / 2);
+    const m = new THREE.Mesh(geo, mat); m.castShadow = true; car.add(m); return m;
+  };
+  prof([[-1.9, .45], [1.85, .45], [2.0, .75], [1.6, 1.0], [-1.7, 1.05], [-2.0, .85]], 1.5, std('#35d0c0', { roughness: .35, metalness: .2 }));
+  prof([[.9, 1.0], [.2, 1.5], [-.9, 1.55], [-1.3, 1.0]], 1.25, std('#20183f', { roughness: .15, metalness: .5 }));
+  // 防滾籠
+  const cage = std('#ff5fa2', { metalness: .4, roughness: .3 });
+  for (const y of [-.68, .68]) { const c = new THREE.Mesh(new THREE.TorusGeometry(.75, .06, 8, 24, Math.PI), cage); c.rotation.x = Math.PI / 2; c.position.set(-.3, y, 1.05); car.add(c); }
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.36, 8), cage); bar.position.set(-.3, 0, 1.8); car.add(bar);
+  // 星星標誌
+  const star = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? .13 : .32; k ? star.lineTo(r * Math.cos(a), r * Math.sin(a)) : star.moveTo(r * Math.cos(a), r * Math.sin(a)); }
+  for (const y of [-.86, .86]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(star), new THREE.MeshBasicMaterial({ color: '#ffd36b', side: THREE.DoubleSide })); m.rotation.x = Math.PI / 2; m.position.set(.5, y * 1.0, .75); car.add(m); }
+  const lightM = new THREE.MeshBasicMaterial({ color: '#fffbe0' });
+  for (const y of [-.5, .5]) { const l = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 8), lightM); l.position.set(2.0, y, .75); car.add(l); }
+  const tail = new THREE.MeshBasicMaterial({ color: '#ff3d7a' });
+  for (const y of [-.55, .55]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.06, .3, .12), tail); l.position.set(-2.05, y, .8); car.add(l); }
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.6, .06), std('#20183f')); fin.position.set(-1.8, 0, 1.4); car.add(fin);
+  for (const y of [-.55, .55]) { const p = new THREE.Mesh(new THREE.BoxGeometry(.08, .06, .35), std('#20183f')); p.position.set(-1.8, y, 1.2); car.add(p); }
+  const tg = new THREE.CylinderGeometry(.42, .42, .4, 20), tm = std('#1b1830', { roughness: .85 }), hm = std('#ffd36b', { metalness: .5 });
+  for (const [x, y] of [[1.35, .85], [1.35, -.85], [-1.35, .85], [-1.35, -.85]]) {
+    const w = new THREE.Mesh(tg, tm); w.position.set(x, y, .42); w.castShadow = true; car.add(w);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .42, 10), hm); h.position.copy(w.position); car.add(h);
+  }
+  // 陀螺飛輪（在後座，看得到）
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .08, 24).rotateZ(Math.PI / 2), std('#ffd36b', { metalness: .6, roughness: .3 })); flyW.add(disc);
+  for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(new THREE.BoxGeometry(.1, .8, .05), std('#20183f')); sp.rotation.x = k * Math.PI / 3; sp.position.x = .05; flyW.add(sp); }
+  flyW.position.set(-1.45, 0, 1.25); car.add(flyW);
+}
+// 彩帶（漂亮落地時）
+const conf = [], confG = new THREE.PlaneGeometry(.25, .12);
+for (let i = 0; i < 120; i++) { const m = new THREE.Mesh(confG, new THREE.MeshBasicMaterial({ color: ['#ff5fa2', '#7ff0e0', '#ffd36b', '#ffffff'][i % 4], side: THREE.DoubleSide, transparent: true })); m.visible = false; m.userData = { v: new THREE.Vector3(), life: 0 }; lab.extra.add(m); conf.push(m); }
+function confetti() {
+  const p = xpos(carB);
+  for (const m of conf) { m.visible = true; m.position.set(p[0], p[1], p[2] + 1); m.userData.v.set((Math.random() - .3) * 10, (Math.random() - .5) * 10, 4 + Math.random() * 7); m.userData.life = 1; }
+}
+// 輪子揚起的粉塵（落地時）
+const dust = [], dustG = new THREE.SphereGeometry(.35, 8, 6);
+for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(dustG, new THREE.MeshBasicMaterial({ color: '#d9cff5', transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData = { v: new THREE.Vector3(), life: 0 }; lab.extra.add(m); dust.push(m); }
+let dustI = 0;
+
+const plot = new Plot($('plot'), { span: 8, ymin: 0, ymax: 15, ylabel: 'm', zero: false, series: [{ color: '#2f7fd1' }, { color: '#d6337a' }] });
+
+function reset() {
+  lab.load(xml(), n => n && n.startsWith('bar') ? { rough: .35 } : null);
+  carB = lab.id('BODY', 'car'); barB = Array.from({ length: P.bar }, (_, i) => lab.id('BODY', 'b' + i));
+  st = 'ready'; run = null; s = 0; vNow = P.v0 / 3.6; roll = 0; fwSpin = 0;
+  drawRamp(); placeOnPath(); lab.forward(); lab.running = false; $('go').textContent = '出發';
+  plot.clear(); hud(); camSnap = true;
+}
+function hud() {
+  const v = lab.m ? Math.hypot(lab.d.qvel[0], lab.d.qvel[1], lab.d.qvel[2]) : 0, p = lab.m ? xpos(carB) : [X_START, 0, 0];
+  const air = st === 'fly' ? lab.t - tAir : run && run.air != null ? run.air : 0;
+  const rl = roll / (2 * Math.PI), wr = lab.m && (st === 'fly') ? lab.d.qvel[3] * 180 / Math.PI : 0;
+  const r = run && st === 'done' ? run : null;
+  $('hud').innerHTML = `<div class="r"><span>速度</span><span><b class="big">${kmh(v).toFixed(0)}</b> km/h</span></div>
+    <div class="r"><span>高度</span><span><b>${Math.max(0, lab.m ? lowest() : 0).toFixed(1)}</b> m</span></div>
+    <div class="r"><span>距離</span><span><b>${Math.max(0, p[0]).toFixed(1)}</b> m</span></div>
+    <div class="r"><span>空中</span><span><b>${air.toFixed(2)}</b> 秒</span></div>
+    <div class="r"><span>翻滾</span><span><b class="${r ? (r.clean ? 'ok' : 'bad') : ''}">${rl.toFixed(2)}</b> 圈</span></div>
+    <div class="r"><span>轉速</span><span><b>${Math.abs(wr).toFixed(0)}</b> °/s</span></div>`;
+}
+
+// ---------- 鏡頭：跟在車子後面（追車）／側面看 ----------
+let side = false, camSnap = true, fr = 0, lastNow = performance.now();
+const cp = new THREE.Vector3(), ct = new THREE.Vector3();
+lab.onFrame = () => {
+  const now = performance.now(), dt = Math.min(.05, (now - lastNow) / 1000) * (lab.running ? lab.speed : 1); lastNow = now;
+  if (!lab.m) return;
+  const p = xpos(carB), M = xmat(carB);
+  car.position.set(p[0], p[1], p[2]);
+  car.matrix.set(M[0], M[1], M[2], p[0], M[3], M[4], M[5], p[1], M[6], M[7], M[8], p[2], 0, 0, 0, 1); car.matrixAutoUpdate = false; car.matrixWorldNeedsUpdate = true;
+  fwSpin += (fwIn && st === 'fly' ? -fwIn * 25 : 0) * dt; fwSpin *= .995; flyW.rotation.x += fwSpin * dt;
+  // 陰影跟著車子
+  sun.position.set(p[0] - 18, p[1] - 14, 30); sun.target.position.set(p[0] + 4, p[1], 0);
+  // 鏡頭
+  if (side) {
+    const mid = st === 'ready' || st === 'run' ? Math.max(p[0] + 8, -20) : p[0];
+    cp.set(mid, -(narrow ? 27 : 24), 5); ct.set(mid, 0, 4);
+  } else {
+    const back = narrow ? 13 : 11, hz = narrow ? 5.5 : 4.2;
+    cp.set(p[0] - back, p[1] * .6, Math.max(hz, p[2] * .75 + hz)); ct.set(p[0] + 7, p[1] * .6, Math.max(1.2, p[2] * .85 + .8));
+  }
+  const k = camSnap ? 1 : 1 - Math.exp(-dt * 6); camSnap = false;
+  lab.camera.position.lerp(cp, k); lab.orbit.target.lerp(ct, k);
+  for (const m of conf) { if (!m.visible) continue; const u = m.userData; u.life -= dt * .5; if (u.life <= 0) { m.visible = false; continue; } u.v.z -= 9.8 * dt; m.position.addScaledVector(u.v, dt); m.rotation.x += dt * 8; m.rotation.y += dt * 5; m.material.opacity = Math.min(1, u.life * 2); }
+  for (const m of dust) { if (!m.visible) continue; const u = m.userData; u.life -= dt * 1.2; if (u.life <= 0) { m.visible = false; continue; } m.position.addScaledVector(u.v, dt); m.scale.setScalar(1 + (1 - u.life) * 3); m.material.opacity = .5 * u.life; }
+  if (++fr % 3 === 0) { hud(); plot.draw(); }
+};
+
+// ---------- 調整 ----------
+const ctl = $('ctl'), idle = () => !lab.running || st === 'ready';
+const sV = slider(ctl, { label: '出發速度', min: 40, max: 140, step: 5, value: P.v0, fmt: v => v + ' km/h', on: v => { P.v0 = v; reset(); } });
+const sA = slider(ctl, { label: '跳台角度', min: 10, max: 60, step: 5, value: P.ang, fmt: v => v + '°', on: v => { P.ang = v; reset(); } });
+const sS = slider(ctl, { label: '扭轉跳台', min: 0, max: 360, step: 30, value: P.spin, fmt: v => v ? v + ' °/s' : '不扭', on: v => { P.spin = v; reset(); } });
+const sB = slider(ctl, { label: '油桶', min: 0, max: 8, step: 1, value: P.bar, fmt: v => v ? v + ' 個' : '不放', on: v => { P.bar = v; reset(); } });
+const info = document.createElement('p'); info.className = 'note'; ctl.appendChild(info);
+info.innerHTML = '扭轉跳台：車子離開跳台時，往右翻的轉速（每秒幾度）。飛在空中時，按住畫面右下的 <b>⟲ ⟳</b>（或鍵盤 ← →）用飛輪扭轉車身。';
+
+// ---------- 任務 ----------
+const M = new Missions($('ms'), 'stunt-stars', [
+  { t: '飛越 8 個油桶', p: '把油桶調到 <b>8 個</b>，讓車子飛過全部的油桶，而且沒有翻車。',
+    hint: '8 個油桶排到大約 25 公尺。試試加快速度，或改變跳台角度。',
+    q: '同一個跳台角度，為什麼速度越快，飛得越遠？', a: ['水平速度變大、在空中的時間也變長，距離＝水平速度 × 時間', '速度快，重力就變小了', '車子比較重，所以飛得遠'],
+    why: '飛出去以後，水平方向沒有力推它（不算空氣阻力），所以水平速度不變，飛多遠＝水平速度 × 在空中的時間。速度越快，水平速度越大；垂直速度也越大、在空中越久，兩個都讓距離變長。重力不會因為速度改變。' },
+  { t: '哪個角度飛最遠？', p: '速度不變，用<b>至少 3 種不同的跳台角度</b>各跳一次（扭轉設成「不扭」），比比看哪個角度飛最遠。',
+    hint: '可以試 20°、45°、60°。下面的進度會列出這個速度的結果。',
+    q: '速度一樣時，大約哪個角度飛得最遠？', a: ['45° 左右，太平或太陡都比較近', '越平越遠（10° 最遠）', '越陡越遠（60° 最遠）'],
+    why: '角度太平，垂直速度小，很快就掉下來；角度太陡，水平速度小，雖然飛得高但往前走得少。大約 45° 時兩個剛好平衡，飛得最遠。這個跳台出口離地 2 公尺，所以最遠的角度會比 45° 再小一點點。' },
+  { t: '在空中 2.5 秒', p: '讓車子在空中停留<b>至少 2.5 秒</b>。',
+    hint: '看左上角的「空中」秒數。要飛得高，才待得久。',
+    q: '車子在空中停留多久，主要由什麼決定？', a: ['往上的速度（垂直速度）：往上越快，飛得越高、越久', '水平速度：往前越快，越久', '車子的重量'],
+    why: '在空中的時間由垂直方向決定：往上的速度被重力每秒減少 9.8 m/s，到最高點後再往下掉。往上的速度越大，上去和下來的時間就越長。跳台越陡、速度越快，垂直速度越大。水平速度只影響飛多遠，不影響飛多久。' },
+  { t: '扭轉跳台翻一圈', p: '打開<b>扭轉跳台</b>，<b>不按飛輪</b>，讓車子在空中翻 <b>1 圈</b>再漂亮落地。',
+    hint: '翻一圈＝360°。轉速 × 空中時間 ≈ 360°。例如在空中 1.5 秒，就要每秒轉 240° 左右。',
+    q: '車子離開跳台以後，為什麼會一直用差不多的速度翻轉？', a: ['在空中沒有東西扭它（沒有力矩），轉動會保持不變（角動量守恆）', '引擎在空中繼續推它翻', '重力讓它越轉越快'],
+    why: '轉動也有「慣性」：沒有外力矩的時候，轉動的物體會保持一樣的轉動，叫做角動量守恆。重力作用在車子的重心上，不會讓它繞自己的重心轉，所以車子在空中翻滾的轉速不變，看圖上的粉紅線是一條直線。' },
+  { t: '陀螺飛輪', p: '扭轉跳台設到 <b>120 °/s 以上</b>，在空中<b>按住飛輪</b>把車子的翻轉停下來（翻不到半圈），然後漂亮落地。',
+    hint: '車子往右翻（⟳），就按住 ⟲ 讓它慢下來。看左上角的轉速變成 0 左右就放開。',
+    q: '車裡的飛輪往一邊加速轉，車身為什麼會往反方向轉？', a: ['飛輪和車身互相扭對方（作用力與反作用力），總角動量不變，所以一個往這邊轉、一個往那邊轉', '飛輪把空氣往後吹', '飛輪讓車子變重'],
+    why: '車子在空中時，整台車（車身＋飛輪）的總角動量不會變。馬達讓飛輪往一邊加速轉，飛輪也同時把車身往反方向扭，兩個的角動量加起來還是一樣。太空站和人造衛星也是用這種「反應輪」來轉向，不用噴燃料。貓從高處掉下來會扭身體翻正，也是類似的道理。' },
+  { t: '翻兩圈！', p: '讓車子在空中翻 <b>2 圈</b>以上，再漂亮落地。可以用扭轉跳台，也可以用飛輪。',
+    hint: '翻幾圈 ≈ 轉速 × 空中時間 ÷ 360°。讓車子飛久一點（角度大一點、速度快一點），轉速也調高一點。',
+    q: '想要在空中翻更多圈，下面哪個方法沒有用？', a: ['把車子變重', '讓車子在空中待更久', '離開跳台時轉得更快'],
+    why: '翻的圈數 ≈ 轉速 × 在空中的時間。所以要嘛轉快一點，要嘛飛久一點。車子變重，重力加速度還是一樣（約 9.8 m/s²），在空中的時間不變；而且扭轉跳台和飛輪要多出力才能讓它轉一樣快，對翻更多圈沒有幫助。' },
+]);
+function check() {
+  const T = trials;
+  if (T.some(r => r.bar === 8 && r.cleared && r.upright)) M.reach(0);
+  const f8 = T.filter(r => r.bar === 8).map(r => r.dist);
+  M.setProg(0, `8 個油桶時最遠飛到：${f8.length ? Math.max(...f8).toFixed(1) + ' m' : '—'}（要超過約 27 m、沒撞到）`);
+  const same = T.filter(r => r.v === P.v0 && r.spin === 0 && !r.used), angs = {};
+  for (const r of same) angs[r.ang] = Math.max(angs[r.ang] || 0, r.dist);
+  const ks = Object.keys(angs).map(Number).sort((a, b) => a - b);
+  if (ks.length >= 3) M.reach(1);
+  M.setProg(1, `${P.v0} km/h：` + (ks.length ? ks.map(a => `${a}°→${angs[a].toFixed(1)} m`).join('、') : '還沒有紀錄'));
+  if (T.some(r => r.air >= 2.5)) M.reach(2);
+  M.setProg(2, `在空中最久：${T.length ? Math.max(...T.map(r => r.air)).toFixed(2) + ' 秒' : '—'}`);
+  if (T.some(r => r.spin > 0 && !r.used && r.clean && r.n >= 1)) M.reach(3);
+  const sp = T.filter(r => r.spin > 0 && !r.used);
+  M.setProg(3, sp.length ? `最近一次：轉速 ${sp[0].spin} °/s、空中 ${sp[0].air.toFixed(2)} 秒 → 翻了 ${Math.abs(sp[0].rolls).toFixed(2)} 圈（${sp[0].text}）` : '還沒有用扭轉跳台跳過');
+  if (T.some(r => r.spin >= 120 && r.used && r.clean && Math.abs(r.rolls) < .5)) M.reach(4);
+  const fw = T.filter(r => r.spin >= 120 && r.used);
+  M.setProg(4, fw.length ? `最近一次：翻了 ${Math.abs(fw[0].rolls).toFixed(2)} 圈（${fw[0].text}）` : '還沒有在扭轉 120 °/s 以上時用過飛輪');
+  if (T.some(r => r.clean && r.n >= 2)) M.reach(5);
+  const cl = T.filter(r => r.clean).map(r => r.n);
+  M.setProg(5, `漂亮落地時最多翻了：${cl.length ? Math.max(...cl) + ' 圈' : '—'}`);
+}
+check(); bestTxt();
+
+function go() {
+  if (st === 'done') reset();
+  if (!run) { run = { v: P.v0, ang: P.ang, spin: P.spin, bar: P.bar, maxH: 0, used: false, hit: false }; st = 'run'; $('score').style.opacity = 0; }
+  lab.running = !lab.running; $('go').textContent = lab.running ? '暫停' : '繼續';
+}
+setInterval(() => { if (!lab.running && run && st !== 'ready') $('go').textContent = st === 'done' ? '再一次' : '繼續'; }, 300);
+$('go').onclick = go;
+$('reset').onclick = reset;
+$('slow').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); lab.speed = on ? .3 : 1; };
+$('side').onclick = e => { side = !side; e.currentTarget.setAttribute('aria-pressed', side); camSnap = true; };
+const fwState = { L: false, R: false }, fwSet = () => { fwIn = (fwState.R ? 1 : 0) - (fwState.L ? 1 : 0); $('fwL').classList.toggle('on', fwState.L); $('fwR').classList.toggle('on', fwState.R); };
+for (const [id, k] of [['fwL', 'L'], ['fwR', 'R']]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); fwState[k] = true; fwSet(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { fwState[k] = false; fwSet(); });
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); fwState[e.code === 'ArrowLeft' ? 'L' : 'R'] = true; fwSet(); }
+  else if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) go(); }
+});
+addEventListener('keyup', e => { if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { fwState[e.code === 'ArrowLeft' ? 'L' : 'R'] = false; fwSet(); } });
+reset();
+window.lab = lab; window.M = M;
+// 測試用：直接算完一次；fw(t, 本地轉速°/s) 回傳 -1/0/1
+window.sk = { P, reset, go, get trials() { return trials; }, get st() { return st; },
+  set(o) { if ('v0' in o) sV.set(o.v0); if ('ang' in o) sA.set(o.ang); if ('spin' in o) sS.set(o.spin); if ('bar' in o) sB.set(o.bar); },
+  sim(o, fw) { this.set(o); reset(); go(); for (let k = 0; k < 1500; k++) { if (fw) fwIn = st === 'fly' ? fw(lab.t - tAir, lab.d.qvel[3] * 180 / Math.PI, roll * 180 / Math.PI) : 0; lab.advance(.02); if (!lab.running) break; } lab.running = false; fwIn = 0;
+    const r = trials[0]; return r && { text: r.text, dist: +r.dist.toFixed(2), air: +r.air.toFixed(2), rolls: +r.rolls.toFixed(2), tilt: r.tilt && +(r.tilt * 180 / Math.PI).toFixed(1), clean: r.clean, up: r.upright, hit: r.hit, score: r.score, vLip: kmh(r.vLip).toFixed(1) }; } };
+</script>
+</body>
+</html>

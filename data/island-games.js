@@ -696,7 +696,12 @@ window.ISLAND_ZONES=[
    {
     "title": "飛天跑車：向心力與軟著陸",
     "desc": "跑車衝上倒掛的弧形軌道、飛越一排小車，再噴氣減速軟著陸：向心力、拋體、作用力與反作用力、衝量",
-    "url": "games/flycar-lab.html",
+    "url": "games/flycar-lab.html"
+   },
+   {
+    "title": "翻滾特技車：拋體與轉動",
+    "desc": "特技車衝上跳台飛出去，在空中翻滾再漂亮落地：拋體運動、最遠的角度、角動量守恆、陀螺飛輪",
+    "url": "games/stunt-lab.html",
     "isNew": true
    }
   ]
