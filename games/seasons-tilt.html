@@ -182,6 +182,10 @@ const seasonLabs=[];
 const earthGroup=new THREE.Group(), tilt=new THREE.Group();earthGroup.add(tilt);scS.add(earthGroup);
 const texC=document.createElement('canvas');texC.width=1024;texC.height=512;const earthTex=new THREE.CanvasTexture(texC);
 const ER=1.6, earth=new THREE.Mesh(new THREE.SphereGeometry(ER,64,48),new THREE.MeshLambertMaterial({map:earthTex}));tilt.add(earth);
+// thin blue atmosphere glow on the sunlit rim (sun sits at the origin)
+earthGroup.add(new THREE.Mesh(new THREE.SphereGeometry(ER*1.07,48,32),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:'varying vec3 vN,vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'varying vec3 vN,vW;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vW);float f=pow(1.0-max(dot(n,v),0.0),2.6);float l=smoothstep(-0.25,0.45,dot(n,normalize(-vW)));gl_FragColor=vec4(vec3(0.32,0.6,1.0)*f*l*1.4,1.0);}'})));
 function drawEarth(eps){const x=texC.getContext('2d'),W=1024,H=512,Y=l=>(90-l)/180*H;
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2a5a9a');g.addColorStop(.5,'#1f6fb8');g.addColorStop(1,'#2a5a9a');x.fillStyle=g;x.fillRect(0,0,W,H);
   x.fillStyle='#eef6ff';x.fillRect(0,0,W,Y(90-eps));x.fillRect(0,Y(-(90-eps)),W,H);
@@ -210,8 +214,8 @@ const H=1.5; // 1 m stick in scene units
 {const st=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,H,12),new THREE.MeshLambertMaterial({color:0xd9b26f}));st.position.y=H/2;scG.add(st);}
 const shG=new THREE.Group();scG.add(shG);
 {const p=new THREE.Mesh(new THREE.PlaneGeometry(0.13,1),new THREE.MeshBasicMaterial({color:0x10200c,transparent:true,opacity:.6}));p.rotation.x=-Math.PI/2;p.position.set(0,0.02,0.5);shG.add(p);}
-const sunG=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),new THREE.MeshBasicMaterial({color:0xffd34d}));scG.add(sunG);
-{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false}));g.scale.set(3.2,3.2,1);sunG.add(g);}
+const sunG=new THREE.Mesh(new THREE.SphereGeometry(0.45,24,16),new THREE.MeshBasicMaterial({color:0xffd34d,fog:false}));scG.add(sunG);
+const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sunGlow.scale.set(3.2,3.2,1);sunG.add(sunGlow);
 const DOME=6.6;
 function arcLine(color,op){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color,transparent:true,opacity:op}));scG.add(l);return l;}
 const pathNow=arcLine(0xffd34d,1), pathSum=arcLine(0xff8fa8,.45), pathWin=arcLine(0x7cc4ff,.45);
@@ -226,6 +230,38 @@ const beam=new THREE.Mesh(new THREE.BoxGeometry(BW,BW,14),new THREE.MeshBasicMat
 const fpG=new THREE.Group();fpG.position.copy(F);scG.add(fpG);
 const fp=new THREE.Mesh(new THREE.PlaneGeometry(BW,1),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.75}));fp.rotation.x=-Math.PI/2;fp.position.y=0.025;fpG.add(fp);
 const fpLab=label('','#ffe27a',1.6);fpLab.position.copy(F).add(new THREE.Vector3(0,0.7,0));scG.add(fpLab);
+/* ---------- cinematic light (ground): sky dome, sun colour through air, haze, soft shadows ---------- */
+rG.shadowMap.enabled=true;rG.shadowMap.type=THREE.PCFSoftShadowMap;
+sunL.castShadow=true;sunL.shadow.mapSize.set(1024,1024);sunL.shadow.bias=-0.0006;sunL.shadow.normalBias=0.03;
+Object.assign(sunL.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});
+ground.receiveShadow=true;
+{const land=new THREE.Mesh(new THREE.RingGeometry(7.45,120,96,1),new THREE.MeshLambertMaterial({color:0x416f31}));land.rotation.x=-Math.PI/2;land.position.y=-0.01;land.receiveShadow=true;scG.add(land);
+ const hillM=new THREE.MeshLambertMaterial({color:0x4a6a3c});
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2+Math.sin(i*7.3)*0.15,r=58+Math.sin(i*3.1)*8,h=5+Math.abs(Math.sin(i*5.7))*7;
+   const c=new THREE.Mesh(new THREE.ConeGeometry(14+Math.abs(Math.cos(i*2.3))*8,h,10,1,true),hillM);c.position.set(Math.cos(a)*r,h/2-0.2,Math.sin(a)*r);scG.add(c);}
+ const trunkM=new THREE.MeshLambertMaterial({color:0x6b4a2b}),leafM=new THREE.MeshLambertMaterial({color:0x2f6b2a,flatShading:true});
+ [[9.5,40],[10.5,75],[11,130],[9.8,165],[12,205],[10.2,250],[11.5,290],[9.6,325]].forEach(([r,deg],i)=>{const a=deg*D2R,t=new THREE.Group(),s=0.85+0.3*Math.abs(Math.sin(i*4.1));
+   const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.17,1.4,8),trunkM);tr.position.y=0.7;
+   const cr=new THREE.Mesh(new THREE.IcosahedronGeometry(0.9,1),leafM);cr.position.y=1.9;cr.scale.set(1,1.15,1);
+   tr.castShadow=cr.castShadow=true;tr.receiveShadow=cr.receiveShadow=true;t.add(tr,cr);t.scale.setScalar(s);t.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scG.add(t);});}
+const skyU={sunDir:{value:new THREE.Vector3(0,1,0)},zen:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunCol:{value:new THREE.Color()},glow:{value:1}};
+scG.add(new THREE.Mesh(new THREE.SphereGeometry(150,48,24),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,
+  vertexShader:'varying vec3 vD;void main(){vec4 w=modelMatrix*vec4(position,1.0);vD=w.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'varying vec3 vD;uniform vec3 sunDir,zen,hor,sunCol;uniform float glow;void main(){vec3 d=normalize(vD);float h=max(d.y,0.0);vec3 c=mix(hor,zen,pow(h,0.5));float s=max(dot(d,sunDir),0.0);c+=sunCol*glow*(0.55*pow(s,6.0)+0.35*pow(s,40.0));if(d.y<0.0)c=hor;gl_FragColor=vec4(c,1.0);}'})));
+const starsG=(()=>{const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random(),a=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u);p.set([140*r*Math.cos(a),140*u,140*r*Math.sin(a)],i*3);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const s=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.3,sizeAttenuation:false,transparent:true,fog:false,depthWrite:false}));scG.add(s);return s;})();
+scG.fog=new THREE.Fog(0x9fbfe0,26,95);
+const C_=(h)=>new THREE.Color(h), SKY={dZen:C_(0x2f6fc8),dHor:C_(0xb4cde6),nZen:C_(0x060a1c),nHor:C_(0x18203e),warm:C_(0xff9a4a)};
+const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
+// sunlight colour after passing through the air: longer path at low sun → blue scattered away → orange/red
+function sunColour(alt){const a=Math.max(alt,0),m=1/(Math.sin(a*D2R)+0.15*Math.pow(a+3.885,-1.253));
+  return new THREE.Color(1,Math.max(Math.exp(-0.062*m),0.3),Math.max(Math.exp(-0.17*m),0.1));}
+function lightSky(alt,sv){const sc=sunColour(alt),k=smooth(-7,12,alt),warmth=smooth(-6,0,alt)*(1-smooth(2,22,alt));
+  const zen=SKY.nZen.clone().lerp(SKY.dZen,k),hor=SKY.nHor.clone().lerp(SKY.dHor,k).lerp(SKY.warm.clone().multiply(sc).lerp(SKY.warm,0.4),warmth*0.75);
+  skyU.zen.value.copy(zen);skyU.hor.value.copy(hor);skyU.sunCol.value.copy(sc).lerp(SKY.warm,warmth*0.5);skyU.glow.value=smooth(-5,1,alt)*(0.5+0.7*warmth);skyU.sunDir.value.copy(sv);
+  scG.fog.color.copy(hor);starsG.material.opacity=1-smooth(-10,-2,alt);
+  sunL.color.copy(sc);hemi.color.copy(zen).lerp(C_(0xffffff),0.35);
+  sunG.material.color.copy(sc).lerp(C_(0xfff4d0),0.25);sunGlow.material.color.copy(sc);sunGlow.scale.setScalar(3.2*(1+0.9*warmth));}
 function setLabelText(s,text,color){const c=s.material.map.image,x=c.getContext('2d');x.clearRect(0,0,512,128);x.font='900 52px "Noto Sans TC","Microsoft JhengHei",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=12;x.strokeStyle='rgba(5,8,20,.85)';x.strokeText(text,256,64);x.fillStyle=color;x.fillText(text,256,64);s.material.map.needsUpdate=true;}
 
 /* ---------- missions ---------- */
@@ -324,10 +360,9 @@ function update(){
   // ground
   const up=sN.u>0, sv=toV(sN).normalize();
   sunG.visible=up;sunG.position.copy(sv).multiplyScalar(DOME);
-  sunL.position.copy(sv).multiplyScalar(10);sunL.intensity=up?0.15+0.6*sN.u:0;
-  hemi.intensity=up?0.3+0.3*sN.u:0.18;
-  const day=new THREE.Color(0x4f9fe0),dusk=new THREE.Color(0xf2a36b),night=new THREE.Color(0x0b1430);
-  scG.background=up?(sN.u<0.2?dusk.clone().lerp(day,sN.u/0.2):day):night.clone().lerp(dusk,Math.max(0,1+sN.u*8)*0.5);
+  sunL.position.copy(sv).multiplyScalar(30);sunL.intensity=up?(0.5+0.5*sN.u)*Math.min(1,sN.u/0.03):0;
+  hemi.intensity=up?0.5+0.2*sN.u:0.22;
+  lightSky(Math.asin(Math.max(-1,Math.min(1,sN.u)))/D2R,sv);
   shG.visible=up;
   if(up){const len=Math.min(H/Math.tan(Math.asin(sN.u)),12);shG.rotation.y=Math.atan2(-sv.x,-sv.z);shG.scale.set(1,1,len);}
   beam.visible=fpG.visible=fpLab.visible=up;
