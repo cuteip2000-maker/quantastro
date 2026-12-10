@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>風洞與水流：看見流體</title>
+<meta name="description" content="物理實驗室：網頁版 2D 風洞／水流。用格子波茲曼法在瀏覽器即時計算，畫障礙物、調風速和黏稠度，看見卡門渦街、比較圓、方塊、機翼和自行車騎士的阻力。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="physics-lab/lab.css?v=lab1">
+<script type="importmap">{"imports":{"three":"./duck-yard/vendor/three.module.min.js"}}</script>
+<style>
+.view{background:#141a24}
+#ov{pointer-events:none}
+.mtabs{grid-template-columns:repeat(3,1fr)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chips button{min-height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--rule);background:#fff;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.reline{font-size:14px;margin:6px 0 2px}
+.reline b{font-family:var(--f-num);color:var(--blue);font-size:16px}
+.legend{font-size:13px;color:var(--dim);margin:4px 0 0}
+.bar{display:inline-block;height:10px;border-radius:5px;background:var(--blue);vertical-align:0;margin-right:6px}
+table.rec td{vertical-align:middle}
+.hud .w{font-weight:700}
+.vbar button{min-height:42px}
+@media (max-width:900px){.view{height:min(52svh,80vw);min-height:230px}.hud{max-width:62%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view" id="view">
+    <canvas id="gl" aria-label="風洞畫面：可以用手指或滑鼠畫障礙物"></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="hud" id="hud" aria-live="off"></div>
+    <div class="tag" id="tag">網頁即時計算</div>
+    <div class="vbar" id="vbar">
+      <button type="button" id="bRun">暫停</button>
+      <button type="button" id="bRst">重新吹</button>
+      <button type="button" id="bClr">清除障礙物</button>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <aside class="rail">
+    <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><span></span></nav>
+    <h1>風洞與水流：看見流體<small>實驗 21</small></h1>
+    <p class="sub" id="sub"></p>
+    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <section class="card"><h2>主題</h2><div id="cTheme"></div></section>
+    <section class="card"><h2>障礙物</h2>
+      <div class="chips" id="cShape" role="group" aria-label="現成形狀"></div>
+      <div id="cTool"></div>
+      <p class="note">在畫面上用手指或滑鼠拖拉，就能畫出障礙物；按「清除障礙物」重畫。</p>
+    </section>
+    <section class="card"><h2>調整</h2>
+      <div id="cFlow"></div>
+      <p class="reline">雷諾數（簡化）≈ <b id="reV">—</b> <span class="note" id="reT"></span></p>
+      <p class="note">雷諾數 ＝ 速度 × 障礙物大小 ÷ 黏稠度。數字小：流動慢慢的、很黏；數字大：容易出現漩渦。</p>
+    </section>
+    <section class="card"><h2>顯示</h2><div id="cMode"></div><p class="legend" id="legend"></p></section>
+    <section class="card"><h2>阻力記錄</h2>
+      <table class="rec"><thead><tr><th>形狀</th><th>阻力指數</th><th>雷諾數</th></tr></thead><tbody id="tbl"></tbody></table>
+      <p class="note">每次換形狀或改設定，等畫面左上角「測量中」跑完，就會記下來。阻力指數：在同樣的速度下，推開流體要花多大的力（以「圓」那麼大的東西當標準）。</p>
+    </section>
+    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <details class="card"><summary>小知識</summary><div id="know"></div></details>
+    <p class="foot">用格子波茲曼法（Lattice Boltzmann，D2Q9）在你的瀏覽器顯示卡上即時計算（WebGL2），程式是 quantastro 自己寫的。這是 2D 簡化模型，數字是教學用的近似值；電腦比較慢時會自動減少格子數。教學用、非商業用途。</p>
+  </aside>
+</div>
+<script type="module">
+import { $, slider, seg, Missions, toast } from './physics-lab/lab.js?v=lab1';
+
+const view = $('view'), cv = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
+const coarse = matchMedia('(pointer:coarse)').matches;
+function fail(msg) {
+  const d = document.createElement('div'); d.className = 'load'; d.textContent = msg; view.appendChild(d);
+  throw new Error(msg);
+}
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+if (!gl) fail('這台裝置的瀏覽器不支援 WebGL2，沒辦法計算流體。請換新版的 Chrome、Edge 或 Safari 再試一次。');
+const extF = gl.getExtension('EXT_color_buffer_float');
+const extH = extF ? null : gl.getExtension('EXT_color_buffer_half_float');
+if (!extF && !extH) fail('這台裝置的顯示卡不支援浮點數計算，沒辦法計算流體。請換一台電腦或平板試試。');
+let FF = extF ? [gl.RGBA32F, gl.FLOAT] : [gl.RGBA16F, gl.HALF_FLOAT];
+
+// ================= 著色器（格子波茲曼法 D2Q9） =================
+const VS = `#version 300 es
+out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const HDR = `#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+const ivec2 C[9]=ivec2[9](ivec2(0,0),ivec2(1,0),ivec2(0,1),ivec2(-1,0),ivec2(0,-1),ivec2(1,1),ivec2(-1,1),ivec2(-1,-1),ivec2(1,-1));
+const float Wt[9]=float[9](4./9.,1./9.,1./9.,1./9.,1./9.,1./36.,1./36.,1./36.,1./36.);
+uniform sampler2D F0,F1,F2,M;uniform ivec2 N;
+float pick(vec4 a,int k){return k==0?a.x:k==1?a.y:k==2?a.z:a.w;}
+float fd(ivec2 p,int i){if(i<4)return pick(texelFetch(F0,p,0),i);if(i<8)return pick(texelFetch(F1,p,0),i-4);return texelFetch(F2,p,0).x;}
+bool sol(ivec2 p){return texelFetch(M,p,0).r>.5;}
+`;
+// 每一格存「碰撞後」的 f_i − w_i；這一步：從鄰居拉過來（碰到障礙物就反彈）→ 算密度和速度 → 碰撞（BGK＋Smagorinsky 讓高速也穩定）
+const LBM = HDR + `
+const int OP[9]=int[9](0,3,4,1,2,7,8,5,6);
+const int MY[9]=int[9](0,1,4,3,2,8,7,6,5);
+uniform float tau0,U,smag,pert;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
+void main(){
+ ivec2 x=ivec2(gl_FragCoord.xy);
+ if(sol(x)){o0=vec4(0.);o1=vec4(0.);o2=vec4(0.);return;}
+ float f[9];float rho=0.;vec2 m=vec2(0.);
+ for(int i=0;i<9;i++){
+  ivec2 p=x-C[i];int j=i;
+  if(p.y<0||p.y>=N.y){j=MY[i];p=ivec2(x.x-C[i].x,x.y);}
+  p.x=clamp(p.x,0,N.x-1);
+  float v=sol(p)?fd(x,OP[i]):fd(p,j);
+  f[i]=v+Wt[i];rho+=f[i];m+=f[i]*vec2(C[i]);
+ }
+ bool bad=!(rho>.2&&rho<5.);
+ vec2 u=bad?vec2(U,0.):m/rho;
+ if(bad)rho=1.;
+ float sp=length(u);if(sp>.35)u*=.35/sp;
+ bool inl=x.x==0;
+ if(inl){rho=1.;u=vec2(U,pert);}
+ float uu=dot(u,u);float fe[9];float pxx=0.,pyy=0.,pxy=0.;
+ for(int i=0;i<9;i++){vec2 c=vec2(C[i]);float cu=dot(c,u);fe[i]=Wt[i]*rho*(1.+3.*cu+4.5*cu*cu-1.5*uu);float d=f[i]-fe[i];pxx+=d*c.x*c.x;pyy+=d*c.y*c.y;pxy+=d*c.x*c.y;}
+ float Q=sqrt(pxx*pxx+pyy*pyy+2.*pxy*pxy);
+ float s=clamp((float(x.x)-.86*float(N.x))/(.14*float(N.x)),0.,1.);
+ float t0=tau0+s*s*.8;
+ float tau=.5*(t0+sqrt(t0*t0+25.46*smag*smag*Q/rho));
+ float om=(inl||bad)?1.:1./tau;
+ float g[9];
+ for(int i=0;i<9;i++)g[i]=f[i]-om*(f[i]-fe[i])-Wt[i];
+ o0=vec4(g[0],g[1],g[2],g[3]);o1=vec4(g[4],g[5],g[6],g[7]);o2=vec4(g[8],0.,0.,0.);
+}`;
+const INIT = HDR + `
+uniform float U;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
+void main(){
+ ivec2 x=ivec2(gl_FragCoord.xy);float g[9];vec2 u=vec2(U,0.);float uu=dot(u,u);bool s=sol(x);
+ for(int i=0;i<9;i++){float cu=dot(vec2(C[i]),u);g[i]=s?0.:Wt[i]*(1.+3.*cu+4.5*cu*cu-1.5*uu)-Wt[i];}
+ o0=vec4(g[0],g[1],g[2],g[3]);o1=vec4(g[4],g[5],g[6],g[7]);o2=vec4(g[8],0.,0.,0.);
+}`;
+const MACRO = HDR + `
+out vec4 o;
+void main(){
+ ivec2 x=ivec2(gl_FragCoord.xy);
+ if(sol(x)){o=vec4(0.,0.,1.,1.);return;}
+ float rho=0.;vec2 m=vec2(0.);
+ for(int i=0;i<9;i++){float f=fd(x,i)+Wt[i];rho+=f;m+=f*vec2(C[i]);}
+ o=vec4(m/rho,rho,0.);
+}`;
+// 煙線：每一畫格把染料順著速度往後找（半拉格朗日法）；左邊入口一直放進紅白兩色條紋
+const DYE = `#version 300 es
+precision highp float;precision highp sampler2D;
+uniform sampler2D Dy,V,M;uniform vec2 Nf;uniform float S,inj,fade;
+in vec2 uv;out vec4 o;
+void main(){
+ vec2 u=texture(V,uv).xy;
+ vec2 d=texture(Dy,uv-u*S/Nf).rg*fade;
+ if(uv.x*Nf.x<2.){float per=Nf.y/12.;float yy=uv.y*Nf.y;float k=floor(yy/per);float on=step(abs(fract(yy/per)-.5),.17)*inj;d=mod(k,2.)<1.?vec2(on,0.):vec2(0.,on);}
+ if(texelFetch(M,ivec2(uv*Nf),0).r>.5)d=vec2(0.);
+ o=vec4(d,0.,1.);
+}`;
+// 讀回 CPU 用：左半邊是速度，右半邊是「障礙物受到的力」（動量交換法）和密度，都編成 16 位元
+const RB = HDR + `
+uniform sampler2D V;out vec4 o;
+vec2 enc(float v){float q=clamp(32768.+floor(v+.5),0.,65535.);float hi=floor(q/256.);return vec2(hi,q-hi*256.)/255.;}
+void main(){
+ ivec2 g=ivec2(gl_FragCoord.xy);
+ if(g.x<N.x){vec4 v=texelFetch(V,g,0);o=vec4(enc(v.x*65000.),enc(v.y*65000.));return;}
+ ivec2 x=ivec2(g.x-N.x,g.y);float fx=0.;
+ if(!sol(x)){for(int i=1;i<9;i++){ivec2 p=x+C[i];if(p.x>=0&&p.x<N.x&&p.y>=0&&p.y<N.y&&sol(p))fx+=2.*(fd(x,i)+Wt[i])*float(C[i].x);}}
+ o=vec4(enc(fx*32000.),enc((texelFetch(V,x,0).z-1.)*60000.));
+}`;
+const SHOW = `#version 300 es
+precision highp float;precision highp sampler2D;
+uniform sampler2D V,Dy,M;uniform vec2 Nf;uniform int mode,theme;uniform float U;
+in vec2 uv;out vec4 o;
+vec3 r5(float t,vec3 a,vec3 b,vec3 c,vec3 d,vec3 e){t=clamp(t,0.,1.)*4.;return t<1.?mix(a,b,t):t<2.?mix(b,c,t-1.):t<3.?mix(c,d,t-2.):mix(d,e,t-3.);}
+vec3 spd(float t){return theme==0?r5(t,vec3(.04,.06,.16),vec3(.16,.24,.61),vec3(.13,.71,.84),vec3(.95,.88,.36),vec3(1.)):r5(t,vec3(.01,.12,.25),vec3(.04,.36,.58),vec3(.13,.66,.76),vec3(.7,.94,.98),vec3(1.));}
+void main(){
+ vec4 v=texture(V,uv);vec3 c;float sp=length(v.xy)/(U*1.6);
+ if(mode==0)c=spd(sp);
+ else if(mode==1){vec2 e=1./Nf;
+  float w=(texture(V,uv+vec2(e.x,0.)).y-texture(V,uv-vec2(e.x,0.)).y-texture(V,uv+vec2(0.,e.y)).x+texture(V,uv-vec2(0.,e.y)).x)*.5;
+  float k=clamp(w*Nf.y/(U*15.),-1.,1.);vec3 z=theme==0?vec3(.96,.97,.99):vec3(.86,.94,.97);
+  c=k>0.?mix(z,vec3(.86,.15,.17),pow(k,.6)):mix(z,vec3(.13,.34,.86),pow(-k,.6));}
+ else if(mode==2){vec2 d=texture(Dy,uv).rg;vec3 bg=theme==0?vec3(.12,.14,.18):vec3(.03,.22,.35);
+  vec3 c1=theme==0?vec3(1.):vec3(1.,.36,.3);vec3 c2=theme==0?vec3(.62,.84,1.):vec3(1.,.86,.25);
+  c=mix(bg,c1,clamp(d.x*1.4,0.,1.));c=mix(c,c2,clamp(d.y*1.4,0.,1.));}
+ else c=spd(sp)*.45;
+ float s=texture(M,uv).r;vec3 oc=theme==0?vec3(.86,.88,.92):vec3(.56,.43,.31);
+ float edge=smoothstep(.2,.45,s)-smoothstep(.55,.8,s);
+ c=mix(c,oc,smoothstep(.42,.58,s));c=mix(c,theme==0?vec3(.28,.31,.38):vec3(.27,.19,.12),edge*.85);
+ o=vec4(c,1.);
+}`;
+
+function prog(fs) {
+  const p = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(s)); fail('著色器編譯失敗：' + gl.getShaderInfoLog(s)); }
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail('著色器連結失敗：' + gl.getProgramInfoLog(p));
+  const L = {};
+  p.u = n => (n in L ? L[n] : (L[n] = gl.getUniformLocation(p, n)));
+  return p;
+}
+const P = { lbm: prog(LBM), init: prog(INIT), macro: prog(MACRO), dye: prog(DYE), rb: prog(RB), show: prog(SHOW) };
+gl.bindVertexArray(gl.createVertexArray());
+
+function mkTex(w, h, ifmt, fmt, type, lin) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, type, null);
+  const f = lin ? gl.LINEAR : gl.NEAREST;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+function mkFB(texs) {
+  const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  texs.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0));
+  gl.drawBuffers(texs.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+  f.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  return f;
+}
+function bindTex(p, map) {
+  let u = 0;
+  for (const k in map) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, map[k]); gl.uniform1i(p.u(k), u); u++; }
+}
+
+// ================= 狀態 =================
+const LEVELS = [200, 168, 144, 120, 104, 88, 72, 60];   // 計算格子的列數（太慢會自動往後換）
+let lev = coarse ? 3 : 1;
+const st = { theme: 'wind', mode: 0, spd: 6, vis: 5, run: true, tool: 'draw', shape: 'circle' };
+let A = 1.6, W = 0, H = 0, S = 8, Dref = 1;
+let T = null;                       // 所有貼圖與 framebuffer
+let mask = new Uint8Array(0), Dm = 0, box = null;
+let rbuf = null, ux = null, uy = null;
+let stepCount = 0, changeStep = 0, pertLeft = 0, fc = 0;
+const RBN = 4;                       // 每 4 個畫格讀回一次
+const meas = { sum: 0, n: 0, cd: null, prog: 0, done: false, shed: false, steady: false, amp: 0, ys: [], recorded: false };
+const rec = {};
+const NAMES = { circle: '圓', square: '方塊', airfoil: '機翼', rideU: '騎士（坐直）', rideT: '騎士（壓低）', draw: '自己畫的' };
+
+const Uv = () => 0.012 * st.spd;
+const nuRef = () => 0.0015 * Math.pow(2, (st.vis - 1) * 0.75);
+const nu = () => nuRef() * H / 128;
+const Re = () => Dm > 0 ? Uv() * Dm / nu() : 0;
+
+// ================= 障礙物：先畫在一張大的 2D 畫布，再縮小成計算格子 =================
+const mc = document.createElement('canvas'), mx = mc.getContext('2d', { willReadFrequently: true });
+const sc = document.createElement('canvas'), sx = sc.getContext('2d', { willReadFrequently: true });
+let MW = 1024, MH = 640, maskDirty = false;
+
+function rasterize() {
+  sc.width = W; sc.height = H;
+  sx.clearRect(0, 0, W, H); sx.imageSmoothingEnabled = true; sx.drawImage(mc, 0, 0, W, H);
+  const d = sx.getImageData(0, 0, W, H).data;
+  mask = new Uint8Array(W * H);
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = d[(y * W + x) * 4 + 3] > 110 && x >= 3 && x < W - 3;
+    if (!s) continue;
+    const gy = H - 1 - y; mask[gy * W + x] = 255;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (gy < y0) y0 = gy; if (gy > y1) y1 = gy;
+  }
+  Dm = x1 < 0 ? 0 : y1 - y0 + 1;
+  box = x1 < 0 ? null : { x0, x1, y0, y1 };
+  gl.bindTexture(gl.TEXTURE_2D, T.M);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, H, 0, gl.RED, gl.UNSIGNED_BYTE, mask);
+  if (!box && st.shape !== 'none') { st.shape = 'none'; markShape(); }
+}
+
+function preset(k) {
+  mx.globalCompositeOperation = 'source-over';
+  mx.clearRect(0, 0, MW, MH);
+  mx.fillStyle = mx.strokeStyle = '#000'; mx.lineCap = mx.lineJoin = 'round';
+  const h = MH, D = 0.2 * h, cy = 0.5 * h - 0.01 * h, cx = Math.max(0.25 * MW, 0.3 * h);
+  if (k === 'circle') { mx.beginPath(); mx.arc(cx, cy, D / 2, 0, 7); mx.fill(); }
+  else if (k === 'square') mx.fillRect(cx - D / 2, cy - D / 2, D, D);
+  else if (k === 'airfoil') {                          // 對稱機翼 NACA 0025：厚度和圓一樣，長度是 4 倍
+    const c = 4 * D, x0 = cx - D / 2, t = 0.25;
+    mx.beginPath();
+    for (let s = 0; s <= 60; s++) { const x = (1 - Math.cos(Math.PI * s / 60)) / 2, yt = 5 * t * c * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4); mx.lineTo(x0 + x * c, cy - yt); }
+    for (let s = 60; s >= 0; s--) { const x = (1 - Math.cos(Math.PI * s / 60)) / 2, yt = 5 * t * c * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4); mx.lineTo(x0 + x * c, cy + yt); }
+    mx.fill();
+  } else if (k === 'rideU' || k === 'rideT') rider(k === 'rideT');
+  st.shape = k === 'none' ? 'none' : k; markShape();
+  maskDirty = true; changed(true);
+}
+// 自行車騎士側影（往左騎，迎著風）
+function rider(tuck) {
+  const h = MH, u = 0.52 * h, r = 0.085 * u, wy = h - r - 0.035 * h, fx = Math.max(0.2 * MW, 0.26 * h), rx = fx + 0.36 * u;
+  const L = (a, b, w) => { mx.lineWidth = w * u; mx.beginPath(); mx.moveTo(a[0], a[1]); mx.lineTo(b[0], b[1]); mx.stroke(); };
+  const ring = (x, y) => { mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill(); };   // 輪子畫成實心（像比賽用的碟輪），免得裡面關住一團空氣
+  ring(fx, wy); ring(rx, wy);
+  const fh = [fx, wy], rh = [rx, wy], bb = [fx + 0.21 * u, wy + 0.01 * u], seat = [rx - 0.07 * u, wy - 0.25 * u];
+  const bar = [fx + 0.035 * u, wy - (tuck ? 0.21 : 0.26) * u];
+  L(rh, bb, .02); L(bb, seat, .02); L(seat, rh, .018); L(bb, bar, .022); L(fh, bar, .02); L(seat, bar, .018);
+  const hip = [seat[0], seat[1] - 0.025 * u];
+  const sh = tuck ? [hip[0] - 0.2 * u, hip[1] - 0.075 * u] : [hip[0] - 0.07 * u, hip[1] - 0.22 * u];
+  L(hip, sh, .085);
+  const head = tuck ? [sh[0] - 0.065 * u, sh[1] - 0.025 * u] : [sh[0] - 0.015 * u, sh[1] - 0.075 * u];
+  mx.beginPath(); mx.arc(head[0], head[1], 0.048 * u, 0, 7); mx.fill();
+  const elbow = tuck ? [sh[0] - 0.02 * u, sh[1] + 0.06 * u] : [sh[0] - 0.06 * u, sh[1] + 0.1 * u];
+  L(sh, elbow, .035); L(elbow, bar, .032);
+  const ped = [bb[0] + 0.045 * u, bb[1] + 0.03 * u], knee = [(hip[0] + ped[0]) / 2 - 0.07 * u, (hip[1] + ped[1]) / 2 - 0.04 * u];
+  L(hip, knee, .06); L(knee, ped, .045);
+}
+
+// ================= 配置計算格子（會依速度自動降低） =================
+function alloc() {
+  if (T) { for (const k in T) { const o = T[k]; if (Array.isArray(o)) o.forEach(t => t instanceof WebGLTexture ? gl.deleteTexture(t) : gl.deleteFramebuffer(t)); else if (o instanceof WebGLTexture) gl.deleteTexture(o); else if (o instanceof WebGLFramebuffer) gl.deleteFramebuffer(o); } }
+  H = LEVELS[lev]; W = Math.round(H * A); S = Math.max(3, Math.round(W / 20)); Dref = 0.2 * H;
+  const mk = () => [0, 1, 2].map(() => mkTex(W, H, FF[0], gl.RGBA, FF[1], false));
+  T = { A: mk(), B: mk() };
+  T.fa = mkFB(T.A); T.fb = mkFB(T.B);
+  if (!T.fa.ok && extF && FF[0] === gl.RGBA32F) { FF = [gl.RGBA16F, gl.HALF_FLOAT]; T = null; return alloc(); }
+  if (!T.fa.ok) fail('這台裝置的顯示卡沒辦法做浮點數計算。');
+  T.V = mkTex(W, H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, true); T.fv = mkFB([T.V]);
+  T.D = [0, 1].map(() => mkTex(2 * W, 2 * H, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, true)); T.fd = T.D.map(t => mkFB([t]));
+  T.R = mkTex(2 * W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, false); T.fr = mkFB([T.R]);
+  T.M = mkTex(W, H, gl.R8, gl.RED, gl.UNSIGNED_BYTE, true);
+  for (const f of T.fd) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  rbuf = new Uint8Array(2 * W * H * 4); ux = new Float32Array(W * H); uy = new Float32Array(W * H);
+  rasterize(); maskDirty = false;
+  resetFlow();
+  $('tag').textContent = `網頁即時計算・格子 ${W}×${H}`;
+  initParticles();
+}
+function resetFlow() {
+  gl.useProgram(P.init); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fa); gl.viewport(0, 0, W, H);
+  bindTex(P.init, { M: T.M }); gl.uniform2i(P.init.u('N'), W, H); gl.uniform1f(P.init.u('U'), Uv());
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  for (const f of T.fd) { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+  changed(true);
+}
+function changed(pert) {
+  changeStep = stepCount; if (pert) pertLeft = 400;
+  Object.assign(meas, { sum: 0, n: 0, cd: null, prog: 0, done: false, shed: false, steady: false, amp: 0, ys: [], recorded: false });
+}
+
+// ================= 每一畫格 =================
+function stepLBM() {
+  const p = P.lbm, U = Uv(), tau0 = 3 * nu() + 0.5;
+  gl.useProgram(p); gl.viewport(0, 0, W, H);
+  gl.uniform2i(p.u('N'), W, H); gl.uniform1f(p.u('tau0'), tau0); gl.uniform1f(p.u('U'), U); gl.uniform1f(p.u('smag'), 0.14);
+  for (let k = 0; k < S; k++) {
+    gl.uniform1f(p.u('pert'), pertLeft > 0 ? 0.12 * U : 0); pertLeft -= 1;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb);
+    bindTex(p, { F0: T.A[0], F1: T.A[1], F2: T.A[2], M: T.M });
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    [T.A, T.B] = [T.B, T.A]; [T.fa, T.fb] = [T.fb, T.fa];
+  }
+  stepCount += S;
+}
+function macro() {
+  const p = P.macro; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fv); gl.viewport(0, 0, W, H);
+  gl.uniform2i(p.u('N'), W, H); bindTex(p, { F0: T.A[0], F1: T.A[1], F2: T.A[2], M: T.M });
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+function dye() {
+  const p = P.dye; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fd[1]); gl.viewport(0, 0, 2 * W, 2 * H);
+  bindTex(p, { Dy: T.D[0], V: T.V, M: T.M });
+  gl.uniform2f(p.u('Nf'), W, H); gl.uniform1f(p.u('S'), S); gl.uniform1f(p.u('inj'), 1); gl.uniform1f(p.u('fade'), 0.999);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  T.D.reverse(); T.fd.reverse();
+}
+function readback() {
+  const p = P.rb; gl.useProgram(p); gl.bindFramebuffer(gl.FRAMEBUFFER, T.fr); gl.viewport(0, 0, 2 * W, H);
+  gl.uniform2i(p.u('N'), W, H); bindTex(p, { F0: T.A[0], F1: T.A[1], F2: T.A[2], M: T.M, V: T.V });
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.readPixels(0, 0, 2 * W, H, gl.RGBA, gl.UNSIGNED_BYTE, rbuf);
+  let fx = 0; const row = 8 * W;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * row + 4 * x, j = i + 4 * W;
+    ux[y * W + x] = ((rbuf[i] << 8) + rbuf[i + 1] - 32768) / 65000;
+    uy[y * W + x] = ((rbuf[i + 2] << 8) + rbuf[i + 3] - 32768) / 65000;
+    const q = (rbuf[j] << 8) + rbuf[j + 1]; if (q !== 32768) fx += (q - 32768) / 32000;
+  }
+  return fx;
+}
+// 量阻力、看尾流有沒有左右擺動
+function measure(fx) {
+  const U = Uv(), cd = fx / (0.5 * U * U * Dref);
+  const el = stepCount - changeStep, warm = Math.min(9000, 12 * Dref / U), len = Math.min(6000, 8 * Dref / U);
+  meas.prog = Math.min(1, el / (warm + len));
+  if (!box) { meas.cd = null; return; }
+  if (el > warm) { meas.sum += cd; meas.n++; meas.cd = meas.sum / meas.n; }
+  // 尾流探針：障礙物後面 1.5 倍大小的地方，量上下方向的速度
+  const px = Math.min(W - 4, Math.round(box.x1 + 1.5 * Dm)), py = Math.round((box.y0 + box.y1) / 2);
+  if (el > warm * 0.5) {
+    let v = 0; for (let a = -1; a <= 1; a++) v += uy[Math.max(0, Math.min(H - 1, py + a)) * W + px];
+    meas.ys.push(v / 3); if (meas.ys.length > 140) meas.ys.shift();
+  }
+  const ys = meas.ys;
+  if (ys.length > 40) {
+    let lo = 1e9, hi = -1e9, mean = 0; for (const v of ys) { lo = Math.min(lo, v); hi = Math.max(hi, v); mean += v; } mean /= ys.length;
+    meas.amp = (hi - lo) / 2 / U;
+    let cr = 0; for (let i = 1; i < ys.length; i++) if ((ys[i - 1] - mean) * (ys[i] - mean) < 0 && Math.abs(ys[i] - mean) > 0.01 * U) cr++;
+    meas.shed = meas.amp > 0.06 && cr >= 3;
+    // 安靜：最近 60 次沒有上下來回擺（只是慢慢穩定下來）
+    const r = ys.slice(-60); let l2 = 1e9, h2 = -1e9, m2 = 0; for (const v of r) { l2 = Math.min(l2, v); h2 = Math.max(h2, v); m2 += v; } m2 /= r.length;
+    let c2 = 0; for (let i = 1; i < r.length; i++) if ((r[i - 1] - m2) * (r[i] - m2) < 0 && Math.abs(r[i] - m2) > 0.005 * U) c2++;
+    meas.steady = ys.length >= 60 && !meas.shed && c2 <= 1 && (h2 - l2) / 2 / U < 0.08;
+  }
+  if (el >= warm + len && !meas.done) {
+    meas.done = true;
+    if (st.shape !== 'none' && meas.cd != null) {
+      rec[st.shape] = { v: meas.cd, re: Re(), dm: Dm / Dref };
+      drawTable();
+      toast(`記下來了：${NAMES[st.shape]} 的阻力指數 ${meas.cd.toFixed(2)}`);
+    }
+  }
+}
+
+// ================= 畫面 =================
+let dom = { x: 0, y: 0, w: 1, h: 1 }, dpr = 1, CW = 1, CH = 1;
+function resize() {
+  CW = view.clientWidth; CH = view.clientHeight; if (!CW || !CH) return;
+  dpr = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 2);
+  for (const c of [cv, ov]) { c.width = Math.round(CW * dpr); c.height = Math.round(CH * dpr); }
+  const a = CW / CH;
+  dom = a > A ? { h: CH, w: CH * A, y: 0, x: (CW - CH * A) / 2 } : { w: CW, h: CW / A, x: 0, y: (CH - CW / A) / 2 };
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0); octx.clearRect(0, 0, CW, CH);
+}
+function show() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, cv.width, cv.height);
+  const bg = st.theme === 'wind' ? [.08, .1, .14] : [.02, .12, .2];
+  gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.viewport(Math.round(dom.x * dpr), Math.round((CH - dom.y - dom.h) * dpr), Math.round(dom.w * dpr), Math.round(dom.h * dpr));
+  const p = P.show; gl.useProgram(p);
+  bindTex(p, { V: T.V, Dy: T.D[0], M: T.M });
+  gl.uniform2f(p.u('Nf'), W, H); gl.uniform1i(p.u('mode'), st.mode); gl.uniform1i(p.u('theme'), st.theme === 'wind' ? 0 : 1); gl.uniform1f(p.u('U'), Uv());
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+const SX = x => dom.x + (x + 0.5) / W * dom.w, SY = y => dom.y + (1 - (y + 0.5) / H) * dom.h;
+function vel(x, y) {                                    // 從讀回的速度場內插
+  x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y));
+  const i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * W + i;
+  return [(ux[k] * (1 - a) + ux[k + 1] * a) * (1 - b) + (ux[k + W] * (1 - a) + ux[k + W + 1] * a) * b,
+          (uy[k] * (1 - a) + uy[k + 1] * a) * (1 - b) + (uy[k + W] * (1 - a) + uy[k + W + 1] * a) * b];
+}
+const solidAt = (x, y) => mask[(Math.max(0, Math.min(H - 1, Math.round(y)))) * W + Math.max(0, Math.min(W - 1, Math.round(x)))] > 0;
+function streamlines() {
+  octx.clearRect(0, 0, CW, CH);
+  octx.strokeStyle = st.theme === 'wind' ? 'rgba(255,255,255,.85)' : 'rgba(220,250,255,.85)'; octx.lineWidth = 1.3;
+  const n = 26;
+  for (let s = 0; s < n; s++) {
+    let x = 1, y = (s + 0.5) / n * H;
+    octx.beginPath(); octx.moveTo(SX(x), SY(y));
+    for (let k = 0; k < 3 * W; k++) {
+      const [a, b] = vel(x, y), m = Math.hypot(a, b); if (m < 1e-5) break;
+      const hx = x + 0.35 * a / m, hy = y + 0.35 * b / m, [c, d] = vel(hx, hy), m2 = Math.hypot(c, d) || m;
+      x += 0.7 * c / m2; y += 0.7 * d / m2;
+      if (x >= W - 1 || y < 0 || y > H - 1 || solidAt(x, y)) break;
+      if (k % 2) octx.lineTo(SX(x), SY(y));
+    }
+    octx.stroke();
+  }
+}
+let NP = coarse ? 900 : 1800, pxA, pyA, pAge;
+function spawn(i, inlet) {
+  pxA[i] = inlet ? Math.random() * 2 : Math.random() * W; pyA[i] = Math.random() * H; pAge[i] = (Math.random() * 300) | 0;
+  if (solidAt(pxA[i], pyA[i])) { pxA[i] = Math.random() * 2; }
+}
+function initParticles() { pxA = new Float32Array(NP); pyA = new Float32Array(NP); pAge = new Int16Array(NP); for (let i = 0; i < NP; i++) spawn(i, false); }
+function particles() {
+  octx.globalCompositeOperation = 'destination-out'; octx.fillStyle = 'rgba(0,0,0,.16)'; octx.fillRect(0, 0, CW, CH);
+  octx.globalCompositeOperation = 'source-over';
+  octx.fillStyle = st.theme === 'wind' ? '#fff' : '#d8fbff';
+  const sz = Math.max(1.4, dom.w / W * 0.7), k = st.run ? S : 0;
+  for (let i = 0; i < NP; i++) {
+    const [a, b] = vel(pxA[i], pyA[i]);
+    pxA[i] += a * k; pyA[i] += b * k; pAge[i]++;
+    if (pxA[i] >= W - 1 || pyA[i] < 0 || pyA[i] > H - 1 || pAge[i] > 420 || solidAt(pxA[i], pyA[i])) { spawn(i, Math.random() < 0.75); continue; }
+    octx.fillRect(SX(pxA[i]) - sz / 2, SY(pyA[i]) - sz / 2, sz, sz);
+  }
+}
+
+// ================= 主迴圈（含自動降低解析度） =================
+let last = performance.now(), ft = [], grace = 60;
+function tick() {
+  if (maskDirty) { rasterize(); maskDirty = false; }
+  if (st.run) stepLBM();
+  macro();
+  if (st.run) dye();
+  fc++;
+  if (fc % RBN === 0) {
+    const fx = readback();
+    if (st.run) measure(fx);
+    hud(); missions();
+    if (st.mode === 3) streamlines();
+  }
+  show();
+  if (st.mode === 4) particles();
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = now - last; last = now;
+  tick();
+  // 太慢（平均每格超過 27 毫秒，約每秒 37 格以下）就換小一點的格子
+  if (grace > 0) grace--;
+  else if (dt < 250 && st.run && !document.hidden) {
+    ft.push(dt);
+    if (ft.length >= 90) {
+      const a = ft.reduce((s, v) => s + v, 0) / ft.length; ft = [];
+      if (a > 27 && lev < LEVELS.length - 1) { lev++; alloc(); grace = 90; toast(`電腦有點忙，自動改用比較少的格子（${W}×${H}），動起來比較順`); }
+    }
+  }
+}
+
+// ================= 介面 =================
+const TX = {
+  wind: {
+    sub: '左邊一直吹風進來。風碰到球、方塊、機翼或騎腳踏車的人，會怎麼流？',
+    info: `<p>這是一個用電腦算出來的小<b>風洞</b>：空氣從左邊吹進來，往右邊流出去。</p>
+      <p><b>怎麼玩：</b>① 選一個現成形狀，或直接在畫面上用手指／滑鼠畫障礙物 ② 拉「風速」和「黏稠度」 ③ 換顯示方式，看看風怎麼繞過去。</p>
+      <p><b>電腦怎麼算？</b>這叫「格子波茲曼法」：把空氣切成很多小格子，每一格裡有一群看不見的小粒子，每一步都往 9 個方向跳到隔壁格，再互相碰撞、平均一下。顯示卡每秒做幾百萬次，就算出整片風的流動。</p>`,
+    spd: '風速', vis: '空氣黏稠度', obst: '障礙物',
+  },
+  water: {
+    sub: '左邊一直有水流進來。水碰到石頭、方塊、機翼或騎士，會怎麼流？',
+    info: `<p>這是一條用電腦算出來的小<b>水道</b>：水從左邊流進來，往右邊流出去。</p>
+      <p><b>怎麼玩：</b>① 選一個現成形狀，或直接在畫面上用手指／滑鼠畫石頭 ② 拉「流速」和「黏稠度」 ③ 換顯示方式，看看水怎麼繞過去。紅黃兩色的線就像在水裡滴墨水。</p>
+      <p><b>電腦怎麼算？</b>這叫「格子波茲曼法」：把水切成很多小格子，每一格裡有一群看不見的小粒子，每一步都往 9 個方向跳到隔壁格，再互相碰撞、平均一下。其實風和水的算法完全一樣，只是換了顏色！</p>`,
+    spd: '流速', vis: '水的黏稠度', obst: '石頭',
+  },
+};
+const KNOW = `<p><b>卡門渦街</b>：流體繞過圓柱時，後面的漩渦會一邊一個、輪流被甩出去，排成兩排交錯的漩渦。風吹電線發出「嗚嗚」聲、旗子啪啪抖動，都和它有關；衛星照片裡，島嶼下風處的雲也常排成這樣。工程師在高煙囪外面加一圈螺旋條紋，就是為了打亂它，免得煙囪被搖晃。</p>
+<p><b>為什麼流線形比較省力？</b>東西在流體裡前進時，最大的阻力常常不是前面「擋住」，而是後面：流體來不及合攏，留下一大片亂轉的低壓區，把東西往後拉。後面慢慢變細的形狀（魚、海豚、機翼、高鐵車頭）能讓流體順順地合起來，尾巴的低壓區就小很多。</p>
+<p><b>雷諾數</b>：速度 × 大小 ÷ 黏稠度。雷諾數一樣，流動的樣子就一樣。所以工程師可以把小模型放進風洞，用比較快的風來模擬真正的大飛機。細菌在水裡游泳的雷諾數非常小（水對它像蜂蜜一樣黏），游泳選手則有幾百萬。</p>
+<p><b>這是 2D 的</b>：畫面上的圓其實是一根很長的圓柱的切面，真實的 3D 流動會更亂一些，但看到的道理是一樣的。</p>`;
+const LEG = [
+  '顏色越亮，流得越快；深色是流得慢的地方（障礙物前面和後面）。',
+  '紅色：流體在逆時針轉；藍色：流體在順時針轉。顏色越深轉得越快。',
+  '從左邊放進一條條煙（或墨水），看它被帶到哪裡。',
+  '流線：每一條線都順著流動的方向畫，線擠在一起的地方流得比較快。',
+  '粒子：撒進很多小點，跟著流體一起漂。',
+];
+
+// 主題
+seg($('cTheme'), '主題', [['wind', '風洞（空氣）'], ['water', '水流（水）']], 'wind', v => { st.theme = v; applyTheme(); });
+// 形狀
+const SH = [['circle', '圓'], ['square', '方塊'], ['airfoil', '機翼'], ['rideU', '騎士坐直'], ['rideT', '騎士壓低']];
+$('cShape').innerHTML = SH.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="false">${t}</button>`).join('');
+$('cShape').querySelectorAll('button').forEach(b => b.onclick = () => preset(b.dataset.k));
+function markShape() { $('cShape').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === st.shape)); }
+seg($('cTool'), '手指畫', [['draw', '畫障礙物'], ['erase', '橡皮擦']], 'draw', v => st.tool = v);
+// 速度與黏稠度
+const sSpd = slider($('cFlow'), { label: '風速', min: 1, max: 10, step: 1, value: st.spd, fmt: v => v + ' 級', on: v => { st.spd = v; changed(false); updRe(); } });
+const visW = v => v <= 2 ? '很稀' : v <= 4 ? '稀' : v <= 6 ? '中等' : v <= 8 ? '黏' : '很黏';
+const sVis = slider($('cFlow'), { label: '黏稠度', min: 1, max: 10, step: 1, value: st.vis, fmt: v => visW(v), on: v => { st.vis = v; changed(false); updRe(); } });
+// 顯示
+seg($('cMode'), '顯示', [[0, '速度'], [1, '渦度（旋轉）'], [2, '煙線'], [3, '流線'], [4, '粒子']], 0, v => {
+  st.mode = +v; octx.clearRect(0, 0, CW, CH); $('legend').textContent = LEG[st.mode]; if (st.mode === 4) initParticles();
+});
+$('legend').textContent = LEG[0];
+$('know').innerHTML = KNOW;
+
+function applyTheme() {
+  const t = TX[st.theme];
+  $('sub').textContent = t.sub; $('info').innerHTML = t.info;
+  sSpd.el.querySelector('span').textContent = t.spd; sSpd.el.querySelector('input').setAttribute('aria-label', t.spd);
+  sVis.el.querySelector('span').textContent = '黏稠度'; sVis.el.querySelector('input').setAttribute('aria-label', t.vis);
+  view.style.background = st.theme === 'wind' ? '#141a24' : '#05202f';
+  $('cv-hint') && 0;
+  octx.clearRect(0, 0, CW, CH);
+}
+function fmtRe(r) { return r >= 100 ? String(Math.round(r / 10) * 10) : r >= 10 ? String(Math.round(r)) : r.toFixed(1); }
+function updRe() {
+  const r = Re();
+  $('reV').textContent = r ? fmtRe(r) : '—';
+  $('reT').textContent = !r ? '（先放一個障礙物）' : r < 40 ? '慢慢流，很黏' : r < 200 ? '會出現交錯的漩渦' : r < 1000 ? '漩渦很明顯' : '亂流，很亂';
+}
+function hud() {
+  updRe();
+  const r = Re(), U = Uv();
+  let cdTxt = '—', wake = '—';
+  if (box) {
+    cdTxt = meas.prog < 1 && !meas.done ? `測量中 ${Math.round(meas.prog * 100)}%` : meas.cd != null ? meas.cd.toFixed(2) : '—';
+    wake = meas.shed ? '左右擺動！' : meas.steady ? '安靜，不擺動' : meas.ys.length < 40 ? '觀察中…' : '慢慢變化中';
+  }
+  $('hud').innerHTML = `<div class="r"><span>雷諾數</span><b>${r ? fmtRe(r) : '—'}</b></div>
+    <div class="r"><span>阻力指數</span><b>${cdTxt}</b></div>
+    <div class="r"><span>尾流</span><span class="w">${wake}</span></div>`;
+}
+function drawTable() {
+  const ks = Object.keys(rec); const mx_ = Math.max(0.01, ...ks.map(k => rec[k].v));
+  $('tbl').innerHTML = ks.length ? ks.sort((a, b) => rec[a].v - rec[b].v).map(k =>
+    `<tr><td>${NAMES[k]}</td><td><span class="bar" style="width:${Math.max(3, rec[k].v / mx_ * 90) | 0}px"></span><span class="num">${rec[k].v.toFixed(2)}</span></td><td class="num">${fmtRe(rec[k].re)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="note">還沒有記錄。選一個形狀，等測量跑完。</td></tr>';
+}
+drawTable();
+
+$('bRun').onclick = () => { st.run = !st.run; $('bRun').textContent = st.run ? '暫停' : '繼續'; $('bRun').setAttribute('aria-pressed', !st.run); };
+$('bRst').onclick = () => { resetFlow(); octx.clearRect(0, 0, CW, CH); toast('重新開始吹'); };
+$('bClr').onclick = () => { mx.clearRect(0, 0, MW, MH); st.shape = 'none'; markShape(); maskDirty = true; changed(true); };
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('bRun').click(); }
+});
+
+// 在畫面上畫障礙物
+let drawing = false, lastP = null;
+function toM(e) {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - dom.x) / dom.w, y = (e.clientY - r.top - dom.y) / dom.h;
+  return [x * MW, y * MH];
+}
+function stroke(a, b) {
+  mx.globalCompositeOperation = st.tool === 'draw' ? 'source-over' : 'destination-out';
+  mx.strokeStyle = '#000'; mx.lineCap = 'round'; mx.lineWidth = (st.tool === 'draw' ? 0.05 : 0.1) * MH;
+  mx.beginPath(); mx.moveTo(a[0], a[1]); mx.lineTo(b[0] + 0.01, b[1]); mx.stroke();
+  mx.globalCompositeOperation = 'source-over';
+  st.shape = 'draw'; markShape(); maskDirty = true;
+}
+cv.addEventListener('pointerdown', e => { drawing = true; cv.setPointerCapture(e.pointerId); lastP = toM(e); stroke(lastP, lastP); e.preventDefault(); });
+cv.addEventListener('pointermove', e => { if (!drawing) return; const p = toM(e); stroke(lastP, p); lastP = p; });
+const up = () => { if (drawing) { drawing = false; changed(true); } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+
+// ================= 任務 =================
+const M = new Missions($('ms'), 'wind-tunnel-stars', [
+  { t: '做出卡門渦街', p: '放一個圓（或任何障礙物），調整速度和黏稠度，讓後面的漩渦左右交錯、一個一個被甩出去。',
+    hint: '雷諾數大約 60～500 最容易看到；用「渦度」或「煙線」顯示最清楚。剛開始要等十幾秒。',
+    q: '圓後面的漩渦，為什麼會「左右輪流」出現？',
+    a: ['一邊的漩渦長大被沖走後，另一邊接著長大，兩邊輪流', '風從上面和下面輪流吹過來', '電腦隨機亂畫的'],
+    why: '這叫<b>卡門渦街</b>。圓後面的兩個漩渦只要有一點點不對稱，比較大的那個就會先被沖走，接著換另一邊長大……一直輪流下去，排成兩排交錯的漩渦。風吹電線會「嗚嗚」叫、旗子會啪啪抖，就是漩渦輪流甩出去造成的。' },
+  { t: '黏黏的慢流', p: '讓雷諾數小於 40：流體繞過障礙物後，尾巴安安靜靜，不再左右擺動。',
+    hint: '把「黏稠度」拉到很黏，或把速度調慢。等「測量中」跑完。',
+    q: '把流體調得很黏之後，為什麼漩渦不見了？',
+    a: ['黏性像煞車，把想轉起來的漩渦拖住了', '流體變重了，所以不會動', '障礙物被黏住變小了'],
+    why: '雷諾數比的是「衝過去的力量（慣性）」和「黏住的力量（黏性）」誰大。雷諾數小時黏性贏，漩渦一形成就被拖慢，所以流動整整齊齊。細菌在水裡游泳就是這樣：對牠來說，水黏得像蜂蜜。' },
+  { t: '比一比：誰的阻力最小？', p: '在雷諾數 100 以上，分別測量「圓」、「方塊」、「機翼」的阻力指數（三個都一樣厚）。',
+    hint: '按形狀按鈕，等左上角「測量中」跑到 100%，阻力記錄表就會多一行。',
+    q: '三個一樣厚的形狀，為什麼機翼的阻力最小？',
+    a: ['後面慢慢變細，流體能順順地合攏，後面的低壓尾流很小', '機翼比較輕', '方塊的平面最擋風，所以機翼一定第二小'],
+    why: '阻力很大一部分來自<b>後面</b>：流體來不及合攏，留下一大片亂轉的低壓區，把東西往後拉。流線形（像魚、機翼、高鐵車頭）讓流體慢慢合起來，低壓區很小，所以同樣的厚度，阻力小很多。' },
+  { t: '騎士壓低身體', p: '在雷諾數 100 以上，分別測量「騎士坐直」和「騎士壓低」的阻力指數。',
+    hint: '先按「騎士坐直」等測量完，再按「騎士壓低」。',
+    q: '自行車選手為什麼要把身體壓低？',
+    a: ['擋風的面積變小，後面的亂流也變小，阻力就變小', '壓低比較不會腳痠', '讓輪子抓地力變大'],
+    why: '騎得快的時候，選手大部分的力氣都花在推開空氣上，而且速度加倍，空氣阻力大約變成 4 倍。壓低身體、手肘靠攏，擋風的面積和後面的亂流都變小，同樣的力氣可以騎得更快。比賽時排成一列「跟車」也是同樣的道理。' },
+  { t: '自己設計省力的形狀', p: '先量過「圓」，再自己畫一個至少和圓差不多高的障礙物，讓它的阻力指數比圓小。',
+    hint: '想想魚和水滴的樣子：前面圓圓的，後面慢慢變細。畫好放開手指，等測量跑完。',
+    q: '你畫的形狀比圓省力，最主要的原因是？',
+    a: ['後面拉長變細，讓流體平順地合攏、尾流變小', '畫得越多格子越省力', '前面越尖越好，後面怎麼樣都沒關係'],
+    why: '真正的關鍵在<b>尾巴</b>。只把前面削尖，後面還是一刀切平，流體一樣會甩出大漩渦。設計汽車、飛機和遊艇時，工程師都會在風洞或電腦裡反覆修改後半部的形狀。' },
+  { t: '看見旋轉的方向', p: '做出卡門渦街，然後切換到「渦度（旋轉）」顯示，觀察紅色和藍色的漩渦。',
+    hint: '上面一排和下面一排的顏色不一樣喔。',
+    q: '渦度圖裡的紅色和藍色代表什麼？',
+    a: ['流體旋轉的方向：紅色逆時針、藍色順時針', '溫度：紅色熱、藍色冷', '速度：紅色快、藍色慢'],
+    why: '<b>渦度</b>就是流體在每個地方「自己轉圈」轉得多快、往哪邊轉。卡門渦街的上排和下排轉的方向相反，所以一排紅、一排藍，交錯排下去。颱風、龍捲風也都是很大的渦旋。' },
+]);
+function missions() {
+  const r = Re(), ok = k => rec[k] && rec[k].re >= 100, has = k => rec[k] ? '✔' : '…';
+  if (box && meas.shed) M.reach(0);
+  M.setProg(0, !box ? '還沒有障礙物' : `尾流：${meas.shed ? '左右擺動！' : '還沒擺動'}（雷諾數 ${r ? fmtRe(r) : '—'}）`);
+  if (box && r < 40 && meas.done && meas.steady) M.reach(1);
+  M.setProg(1, !box ? '還沒有障礙物' : `雷諾數 ${fmtRe(r)}${r < 40 ? '（夠小了，等測量跑完）' : '（要小於 40）'}`);
+  if (ok('circle') && ok('square') && ok('airfoil')) M.reach(2);
+  M.setProg(2, `圓 ${has('circle')}　方塊 ${has('square')}　機翼 ${has('airfoil')}（雷諾數要 100 以上）`);
+  if (ok('rideU') && ok('rideT')) M.reach(3);
+  M.setProg(3, `坐直 ${has('rideU')}　壓低 ${has('rideT')}（雷諾數要 100 以上）`);
+  const d = rec.draw, c = rec.circle;
+  if (d && c && d.dm >= 0.8 && d.v < c.v && d.re > c.re / 2.5 && d.re < c.re * 2.5) M.reach(4);
+  M.setProg(4, !c ? '先量「圓」的阻力' : !d ? `圓的阻力指數 ${c.v.toFixed(2)}，換你畫一個` :
+    d.dm < 0.8 ? `你畫的太矮了（要和圓差不多高）` : `你的 ${d.v.toFixed(2)}，圓 ${c.v.toFixed(2)}`);
+  if (st.mode === 1 && box && meas.shed) M.reach(5);
+  M.setProg(5, st.mode === 1 ? (meas.shed ? '看到了！' : '先做出卡門渦街') : '切到「渦度（旋轉）」顯示');
+}
+
+// ================= 開始 =================
+new ResizeObserver(() => resize()).observe(view);
+{
+  const a = view.clientWidth / Math.max(1, view.clientHeight);
+  A = Math.max(1.25, Math.min(2.4, a || 1.6));
+  MH = 640; MW = Math.round(MH * A); mc.width = MW; mc.height = MH;
+}
+resize();
+applyTheme();
+alloc();
+preset('circle');
+requestAnimationFrame(frame);
+// 測試用
+window.WT = { st, meas, rec, M, preset, get W() { return W; }, get H() { return H; }, get S() { return S; }, get lev() { return lev; }, Re, setSpd: v => sSpd.set(v), setVis: v => sVis.set(v), get steps() { return stepCount; }, tick: n => { for (let i = 0; i < n; i++) tick(); }, gl };
+</script>
+</body>
+</html>

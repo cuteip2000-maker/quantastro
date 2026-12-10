@@ -709,6 +709,12 @@ window.ISLAND_ZONES=[
     "title": "光譜：把光拆開來",
     "desc": "三稜鏡把白光分成七彩、找出彩虹的 42 度、看元素的亮線、用暗線認出星星裡的元素、用紅移量星系的速度",
     "url": "games/spectrum-lab.html",
+    "isNew": false
+   },
+   {
+    "title": "風洞與水流：看見流體",
+    "desc": "網頁版風洞：用手指畫障礙物、調風速和黏稠度，看見卡門渦街，比一比圓、機翼和自行車騎士誰的阻力最小",
+    "url": "games/wind-tunnel.html",
     "isNew": true
    }
   ]
