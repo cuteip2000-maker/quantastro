@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星曆小島</title>
+<style>
+:root{--paper:#f6f1e3;--panel:#fffcf3;--ink:#2b2418;--muted:#6b6455;--rule:#d8d0bb;--rust:#b04a32;--green:#36594b;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--paper);color:var(--ink);font:14px/1.45 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+#top{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:8px 14px;background:#fbf8ee;border-bottom:1px solid var(--rule);z-index:5}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font:700 22px/1 var(--serif);letter-spacing:1px}
+#clock{font-size:13px;color:var(--rust);font-weight:600;min-width:88px}
+.stats{display:flex;gap:12px;font-size:13px;color:var(--muted)}
+.stats b{color:var(--ink)}
+#skyStars{color:#c79a2a;letter-spacing:1px}
+.btns{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.btn{border:1px solid #c9c1aa;background:var(--panel);border-radius:7px;padding:5px 10px;font-size:13px;font-weight:600}
+.btn:hover{background:#efe9d8}
+.btn.on{background:#f6e3c8;border-color:#c99a5a}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#card{position:absolute;left:12px;top:12px;max-width:min(380px,calc(100% - 24px));background:var(--panel);border:1px solid #c8bfa6;border-radius:10px;padding:12px 36px 12px 14px;box-shadow:0 3px 0 #6b5a3a14,0 6px 18px #3a2f1a1c;z-index:4}
+#card h3{margin:0 0 4px;font:700 18px/1.3 var(--serif)}
+#card .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--rust);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+#card p{margin:0;font-size:14px}
+#card .how{margin-top:6px;font-size:12px;color:var(--muted)}
+#card .x{position:absolute;right:6px;top:6px;border:0;background:none;font-size:18px;color:var(--muted);width:28px;height:28px}
+#hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fffcf3e6;border:1px solid var(--rule);border-radius:20px;padding:4px 14px;font-size:13px;color:var(--muted);white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:3}
+#hint.bad{color:#a3321f;border-color:#e0a99b}
+#bar{display:flex;align-items:stretch;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fbf8ee;border-top:1px solid var(--rule);z-index:5}
+#tools{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:thin;padding-bottom:2px}
+.tool{flex:none;width:64px;border:1px solid #d6ceb7;background:var(--panel);border-radius:8px;padding:3px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:600}
+.tool canvas{width:54px;height:42px}
+.tool[aria-pressed=true]{background:#e6eedb;border-color:#7d9a72;box-shadow:inset 0 0 0 1px #7d9a72}
+.tool .k{font-size:9px;color:#9a917c;font-weight:400}
+#grow{flex:none;width:96px;border:0;border-radius:8px;background:var(--green);color:#fffcf0;font-weight:700;font-size:14px;line-height:1.25;padding:4px 8px}
+#grow.on{background:#a8552f}
+dialog{border:1px solid #b3a98f;border-radius:12px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:84dvh}
+dialog::backdrop{background:#2a24184d}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--panel)}
+.dh h2{margin:0;font:700 22px var(--serif)}
+.db{padding:10px 16px 16px;font-size:14px}
+.db h4{margin:12px 0 4px;font-size:14px}
+.db p,.db li{margin:4px 0}
+.entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.entry{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;background:#fbf8ee}
+.entry b{font:700 16px var(--serif)}
+.entry .s{color:#c79a2a;float:right}
+.entry small{display:block;color:var(--muted);margin-top:2px}
+.entry.no{opacity:.75;background:#f1ede2}
+@media (max-width:640px){
+  #top{padding:6px 10px;gap:4px 10px}
+  .brand b{font-size:18px}
+  .stats{font-size:12px;gap:8px}
+  .btns{margin-left:0;width:100%;gap:4px}
+  .btn{padding:4px 7px;font-size:12px}
+  .btn .lb{display:none}
+  .btn{min-width:38px}
+  #grow{width:70px;font-size:13px}
+  .tool{width:58px}
+  .tool canvas{width:48px;height:38px}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><b>星曆小島</b><span id="clock">卯時</span></div>
+  <div class="stats"><span>人口 <b id="pop">0</b></span><span>星空 <span id="skyStars">★★★★★</span></span><span>發現 <b id="found">0</b>/10</span></div>
+  <div class="btns">
+    <button class="btn" id="bRot" title="旋轉視角（R）">⟲ <span class="lb">轉向</span></button>
+    <button class="btn" id="bPause" title="暫停／繼續時間（空白鍵）">⏸ <span class="lb">暫停</span></button>
+    <button class="btn" id="bFast" title="時間快轉">⏩ <span class="lb">快轉</span></button>
+    <button class="btn" id="bEcl" title="觀看日食（E）">🌑 <span class="lb">日食</span></button>
+    <button class="btn" id="bBook">📖 <span class="lb">圖鑑</span></button>
+    <button class="btn" id="bHelp">❓ <span class="lb">說明</span></button>
+    <button class="btn" id="bSnd" title="音效">🔊</button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="cv" aria-label="星曆小島的斜俯視地圖，點格子放積木"></canvas>
+  <div id="card" hidden><button class="x" id="cardX" aria-label="關閉">×</button><h3 id="cardT"></h3><p id="cardP"></p><div class="how" id="cardH"></div></div>
+  <div id="hint"></div>
+</main>
+<nav id="bar"><div id="tools"></div><button id="grow">自動長出<br>小鎮</button></nav>
+
+<dialog id="book"><div class="dh"><h2>建築圖鑑</h2><button class="btn" data-close>關閉</button></div><div class="db"><p id="bookSum"></p><div class="entries" id="entries"></div></div></dialog>
+<dialog id="help"><div class="dh"><h2>怎麼玩</h2><button class="btn" data-close>關閉</button></div><div class="db">
+<p>這是一座會自己長出天文建築的小島。</p>
+<h4>放積木</h4>
+<ol><li>從下方工具列選一種積木。</li><li>點島上的格子，積木就放上去。高台和塔可以一直點，疊高。</li><li>積木照特定方式組合，會自動變成特殊建築，例如「渾儀放在高台上」。</li><li>選「查看」再點建築，就能讀天文小知識。</li></ol>
+<h4>移動畫面</h4>
+<ul><li>拖曳：移動。滾輪或兩指捏合：放大縮小。</li><li>「轉向」：換一個角度看小島。</li></ul>
+<h4>晝夜與日食</h4>
+<ul><li>一天大約 2 分鐘。晚上燈會亮、星星會繞著北極星轉。晚上點北極星看看。</li><li>燈越多，看得到的星星越少（光害）。多種樹可以讓星空變好。</li><li>按「日食」看月亮擋住太陽。真的日食一定要用合格的太陽濾鏡看，不能直接看太陽。</li></ul>
+<h4>建築圖鑑</h4>
+<p>一共 10 種特殊建築，每發現一種得 3 顆星。圖鑑裡有提示。</p>
+<p style="margin-top:14px"><button class="btn" id="bReset">重新開始（清空小島）</button></p>
+<p style="color:var(--muted);font-size:12px">鍵盤：1～0 選積木、R 轉向、空白鍵暫停、E 日食。</p>
+</div></dialog>
+
+<script>
+'use strict';
+/* ================= 基本設定 ================= */
+const N=14, C=N/2, TW=64, TH=32, ZH=22;
+const INK='#2b2418';
+const cv=document.getElementById('cv'), CTX=cv.getContext('2d');
+let g=CTX, Z=1, OX=0, OY=0, ROT=0, ZOFF=0, LW=1, W=0, H=0, DPR=1;
+let ZU=1, PX=0, PY=0;
+const now=()=>performance.now()/1000;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const hash=(i,j)=>{let h=(i*374761393+j*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+
+/* ================= 島的形狀 ================= */
+const land=[], shore=[];
+for(let i=0;i<N;i++){land.push([]);for(let j=0;j<N;j++){
+  const dx=i+.5-C, dy=j+.5-C, a=Math.atan2(dy,dx), r=Math.hypot(dx,dy);
+  const R=5.2+.55*Math.sin(3*a+1)+.35*Math.sin(5*a+2.3)+.2*Math.cos(2*a);
+  land[i].push(r<R && i>0 && j>0 && i<N-1 && j<N-1);
+}}
+const inG=(i,j)=>i>=0&&j>=0&&i<N&&j<N;
+const isLand=(i,j)=>inG(i,j)&&land[i][j];
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+for(let i=0;i<N;i++){shore.push([]);for(let j=0;j<N;j++)shore[i].push(land[i][j]&&N4.some(([a,b])=>!isLand(i+a,j+b)));}
+const nearLand=(i,j)=>N4.some(([a,b])=>isLand(i+a,j+b));
+
+/* ================= 狀態 ================= */
+let tiles=[];
+function emptyMap(){tiles=[];for(let i=0;i<N;i++){tiles.push([]);for(let j=0;j<N;j++)tiles[i].push({s:[],sp:null,t0:-9})}}
+emptyMap();
+const MAPKEY='star-isle-map', KEY='star-isle-stars';
+const SPK=['obs','study','light','clock','dome','gaobiao','port','hut','grove','flag'];
+let stars=new Array(SPK.length).fill(0);
+try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v)&&v.length===SPK.length)stars=v.map(x=>+x||0)}catch(e){}
+let flagOn=false;
+let tDay=.3, paused=false, fast=false, tool='look', muted=false;
+let ecl=null; // {t0,dur}
+let effects=[];
+let hover=null;
+
+/* ================= 文字資料 ================= */
+const TOOLS=[
+ {id:'look',name:'查看',hint:'查看：點建築或積木，讀天文小知識'},
+ {id:'house',name:'房屋',hint:'房屋：蓋在空地上，會有居民搬進來'},
+ {id:'plat',name:'高台',hint:'高台：可以疊高（最多 3 層），上面能放儀器'},
+ {id:'tower',name:'塔',hint:'塔：可以疊高（最多 4 層）'},
+ {id:'pier',name:'碼頭',hint:'碼頭：放在緊靠岸邊的水上'},
+ {id:'armil',name:'渾儀',hint:'渾儀：放在空地、高台或塔的最上面'},
+ {id:'scope',name:'望遠鏡',hint:'望遠鏡：放在空地、高台或塔的最上面'},
+ {id:'gnom',name:'圭表',hint:'圭表：放在空地或高台上，白天看竿子的影子'},
+ {id:'tree',name:'樹',hint:'樹：種在空地上，能擋住燈光'},
+ {id:'erase',name:'拆除',hint:'拆除：拿掉最上面的一塊'},
+];
+const SP={
+ obs:{name:'觀星台',how:'渾儀放在高台上',hint:'渾儀喜歡站得高高的。',
+  fact:'渾儀由幾個刻了度數的銅環組成，轉動中間的窺管對準星星，就能讀出星星在天上的位置。中國在漢朝就有渾儀。'},
+ study:{name:'司天台書房',how:'房屋蓋在觀星台旁邊（相鄰的格子）',hint:'觀測完，要有地方把紀錄算成曆法。',
+  fact:'古代的司天台（明清叫欽天監）負責觀測天象、編算曆法、決定節氣，還要事先推算日食和月食。'},
+ light:{name:'燈塔',how:'在海邊的格子把塔疊到 3 層',hint:'海邊的高塔，晚上可以為船點燈。',
+  fact:'北極星幾乎不動，它離地平線的高度大約等於你所在的緯度：在台中大約 24 度。夜裡航行的船靠它認出北方。'},
+ clock:{name:'水運儀象台',how:'渾儀放在 2 層以上的塔頂',hint:'塔頂也能放儀器。',
+  fact:'北宋的蘇頌和韓公廉在西元 1092 年左右造出水運儀象台：用水力推動，頂層的渾儀觀測、中層的渾象演示星空、下層有木人報時。'},
+ dome:{name:'圓頂天文台',how:'望遠鏡放在高台上',hint:'望遠鏡也想站高一點。',
+  fact:'天文台的圓頂可以整個轉動，只打開一條縫讓望遠鏡看天，其他地方擋住風和附近的燈光。'},
+ gaobiao:{name:'高表',how:'圭表放在高台上',hint:'竿子越高，影子越長，量得越準。',
+  fact:'圭表是一根立竿加一條量影子的尺。夏至正午影子最短、冬至最長。元朝郭守敬把表加高到 40 尺，量得更準。'},
+ port:{name:'星港',how:'碼頭蓋在燈塔附近（2 格以內）',hint:'船需要燈光指路。',
+  fact:'古代航海有「牽星術」：用牽星板量北極星等星星離海平面多高，就能估計船走到多北。明朝鄭和的船隊就用過。'},
+ hut:{name:'暗空小屋',how:'房屋四邊相鄰的格子都種樹',hint:'用樹把一間房子圍起來。',
+  fact:'光害會讓星星消失。暗空保護區要求燈罩朝下、用暖色、低亮度的燈，只照需要照的地方。'},
+ grove:{name:'暗空林',how:'種出 2×2 的四棵樹',hint:'樹種得密一點，夜空就更暗。',
+  fact:'樹林能擋住旁邊的燈光。台灣的合歡山在 2019 年成為台灣第一座國際暗空公園。'},
+ flag:{name:'司天監旗',how:'島上同時有觀星台、圓頂天文台、司天台書房',hint:'把古代和現代的天文台都蓋齊。',
+  fact:'肉眼儀器量星星的位置，望遠鏡看星星的細節。古今兩種觀測都有了，小島的天文台功能齊全！'},
+};
+const BF={
+ house:['房屋','每間房子住 2 個居民。晚上的燈很溫暖，但燈太多，星星就變少了。'],
+ plat:['高台','觀測天空要站得高、四周沒有遮擋。試試把儀器放到高台上。'],
+ tower:['塔','塔可以疊高。如果蓋在海邊……'],
+ pier:['碼頭','船停靠的地方。附近如果有燈塔就更安全了。'],
+ armil:['渾儀','渾儀放在地上，容易被房子和樹擋住，放高一點更好觀測。'],
+ scope:['望遠鏡','伽利略在西元 1609 到 1610 年間把望遠鏡對準天空，看到月球上的山和木星的四顆衛星。'],
+ gnom:['圭表','白天看竿子影子的方向和長短。在台中，正午的竿影一定指向正北，而且是一天裡最短的。'],
+ tree:['樹','樹會擋住燈光，讓夜空更暗。'],
+};
+const POLARIS_FACT='北極星就在地球自轉軸指的方向附近，所以整片星空看起來都繞著它轉，一天轉一圈。把北斗七星「杓口」的兩顆星連起來，往外延長大約 5 倍，就找到北極星。';
+const ECL_FACT='日食只會發生在農曆初一（新月）：月球剛好走到太陽和地球中間，把太陽擋住。日全食時天色變暗，看得到太陽外圍的日冕。真的日食一定要用合格的太陽濾鏡看！';
+
+/* ================= 顏色 ================= */
+const rgbC=new Map();
+function rgb(h){let v=rgbC.get(h);if(v)return v;const n=parseInt(h.slice(1),16);v=[n>>16&255,n>>8&255,n&255];rgbC.set(h,v);return v}
+const toHex=(r,g_,b)=>'#'+[r,g_,b].map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('');
+const mixC=new Map();
+function mix(a,b,k){const key=a+b+k;let v=mixC.get(key);if(v)return v;const A=rgb(a),B=rgb(b);v=toHex(A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k);mixC.set(key,v);return v}
+const lt=(h,k)=>mix(h,'#ffffff',k), dk=(h,k)=>mix(h,'#1b1510',k);
+let LT={day:1,warm:0,lights:false};
+const cC=new Map();
+function c(h){
+  if(h[0]==='!')return h.slice(1);
+  if(h[0]!=='#')return h;
+  let v=cC.get(h);if(v)return v;
+  const [r,g_,b]=rgb(h);const k=(1-LT.day)*.6;
+  let R=r+(26-r)*k,G=g_+(38-g_)*k,B=b+(78-b)*k;
+  const w=LT.warm*.22;R+=(255-R)*w*.55;G+=(170-G)*w*.4;B+=(110-B)*w*.25;
+  v=`rgb(${R|0},${G|0},${B|0})`;cC.set(h,v);return v;
+}
+
+/* ================= 投影與畫圖工具 ================= */
+function P(x,y,z){x-=C;y-=C;z+=ZOFF;return[OX+(x-y)*TW/2*Z,OY+(x+y)*TH/2*Z-z*ZH*Z]}
+function rotVec(dx,dy){for(let k=0;k<ROT;k++)[dx,dy]=[-dy,dx];return[dx,dy]}
+function rotPt(x,y){const [a,b]=rotVec(x-C,y-C);return[a+C,b+C]}
+function rotCell(i,j){const [x,y]=rotPt(i+.5,j+.5);return[Math.round(x-.5),Math.round(y-.5)]}
+function pathP(pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1]);g.closePath()}
+function poly(pts,fill,lw=1,stroke=INK){pathP(pts);if(fill){g.fillStyle=c(fill);g.fill()}if(lw>0){g.lineWidth=lw*LW;g.strokeStyle=c(stroke);g.lineJoin='round';g.stroke()}}
+function line(a,b,col=INK,lw=1){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineWidth=lw*LW;g.strokeStyle=c(col);g.lineCap='round';g.stroke()}
+function box(x0,y0,x1,y1,z0,z1,col,top){
+  poly([P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],col);
+  poly([P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],dk(col,.17));
+  poly([P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],top||lt(col,.12));
+}
+// 面上的小方塊（窗、門）：y 面（朝左下）或 x 面（朝右下）
+function winY(xa,xb,y,za,zb,col){poly([P(xa,y,za),P(xb,y,za),P(xb,y,zb),P(xa,y,zb)],col,.8)}
+function winX(ya,yb,x,za,zb,col){poly([P(x,ya,za),P(x,yb,za),P(x,yb,zb),P(x,ya,zb)],col,.8)}
+function gable(x0,y0,x1,y1,z,h,col,wall,alongX){
+  const o=.07;
+  if(alongX){const ym=(y0+y1)/2;
+    poly([P(x0-o,y0-o,z),P(x1+o,y0-o,z),P(x1+o,ym,z+h),P(x0-o,ym,z+h)],dk(col,.08));
+    poly([P(x1,y0,z),P(x1,y1,z),P(x1,ym,z+h)],dk(wall,.17));
+    poly([P(x0-o,y1+o,z),P(x1+o,y1+o,z),P(x1+o,ym,z+h),P(x0-o,ym,z+h)],col);
+    for(let k=1;k<4;k++){const f=k/4;line(P(x0-o+(x1-x0+2*o)*f,y1+o,z),P(x0-o+(x1-x0+2*o)*f,ym,z+h),dk(col,.25),.5)}
+  }else{const xm=(x0+x1)/2;
+    poly([P(x0-o,y0-o,z),P(x0-o,y1+o,z),P(xm,y1+o,z+h),P(xm,y0-o,z+h)],dk(col,.08));
+    poly([P(x0,y1,z),P(x1,y1,z),P(xm,y1,z+h)],wall);
+    poly([P(x1+o,y0-o,z),P(x1+o,y1+o,z),P(xm,y1+o,z+h),P(xm,y0-o,z+h)],dk(col,.14));
+    for(let k=1;k<4;k++){const f=k/4;line(P(x1+o,y0-o+(y1-y0+2*o)*f,z),P(xm,y0-o+(y1-y0+2*o)*f,z+h),dk(col,.35),.5)}
+  }
+}
+function hip(x0,y0,x1,y1,z,h,col,o=.08,ridge=0){
+  x0-=o;y0-=o;x1+=o;y1+=o;const xm=(x0+x1)/2,ym=(y0+y1)/2,r=(x1-x0)*ridge/2;
+  const A=P(xm-r,ym,z+h),B=P(xm+r,ym,z+h);
+  poly([P(x0,y0,z),P(x1,y0,z),B,A],dk(col,.1));
+  poly([P(x0,y0,z),P(x0,y1,z),A],dk(col,.1));
+  poly([P(x0,y1,z),P(x1,y1,z),B,A],col);
+  poly([P(x1,y0,z),P(x1,y1,z),B],dk(col,.18));
+}
+function ell(cx,cy,rx,ry,rot,a0,a1,ccw){g.ellipse(cx,cy,Math.max(.1,rx),Math.max(.1,ry),rot,a0,a1,ccw)}
+const RW=TW/2*Math.SQRT2; // 世界 1 單位圓的螢幕半徑（水平）
+function cyl(cx,cy,r,z0,z1,col){
+  const b=P(cx,cy,z0),t=P(cx,cy,z1),rx=r*RW*Z/1.0*.72,ry=rx/2;
+  g.beginPath();ell(b[0],b[1],rx,ry,0,0,Math.PI);g.lineTo(t[0]-rx,t[1]);ell(t[0],t[1],rx,ry,0,Math.PI,0,true);g.closePath();
+  g.fillStyle=c(col);g.fill();g.lineWidth=LW;g.strokeStyle=c(INK);g.stroke();
+  g.beginPath();ell(t[0],t[1],rx,ry,0,0,Math.PI*2);g.fillStyle=c(lt(col,.12));g.fill();g.stroke();
+  return[t,rx,ry];
+}
+function circle(x,y,r,fill,lw=1,stroke=INK){g.beginPath();g.arc(x,y,Math.max(.1,r),0,Math.PI*2);if(fill){g.fillStyle=c(fill);g.fill()}if(lw>0){g.lineWidth=lw*LW;g.strokeStyle=c(stroke);g.stroke()}}
+function halo(x,y,r,a){if(r<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(255,214,120,${a})`);gr.addColorStop(1,'rgba(255,214,120,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+
+/* ================= 太陽與天空 ================= */
+function sunState(){
+  const f=(tDay-.25)/.5;
+  const up=f>0&&f<1;
+  const az=Math.PI*Math.min(1,Math.max(0,f));
+  const dx=Math.cos(az), dy=Math.sin(az); // +x 東、+y 南
+  const alt=66*Math.sin(Math.PI*Math.min(1,Math.max(0,f)))*Math.PI/180;
+  return{f,up,dx,dy,alt};
+}
+function screenDir(wx,wy,alt){ // 天空方向 → 螢幕方向
+  const [a,b]=rotVec(wx,wy);const ca=Math.cos(alt);
+  return[(a-b)*ca*.75,(a+b)*.5*ca*.75-Math.sin(alt)*1.25];
+}
+function eclCover(){
+  if(!ecl)return{cov:0,off:0};
+  const p=(now()-ecl.t0)/ecl.dur;
+  if(p>=1){ecl=null;return{cov:0,off:0}}
+  const x=p*2-1,off=Math.sign(x)*Math.pow(Math.abs(x),1.6)*2.3; // 以太陽半徑為單位，接近中央時走得慢
+  const d=Math.abs(off);let cov=0;if(d<.12)return{cov:1,off};
+  if(d<2){ // 兩個等大圓的重疊比例
+    const r=1;cov=(2*r*r*Math.acos(d/2)-d/2*Math.sqrt(4-d*d))/(Math.PI);
+  }
+  return{cov:Math.min(1,cov),off};
+}
+
+/* ================= 星空 ================= */
+const SKY=[];{const R=mulberry(7);for(let k=0;k<950;k++){SKY.push({a:R()*Math.PI*2,r:Math.sqrt(R())*1.6,m:Math.pow(R(),.55),ph:R()*6})}}
+const BAND=[];{const R=mulberry(11);for(let k=0;k<1400;k++){const u=R()*2-1;BAND.push({u,v:(R()+R()+R()-1.5)*.09,m:R()})}}
+const DIP=[[0,0],[.2,1],[-1.3,1.3],[-1.5,.5],[-2.5,.6],[-3.4,.9],[-4.3,1.6]]; // 天樞、天璇、天璣、天權、玉衡、開陽、搖光
+let poleXY=[0,0];
+function skyColor(){
+  const d=LT.day,w=LT.warm;
+  let col=mix('#121a36','#f3eedc',d);
+  if(w>0)col=mix(col,'#f0b58a',w*.55);
+  return col;
+}
+function drawSky(sun,E){
+  g.fillStyle=skyColor();g.fillRect(0,0,W,H);
+  // 紙紋
+  g.fillStyle=LT.day>.5?'rgba(120,110,80,.08)':'rgba(255,255,255,.025)';
+  for(let x=9;x<W;x+=18)for(let y=9;y<H;y+=18)g.fillRect(x,y,1,1);
+  const R=Math.min(W,H)*.62;
+  const pd=screenDir(0,-1,24*Math.PI/180);
+  poleXY=[Math.min(W*.86,Math.max(W*.14,W/2+pd[0]*R)),Math.min(H*.4,Math.max(H*.2,H*.5+pd[1]*R))];
+  const vis=Math.max(0,1-LT.day*1.6)+(E.cov>.97?.6:0);
+  if(vis>.02){
+    const [px,py]=poleXY, spin=-tDay*Math.PI*2, S=Math.hypot(W,H);
+    const lim=.22+skyIdx*.155;
+    if(skyIdx>=4){const a=spin+.9,ca=Math.cos(a),sa=Math.sin(a);
+      for(const b of BAND){const lx=b.u*S, ly=.45*S+b.v*S+b.u*b.u*.1*S;const x=px+lx*ca-ly*sa,y=py+lx*sa+ly*ca;
+        if(x<0||y<0||x>W||y>H)continue;g.fillStyle=`rgba(230,230,255,${vis*.3*(skyIdx-3)*(1-b.m*.6)})`;g.fillRect(x,y,1.4,1.4)}}
+    for(const s of SKY){if(s.m>lim)continue;const a=s.a+spin,r=s.r*S*.5;const x=px+Math.cos(a)*r,y=py+Math.sin(a)*r;
+      if(x<0||y<0||x>W||y>H)continue;const tw=.75+.25*Math.sin(now()*2.5+s.ph);
+      g.fillStyle=`rgba(255,250,232,${Math.min(1,vis*tw*(1.25-s.m*.8))})`;const sz=(1-s.m)*2.3+.9;g.fillRect(x-sz/2,y-sz/2,sz,sz)}
+    // 北斗七星與北極星
+    const u=Math.min(W,H)*.034, D=DIP.map(([x,y])=>[x*u,y*u]);
+    const pol=[D[0][0]+5*(D[0][0]-D[1][0]),D[0][1]+5*(D[0][1]-D[1][1])];
+    const ca=Math.cos(spin+2.2),sa=Math.sin(spin+2.2);
+    const DP=D.map(([x0,y0])=>{const x=x0-pol[0],y=y0-pol[1];return[px+x*ca-y*sa,py+x*sa+y*ca]});
+    g.strokeStyle=`rgba(255,246,214,${vis*.22})`;g.lineWidth=1;g.beginPath();[0,1,2,3,0].forEach((k,n)=>n?g.lineTo(DP[k][0],DP[k][1]):g.moveTo(DP[k][0],DP[k][1]));g.moveTo(DP[3][0],DP[3][1]);[4,5,6].forEach(k=>g.lineTo(DP[k][0],DP[k][1]));g.stroke();
+    g.setLineDash([3,4]);g.beginPath();g.moveTo(DP[1][0],DP[1][1]);g.lineTo(px,py);g.stroke();g.setLineDash([]);
+    g.fillStyle=`rgba(255,246,214,${vis})`;
+    for(const [X,Y] of DP){g.beginPath();g.arc(X,Y,2,0,7);g.fill()}
+    g.beginPath();g.arc(px,py,2.6,0,7);g.fill();
+    g.strokeStyle=`rgba(255,246,214,${vis*.35})`;g.lineWidth=1;g.beginPath();g.arc(px,py,7,0,7);g.stroke();
+  }
+  // 太陽
+  if(sun.up&&sun.alt>.01){
+    const sd=screenDir(sun.dx,sun.dy,sun.alt);
+    const r=Math.max(14,Math.min(W,H)*.035), sx=Math.min(W-r-10,Math.max(r+10,W/2+sd[0]*R)), sy=Math.min(H*.6,Math.max(r+12,H*.5+sd[1]*R));
+    sunXY=[sx,sy,r];
+    if(E.cov>.97){g.strokeStyle='rgba(255,255,240,.55)';for(let k=0;k<24;k++){const a=k/24*Math.PI*2;g.lineWidth=1.5;g.beginPath();g.moveTo(sx+Math.cos(a)*r*1.05,sy+Math.sin(a)*r*1.05);g.lineTo(sx+Math.cos(a)*r*(1.6+.5*Math.sin(k*7)),sy+Math.sin(a)*r*(1.6+.5*Math.sin(k*7)));g.stroke()}
+      g.fillStyle='rgba(255,255,240,.25)';g.beginPath();g.arc(sx,sy,r*1.35,0,7);g.fill()}
+    else if(!ecl){g.strokeStyle=c('#d79a2b');g.lineWidth=1.6;for(let k=0;k<12;k++){const a=k/12*Math.PI*2+now()*.1;g.beginPath();g.moveTo(sx+Math.cos(a)*r*1.3,sy+Math.sin(a)*r*1.3);g.lineTo(sx+Math.cos(a)*r*1.6,sy+Math.sin(a)*r*1.6);g.stroke()}}
+    g.beginPath();g.arc(sx,sy,r,0,7);g.fillStyle=E.cov>.97?'#fffbe6':'#ffd965';g.fill();g.lineWidth=1.2;g.strokeStyle='#8a5a1a';g.stroke();
+    if(ecl){const mx=sx+E.off*r*.92, my=sy+E.off*r*.38;g.beginPath();g.arc(mx,my,r*1.07,0,7);g.fillStyle=E.cov>.97?'#0d1226':skyColor();g.fill();g.strokeStyle='rgba(60,60,80,.5)';g.stroke()}
+  }else sunXY=null;
+}
+let sunXY=null, skyIdx=5;
+
+/* ================= 地面與水 ================= */
+const GRASS=['#a7c47c','#a2c077','#adc982','#9fbd74'];
+function drawWater(){
+  const e=.7,z0=-1.3,z1=-.32;
+  box(-e,-e,N+e,N+e,z0,z1,'#6f9dab','#8cc0cc');
+  // 淺水
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){if(land[i][j]||!nearLand(i,j))continue;const [X,Y]=rotCell(i,j);
+    poly([P(X,Y,z1),P(X+1,Y,z1),P(X+1,Y+1,z1),P(X,Y+1,z1)],'#a6d4d6',0)}
+  // 波紋
+  const R=mulberry(3), t=now();
+  g.lineCap='round';
+  for(let k=0;k<50;k++){const x=R()*(N+2*e)-e,y=R()*(N+2*e)-e;const ii=Math.floor(x),jj=Math.floor(y);if(isLand(ii,jj))continue;
+    const ph=(t*.35+R())%1;const a=Math.sin(ph*Math.PI);const p=P(x+ph*.4,y,z1);
+    g.strokeStyle=LT.day>.4?`rgba(255,255,255,${a*.7})`:`rgba(200,220,255,${a*.25})`;g.lineWidth=1.2*LW;
+    g.beginPath();g.moveTo(p[0]-6*Z,p[1]);g.quadraticCurveTo(p[0]-3*Z,p[1]-2.5*Z,p[0],p[1]);g.quadraticCurveTo(p[0]+3*Z,p[1]+2.5*Z,p[0]+6*Z,p[1]);g.stroke()}
+}
+function drawGround(i,j,X,Y){
+  const top=shore[i][j]?'#e9d7a8':GRASS[(hash(i,j)*4)|0];
+  poly([P(X,Y+1,-.55),P(X+1,Y+1,-.55),P(X+1,Y+1,0),P(X,Y+1,0)],'#b48a5c',.9);
+  poly([P(X+1,Y,-.55),P(X+1,Y+1,-.55),P(X+1,Y+1,0),P(X+1,Y,0)],'#97704a',.9);
+  poly([P(X,Y,0),P(X+1,Y,0),P(X+1,Y+1,0),P(X,Y+1,0)],top,.45,shore[i][j]?'#c9b17c':'#86a362');
+}
+
+/* ================= 模型 ================= */
+const WALLS=['#f1e6cc','#efd9b4','#e9e2d0','#f4dcc6'], ROOFS=['#c8553d','#b5653a','#8a5a44','#6f8496'];
+const WIN_LIT='!#ffd56a';
+function winCol(){return LT.lights?WIN_LIT:'#4b5866'}
+function mHouse(X,Y,seed){
+  const w=WALLS[(seed*4)|0],r=ROOFS[(seed*13%1*4)|0],x0=X+.2,y0=Y+.2,x1=X+.8,y1=Y+.8,h=.72;
+  box(x0,y0,x1,y1,0,h,w);
+  winY(x0+.08,x0+.24,y1,.0,.42,'#7a4f33');
+  winY(x0+.36,x0+.52,y1,.25,.5,winCol());
+  winX(y0+.15,y0+.3,x1,.25,.5,winCol());winX(y0+.4,y0+.55,x1,.25,.5,winCol());
+  gable(x0,y0,x1,y1,h,.5,r,w,seed>.5);
+  if(LT.lights){const p=P(x0+.44,y1,.38);halo(p[0],p[1],14*Z,.35)}
+}
+function mStudy(X,Y,seed){
+  const x0=X+.1,y0=Y+.12,x1=X+.9,y1=Y+.88;
+  box(x0-.03,y0-.03,x1+.03,y1+.03,0,.12,'#cfc3a6');
+  box(x0+.05,y0+.05,x1-.05,y1-.05,.12,.76,'#b9442f');
+  for(let k=0;k<3;k++){const a=x0+.12+k*.22;winY(a,a+.13,y1-.05,.3,.6,LT.lights?WIN_LIT:'#d9b97a')}
+  winX(y0+.2,y0+.36,x1-.05,.3,.6,LT.lights?WIN_LIT:'#d9b97a');winX(y0+.46,y0+.62,x1-.05,.3,.6,LT.lights?WIN_LIT:'#d9b97a');
+  hip(x0,y0,x1,y1,.76,.42,'#5d6674',.12,.45);
+  const pq=[P(x0+.33,y1-.05,.66),P(x0+.5,y1-.05,.66)];line(pq[0],pq[1],'#e2b33f',2.5);
+  if(LT.lights){const p=P(x0+.4,y1,.45);halo(p[0],p[1],18*Z,.4)}
+}
+function mHut(X,Y){
+  const x0=X+.24,y0=Y+.24,x1=X+.76,y1=Y+.76,h=.6,w='#a77d53';
+  box(x0,y0,x1,y1,0,h,w);
+  winY(x0+.08,x0+.22,y1,0,.38,'#5b3c25');
+  winX(y0+.18,y0+.34,x1,.22,.42,LT.lights?'!#e8a64e':'#4b5866');
+  gable(x0,y0,x1,y1,h,.42,'#3f6b4a',w,true);
+  if(LT.lights){const p=P(x1,y0+.26,.2);g.fillStyle='rgba(255,190,100,.25)';g.beginPath();g.moveTo(p[0]-3*Z,p[1]);g.lineTo(p[0]+3*Z,p[1]);g.lineTo(p[0]+9*Z,p[1]+12*Z);g.lineTo(p[0]-5*Z,p[1]+12*Z);g.fill()}
+}
+const PH=.55;
+function mPlat(X,Y,z,lvl){
+  const col=lvl%2?'#c9b998':'#d3c4a3';
+  box(X+.06,Y+.06,X+.94,Y+.94,z,z+PH,col);
+  line(P(X+.06,Y+.94,z+PH*.5),P(X+.94,Y+.94,z+PH*.5),dk(col,.25),.5);
+  line(P(X+.94,Y+.06,z+PH*.5),P(X+.94,Y+.94,z+PH*.5),dk(col,.35),.5);
+  for(let k=1;k<4;k++){line(P(X+.06+.22*k,Y+.94,z+(k%2?0:PH*.5)),P(X+.06+.22*k,Y+.94,z+(k%2?PH*.5:PH)),dk(col,.25),.5)}
+}
+function mTower(X,Y,z,lvl,col,lit){
+  const a=.28;box(X+a,Y+a,X+1-a,Y+1-a,z,z+1,col);
+  winY(X+.44,X+.56,Y+1-a,z+.4,z+.7,lit?WIN_LIT:'#3f4652');winX(Y+.44,Y+.56,X+1-a,z+.4,z+.7,lit?WIN_LIT:'#3f4652');
+}
+function mArmil(cx,cy,z,s,spin){
+  const b=P(cx,cy,z),q=P(cx,cy,z+.55*s),R=10*Z*s;
+  line(b,[q[0],q[1]+R*.6],'#6a4a2a',2.2);
+  poly([P(cx-.12,cy-.12,z),P(cx+.12,cy-.12,z),P(cx+.12,cy+.12,z),P(cx-.12,cy+.12,z)],'#7d6a52',.8);
+  const t=now()*(spin?.25:0);
+  const rings=[[R*1.02,R*.42,0],[R,R*.36,-.42+Math.sin(t)*.1],[R*.32,R,.25+t%(Math.PI*2)*0]];
+  for(const [rx,ry,ro] of rings){g.beginPath();ell(q[0],q[1],rx,ry,ro,0,Math.PI*2);g.lineWidth=3.2*LW;g.strokeStyle=c(INK);g.stroke();g.lineWidth=1.8*LW;g.strokeStyle=c('#d19a3a');g.stroke()}
+  line([q[0]-R*.55,q[1]+R*.5],[q[0]+R*.55,q[1]-R*.5],INK,2.6);line([q[0]-R*.55,q[1]+R*.5],[q[0]+R*.55,q[1]-R*.5],'#b07d2c',1.4);
+  circle(q[0],q[1],1.8*Z*s,'#e8c063',.6);
+}
+function mScope(cx,cy,z,s){
+  const q=P(cx,cy,z+.45*s);
+  for(const [dx,dy] of [[-.16,.1],[.16,.1],[0,-.16]]){line(q,P(cx+dx*s,cy+dy*s,z),'#5a4a3a',1.6)}
+  const L=15*Z*s,ang=-.6;const e=[q[0]+Math.cos(ang)*L*.8,q[1]+Math.sin(ang)*L*.8],bk=[q[0]-Math.cos(ang)*L*.35,q[1]-Math.sin(ang)*L*.35];
+  line(bk,e,INK,6*s);line(bk,e,'#f1eee6',4.2*s);
+  line([e[0]-Math.cos(ang)*2*Z,e[1]-Math.sin(ang)*2*Z],e,'#3d4a66',4.2*s);
+}
+function mGnomon(cx,cy,z,Hh,thick){
+  const b=P(cx,cy,z),t=P(cx,cy,z+Hh);
+  line(b,t,INK,thick+1.4);line(b,t,'#8b6038',thick);
+}
+function gnomonShadow(cx,cy,z,Hh){
+  const s=sunState();if(!s.up||s.alt<.05||LT.day<.25)return;
+  const len=Math.min(2.6,Hh*ZH/TH*.9/Math.tan(s.alt));
+  const [a,b]=rotVec(-s.dx,-s.dy);
+  const p0=P(cx,cy,z),p1=P(cx+a*len,cy+b*len,z);
+  g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.strokeStyle=`rgba(50,40,30,${.38*LT.day})`;g.lineWidth=3*Z;g.lineCap='round';g.stroke();
+}
+function mTree(cx,cy,z,s,col,seed){
+  const b=P(cx,cy,z),q=P(cx,cy,z+.95*s),r=8.5*Z*s;
+  line(b,[q[0],q[1]+r*.6],'#6b4a2e',2.2*s);
+  const cs=[[0,0,1],[-.55,.25,.75],[.55,.22,.78],[.05,-.5,.72],[-.25,.45,.6]];
+  for(const [dx,dy,k] of cs){g.beginPath();g.arc(q[0]+dx*r,q[1]+dy*r,r*k,0,7);g.lineWidth=2.2*LW;g.strokeStyle=c(INK);g.stroke()}
+  for(const [dx,dy,k] of cs){g.beginPath();g.arc(q[0]+dx*r,q[1]+dy*r,r*k,0,7);g.fillStyle=c(col);g.fill()}
+  g.beginPath();g.arc(q[0]-r*.25,q[1]-r*.3,r*.45,0,7);g.fillStyle=c(lt(col,.18));g.fill();
+}
+function mPier(X,Y,i,j,port){
+  let d=[0,1];for(const [a,b] of N4)if(isLand(i+a,j+b)){d=rotVec(a,b);break}
+  const zt=-.18,zb=-.32;const alongX=d[0]!==0;
+  const bob=Math.sin(now()*1.6+i)*.03;
+  let x0,y0,x1,y1,bx,by;
+  if(alongX){x0=X;x1=X+1;y0=Y+.12;y1=Y+.5;bx=X+.5;by=Y+.76}else{y0=Y;y1=Y+1;x0=X+.12;x1=X+.5;bx=X+.76;by=Y+.5}
+  // 船（畫在棧板之前或之後看深度，簡單處理：遠側先畫）
+  const boatFirst=(alongX?by<y0:bx<x0);
+  const boat=()=>{const L=.36,Wd=.13,zz=-.3+bob;
+    const pts=alongX?[[bx-L,by],[bx-L+.1,by-Wd],[bx+L-.1,by-Wd],[bx+L,by],[bx+L-.1,by+Wd],[bx-L+.1,by+Wd]]:[[bx,by-L],[bx+Wd,by-L+.1],[bx+Wd,by+L-.1],[bx,by+L],[bx-Wd,by+L-.1],[bx-Wd,by-L+.1]];
+    poly(pts.map(([x,y])=>P(x,y,zz)),'#7b4a2e',.9);poly(pts.map(([x,y])=>P(x,y,zz+.12)),port?'#c4573c':'#a8673e',.9);
+    if(port){const m0=P(bx,by,zz+.12),m1=P(bx,by,zz+1.3);line(m0,m1,'#5a3e28',1.4);
+      poly([m1,P(bx,by,zz+.35),[m0[0]+11*Z,m0[1]-14*Z]],'#f5efe0',.8)}
+  };
+  if(boatFirst)boat();
+  for(const [px,py] of [[x0+.04,y1-.04],[x1-.04,y1-.04],[x1-.04,y0+.04]])line(P(px,py,zt),P(px,py,zb-.05),'#5a4028',2);
+  box(x0,y0,x1,y1,zt-.05,zt,'#b88d5a');
+  for(let k=1;k<6;k++){const f=k/6;if(alongX)line(P(x0+f,y0,zt),P(x0+f,y1,zt),'#8a6a40',.5);else line(P(x0,y0+f,zt),P(x1,y0+f,zt),'#8a6a40',.5)}
+  if(port){const lp=alongX?[x1-.08,y0+.08]:[x0+.08,y1-.08];const a=P(lp[0],lp[1],zt),b=P(lp[0],lp[1],zt+.75);line(a,b,'#3c3226',1.5);circle(b[0],b[1],2.6*Z,LT.lights?'!#ffd56a':'#e7d6a0',.8);if(LT.lights)halo(b[0],b[1],16*Z,.45)}
+  if(!boatFirst)boat();
+}
+function drawFlag(X,Y,z){
+  const b=P(X+.15,Y+.15,z),t=P(X+.15,Y+.15,z+1.6);line(b,t,'#4a3a2a',1.5);
+  const w=Math.sin(now()*3)*1.5*Z;
+  poly([t,[t[0]+16*Z,t[1]+2*Z+w],[t[0]+16*Z,t[1]+12*Z+w],[t[0],t[1]+10*Z]],'#e3b23c',.9);
+  circle(t[0]+8*Z,t[1]+6.5*Z+w/2,2.4*Z,'#b9442f',0);
+}
+
+/* ================= 一格的所有東西 ================= */
+const HT={plat:PH,tower:1};
+function drawTileObj(i,j,X,Y){
+  const T=tiles[i][j],s=T.s;if(!s.length)return;
+  const sp=T.sp,seed=hash(i,j),k=Math.min(1,(now()-T.t0)/.28);
+  ZOFF=(1-k)*(1-k)*1.6;
+  const cx=X+.5,cy=Y+.5;
+  if(s[0]==='pier'){mPier(X,Y,i,j,sp==='port');ZOFF=0;return}
+  if(s[0]==='house'){if(sp==='study')mStudy(X,Y,seed);else if(sp==='hut')mHut(X,Y);else mHouse(X,Y,seed);ZOFF=0;return}
+  if(s[0]==='tree'){
+    const col=sp==='grove'?'#5f9150':(seed>.5?'#7eae58':'#8fb862');
+    mTree(X+.5+(seed-.5)*.2,Y+.5+(hash(j,i)-.5)*.2,0,.9+seed*.25,col,seed);
+    if(sp==='grove'&&LT.lights){const t=now();for(let f=0;f<3;f++){const a=t*.8+f*2.1+seed*9;const p=P(cx+Math.cos(a)*.35,cy+Math.sin(a*1.3)*.35,.4+.2*Math.sin(a*2));const al=.5+.5*Math.sin(t*4+f*3);g.fillStyle=`rgba(230,255,140,${al})`;g.fillRect(p[0]-1.2,p[1]-1.2,2.4,2.4)}}
+    ZOFF=0;return}
+  let z=0;
+  const isClock=sp==='clock',isLight=sp==='light';
+  for(let l=0;l<s.length;l++){
+    const b=s[l];
+    if(b==='plat'){mPlat(X,Y,z,l);z+=PH}
+    else if(b==='tower'){
+      if(isLight)mTower(X,Y,z,l,l%2?'#c4473a':'#f4f0e6',LT.lights);
+      else if(isClock){mTower(X,Y,z,l,'#9b6b43',LT.lights);box(X+.18,Y+.18,X+.82,Y+.82,z+.92,z+1,'#5b4a3a')}
+      else mTower(X,Y,z,l,'#e3d3b5',LT.lights&&l===0);
+      z+=1}
+    else if(b==='armil'){
+      if(sp==='obs'){ // 欄杆
+        const r='#a8402c';for(const [px,py] of [[X+.1,Y+.9],[X+.9,Y+.9],[X+.9,Y+.1]])line(P(px,py,z),P(px,py,z+.28),r,1.6);
+        line(P(X+.1,Y+.9,z+.28),P(X+.9,Y+.9,z+.28),r,1.6);line(P(X+.9,Y+.1,z+.28),P(X+.9,Y+.9,z+.28),r,1.6);
+        if(flagOn)drawFlag(X,Y,z);
+        mArmil(cx,cy,z,1.35,true);
+        line(P(X+.1,Y+.1,z+.28),P(X+.1,Y+.9,z+.28),r,1.2);line(P(X+.1,Y+.1,z+.28),P(X+.9,Y+.1,z+.28),r,1.2);
+      }else if(isClock){
+        mArmil(cx,cy,z,1.05,true);
+        for(const [px,py] of [[X+.24,Y+.24],[X+.76,Y+.24],[X+.76,Y+.76],[X+.24,Y+.76]])line(P(px,py,z),P(px,py,z+.95),'#5b3a22',1.4);
+        hip(X+.24,Y+.24,X+.76,Y+.76,z+.95,.35,'#4f5966',.1);
+      }else mArmil(cx,cy,z,1,false);
+    }
+    else if(b==='scope'){
+      if(sp==='dome'){const [t,rx]=cyl(cx,cy,.38,z,z+.32,'#ece8dc');
+        const ryD=rx*.95;g.beginPath();ell(t[0],t[1],rx,rx/2,0,0,Math.PI);ell(t[0],t[1],rx,ryD,0,Math.PI,Math.PI*2);g.closePath();
+        g.fillStyle=c('#f6f3ea');g.fill();g.lineWidth=LW;g.strokeStyle=c(INK);g.stroke();
+        const sa=-.35+Math.sin(now()*.15)*.3;g.save();g.translate(t[0],t[1]);g.rotate(sa);g.fillStyle=c(LT.lights?'#232a44':'#4b5566');g.fillRect(-2.6*Z,-ryD+1,5.2*Z,ryD*1.15);g.restore();
+        g.beginPath();g.arc(t[0]+rx*.35,t[1]-ryD*.55,rx*.18,0,7);g.fillStyle='rgba(255,255,255,.5)';g.fill();
+      }else mScope(cx,cy,z,1);
+    }
+    else if(b==='gnom'){
+      if(sp==='gaobiao'){
+        const [nx,ny]=rotVec(0,-1);
+        const a=P(cx,cy,z),e=[cx+nx*.46,cy+ny*.46];const w=.07,px=-ny*w,py=nx*w;
+        poly([P(cx+px,cy+py,z+.01),P(e[0]+px,e[1]+py,z+.01),P(e[0]-px,e[1]-py,z+.01),P(cx-px,cy-py,z+.01)],'#e9e2cf',.6);
+        gnomonShadow(cx,cy,z,2.4);
+        mGnomon(cx,cy,z,2.4,2.6);
+        const t=P(cx,cy,z+2.4);line([t[0]-7*Z,t[1]+3*Z],[t[0]+7*Z,t[1]-3*Z],'#5a3e28',2.2);
+      }else{gnomonShadow(cx,cy,z,1.1);mGnomon(cx,cy,z,1.1,1.8);poly([P(cx-.1,cy-.1,z),P(cx+.1,cy-.1,z),P(cx+.1,cy+.1,z),P(cx-.1,cy+.1,z)],'#9c917c',.7)}
+    }
+  }
+  if(s[s.length-1]==='tower'){
+    const a=.24;
+    if(isLight){
+      box(X+.2,Y+.2,X+.8,Y+.8,z,z+.07,'#3e3a38');
+      box(X+.32,Y+.32,X+.68,Y+.68,z+.07,z+.48,LT.lights?'!#ffe27a':'#d8e6e4');
+      hip(X+.32,Y+.32,X+.68,Y+.68,z+.48,.3,'#a7392f',.05);
+      if(LT.lights){const p=P(cx,cy,z+.28),a=now()*.9;halo(p[0],p[1],30*Z,.55);
+        g.fillStyle='rgba(255,236,160,.16)';g.beginPath();g.moveTo(p[0],p[1]);const L=Math.max(W,H)*.6;g.lineTo(p[0]+Math.cos(a-.09)*L,p[1]+Math.sin(a-.09)*L*.5);g.lineTo(p[0]+Math.cos(a+.09)*L,p[1]+Math.sin(a+.09)*L*.5);g.fill()}
+    }else hip(X+a,Y+a,X+1-a,Y+1-a,z,.38,isClock?'#4f5966':'#8a5a44',.05);
+  }
+  ZOFF=0;
+}
+
+/* ================= 規則 ================= */
+function stackH(s){let z=0;for(const b of s)z+=b==='plat'?PH:b==='tower'?1:b==='house'?1.3:b==='tree'?1.5:b==='gnom'?1.2:b==='pier'?0:.9;return z}
+function canPlace(i,j,t){
+  if(!inG(i,j))return'這裡在島外';
+  const T=tiles[i][j],s=T.s,n=s.length,top=s[n-1],L=land[i][j];
+  if(t==='erase')return n?'':'這格是空的';
+  if(t==='pier'){if(L)return'碼頭要放在水上';if(!nearLand(i,j))return'碼頭要緊靠岸邊';return n?'這裡已經有碼頭了':''}
+  if(!L)return'要放在陸地上';
+  if(top==='pier')return'';
+  switch(t){
+    case'house':case'tree':return n?'這格已經有東西了':'';
+    case'plat':if(n&&s.some(b=>b!=='plat'))return'高台只能疊在高台上';return n>=3?'高台最多疊 3 層':'';
+    case'tower':if(n&&s.some(b=>b!=='tower'))return'塔只能疊在塔上';return n>=4?'塔最多疊 4 層':'';
+    case'armil':case'scope':if(!n||top==='plat'||top==='tower')return'';return'上面放不下了';
+    case'gnom':if(!n||top==='plat')return'';return'圭表要放在空地或高台上';
+  }
+  return'';
+}
+function only(i,j,b){return inG(i,j)&&tiles[i][j].s.length===1&&tiles[i][j].s[0]===b}
+function computeSpecials(){
+  const prev=tiles.map(r=>r.map(t=>t.sp));
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const T=tiles[i][j],s=T.s,n=s.length,top=s[n-1],base=s.slice(0,-1);let sp=null;
+    if(n>=2&&base.every(b=>b==='plat')){if(top==='armil')sp='obs';else if(top==='scope')sp='dome';else if(top==='gnom')sp='gaobiao'}
+    if(top==='armil'&&n>=3&&base.every(b=>b==='tower'))sp='clock';
+    if(n>=3&&s.every(b=>b==='tower')&&shore[i][j])sp='light';
+    T.sp=sp;
+  }
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    if(!only(i,j,'house'))continue;
+    if(N4.some(([a,b])=>inG(i+a,j+b)&&tiles[i+a][j+b].sp==='obs'))tiles[i][j].sp='study';
+    else if(N4.every(([a,b])=>only(i+a,j+b,'tree')))tiles[i][j].sp='hut';
+  }
+  for(let i=0;i<N-1;i++)for(let j=0;j<N-1;j++){
+    if(only(i,j,'tree')&&only(i+1,j,'tree')&&only(i,j+1,'tree')&&only(i+1,j+1,'tree'))for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]])tiles[i+a][j+b].sp='grove';
+  }
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    if(!only(i,j,'pier'))continue;
+    let ok=false;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(inG(i+a,j+b)&&tiles[i+a][j+b].sp==='light')ok=true;
+    if(ok)tiles[i][j].sp='port';
+  }
+  const has=k=>tiles.some(r=>r.some(t=>t.sp===k));
+  flagOn=has('obs')&&has('dome')&&has('study');
+  const fresh=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const sp=tiles[i][j].sp;if(sp&&sp!==prev[i][j]){effects.push({i,j,t0:now()});fresh.push(sp)}}
+  return fresh;
+}
+function discover(fresh,quiet){
+  const keys=[...new Set(fresh)];if(flagOn)keys.push('flag');
+  let shown=false;
+  for(const k of keys){const ix=SPK.indexOf(k);if(ix<0||stars[ix])continue;
+    stars[ix]=3;try{localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}
+    if(!shown){showCard(SP[k].name,SP[k].fact,'新發現',SP[k].how);shown=true}
+    if(!quiet)chime();
+  }
+  if(!shown&&fresh.length&&!quiet){chime(.5)}
+  updateStats();
+}
+
+/* ================= 放置 ================= */
+function place(i,j,t,auto){
+  const err=canPlace(i,j,t);
+  if(err){if(!auto){setHint(err,true);buzz()}return false}
+  const T=tiles[i][j];
+  if(t==='erase'){T.s.pop();click(200)}else{T.s.push(t);click(300+T.s.length*70+(auto?0:20))}
+  T.t0=now();
+  const fresh=computeSpecials();
+  discover(fresh,false);
+  syncWalkers();save();
+  if(!auto)setHint(TOOLS.find(x=>x.id===tool).hint);
+  return true;
+}
+function save(){try{localStorage.setItem(MAPKEY,JSON.stringify(tiles.map(r=>r.map(t=>t.s.join(',')))))}catch(e){}}
+function load(){
+  try{const v=JSON.parse(localStorage.getItem(MAPKEY));if(Array.isArray(v)&&v.length===N){for(let i=0;i<N;i++)for(let j=0;j<N;j++){const s=(v[i]&&v[i][j])||'';tiles[i][j].s=s?s.split(','):[]}return true}}catch(e){}
+  return false;
+}
+function seedStart(){
+  const R=mulberry(42);let k=0;
+  while(k<9){const i=1+(R()*(N-2))|0,j=1+(R()*(N-2))|0;if(land[i][j]&&!shore[i][j]&&!tiles[i][j].s.length&&Math.hypot(i-C,j-C)>2.5){tiles[i][j].s=['tree'];k++}}
+  tiles[6][7].s=['house'];tiles[7][8].s=['house'];
+}
+
+/* ================= 居民 ================= */
+let walkers=[];
+const PEOPLE=['#c4573c','#3d6c8c','#d6a23a','#5e8a4f','#8b5a8f','#e07b4f','#2f5d55'];
+const walkable=(i,j)=>isLand(i,j)&&(!tiles[i][j].s.length||only(i,j,'tree'));
+function houses(){const a=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(only(i,j,'house'))a.push([i,j]);return a}
+function syncWalkers(){
+  const hs=houses(),key=new Set(hs.map(h=>h+''));
+  walkers=walkers.filter(w=>key.has(w.home+''));
+  const want=Math.min(32,hs.length*2);
+  const R=Math.random;
+  for(const h of hs){
+    let have=walkers.filter(w=>w.home+''===h+'').length;
+    while(have<2&&walkers.length<want){
+      const nb=N4.map(([a,b])=>[h[0]+a,h[1]+b]).filter(([a,b])=>walkable(a,b));
+      const st=nb.length?nb[(R()*nb.length)|0]:h;
+      walkers.push({home:h,x:st[0]+.5,y:st[1]+.5,tx:st[0]+.5,ty:st[1]+.5,col:PEOPLE[(R()*PEOPLE.length)|0],sp:.45+R()*.3,ph:R()*6,in:false});have++}
+  }
+  updateStats();
+}
+function stepWalkers(dt){
+  const night=LT.day<.3, stop=ecl&&eclCover().cov>.25;
+  for(const w of walkers){
+    if(night){w.in=true;continue}
+    if(w.in){w.in=false;const nb=N4.map(([a,b])=>[w.home[0]+a,w.home[1]+b]).filter(([a,b])=>walkable(a,b));if(nb.length){const s=nb[(Math.random()*nb.length)|0];w.x=w.tx=s[0]+.5;w.y=w.ty=s[1]+.5}}
+    if(stop)continue;
+    const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy);
+    if(d<.02){
+      const ci=Math.floor(w.x),cj=Math.floor(w.y);
+      const nb=N4.map(([a,b])=>[ci+a,cj+b]).filter(([a,b])=>walkable(a,b));
+      if(nb.length&&Math.random()<.9){const s=nb[(Math.random()*nb.length)|0];w.tx=s[0]+.25+Math.random()*.5;w.ty=s[1]+.25+Math.random()*.5}
+    }else{const m=Math.min(d,w.sp*dt);w.x+=dx/d*m;w.y+=dy/d*m}
+  }
+}
+function drawWalker(w){
+  const [x,y]=rotPt(w.x,w.y);const p=P(x,y,0);const t=now()*7+w.ph,st=ecl?0:Math.sin(t)*1.2*Z;
+  line([p[0]-1.2*Z,p[1]],[p[0]-1*Z+st*.6,p[1]-4*Z],'#3a3228',1.2);line([p[0]+1.2*Z,p[1]],[p[0]+1*Z-st*.6,p[1]-4*Z],'#3a3228',1.2);
+  g.beginPath();g.roundRect?g.roundRect(p[0]-2.4*Z,p[1]-10*Z,4.8*Z,6.5*Z,1.8*Z):g.rect(p[0]-2.4*Z,p[1]-10*Z,4.8*Z,6.5*Z);
+  g.fillStyle=c(w.col);g.fill();g.lineWidth=.8*LW;g.strokeStyle=c(INK);g.stroke();
+  circle(p[0],p[1]-12.4*Z,2.3*Z,'#f0c9a0',.8);
+}
+
+/* ================= 主畫面 ================= */
+let order=[], orderRot=-1;
+function buildOrder(){order=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const [X,Y]=rotCell(i,j);order.push({i,j,X,Y,d:X+Y})}order.sort((a,b)=>a.d-b.d||a.X-b.X);orderRot=ROT}
+function frame(){
+  if(orderRot!==ROT)buildOrder();
+  Z=baseZ()*ZU;OX=W/2+PX;OY=H*.5+PY+20*Z;LW=Math.max(.55,Math.min(1.6,Z*1.05));
+  const sun=sunState(),E=eclCover();
+  const sv=Math.sin(2*Math.PI*(tDay-.25));
+  let day=Math.max(0,Math.min(1,(sv+.12)/.42));
+  day*=1-.9*Math.pow(E.cov,1.6);
+  const warm=Math.max(0,1-Math.abs(sv-.02)/.2)*(E.cov>.5?0:1);
+  LT={day,warm,lights:day<.5};cC.clear();
+  g=CTX;g.setTransform(DPR,0,0,DPR,0,0);
+  drawSky(sun,E);
+  drawWater();
+  for(const o of order)if(land[o.i][o.j])drawGround(o.i,o.j,o.X,o.Y);
+  // 物件＋居民依深度
+  const items=[];
+  for(const o of order)if(tiles[o.i][o.j].s.length)items.push({d:o.d+1,o});
+  for(const w of walkers)if(!w.in){const [x,y]=rotPt(w.x,w.y);items.push({d:x+y-.02,w})}
+  items.sort((a,b)=>a.d-b.d);
+  for(const it of items){if(it.o)drawTileObj(it.o.i,it.o.j,it.o.X,it.o.Y);else drawWalker(it.w)}
+  // 變身光圈
+  const t=now();effects=effects.filter(e=>t-e.t0<1.2);
+  for(const e of effects){const k=(t-e.t0)/1.2,[X,Y]=rotCell(e.i,e.j);const h=stackH(tiles[e.i][e.j].s);const p=P(X+.5,Y+.5,h*.5);
+    g.strokeStyle=`rgba(255,200,60,${1-k})`;g.lineWidth=3*Z;g.beginPath();g.ellipse(p[0],p[1],(20+50*k)*Z,(10+25*k)*Z,0,0,7);g.stroke();
+    for(let q=0;q<6;q++){const a=q/6*Math.PI*2+k*2;const x=p[0]+Math.cos(a)*(18+40*k)*Z,y=p[1]+Math.sin(a)*(10+30*k)*Z-k*20*Z;g.fillStyle=`rgba(255,230,120,${1-k})`;star5(x,y,4*Z*(1-k*.5))}}
+  // 游標格
+  if(hover&&tool!=='look'&&inG(hover[0],hover[1])){
+    const [i,j]=hover,[X,Y]=rotCell(i,j),err=canPlace(i,j,tool);const z=land[i][j]?stackH(tiles[i][j].s):-.3;
+    const z0=tool==='erase'||!land[i][j]?z:Math.max(0,z);
+    poly([P(X,Y,z0),P(X+1,Y,z0),P(X+1,Y+1,z0),P(X,Y+1,z0)],null,2.2,err?'!#d0442c':'!#2f8a4a');
+  }
+}
+function star5(x,y,r){g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fill()}
+function baseZ(){return Math.min(W*(W<H?1.45:.96)/860,H*.92/500)}
+
+/* ================= 時間迴圈 ================= */
+const DAYSEC=120;let last=now(),lastSec=-1,dayCount=0;
+function loop(){
+  const t=now(),dt=Math.min(.1,t-last);last=t;
+  if(!paused){const sp=(fast?6:1)*(ecl?.15:1);const prev=tDay;tDay=(tDay+dt*sp/DAYSEC)%1;
+    if(prev<.3&&tDay>=.3){dayCount++;if(dayCount>1&&Math.random()<.18)setTimeout(()=>startEclipse(true),4000)}}
+  stepWalkers(dt*(fast?3:1));
+  frame();
+  const sec=Math.floor(tDay*24*6);if(sec!==lastSec){lastSec=sec;updateClock()}
+  requestAnimationFrame(loop);
+}
+const SHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+function updateClock(){const h=tDay*24,ix=Math.floor(((h+1)%24)/2);const hh=Math.floor(h),mm=Math.floor((h-hh)*60/10)*10;
+  document.getElementById('clock').textContent=`${SHI[ix]}時 ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
+function updateStats(){
+  let hs=0,lamps=0,dark=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const T=tiles[i][j];if(!T.s.length)continue;
+    if(only(i,j,'house')){hs++;lamps+=T.sp==='hut'?.15:1}
+    if(T.sp==='light')lamps+=2;if(T.sp==='port')lamps+=.5;if(T.sp==='clock'||T.sp==='study')lamps+=.5;
+    if(only(i,j,'tree'))dark+=T.sp==='grove'?.15:.05;}
+  skyIdx=Math.max(1,Math.min(5,Math.round(5-lamps*.33+Math.min(1.6,dark))));
+  document.getElementById('pop').textContent=hs*2;
+  document.getElementById('skyStars').textContent='★'.repeat(skyIdx)+'☆'.repeat(5-skyIdx);
+  document.getElementById('found').textContent=stars.filter(x=>x>0).length;
+}
+
+/* ================= 日食 ================= */
+function startEclipse(auto){
+  if(ecl)return;
+  const s=sunState();
+  if(!s.up||s.alt<.5){if(auto)return;tDay=.44}
+  ecl={t0:now(),dur:26};
+  const study=tiles.some(r=>r.some(t=>t.sp==='study'));
+  if(study)showCard('司天台預報成功！','司天台書房事先算出了今天的日食，大家都準時抬頭看。'+ECL_FACT,'日食');
+  else showCard('日食開始了！',ECL_FACT+'（蓋一間司天台書房，就能事先預報日食。）','日食');
+  tone(220,1.2,'sine',.08);tone(330,1.4,'sine',.05,.3);
+}
+
+/* ================= 介面 ================= */
+const cardEl=document.getElementById('card');let cardTimer=0;
+function showCard(title,text,tag,how){
+  document.getElementById('cardT').innerHTML=(tag?`<span class="tag">${tag}</span>`:'')+esc(title);
+  document.getElementById('cardP').textContent=text;
+  document.getElementById('cardH').textContent=how?('組合方式：'+how):'';
+  cardEl.hidden=false;clearTimeout(cardTimer);cardTimer=setTimeout(()=>cardEl.hidden=true,14000);
+}
+const esc=s=>s.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+document.getElementById('cardX').onclick=()=>cardEl.hidden=true;
+const hintEl=document.getElementById('hint');let hintTimer=0;
+function setHint(t,bad){hintEl.textContent=t;hintEl.classList.toggle('bad',!!bad);clearTimeout(hintTimer);if(bad)hintTimer=setTimeout(()=>setHint(TOOLS.find(x=>x.id===tool).hint),2200)}
+function lookAt(i,j){
+  const T=tiles[i][j];
+  if(T.sp){const S=SP[T.sp];showCard(S.name,S.fact,'',S.how);return}
+  if(T.s.length){const b=BF[T.s[T.s.length-1]];showCard(b[0],b[1]);return}
+  if(land[i][j])showCard('空地','選下方的積木，再點這格就能蓋東西。');
+}
+function tap(mx,my){
+  // 北極星／太陽
+  if(LT.day<.5&&Math.hypot(mx-poleXY[0],my-poleXY[1])<24){showCard('北極星與北斗七星',POLARIS_FACT);return}
+  if(sunXY&&Math.hypot(mx-sunXY[0],my-sunXY[1])<sunXY[2]*1.3){showCard('太陽','不要直接看太陽，觀測太陽一定要用合格的太陽濾鏡。正午太陽在台中的南方天空，所以竿影指向北方。');return}
+  const h=pick(mx,my);if(!h)return;
+  const [i,j]=h;
+  if(tool==='look'){lookAt(i,j);return}
+  const err=canPlace(i,j,tool);
+  if(err&&tiles[i][j].sp&&tool!=='erase'){lookAt(i,j);return}
+  place(i,j,tool,false);
+}
+function inPoly(x,y,pts){let c_=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++){const [xa,ya]=pts[a],[xb,yb]=pts[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)c_=!c_}return c_}
+function pick(mx,my){
+  for(let k=order.length-1;k>=0;k--){const o=order[k];
+    const L=land[o.i][o.j],s=tiles[o.i][o.j].s;const zb=L?0:-.3;const {X,Y}=o;
+    if(inPoly(mx,my,[P(X,Y,zb),P(X+1,Y,zb),P(X+1,Y+1,zb),P(X,Y+1,zb)]))return[o.i,o.j];
+    if(L&&s.length){const h=stackH(s),a=s[0]==='plat'?.06:.22,x0=X+a,y0=Y+a,x1=X+1-a,y1=Y+1-a;
+      if(inPoly(mx,my,[P(x0,y0,h),P(x1,y0,h),P(x1,y0,0),P(x1,y1,0),P(x0,y1,0),P(x0,y1,h)]))return[o.i,o.j]}}
+  return null;
+}
+
+/* 工具列 */
+const toolsEl=document.getElementById('tools');
+TOOLS.forEach((t,ix)=>{
+  const b=document.createElement('button');b.className='tool';b.setAttribute('aria-pressed',t.id===tool);b.dataset.t=t.id;b.title=t.hint;
+  const cvs=document.createElement('canvas');cvs.width=108;cvs.height=84;b.appendChild(cvs);
+  const sp=document.createElement('span');sp.textContent=t.name;b.appendChild(sp);
+  b.onclick=()=>selectTool(t.id);toolsEl.appendChild(b);t.cv=cvs;
+});
+function selectTool(id){tool=id;for(const b of toolsEl.children)b.setAttribute('aria-pressed',b.dataset.t===id);setHint(TOOLS.find(x=>x.id===id).hint)}
+function drawIcons(){
+  const keep={g,Z,OX,OY,ROT,LW,LT};
+  ROT=0;LT={day:1,warm:0,lights:false};cC.clear();
+  for(const t of TOOLS){
+    const x=t.cv.getContext('2d');g=x;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,108,84);
+    Z=1.05;OX=54;OY=62;LW=1.3;
+    const X=C-.5,Y=C-.5;
+    if(t.id==='pier'){poly([P(X,Y,-.3),P(X+1,Y,-.3),P(X+1,Y+1,-.3),P(X,Y+1,-.3)],'#8cc0cc',.8)}
+    else poly([P(X,Y,0),P(X+1,Y,0),P(X+1,Y+1,0),P(X,Y+1,0)],'#a7c47c',.8);
+    const cx=X+.5,cy=Y+.5;
+    switch(t.id){
+      case'house':mHouse(X,Y,.3);break;
+      case'plat':mPlat(X,Y,0,0);break;
+      case'tower':Z=.85;OY=66;mTower(X,Y,0,0,'#e3d3b5',false);hip(X+.24,Y+.24,X+.76,Y+.76,1,.38,'#8a5a44',.05);break;
+      case'pier':{const sv=[N4,isLand];mPierIcon(X,Y);break}
+      case'armil':mArmil(cx,cy,0,1.4,false);break;
+      case'scope':mScope(cx,cy,0,1.5);break;
+      case'gnom':mGnomon(cx,cy,0,1.4,2.4);break;
+      case'tree':mTree(cx,cy,0,1.25,'#7eae58',.3);break;
+      case'look':{x.lineWidth=3;x.strokeStyle=INK;x.beginPath();x.arc(48,36,15,0,7);x.fillStyle='#e8f1f3';x.fill();x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(59,47);x.lineTo(72,60);x.stroke();break}
+      case'erase':{x.lineWidth=4;x.strokeStyle='#b04a32';x.lineCap='round';x.beginPath();x.moveTo(40,22);x.lineTo(68,50);x.moveTo(68,22);x.lineTo(40,50);x.stroke();break}
+    }
+  }
+  ({g,Z,OX,OY,ROT,LW,LT}=keep);cC.clear();
+}
+function mPierIcon(X,Y){box(X+.12,Y,X+.5,Y+1,-.23,-.18,'#b88d5a');const p=[[X+.76-.13,Y+.5-.36],[X+.76+.13,Y+.5+.36]];poly([P(X+.76,Y+.14,-.3),P(X+.89,Y+.24,-.3),P(X+.89,Y+.76,-.3),P(X+.76,Y+.86,-.3),P(X+.63,Y+.76,-.3),P(X+.63,Y+.24,-.3)],'#a8673e',.9)}
+
+/* 按鈕 */
+const $=id=>document.getElementById(id);
+$('bRot').onclick=()=>{ROT=(ROT+1)%4;click(500)};
+$('bPause').onclick=()=>{paused=!paused;$('bPause').innerHTML=paused?'▶ <span class="lb">繼續</span>':'⏸ <span class="lb">暫停</span>';$('bPause').classList.toggle('on',paused)};
+$('bFast').onclick=()=>{fast=!fast;$('bFast').classList.toggle('on',fast)};
+$('bEcl').onclick=()=>startEclipse(false);
+$('bSnd').onclick=()=>{muted=!muted;$('bSnd').textContent=muted?'🔇':'🔊'};
+$('bHelp').onclick=()=>$('help').showModal();
+$('bBook').onclick=()=>{renderBook();$('book').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('bReset').onclick=()=>{if(!confirm('確定要清空小島嗎？（圖鑑的星星會保留）'))return;emptyMap();stopGrow();computeSpecials();syncWalkers();save();$('help').close()};
+function renderBook(){
+  const n=stars.filter(x=>x>0).length;
+  $('bookSum').textContent=`已發現 ${n} / 10 種，共 ${stars.reduce((a,b)=>a+b,0)} 顆星。沒發現的建築會顯示提示。`;
+  $('entries').innerHTML=SPK.map((k,ix)=>{const S=SP[k];return stars[ix]?
+    `<div class="entry"><span class="s">★★★</span><b>${S.name}</b><small>組合：${S.how}</small><p style="margin:6px 0 0;font-size:13px">${S.fact}</p></div>`:
+    `<div class="entry no"><span class="s">☆☆☆</span><b>？？？</b><small>提示：${S.hint}</small></div>`}).join('');
+}
+
+/* 自動長出小鎮 */
+let growQ=[],growing=false,growTimer=0,growCount=0,growFail=0,growPlan=[];
+const PROJ=['obs','house','trees','light','house','dome','clock','house','gnom','hut','trees','house','obs','house'];
+function rndOf(a){return a.length?a[(Math.random()*a.length)|0]:null}
+function emptyLand(f){const a=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(land[i][j]&&!tiles[i][j].s.length&&(!f||f(i,j)))a.push([i,j]);return a}
+const isEmpty=(i,j)=>isLand(i,j)&&!tiles[i][j].s.length;
+function planProject(p){
+  const nearHouse=(i,j)=>N4.some(([a,b])=>inG(i+a,j+b)&&tiles[i+a][j+b].s.length&&tiles[i+a][j+b].s[0]!=='tree');
+  switch(p){
+    case'house':{const c_=rndOf(emptyLand((i,j)=>!shore[i][j]&&nearHouse(i,j)))||rndOf(emptyLand(i=>true));return c_?[[...c_,'house']]:null}
+    case'obs':{const c_=rndOf(emptyLand((i,j)=>!shore[i][j]&&N4.some(([a,b])=>isEmpty(i+a,j+b))));if(!c_)return null;const nb=N4.map(([a,b])=>[c_[0]+a,c_[1]+b]).filter(([a,b])=>isEmpty(a,b));const h=rndOf(nb);
+      return[[...c_,'plat'],[...c_,'plat'],[...c_,'armil'],[...h,'house']]}
+    case'dome':{const c_=rndOf(emptyLand());return c_?[[...c_,'plat'],[...c_,'scope']]:null}
+    case'gnom':{const c_=rndOf(emptyLand());return c_?[[...c_,'plat'],[...c_,'gnom']]:null}
+    case'clock':{const c_=rndOf(emptyLand((i,j)=>!shore[i][j]));return c_?[[...c_,'tower'],[...c_,'tower'],[...c_,'tower'],[...c_,'armil']]:null}
+    case'light':{const c_=rndOf(emptyLand((i,j)=>shore[i][j]&&N4.some(([a,b])=>inG(i+a,j+b)&&!land[i+a][j+b]&&!tiles[i+a][j+b].s.length&&nearLand(i+a,j+b))));if(!c_)return null;
+      const w=rndOf(N4.map(([a,b])=>[c_[0]+a,c_[1]+b]).filter(([a,b])=>inG(a,b)&&!land[a][b]&&!tiles[a][b].s.length));
+      return[[...c_,'tower'],[...c_,'tower'],[...c_,'tower'],[...w,'pier']]}
+    case'trees':{const a=emptyLand((i,j)=>isEmpty(i+1,j)&&isEmpty(i,j+1)&&isEmpty(i+1,j+1));const c_=rndOf(a);if(!c_)return null;const [i,j]=c_;return[[i,j,'tree'],[i+1,j,'tree'],[i,j+1,'tree'],[i+1,j+1,'tree']]}
+    case'hut':{const c_=rndOf(emptyLand((i,j)=>N4.every(([a,b])=>isEmpty(i+a,j+b))));if(!c_)return null;return[[...c_,'house'],...N4.map(([a,b])=>[c_[0]+a,c_[1]+b,'tree'])]}
+  }
+  return null;
+}
+function growStep(){
+  if(!growing)return;
+  if(!growQ.length){
+    if(growCount>=40||growFail>6){stopGrow();setHint('小鎮長好了！選「查看」點建築看看。');return}
+    const p=growPlan.length?growPlan.shift():rndOf(PROJ);
+    const q=planProject(p);if(q)growQ=q;else growFail++;
+  }
+  const a=growQ.shift();
+  if(a&&place(a[0],a[1],a[2],true))growCount++;
+  growTimer=setTimeout(growStep,a?300:40);
+}
+function startGrow(){growing=true;growCount=0;growFail=0;growQ=[];growPlan=[...PROJ].sort(()=>Math.random()-.5);$('grow').classList.add('on');$('grow').innerHTML='停止<br>生長';growStep()}
+function stopGrow(){growing=false;clearTimeout(growTimer);$('grow').classList.remove('on');$('grow').innerHTML='自動長出<br>小鎮'}
+$('grow').onclick=()=>growing?stopGrow():startGrow();
+
+/* 指標操作 */
+const ptrs=new Map();let drag=null,pinch=null,moved=false;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(ptrs.size===1){drag={x:e.offsetX,y:e.offsetY,px:PX,py:PY};moved=false}
+  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:ZU,px:PX,py:PY,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2};drag=null;moved=true}});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'&&!ptrs.size){hover=pick(e.offsetX,e.offsetY);return}
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.offsetX,e.offsetY]);
+  if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.mx,pinch.my,pinch.z*d/pinch.d,pinch);return}
+  if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.hypot(dx,dy)>8)moved=true;if(moved){PX=drag.px+dx;PY=drag.py+dy}}
+});
+function endPtr(e){if(!ptrs.has(e.pointerId))return;
+  if(drag&&!moved&&ptrs.size===1){ensureAudio();tap(e.offsetX,e.offsetY)}
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)drag=null;
+  if(e.pointerType==='mouse')hover=pick(e.offsetX,e.offsetY)}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pinch=null;drag=null});
+cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')hover=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,ZU*Math.exp(-e.deltaY*.0015))},{passive:false});
+function zoomAt(mx,my,nz,base){nz=Math.max(.6,Math.min(4,nz));const b=base||{z:ZU,px:PX,py:PY};
+  const cx=W/2,cy=H*.5;const k=nz/b.z;PX=(b.px+cx-mx)*k-(cx-mx);PY=(b.py+cy-my)*k-(cy-my);ZU=nz}
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,dialog'))return;
+  if(e.key>='0'&&e.key<='9'){const ix=e.key==='0'?9:+e.key-1;if(TOOLS[ix])selectTool(TOOLS[ix].id)}
+  else if(e.key==='r'||e.key==='R')$('bRot').click();
+  else if(e.key===' '){e.preventDefault();$('bPause').click()}
+  else if(e.key==='e'||e.key==='E')$('bEcl').click()});
+
+/* 音效（WebAudio 合成） */
+let AC=null;
+function ensureAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function tone(f,d=.12,type='sine',vol=.12,delay=0){if(muted||!AC)return;const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.value=f;const t=AC.currentTime+delay;
+  gn.gain.setValueAtTime(.0001,t);gn.gain.exponentialRampToValueAtTime(vol,t+.01);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+const click=f=>tone(f,.09,'triangle',.1);
+const buzz=()=>tone(130,.16,'square',.04);
+function chime(v=1){[523,659,784,1047].forEach((f,k)=>tone(f,.5,'sine',.08*v,k*.08))}
+
+/* 尺寸 */
+function resize(){const st=$('stage');W=st.clientWidth;H=st.clientHeight;DPR=Math.min(2,devicePixelRatio||1);cv.width=W*DPR;cv.height=H*DPR}
+addEventListener('resize',resize);
+
+/* 開始 */
+resize();
+if(!load())seedStart();
+computeSpecials();effects=[];syncWalkers();drawIcons();updateStats();updateClock();
+setHint(TOOLS[0].hint);
+if(!localStorage.getItem('star-isle-seen')){showCard('歡迎來到星曆小島','選下方的積木，點島上的格子放上去。積木組合對了會變成天文建築。先試試：放一塊「高台」，再在上面放「渾儀」。');try{localStorage.setItem('star-isle-seen','1')}catch(e){}}
+frame();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

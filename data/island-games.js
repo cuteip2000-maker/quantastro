@@ -73,6 +73,12 @@ window.ISLAND_ZONES=[
   "z": -4.6,
   "games": [
    {
+    "title": "星曆小島",
+    "desc": "放積木蓋天文小鎮：渾儀放上高台變觀星台、海邊疊塔變燈塔，湊出 10 種建築；晚上看星星繞北極星轉，再等一場日全食",
+    "url": "games/star-isle.html",
+    "isNew": true
+   },
+   {
     "title": "雙子座流星雨",
     "desc": "被太陽烤裂的小行星法厄同留下碎屑帶：3D 看地球穿過去，在台中星空找輻射點、數流星",
     "url": "games/geminids.html",
