@@ -22,6 +22,19 @@
 table.rec td{vertical-align:middle}
 .hud .w{font-weight:700}
 .vbar button{min-height:42px}
+.learn .seg{margin:0 0 10px}
+.lesson .ltabs{grid-template-columns:repeat(5,1fr)}
+.lesson .ltabs button{font-size:12.5px}
+.lt{margin:4px 0 6px;font-size:17px}
+.ltext p{margin:6px 0;font-size:14.5px}
+.lfig{margin:8px 0;background:#000;border-radius:10px;overflow:hidden}
+.lfig img{display:block;width:100%;height:auto}
+.lfig figcaption{background:#16263d;color:#dfe9f5;font-size:12.5px;padding:6px 9px;line-height:1.5}
+.fxsrc{display:inline-block;background:#ffe08a;color:#16263d;font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}
+.ltask,.lquiz{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:8px 11px;margin-top:10px}
+.ltask h4,.lquiz h4{margin:0 0 4px;font-size:15px}
+.ltask p{margin:4px 0;font-size:14px}
+.explain.bad{border-left-color:var(--warn)}
 @media (max-width:900px){.view{height:min(52svh,80vw);min-height:230px}.hud{max-width:62%}}
 </style>
 </head>
@@ -43,7 +56,9 @@ table.rec td{vertical-align:middle}
     <nav class="top"><a href="../island/#lab">← 回好奇島・物理實驗室</a><span></span></nav>
     <h1>風洞與水流：看見流體<small>實驗 21</small></h1>
     <p class="sub" id="sub"></p>
-    <details class="card" open><summary>說明</summary><div id="info"></div></details>
+    <div class="learn" id="cLearn"></div>
+    <section class="card lesson" id="lessonCard" hidden><div id="lesson"></div></section>
+    <details class="card" open id="infoCard"><summary>說明</summary><div id="info"></div></details>
     <section class="card"><h2>主題</h2><div id="cTheme"></div></section>
     <section class="card"><h2>障礙物</h2>
       <div class="chips" id="cShape" role="group" aria-label="現成形狀"></div>
@@ -60,13 +75,13 @@ table.rec td{vertical-align:middle}
       <table class="rec"><thead><tr><th>形狀</th><th>阻力指數</th><th>雷諾數</th></tr></thead><tbody id="tbl"></tbody></table>
       <p class="note">每次換形狀或改設定，等畫面左上角「測量中」跑完，就會記下來。阻力指數：在同樣的速度下，推開流體要花多大的力（以「圓」那麼大的東西當標準）。</p>
     </section>
-    <section class="card"><h2>任務</h2><div id="ms"></div></section>
+    <section class="card" id="msCard"><h2>任務</h2><div id="ms"></div></section>
     <details class="card"><summary>小知識</summary><div id="know"></div></details>
-    <p class="foot">用格子波茲曼法（Lattice Boltzmann，D2Q9）在你的瀏覽器顯示卡上即時計算（WebGL2），程式是 quantastro 自己寫的。這是 2D 簡化模型，數字是教學用的近似值；電腦比較慢時會自動減少格子數。教學用、非商業用途。</p>
+    <p class="foot">用格子波茲曼法（Lattice Boltzmann，D2Q9）在你的瀏覽器顯示卡上即時計算（WebGL2），程式是 quantastro 自己寫的。這是 2D 簡化模型，數字是教學用的近似值；電腦比較慢時會自動減少格子數。教學用、非商業用途。小課程的圖片是用 <a href="https://github.com/ProjectPhysX/FluidX3D" target="_blank" rel="noopener">FluidX3D</a>（Dr. Moritz Lehmann 開發的 3D 流體模擬軟體，非商業使用）做的 3D 自行車風洞模擬截圖。</p>
   </aside>
 </div>
 <script type="module">
-import { $, slider, seg, Missions, toast } from './physics-lab/lab.js?v=lab1';
+import { $, slider, seg, Missions, toast, chime, beep } from './physics-lab/lab.js?v=lab1';
 
 const view = $('view'), cv = $('gl'), ov = $('ov'), octx = ov.getContext('2d');
 const coarse = matchMedia('(pointer:coarse)').matches;
@@ -489,7 +504,7 @@ function tick() {
   if (fc % RBN === 0) {
     const fx = readback();
     if (st.run) measure(fx);
-    hud(); missions();
+    hud(); missions(); lUpdate();
     if (st.mode === 3) streamlines();
   }
   show();
@@ -552,8 +567,8 @@ const sSpd = slider($('cFlow'), { label: '風速', min: 1, max: 10, step: 1, val
 const visW = v => v <= 2 ? '很稀' : v <= 4 ? '稀' : v <= 6 ? '中等' : v <= 8 ? '黏' : '很黏';
 const sVis = slider($('cFlow'), { label: '黏稠度', min: 1, max: 10, step: 1, value: st.vis, fmt: v => visW(v), on: v => { st.vis = v; changed(false); updRe(); } });
 // 顯示
-seg($('cMode'), '顯示', [[0, '速度'], [1, '渦度（旋轉）'], [2, '煙線'], [3, '流線'], [4, '粒子']], 0, v => {
-  st.mode = +v; octx.clearRect(0, 0, CW, CH); $('legend').textContent = LEG[st.mode]; if (st.mode === 4) initParticles();
+const sMode = seg($('cMode'), '顯示', [[0, '速度'], [1, '渦度（旋轉）'], [2, '煙線'], [3, '流線'], [4, '粒子']], 0, v => {
+  st.mode = +v; if (box && LS.on) LS.seen.add(st.mode); octx.clearRect(0, 0, CW, CH); $('legend').textContent = LEG[st.mode]; if (st.mode === 4) initParticles();
 });
 $('legend').textContent = LEG[0];
 $('know').innerHTML = KNOW;
@@ -670,6 +685,190 @@ function missions() {
   M.setProg(5, st.mode === 1 ? (meas.shed ? '看到了！' : '先做出卡門渦街') : '切到「渦度（旋轉）」顯示');
 }
 
+
+// ================= 小課程：說明 → 圖片 → 動手做 → 小測驗 =================
+const LKEY = 'wind-tunnel-lesson-stars';          // 存成 {lesson:[星,星,…]}，成就記成「lesson1～5」
+let lStars = [0, 0, 0, 0, 0];
+try { const v = JSON.parse(localStorage.getItem(LKEY)); if (v && Array.isArray(v.lesson) && v.lesson.length === 5) lStars = v.lesson.map(x => Math.max(0, Math.min(3, x | 0))); } catch (e) {}
+const FX = '<span class="fxsrc">FluidX3D 模擬畫面</span>';
+const okRec = k => rec[k] && rec[k].re >= 100;
+const LESSONS = [
+  { t: '什麼是流線？', img: 'wind-tunnel/lesson1.webp',
+    cap: '3D 電腦風洞：空氣以時速 36 公里吹過自行車騎士，每一條線都是一條流線。',
+    text: `<p>空氣看不見，所以科學家用<b>顏色</b>和<b>線</b>把它「畫」出來。</p>
+      <p><b>流線</b>：線上每一點的方向，就是空氣在那裡流動的方向，就像從高處看馬路上的車道。流線<b>擠在一起</b>的地方，空氣流得比較快；<b>分得很開</b>的地方，流得比較慢。</p>
+      <p><b>速度顏色</b>：越亮流得越快，越暗流得越慢。障礙物正前方有一個空氣幾乎停住的點，叫做「停滯點」。</p>`,
+    setup() { preset('circle'); sSpd.set(6); sVis.set(5); sMode.set(0); },
+    task: '先用「速度」顯示看一看，再切到「流線」顯示，找出流線擠在一起的地方。', hint: '「顯示」在右邊的調整區下面。',
+    check: () => LS.seen.has(0) && LS.seen.has(3),
+    prog: () => `速度 ${LS.seen.has(0) ? '✔' : '…'}　流線 ${LS.seen.has(3) ? '✔' : '…'}`,
+    qs: [
+      { q: '流線擠在一起的地方，空氣流得怎麼樣？', a: ['比較快', '比較慢', '不會流動'],
+        no: ['', '相反喔：同樣多的空氣要從比較窄的路擠過去，就得流得比較快，就像河道變窄的地方水比較急。', '流線擠在一起代表空氣還在流，而且流得快；不會流動的地方，在速度圖裡是最暗的顏色。'],
+        why: '同樣多的空氣要擠過比較窄的地方，只好跑快一點。所以圓的上下兩側流線最擠，速度圖的顏色也最亮。' },
+      { q: '速度圖裡，圓的正前方有一小塊很暗的地方，那代表什麼？', a: ['空氣在那裡被擋住，幾乎停下來', '那裡沒有空氣', '那裡的空氣跑得最快'],
+        no: ['', '空氣一直都在，只是被擋住，流得很慢。', '剛好相反：顏色越暗表示越慢。'],
+        why: '空氣迎面撞上障礙物，在正前方幾乎停住，再往上下兩邊分開，這個點叫「停滯點」。被擋住的空氣會把障礙物往後推，這是阻力的一部分。' },
+      { q: '兩條流線會不會交叉？', a: ['不會：同一個地方、同一時間，空氣只會往一個方向流', '會，常常交叉', '只有流得很快的地方會交叉'],
+        no: ['', '如果兩條線交叉，交叉點的空氣就要同時往兩個方向流，這是不可能的。', '流得再快，一個地方也只有一個流動方向。'],
+        why: '每一點只有一個流動方向，所以流線不會交叉，只會擠近或分開（只有速度剛好是零的停滯點例外）。' },
+    ] },
+  { t: '球後面為什麼有渦流？', img: 'wind-tunnel/lesson2.webp',
+    cap: '騎士後面彎彎曲曲的「小管子」就是一個個漩渦。真實的 3D 尾流比 2D 更亂。',
+    text: `<p>風吹過圓柱時，後面會留下一片空氣比較慢、壓力比較低的<b>尾流</b>。</p>
+      <p>速度夠快時，尾流的上下兩邊會<b>輪流</b>捲成漩渦，一個上、一個下地被甩出去，排成兩排交錯的漩渦。這叫做<b>卡門渦街</b>（以科學家馮・卡門命名）。</p>
+      <p>風吹電線發出「嗚嗚」聲、旗子啪啪抖動，都和它有關。</p>`,
+    setup() { preset('circle'); sSpd.set(6); sVis.set(5); sMode.set(2); },
+    task: '用「煙線」顯示，等圓後面的煙左右擺動、捲成一排排漩渦（左上角「尾流」出現「左右擺動！」）。', hint: '剛開始要等十幾秒。一直不擺動的話，把雷諾數調到 100～300。',
+    check: () => !!box && meas.shed,
+    prog: () => !box ? '還沒有障礙物，先按「開始這一課的實驗」' : meas.shed ? '尾流左右擺動了！' : `尾流還沒擺動（雷諾數 ${fmtRe(Re())}）`,
+    qs: [
+      { q: '卡門渦街的漩渦是怎麼排列的？', a: ['上下兩排，左右交錯，輪流被甩出去', '只有一個大漩渦一直留在後面', '漩渦全部排在正中間的一條線上'],
+        no: ['', '一個漩渦不會一直待著：它長大後就被沖走，換另一邊長出新的。', '漩渦是上下兩排、互相錯開的，所以才叫「渦街」，像街道兩旁的房子。'],
+        why: '上排和下排的漩渦轉的方向相反，而且一前一後交錯，所以叫「渦街」。' },
+      { q: '把黏稠度調到很黏（雷諾數小於 40）時，圓後面會怎樣？', a: ['尾巴安安靜靜，不會甩出漩渦', '漩渦變得更多、更亂', '空氣完全停止流動'],
+        no: ['', '那是雷諾數很大的時候才會發生的事。', '空氣還是會繞過去，只是流得很整齊。'],
+        why: '雷諾數小時，黏性像煞車，漩渦還沒長大就被拖住，圓後面只有兩個安靜的小漩渦，不會左右甩動。雷諾數大約超過 50，才開始出現卡門渦街。' },
+      { q: '下面哪一個現象和卡門渦街有關？', a: ['風吹電線發出「嗚嗚」的聲音', '打雷時先看到閃電、再聽到雷聲', '雨後出現彩虹'],
+        no: ['', '那是因為光跑得比聲音快很多。', '彩虹是陽光在雨滴裡折射、反射造成的。'],
+        why: '漩渦輪流從電線的上下甩出去，就會一上一下地推電線，推的節奏剛好是聽得到的頻率，所以發出嗚嗚聲。' },
+    ] },
+  { t: '流線形為什麼比較省力？', img: 'wind-tunnel/lesson3.webp',
+    cap: '從上往下看：一樣粗的圓球（上）和流線形（下）。藍紫色是風變慢的地方，圓球拖著又寬又亂的尾流。',
+    text: `<p>東西在空氣（或水）裡前進時，阻力來自兩個地方：<b>前面</b>被空氣頂住，<b>後面</b>被低壓的尾流往後拉。</p>
+      <p>像圓球這種「鈍」的形狀，空氣繞到後面來不及合攏，留下又寬又亂的尾流，往後拉的力很大。</p>
+      <p>後面慢慢變細的<b>流線形</b>，能讓空氣順順地合起來，尾流窄很多，阻力就小很多。</p>`,
+    setup() { preset('circle'); sSpd.set(6); sVis.set(4); sMode.set(0); },
+    task: '按「圓」，等左上角的阻力測量完；再按「機翼」測量。兩個一樣厚，比一比阻力記錄表。', hint: '雷諾數要 100 以上才算數。',
+    check: () => okRec('circle') && okRec('airfoil') && rec.airfoil.v < rec.circle.v,
+    prog: () => `圓 ${okRec('circle') ? '✔ ' + rec.circle.v.toFixed(2) : '…'}　機翼 ${okRec('airfoil') ? '✔ ' + rec.airfoil.v.toFixed(2) : '…'}`,
+    qs: [
+      { q: '在這個風洞裡，一樣厚的圓和機翼，誰的阻力比較小？', a: ['機翼', '圓', '一樣大'],
+        no: ['', '再看一次阻力記錄表：圓的數字比較大。', '一樣厚不代表阻力一樣；形狀的後半部影響很大。'],
+        why: '機翼的後半部慢慢變細，空氣能平順地合攏，尾流小，所以阻力小。這裡是 2D 簡化模型，真實的流線形還能省更多。' },
+      { q: '圓的阻力很大，最主要的原因是什麼？', a: ['後面留下又寬又亂的低壓尾流，把它往後拉', '前面太圓，空氣撞不進去', '圓比較重'],
+        no: ['', '前面圓圓的其實很好，問題出在後面。', '空氣阻力和重量無關，要看形狀、大小和速度。'],
+        why: '上面 FluidX3D 的圖裡，圓球後面的藍紫色區域又寬又長，這片低壓的尾流就是阻力的主要來源。' },
+      { q: '下面哪一個是利用「流線形」來減少阻力？', a: ['高鐵的車頭', '降落傘', '逆風撐開的雨傘'],
+        no: ['', '降落傘剛好相反，是故意做成阻力很大的形狀，讓人慢慢落下。', '雨傘不是為了減少阻力；逆風撐傘反而很吃力。'],
+        why: '高鐵、飛機、魚和海豚的身體都是流線形：前面圓滑、後面慢慢變細，跑得快又省力。' },
+    ] },
+  { t: '速度變快時會怎樣？', img: 'wind-tunnel/lesson4.webp',
+    cap: '真實騎車的雷諾數大約有幾十萬，騎士後面是滿滿的亂流漩渦。',
+    text: `<p>流動會長成什麼樣子，要看<b>雷諾數</b>：</p>
+      <p style="text-align:center"><b>雷諾數 ＝ 速度 × 物體大小 ÷ 黏稠度</b>（這裡用的是簡化版）</p>
+      <p>雷諾數<b>小</b>：黏性大，流動整整齊齊，像蜂蜜慢慢流。<b>中等</b>：出現左右交錯的卡門渦街。<b>很大</b>：尾流變成亂七八糟的<b>亂流</b>。</p>
+      <p>騎腳踏車、開車的雷諾數都有幾十萬以上，所以後面都是亂流。</p>`,
+    setup() { preset('circle'); sSpd.set(6); sVis.set(9); sMode.set(1); },
+    task: '① 讓雷諾數小於 40，等尾流變安靜（「測量中」跑完）。② 再把速度調到最快、黏稠度調到最稀（雷諾數 800 以上），看到亂流。', hint: '用「渦度（旋轉）」顯示最清楚。',
+    check: () => LS.low && LS.high,
+    prog: () => `安靜的尾流 ${LS.low ? '✔' : '…'}　亂流 ${LS.high ? '✔' : '…'}（現在雷諾數 ${Re() ? fmtRe(Re()) : '—'}）`,
+    qs: [
+      { q: '速度變成 2 倍（其他都不變），雷諾數會怎樣？', a: ['變成 2 倍', '變成一半', '不變'],
+        no: ['', '速度在公式的分子：速度變大，雷諾數也變大。', '雷諾數 ＝ 速度 × 大小 ÷ 黏稠度，速度一變它就跟著變。'],
+        why: '雷諾數和速度成正比，所以速度 2 倍，雷諾數也 2 倍。' },
+      { q: '雷諾數從很小慢慢變很大，尾流會怎麼變？', a: ['安靜 → 左右交錯的漩渦 → 亂流', '亂流 → 交錯的漩渦 → 安靜', '一直都一樣'],
+        no: ['', '順序反了：雷諾數越大越亂。', '剛剛的實驗裡，尾流明顯變了。'],
+        why: '雷諾數越大，黏性的「煞車」越弱，漩渦越容易長大，也越來越亂。' },
+      { q: '騎車的速度變成 2 倍，空氣阻力大約變成幾倍？', a: ['4 倍', '2 倍', '一樣'],
+        no: ['', '不只 2 倍：速度 2 倍，每秒撞到的空氣變 2 倍，每一團空氣又被推得快 2 倍，所以大約是 2 × 2 ＝ 4 倍。', '速度越快風阻越大，所以騎快才會那麼吃力。'],
+        why: '雷諾數很大時，空氣阻力大約和「速度的平方」成正比。這個風洞的「阻力指數」已經把速度的平方除掉了，所以換風速時，數字變化不大。' },
+    ] },
+  { t: '騎腳踏車為什麼要趴低？', img: 'wind-tunnel/lesson5.webp',
+    cap: '時速 36 公里時，騎士後面拖著一大片風變慢的尾流（藍紫色）。這個 3D 模擬算出的風阻大約 26 牛頓，差不多是 2.7 公斤重。',
+    text: `<p>在平路上騎得快時，騎士大部分的力氣都用來<b>推開空氣</b>。</p>
+      <p>風阻的大小和兩件事有關：<b>擋風的面積</b>有多大、<b>後面的尾流</b>有多亂。</p>
+      <p>把身體壓低、手肘收攏，迎風的面積變小，尾流也變小，同樣的力氣就能騎得更快。</p>`,
+    setup() { preset('rideU'); sSpd.set(6); sVis.set(4); sMode.set(0); },
+    task: '按「騎士坐直」，等阻力測量完；再按「騎士壓低」測量，比一比阻力記錄表。', hint: '雷諾數要 100 以上才算數。',
+    check: () => okRec('rideU') && okRec('rideT'),
+    prog: () => `坐直 ${okRec('rideU') ? '✔ ' + rec.rideU.v.toFixed(1) : '…'}　壓低 ${okRec('rideT') ? '✔ ' + rec.rideT.v.toFixed(1) : '…'}`,
+    qs: [
+      { q: '騎士壓低身體後阻力變小，主要原因是什麼？', a: ['迎風的面積變小，後面的尾流也變小', '身體變輕了', '輪子轉得比較快'],
+        no: ['', '壓低身體，重量並沒有改變。', '輪子轉多快是看騎多快，不是壓低造成的。'],
+        why: '壓低後，空氣要推開的面積變小，身體後面的低壓尾流也變小，所以阻力變小。' },
+      { q: '在平路上騎得很快時，騎士的力氣大部分花在哪裡？', a: ['推開空氣（風阻）', '輪胎和地面的摩擦', '讓鏈條轉動'],
+        no: ['', '輪胎的阻力比較小，騎得快的時候遠小於風阻。', '鏈條損失的力氣很少，只占一點點。'],
+        why: '時速 30 公里以上，大約八成以上的力氣都用來對抗風阻，所以選手很在意姿勢、安全帽和車衣的形狀。' },
+      { q: '車隊為什麼常排成一列騎？', a: ['後面的人躲在前面的人的尾流裡，吹到的風比較慢，比較省力', '排成一列比較好看', '前面的人可以幫後面的人擋雨'],
+        no: ['', '比賽排成一列不是為了好看，是為了省力。', '真正的原因是空氣：前車的尾流裡，風比較慢。'],
+        why: '真實的風洞實驗發現，緊跟在後面大約可以省下兩到四成的風阻，所以車隊會輪流到最前面「破風」。' },
+    ] },
+];
+const LS = { on: false, cur: Math.max(0, lStars.findIndex(v => !v)), done: LESSONS.map(() => false), q: 0, wrong: 0, picked: null, ok: false, fin: false, order: [], seen: new Set(), low: false, high: false };
+function lShuffle(n) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function lOpen(i) {
+  Object.assign(LS, { cur: i, q: 0, wrong: 0, picked: null, ok: false, fin: false, order: LESSONS[i].qs.map(q => lShuffle(q.a.length)) });
+  if (i === 0) LS.seen = new Set(); if (i === 3) { LS.low = false; LS.high = false; }
+  lRender();
+}
+function lSave() { try { localStorage.setItem(LKEY, JSON.stringify({ lesson: lStars })); } catch (e) {} }
+function lAnswer(k) {
+  if (LS.ok) return;
+  const L = LESSONS[LS.cur];
+  if (k === 0) { LS.ok = true; chime(); }
+  else { LS.wrong++; LS.picked = k; beep(220, .18, .12, 'square'); }
+  lRender();
+}
+function lNext() {
+  const L = LESSONS[LS.cur];
+  if (LS.q < L.qs.length - 1) { LS.q++; LS.ok = false; LS.picked = null; }
+  else {
+    LS.fin = true;
+    const s = LS.wrong === 0 ? 3 : LS.wrong <= 2 ? 2 : 1;
+    LS.got = s; lStars[LS.cur] = Math.max(lStars[LS.cur], s); lSave();
+    toast(`第 ${LS.cur + 1} 課完成！得到 ${'★'.repeat(s)}`); chime();
+  }
+  lRender();
+}
+function lRender() {
+  const i = LS.cur, L = LESSONS[i], st3 = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  let quiz = '';
+  if (!LS.done[i]) quiz = '<p class="hint">完成上面的「動手做」，就會出現小測驗。</p>';
+  else if (LS.fin) quiz = `<p class="got">🎉 第 ${i + 1} 課完成！這次得到 ${st3(LS.got)}（答錯 ${LS.wrong} 次）</p>` +
+    (i < LESSONS.length - 1 ? `<button type="button" class="btn go" id="lGo">下一課：${LESSONS[i + 1].t}</button>` : '<p>五課都上完了！可以切回「自由實驗」，自己畫形狀做實驗。</p>') +
+    ` <button type="button" class="btn" id="lAgain">再做一次測驗</button>`;
+  else {
+    const Q = L.qs[LS.q];
+    quiz = `<p class="prog">第 ${LS.q + 1} / ${L.qs.length} 題</p><div class="quiz"><p><b>${Q.q}</b></p>` +
+      LS.order[LS.q].map(k => `<button type="button" data-k="${k}" class="${LS.ok && k === 0 ? 'ok' : ''}${!LS.ok && LS.picked === k ? 'no' : ''}" ${LS.ok ? 'disabled' : ''}>${Q.a[k]}</button>`).join('') + '</div>' +
+      (!LS.ok && LS.picked != null ? `<div class="explain bad">✘ 不對：${Q.no[LS.picked]} 再選一次看看。</div>` : '') +
+      (LS.ok ? `<div class="explain">✔ 答對了！${Q.why}</div><p><button type="button" class="btn go" id="lNx">${LS.q < L.qs.length - 1 ? '下一題' : '完成這一課'}</button></p>` : '');
+  }
+  $('lesson').innerHTML = `<div class="mtabs ltabs" role="group" aria-label="課程">${LESSONS.map((o, k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">第 ${k + 1} 課<span class="st">${st3(lStars[k])}</span></button>`).join('')}</div>
+    <h3 class="lt">第 ${i + 1} 課　${L.t}</h3>
+    <div class="ltext">${L.text}</div>
+    <figure class="lfig"><img src="${L.img}" alt="" loading="lazy" width="720" height="316"><figcaption>${FX}　${L.cap}</figcaption></figure>
+    <div class="ltask"><h4>🖐 動手做</h4><p>${L.task}</p><p class="hint">提示：${L.hint}</p>
+      <p class="prog" id="lProg">${LS.done[i] ? '✔ 做到了！' : L.prog()}</p>
+      ${LS.done[i] ? '' : '<button type="button" class="btn go" id="lSet">開始這一課的實驗</button>'}</div>
+    <div class="lquiz"><h4>📝 小測驗</h4>${quiz}</div>`;
+  $('lesson').querySelector('img').alt = 'FluidX3D 模擬畫面：' + L.cap;
+  $('lesson').querySelectorAll('.ltabs button').forEach(b => b.onclick = () => lOpen(+b.dataset.i));
+  $('lesson').querySelectorAll('.quiz button').forEach(b => b.onclick = () => lAnswer(+b.dataset.k));
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on('lSet', () => { L.setup(); toast('實驗準備好了，照「動手做」試試看'); if (narrow()) view.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  on('lNx', lNext);
+  on('lGo', () => { lOpen(i + 1); $('lessonCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  on('lAgain', () => { const d = LS.done[i]; lOpen(i); LS.done[i] = d; lRender(); });
+}
+function lUpdate() {
+  if (!LS.on) return;
+  if (box) LS.seen.add(st.mode);
+  const r = Re();
+  if (box && r < 40 && meas.done && meas.steady) LS.low = true;
+  if (box && r >= 800 && meas.shed) LS.high = true;
+  const i = LS.cur, L = LESSONS[i];
+  if (!LS.done[i] && L.check()) { LS.done[i] = true; toast(`做到了！接著回答第 ${i + 1} 課的小測驗`); chime(); lRender(); return; }
+  const p = $('lProg'); if (p && !LS.done[i]) p.textContent = L.prog();
+}
+const narrow = () => matchMedia('(max-width:900px)').matches;
+seg($('cLearn'), '模式', [['free', '自由實驗'], ['lesson', '小課程（5 課）']], 'free', v => {
+  LS.on = v === 'lesson';
+  $('lessonCard').hidden = !LS.on; $('msCard').hidden = LS.on; $('infoCard').hidden = LS.on;
+  if (LS.on) { lOpen(LS.cur); }
+});
+
 // ================= 開始 =================
 new ResizeObserver(() => resize()).observe(view);
 {
@@ -683,7 +882,7 @@ alloc();
 preset('circle');
 requestAnimationFrame(frame);
 // 測試用
-window.WT = { st, meas, rec, M, preset, get W() { return W; }, get H() { return H; }, get S() { return S; }, get lev() { return lev; }, Re, setSpd: v => sSpd.set(v), setVis: v => sVis.set(v), get steps() { return stepCount; }, tick: n => { for (let i = 0; i < n; i++) tick(); }, gl };
+window.WT = { st, meas, rec, M, preset, get W() { return W; }, get H() { return H; }, get S() { return S; }, get lev() { return lev; }, Re, setSpd: v => sSpd.set(v), setVis: v => sVis.set(v), get steps() { return stepCount; }, tick: n => { for (let i = 0; i < n; i++) tick(); }, gl, LS, LESSONS, lAnswer, lNext, lOpen };
 </script>
 </body>
 </html>
