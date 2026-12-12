@@ -420,6 +420,12 @@ window.ISLAND_ZONES=[
     "isNew": false
    },
    {
+    "title": "25 號宇宙模擬器",
+    "desc": "8 隻老鼠住進不缺食物的圍欄，為什麼最後全部消失？調空間、開門、給恢復機會，看上千隻老鼠的興衰，解開 6 個任務",
+    "url": "games/universe-25.html",
+    "isNew": true
+   },
+   {
     "title": "康威生命遊戲",
     "desc": "四條規則長出會動的生命，自己畫太空船，找出活超過 1000 代的種子",
     "url": "games/life-game.html",
