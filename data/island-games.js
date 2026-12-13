@@ -315,6 +315,12 @@ window.ISLAND_ZONES=[
   "z": 4.2,
   "games": [
    {
+    "title": "薛丁格的貓",
+    "desc": "把貓關進箱子 1 小時，打開前牠是醒還是睡？一次放一顆光子看見真正的疊加，再找出貓為什麼不會又醒又睡",
+    "url": "games/schrodinger-cat.html",
+    "isNew": true
+   },
+   {
     "title": "量子糾纏實驗室",
     "desc": "成對光子的神奇配合、挑戰愛因斯坦的答案卡、用糾纏抓竊聽者",
     "url": "games/quantum-entanglement.html",

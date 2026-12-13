@@ -1,0 +1,519 @@
+<!doctype html>
+<script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>薛丁格的貓</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+/* Layout: one 3D lab (four stations) above a data canvas, mission & control rail on the right; stacks on phones with the 3D view pinned on top. */
+:root{
+  --bg:#07131a;--panel:#0e2029;--panel2:#15303b;--btn:#1d3d4a;--rule:#2a5261;
+  --ink:#eef8f8;--dim:#a0bcc4;--cat:#ffb35c;--gold:#ffd66b;--cyan:#6fe0e6;--violet:#b7a4ff;--leaf:#9be37a;--rose:#ff8fa8;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:#040c11}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cvS{touch-action:pan-y}
+.tag{position:absolute;left:12px;top:10px;background:rgba(6,18,25,.86);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(560px,calc(100% - 24px))}
+.tag b{color:var(--cat)}
+.stn{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.stn button{background:rgba(6,18,25,.88);border:1px solid var(--rule);border-radius:8px;padding:4px 10px;font-size:13px}
+.stn button[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--cat)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--cat);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--cyan);color:#04252a;border-color:var(--cyan);font-weight:700}
+.chip.go{background:var(--cat);border-color:var(--cat);color:#2b1500;font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--cat);box-shadow:inset 0 -3px 0 var(--cat)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim)}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:#081820;border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:230px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .stn button{font-size:12px;padding:3px 8px}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style>
+
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS">
+      <canvas id="cvS" aria-label="3D 實驗室，可以拖曳旋轉"></canvas>
+      <div class="tag" id="tag" aria-live="polite"></div>
+      <div class="stn" id="stn"></div>
+    </div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+
+  <aside class="rail">
+    <h1>薛丁格<span>的貓</span></h1>
+    <p class="sub">箱子裡的貓，會不會又醒又睡？1935 年，物理學家薛丁格想出這個怪問題。動手做實驗，看看它到底在問什麼。</p>
+
+    <div class="card mission">
+      <h2>任務 <span class="total" id="tot"></span></h2>
+      <div class="mtabs" id="mTabs"></div>
+      <div id="mBody"></div>
+    </div>
+
+    <div class="card" data-st="0">
+      <h2>控制台：箱子實驗</h2>
+      <div id="boxCtl">
+        <div class="row"><label for="inW">關箱多久</label><input type="range" id="inW" min="0.5" max="4" step="0.1"><output id="oW"></output></div>
+        <div class="chips">
+          <button class="chip go" id="bStart">關箱，開始計時</button>
+          <button class="chip go" id="bOpen">打開箱子</button>
+          <button class="chip" id="bBatch">一次做 100 箱</button>
+        </div>
+        <dl class="stats">
+          <dt>已經過了</dt><dd id="sT"></dd>
+          <dt>原子還沒衰變（貓醒著）的機率</dt><dd id="sP"></dd>
+        </dl>
+        <div class="hint">這個原子的半衰期設為 1 小時，遊戲裡大約 2 秒就過 1 小時。</div>
+      </div>
+      <div id="chainCtl" hidden>
+        <div class="lab">依照發生的先後順序點零件（也可以直接點 3D 畫面裡的東西）：</div>
+        <div class="chips" id="parts"></div>
+        <div class="chips"><button class="chip" id="bChain0">重排一次</button></div>
+      </div>
+    </div>
+
+    <div class="card" data-st="1">
+      <h2>控制台：光子走哪條路</h2>
+      <div class="chips">
+        <button class="chip go" id="bP1">發射 1 顆光子</button>
+        <button class="chip go" id="bP20">發射 20 顆</button>
+      </div>
+      <div class="lab">路上的偵測器（偷看光子走哪條路）</div>
+      <div class="chips">
+        <button class="chip" id="bOff">關掉，不偷看</button>
+        <button class="chip" id="bOn">打開，偷看</button>
+        <button class="chip" id="bPClr">清除紀錄</button>
+      </div>
+      <div class="hint" style="margin-top:8px">光子一次只放一顆。這是理想化的裝置：兩條路一樣長，光子不會漏失。</div>
+    </div>
+
+    <div class="card" data-st="2">
+      <h2>控制台：疊加能撐多久</h2>
+      <div class="lab">什麼東西</div><div class="chips" id="objs"></div>
+      <div class="lab">放在什麼環境</div><div class="chips" id="envs"></div>
+      <div class="chips"><button class="chip go" id="bAgain">重新準備疊加</button></div>
+      <dl class="stats"><dt>疊加大約撐多久</dt><dd id="sTau"></dd></dl>
+      <div class="hint">疊加的兩個位置，相隔大約等於物體自己的大小。數字是理論估算的數量級。</div>
+    </div>
+
+    <div class="card" data-st="3">
+      <h2>控制台：從原子走到貓</h2>
+      <div class="row"><label for="inN">原子數</label><input type="range" id="inN" min="0" max="26.6" step="0.05"><output id="oN"></output></div>
+      <div class="chips" id="exs"></div>
+      <p class="hint" id="exTxt" style="margin:10px 0 0;font-size:13.5px"></p>
+    </div>
+
+    <div class="card">
+      <h2>你知道嗎</h2>
+      <ul class="guide">
+        <li>這是<b>想像實驗</b>，薛丁格沒有真的把貓關進箱子。他原本寫的是毒藥瓶和死掉的貓；這裡換成<b>催眠瓶</b>，貓只會睡著，道理一樣。</li>
+        <li>「量子糾纏」這個名字，也是薛丁格在 1935 年取的。</li>
+        <li>打開箱子的那一刻，疊加到底怎麼變成一個結果？科學家到現在還有不同的解釋，例如哥本哈根詮釋、多世界詮釋。它們算出的實驗結果幾乎都一樣。</li>
+        <li>「觀察」不需要人的眼睛。一顆空氣分子撞上去，就等於把消息帶走了。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- state ---------- */
+const S={st:0,
+  phase:'idle',t:0,wait:1,tau:0,awake:true,batch:null,batchT:0,chain:-1,    /* box */
+  peek:false,cnt:{off:[0,0],on:[0,0]},queue:0,qT:0,                          /* photons */
+  obj:1,env:3,age:0,side:1,coh:1,                                            /* decoherence */
+  N:0};                                                                      /* size walk */
+const pAwake=t=>Math.pow(2,-t);                 /* half-life = 1 h */
+
+/* ---------- renderer ---------- */
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x07161e);scene.fog=new THREE.Fog(0x07161e,32,75);
+const cam=new THREE.PerspectiveCamera(42,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=6;ctl.maxDistance=34;ctl.maxPolarAngle=1.52;
+cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xcfeeff,0x24404a,0.85));
+const key=new THREE.DirectionalLight(0xfff0d8,0.85);key.position.set(6,12,9);scene.add(key);
+const rim=new THREE.DirectionalLight(0x6fe0e6,0.35);rim.position.set(-8,5,-8);scene.add(rim);
+const ST=[0,1,2,3].map(()=>{const g=new THREE.Group();scene.add(g);return g;});
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o));
+function mesh(geo,m,x=0,y=0,z=0,p=null){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(p)p.add(o);return o;}
+const sph=(r,w=28,h=18)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=28)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z);
+function label(text,color='#eef8f8',k=1,p=null,x=0,y=0,z=0){
+  const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData.draw=()=>{g.clearRect(0,0,512,96);g.font='900 46px "Noto Sans TC","Microsoft JhengHei",sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.strokeStyle='rgba(4,14,19,.9)';g.strokeText(text,256,48);g.fillStyle=color;g.fillText(text,256,48);s.material.map.needsUpdate=true;};
+  s.userData.draw();LABELS.push(s);s.userData.k=k;s.position.set(x,y,z);s.renderOrder=20;if(p)p.add(s);return s;}
+const LABELS=[];
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+const fade=(obj,o)=>{obj.visible=o>0.01;obj.traverse(m=>{if(m.material&&!m.isSprite){m.material.transparent=o<0.99;m.material.opacity=o*(m.material.userData.base||1);m.material.depthWrite=o>0.5;}else if(m.isSprite)m.material.opacity=o;});};
+
+/* ---------- cat ---------- */
+function makeCat(asleep){
+  const g=new THREE.Group(),fur=mat(0xf2a24e),fur2=mat(0xd27f30),cream=mat(0xfff0da),pink=mat(0xff9fb0),dark=mat(0x2a1c14),eye=mat(0x9be37a,{emissive:0x3f7d2a,emissiveIntensity:.5});
+  const head=new THREE.Group();mesh(sph(.62),fur,0,0,0,head).scale.set(1.08,.94,.95);
+  [-1,1].forEach(s=>{const e=mesh(new THREE.ConeGeometry(.25,.5,4),fur,s*.38,.56,0,head);e.rotation.set(0,Math.PI/4,-s*.22);const i=mesh(new THREE.ConeGeometry(.14,.3,4),pink,s*.375,.53,.11,head);i.rotation.set(.1,Math.PI/4,-s*.22);
+    mesh(sph(.2),cream,s*.13,-.2,.5,head).scale.set(1,.75,.7);
+    if(asleep){const a=mesh(new THREE.TorusGeometry(.12,.022,8,18,Math.PI),dark,s*.26,.04,.56,head);a.rotation.z=Math.PI;a.rotation.y=s*.35;}
+    else{mesh(sph(.13),eye,s*.25,.06,.5,head).scale.set(.9,1.1,.5);mesh(sph(.07),dark,s*.255,.06,.565,head).scale.set(.55,1.3,.5);}
+    for(let k=-1;k<=1;k++){const w=mesh(cyl(.008,.008,.55,5),cream,s*.5,-.18+k*.07,.5,head);w.rotation.z=Math.PI/2+s*k*.18;}
+    const st=mesh(boxg(.06,.2,.06),fur2,s*.14,.5,.3,head);st.rotation.x=-.5;});
+  mesh(sph(.06),pink,0,-.09,.63,head);const ms=mesh(boxg(.06,.22,.06),fur2,0,.52,.3,head);ms.rotation.x=-.5;
+  g.add(head);
+  if(asleep){
+    const b=mesh(sph(.95),fur,.15,.52,-.1,g);b.scale.set(1.15,.58,.85);
+    for(let k=0;k<4;k++){const t=mesh(new THREE.TorusGeometry(.6,.045,8,24,Math.PI),fur2,.1+k*.27,.5,-.1,g);t.rotation.y=Math.PI/2;t.scale.set(1.28,1-.04*k*k+.0,1);}
+    head.position.set(-.75,.6,.45);head.rotation.set(.12,-.1,.28);head.scale.setScalar(.92);
+    const pts=[[1.1,.35,-.2],[1.3,.2,.4],[.8,.18,.85],[.1,.18,.98],[-.4,.2,.9]].map(p=>new THREE.Vector3(...p));
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),28,.14,10),fur,0,0,0,g);mesh(sph(.15),cream,-.4,.2,.9,g);
+    [-.95,-.5].forEach(x=>mesh(sph(.17),cream,x,.14,.9,g).scale.set(1,.6,1.3));
+    g.userData.z=[0,1,2].map(i=>label('Z','#b7a4ff',.8+.25*i,g,-.9-.2*i,1.35+.42*i,.4));
+  }else{
+    const b=mesh(sph(.78),fur,0,.82,-.15,g);b.scale.set(.92,1.12,.95);mesh(sph(.46),cream,0,.88,.32,g).scale.set(.85,1.2,.7);
+    [-1,1].forEach(s=>{mesh(cyl(.15,.17,.85,14),fur,s*.24,.45,.45,g);mesh(sph(.19),cream,s*.24,.12,.52,g).scale.set(1,.65,1.3);const h=mesh(sph(.42),fur,s*.52,.36,-.05,g);h.scale.set(.7,.85,1.1);});
+    for(let k=0;k<3;k++){const t=mesh(new THREE.TorusGeometry(.7,.045,8,24,Math.PI),fur2,0,.62+k*.27,-.16,g);t.rotation.set(-Math.PI/2,0,0);t.rotation.order='XYZ';t.scale.set(1-.08*k,.98-.08*k,1);t.rotation.z=0;}
+    head.position.set(0,1.95,.12);
+    const pts=[[.3,.2,-.75],[.95,.16,-.7],[1.3,.35,-.2],[1.25,.85,0],[1.45,1.15,0]].map(p=>new THREE.Vector3(...p));
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),28,.12,10),fur,0,0,0,g);mesh(sph(.14),cream,1.45,1.15,0,g);
+  }
+  g.userData.head=head;return g;}
+
+/* ---------- station 0: the box ---------- */
+const B={};
+(function(){const g=ST[0];
+  mesh(cyl(7.4,7.7,.5,64),mat(0x1b3a45),0,-.26,0,g);mesh(new THREE.TorusGeometry(7.4,.06,8,90),mat(0x6fe0e6,{emissive:0x2b8a90}),0,0,0,g).rotation.x=Math.PI/2;
+  const steel=()=>{const m=mat(0xa9c4cf,{metalness:.5,roughness:.35,side:THREE.DoubleSide});m.userData.base=1;return m;};
+  const W=10,H=4,D=4.4;B.walls=new THREE.Group();g.add(B.walls);
+  mesh(boxg(W,.12,D),steel(),0,.06,0,g);
+  mesh(boxg(W,H,.1),steel(),0,H/2,-D/2,B.walls);mesh(boxg(W,H,.1),steel(),0,H/2,D/2,B.walls);mesh(boxg(.1,H,D),steel(),-W/2,H/2,0,B.walls);mesh(boxg(.1,H,D),steel(),W/2,H/2,0,B.walls);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(boxg(W,H,D)),new THREE.LineBasicMaterial({color:0x8fd4de}));e.position.y=H/2;g.add(e);
+  B.lid=new THREE.Group();B.lid.position.set(0,H,-D/2);g.add(B.lid);mesh(boxg(W+.2,.14,D+.2),steel(),0,.07,D/2,B.lid);
+  const part=(i,x,name)=>{const p=new THREE.Group();p.position.set(x,.12,0);g.add(p);p.userData.part=i;p.userData.lab=label(name,'#eef8f8',1,p,0,2.75,0);return p;};
+  B.parts=[part(0,-4,'放射性原子'),part(1,-2.6,'偵測器'),part(2,-1.1,'鎚子'),part(3,.45,'催眠瓶'),part(4,2.9,'貓')];
+  B.parts[0].userData.lab.position.y=1.85;B.parts[1].userData.lab.position.y=2.55;B.parts[2].userData.lab.position.y=4.3;B.parts[3].userData.lab.position.y=1.95;B.parts[4].userData.lab.position.y=3.3;
+  /* atom */
+  let p=B.parts[0];mesh(cyl(.55,.65,.4),mat(0x55707a,{metalness:.6}),0,.2,0,p);B.atom=mesh(sph(.28),mat(0xffd66b,{emissive:0xffa800,emissiveIntensity:.8}),0,.75,0,p);
+  B.ray=mesh(sph(.1),new THREE.MeshBasicMaterial({color:0xfff2a8}),0,.75,0,p);B.ray.visible=false;
+  /* Geiger counter */
+  p=B.parts[1];mesh(boxg(.8,1,.8),mat(0x2c5663),0,.5,0,p);const tube=mesh(cyl(.2,.2,1.1),mat(0xd5e6ea,{metalness:.7,roughness:.25}),-.1,1.3,0,p);tube.rotation.z=Math.PI/2;B.lamp=mesh(sph(.14),mat(0x40161e,{emissive:0xff3355,emissiveIntensity:0}),.2,1.62,0,p);mesh(cyl(.26,.26,.05),mat(0xfdf6e0),0,.62,.42,p).rotation.x=Math.PI/2;
+  /* hammer, two versions */
+  p=B.parts[2];mesh(cyl(.07,.09,2.5),mat(0x7e9aa5,{metalness:.6}),0,1.25,0,p);mesh(cyl(.3,.36,.12),mat(0x55707a),0,.06,0,p);
+  const ham=a=>{const h=new THREE.Group();h.position.set(0,2.4,0);const s=mesh(cyl(.055,.055,1.7),mat(0xb98650),0,.85,0,h);mesh(boxg(.6,.36,.36),mat(0xcfdde2,{metalness:.8,roughness:.25}),0,1.7,0,h);h.rotation.z=a;p.add(h);return h;};
+  B.hUp=ham(.0);B.hUp.scale.setScalar(.6);B.hDn=ham(-2.35);B.hDn.scale.setScalar(1);
+  /* flask, two versions + sleeping gas */
+  p=B.parts[3];B.fOk=new THREE.Group();p.add(B.fOk);const gl=()=>mat(0xc6f3ff,{roughness:.1,transparent:true});mesh(sph(.42),gl(),0,.42,0,B.fOk);mesh(cyl(.13,.16,.5),gl(),0,.95,0,B.fOk);mesh(sph(.34),mat(0xb7a4ff,{emissive:0x5a3fc0,emissiveIntensity:.5}),0,.38,0,B.fOk);mesh(cyl(.15,.12,.16),mat(0x9b6a3d),0,1.25,0,B.fOk);
+  B.fNo=new THREE.Group();p.add(B.fNo);for(let i=0;i<9;i++){const a=i*2.4,s=mesh(new THREE.TetrahedronGeometry(.13+.05*(i%3)),gl(),Math.cos(a)*(.2+.05*i),.1,Math.sin(a)*(.2+.05*i),B.fNo);s.rotation.set(i,i*2,0);}mesh(cyl(.6,.65,.04),mat(0xb7a4ff),0,.03,0,B.fNo);
+  B.gas=[];const tx=glowTex('183,164,255');for(let i=0;i<14;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,opacity:0}));g.add(s);B.gas.push(s);}
+  /* cats */
+  p=B.parts[4];B.cA=makeCat(false);B.cS=makeCat(true);B.cA.rotation.y=-.12;p.add(B.cA,B.cS);mesh(cyl(1.5,1.6,.08,40),mat(0x3f7f8c),0,.02,0,p);
+})();
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.9)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+let lidA=1,wallO=.16;
+function drawBox(t,dt){
+  const open=S.phase==='idle'||S.phase==='open'||S.phase==='chain';lidA+=((open?1:0)-lidA)*Math.min(1,dt*6);B.lid.rotation.x=-lidA*2.75;
+  fade(B.lid,open?1:.35);fade(B.walls,.13);
+  let pr;if(S.phase==='chain')pr=[0,1,2,3,4].map(i=>i<S.chain?1:0);else{const q=S.phase==='open'?(S.awake?0:1):S.phase==='idle'?0:1-pAwake(S.t);pr=[q,q,q,q,q];}
+  const gh=q=>q<=0?0:q>=1?1:.12+.83*q;
+  B.atom.material.color.setHex(pr[0]>=1?0x6f8891:0xffd66b);B.atom.material.emissiveIntensity=.8*(1-pr[0]);B.atom.scale.setScalar(1+.06*Math.sin(t*5)*(1-pr[0]));
+  const hot=pr[0]>=1;B.ray.visible=hot;if(hot){const f=(t*1.3)%1;B.ray.position.x=f*1.1;}
+  B.lamp.material.emissiveIntensity=pr[1]*1.6*(pr[1]>=1&&!calm?.6+.4*Math.sin(t*9):1);
+  fade(B.hUp,gh(1-pr[2]));fade(B.hDn,gh(pr[2]));fade(B.fOk,gh(1-pr[3]));if(B.fOk.visible){B.fOk.children[0].material.transparent=B.fOk.children[1].material.transparent=true;B.fOk.children[0].material.opacity=B.fOk.children[1].material.opacity=.4*gh(1-pr[3]);B.fOk.children[0].material.depthWrite=false;}
+  fade(B.fNo,gh(pr[3]));fade(B.cA,gh(1-pr[4]));fade(B.cS,gh(pr[4]));
+  B.gas.forEach((s,i)=>{const f=(t*.12+i/14)%1;s.position.set(.45+f*3.2,.5+Math.sin(i*2.1+t*.6)*.35+f*1.2,Math.sin(i*1.7)*1.1);const k=.8+f*1.5;s.scale.set(k,k,1);s.material.opacity=.36*pr[3]*Math.sin(Math.PI*f);});
+  B.cA.userData.head.rotation.y=calm?0:Math.sin(t*.8)*.22;B.cS.scale.y=1+(calm?0:.02*Math.sin(t*1.6));
+  B.cS.userData.z.forEach((z,i)=>{z.material.opacity*=.5+.5*Math.sin(t*2-i*1.1);});
+}
+
+/* ---------- station 1: single photons, two paths ---------- */
+const Z={ph:[]};
+(function(){const g=ST[1];
+  mesh(boxg(17,.3,13.5),mat(0x1b3a45),.2,-.5,-.6,g);
+  const ln=(pts,c)=>g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p[0],.6,p[1]))),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:.55})));
+  ln([[-6.4,3],[-3,3],[3,3],[3,-3]],0xffd66b);ln([[-3,3],[-3,-3],[3,-3]],0x6fe0e6);ln([[3,-3],[6.2,-3]],0xeef8f8);ln([[3,-3],[3,-6]],0xeef8f8);
+  const post=(x,z)=>mesh(cyl(.08,.14,.9),mat(0x7e9aa5,{metalness:.6}),x,.05,z,g);
+  const plate=(x,z,c,o,r)=>{post(x,z);const m=mat(c,{metalness:.5,roughness:.15,transparent:true,opacity:o});const p=mesh(boxg(1.7,1.3,.1),m,x,.7,z,g);p.rotation.y=r;return p;};
+  plate(-3,3,0x9fe8ff,.5,Math.PI/4);plate(3,-3,0x9fe8ff,.5,Math.PI/4);plate(3,3,0xe9f4f7,1,Math.PI/4);plate(-3,-3,0xe9f4f7,1,Math.PI/4);
+  mesh(boxg(1.9,.9,1),mat(0x33697a),-7,.6,3,g);mesh(cyl(.2,.2,.4),mat(0xffb35c),-5.9,.6,3,g).rotation.z=Math.PI/2;
+  const det=(x,z,c)=>{const m=mat(c,{emissive:c,emissiveIntensity:.1});mesh(cyl(.6,.6,.9),m,x,.6,z,g);return m;};
+  Z.d1=det(6.7,-3,0x9be37a);Z.d2=det(3,-6.5,0xff8fa8);
+  label('單光子光源','#ffd66b',1,g,-7,1.75,3);label('分光鏡','#9fe8ff',1,g,-3,2,3);label('分光鏡','#9fe8ff',1,g,3,2,-3);label('甲','#9be37a',1.15,g,6.7,1.75,-3);label('乙','#ff8fa8',1.15,g,3,1.75,-6.5);
+  label('上路','#6fe0e6',.9,g,-.2,1.3,-3);label('下路','#ffd66b',.9,g,1,.0,3.4);
+  Z.eyes=[[0,3],[-3,0]].map(([x,z])=>{const e=new THREE.Group();e.position.set(x,0,z);g.add(e);const m=mat(0xb7a4ff,{emissive:0xb7a4ff,emissiveIntensity:.15});const t=mesh(new THREE.TorusGeometry(.55,.12,12,30),m,0,.6,0,e);if(x===0)t.rotation.y=Math.PI/2;e.userData.m=m;e.userData.l=label('偵測器','#b7a4ff',.9,e,0,1.75,0);return e;});
+  const tx=glowTex('255,240,170');Z.pool=Array.from({length:60},()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,depthTest:false}));s.visible=false;s.renderOrder=15;g.add(s);return s;});
+})();
+const PATH=[[[-3,3],[3,3],[3,-3]],[[-3,3],[-3,-3],[3,-3]]];            /* 0 = lower (transmitted), 1 = upper (reflected) */
+function along(k,f){const p=PATH[k],i=f<.5?0:1,u=f<.5?f*2:f*2-1;return [p[i][0]+(p[i+1][0]-p[i][0])*u,p[i][1]+(p[i+1][1]-p[i][1])*u];}
+function emit(){const peek=S.peek,way=Math.random()<.5?0:1;Z.ph.push({t:0,peek,way,out:peek?(Math.random()<.5?0:1):0});}
+function drawPhotons(dt){
+  if(S.queue>0){S.qT-=dt;if(S.qT<=0){emit();S.queue--;S.qT=.14;}}
+  let n=0;const put=(x,z,o,k)=>{const s=Z.pool[n++];if(!s)return;s.visible=true;s.position.set(x,.6,z);s.scale.set(k,k,1);s.material.opacity=o;};
+  for(let i=Z.ph.length-1;i>=0;i--){const p=Z.ph[i];p.t+=dt;const a=p.t/.45,b=(p.t-.45)/1.5,c=(p.t-1.95)/.4;
+    if(a<1)put(-6+3*a,3,1,1.5);
+    else if(b<1){if(p.peek&&b>.25){if(!p.seen){p.seen=1;Z.eyes[p.way].userData.m.emissiveIntensity=2;}const q=along(p.way,b);put(q[0],q[1],1,1.5);}
+      else [0,1].forEach(k=>{const q=along(k,b);put(q[0],q[1],.55,1.25);});}
+    else if(c<1)p.out===0?put(3+3.4*c,-3,1,1.5):put(3,-3-3.2*c,1,1.5);
+    else{Z.ph.splice(i,1);S.cnt[p.peek?'on':'off'][p.out]++;(p.out?Z.d2:Z.d1).emissiveIntensity=1.6;tick(p.out);check();}}
+  for(;n<Z.pool.length;n++)Z.pool[n].visible=false;
+  const k=Math.exp(-dt*5);[Z.d1,Z.d2].forEach(m=>m.emissiveIntensity=.1+(m.emissiveIntensity-.1)*k);
+  Z.eyes.forEach(e=>{e.visible=S.peek;e.userData.m.emissiveIntensity=.15+(e.userData.m.emissiveIntensity-.15)*k;});
+}
+
+/* ---------- station 2: decoherence ---------- */
+/* orders of magnitude, log10 seconds: cosmic background, room-temperature light, best lab vacuum, air (review table, separation = object size) */
+const OBJ=[{n:'大分子（約 10 奈米）',s:'大分子',e:[24,6,-2,-19]},{n:'塵埃（約 10 微米）',s:'塵埃',e:[0,-18,-14,-31]},{n:'貓',s:'貓',e:null}];
+const ENV=['只剩宇宙微波背景輻射','只有室溫的紅外線','實驗室最好的真空','一般空氣'];
+const tauE=()=>OBJ[S.obj].e?OBJ[S.obj].e[S.env]:OBJ[1].e[S.env]-12;      /* cat: no table value, only used for the picture */
+const tauTxt=()=>{if(S.obj===2)return '比塵埃還短很多';const e=tauE();return e===0?'約 1 秒':`約 10${sup(e)} 秒`;};
+const Q={};
+(function(){const g=ST[2];mesh(cyl(6.2,6.5,.4,64),mat(0x1b3a45),0,-2.4,0,g);
+  Q.sets=OBJ.map((o,i)=>[-1,1].map(s=>{const h=new THREE.Group();h.position.x=s*2.6;g.add(h);
+    if(i===0){for(let k=0;k<34;k++){const y=1-2*(k+.5)/34,r=Math.sqrt(1-y*y),a=k*2.4;mesh(sph(.27,14,10),mat([0x6fe0e6,0xeef8f8,0xffb35c][k%3]),r*Math.cos(a)*.75,y*.75,r*Math.sin(a)*.75,h);}}
+    else if(i===1){const ge=new THREE.IcosahedronGeometry(1.15,3),v=ge.attributes.position;for(let k=0;k<v.count;k++){const n=1+.11*Math.sin(v.getX(k)*5)*Math.cos(v.getY(k)*4+v.getZ(k)*3);v.setXYZ(k,v.getX(k)*n,v.getY(k)*n,v.getZ(k)*n);}ge.computeVertexNormals();mesh(ge,mat(0xb9a284,{roughness:1}),0,0,0,h);}
+    else{const c=makeCat(s>0);c.position.y=-2.15;h.add(c);}
+    return h;}));
+  Q.wave=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(121*3),3)),new THREE.LineBasicMaterial({color:0xb7a4ff,transparent:true}));Q.wave.frustumCulled=false;g.add(Q.wave);
+  Q.lab=label('同時在兩個位置的疊加','#b7a4ff',1.1,g,0,2.6,0);Q.lab2=label('疊加不見了，只剩一種結果','#ffb35c',1.1,g,0,2.6,0);
+  Q.mol=Array.from({length:70},(_,i)=>{const m=mesh(sph(.09,10,8),new THREE.MeshBasicMaterial({color:0x8fd4de}),0,0,0,g);m.userData={p:new THREE.Vector3((Math.random()-.5)*12,(Math.random()-.5)*5,(Math.random()-.5)*8),v:new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(3+Math.random()*3)};return m;});
+})();
+function resetQ(){S.age=0;S.side=Math.random()<.5?0:1;}
+function drawDeco(t,dt){S.age+=dt;const e=tauE(),T=e<-6?.7:e<0?2.2:Infinity;S.coh=T===Infinity?1:Math.exp(-Math.pow(S.age/T,3)*1.2);
+  const c=S.coh;Q.sets.forEach((pair,i)=>pair.forEach((h,k)=>{const on=i===S.obj;if(!on){h.visible=false;return;}fade(h,k===S.side?1-.42*c:.58*c);h.rotation.y=i===2?0:t*.35;}));
+  const a=Q.wave.geometry.attributes.position;for(let i=0;i<=120;i++){const x=-2.6+5.2*i/120,w=Math.sin(Math.PI*i/120);a.setXYZ(i,x,.42*w*Math.sin(x*7-(calm?0:t*5)),1.1*w);}a.needsUpdate=true;Q.wave.material.opacity=c;
+  Q.lab.visible=c>.4;Q.lab2.visible=c<=.4;
+  const n=[3,16,7,70][S.env],col=S.env<2?0xffd66b:0x8fd4de;Q.mol.forEach((m,i)=>{m.visible=i<n;m.material.color.setHex(col);const u=m.userData;u.p.addScaledVector(u.v,dt*(S.env<2?1.6:1));['x','y','z'].forEach((k,j)=>{const L=[7,2.1,4.5][j];if(Math.abs(u.p[k])>L){u.p[k]=clamp(u.p[k],-L,L);u.v[k]*=-1;}});
+    [-2.6,2.6].forEach(x=>{const dx=u.p.x-x,d=Math.hypot(dx,u.p.y,u.p.z);if(d<1.4){const nx=dx/d,ny=u.p.y/d,nz=u.p.z/d,vn=u.v.x*nx+u.v.y*ny+u.v.z*nz;if(vn<0){u.v.x-=2*vn*nx;u.v.y-=2*vn*ny;u.v.z-=2*vn*nz;}}});m.position.copy(u.p);});
+}
+
+/* ---------- station 3: walk from an atom to a cat ---------- */
+const EX=[
+ {l:0,s:'1 個原子',n:'1 個原子',t:'原子很容易做出疊加和干涉，現在的原子鐘、原子干涉儀天天都在用。',c:'#6fe0e6'},
+ {l:Math.log10(60),s:'碳六十（1999）',n:'60 個原子',t:'1999 年，維也納大學讓足球形狀的碳六十分子穿過狹縫，看到干涉條紋。每個分子都像同時走了很多條路。',c:'#6fe0e6'},
+ {l:Math.log10(2000),s:'巨大分子（2019）',n:'約 2000 個原子',t:'2019 年，用大約 2000 個原子組成的人造分子，也做出了干涉。',c:'#6fe0e6'},
+ {l:Math.log10(7000),s:'鈉奈米顆粒（2026）',n:'約 7000 個原子',t:'2026 年發表在《自然》期刊：約 8 奈米大的鈉金屬顆粒，同時處在相隔 133 奈米的位置上。這是目前「物質波干涉」的紀錄，大小和小病毒差不多。',c:'#9be37a'},
+ {l:13.6,s:'一粒塵埃',n:'大約幾十兆個原子',t:'10 微米的塵埃，肉眼勉強看得到。到現在還沒有人讓它產生干涉。',c:'#a0bcc4'},
+ {l:26.6,s:'一隻貓',n:'約 4 × 10²⁶ 個原子',t:'貓的原子數，是目前干涉紀錄的大約 6 × 10²² 倍：6 後面有 22 個 0。離真正的「薛丁格的貓」還非常、非常遠。',c:'#ffb35c'}];
+const XS=l=>l<4?l*3.2:12.8+(l-4)*1.5;
+(function(){const g=ST[3],x1=XS(3.85);
+  mesh(boxg(x1+3,.2,5),mat(0x1d5a4c),(x1-1)/2-.0,-.12,0,g);mesh(boxg(XS(26.6)-x1+2,.2,5),mat(0x22343c),(XS(26.6)+x1)/2+2,-.14,0,g);
+  for(let d=0;d<=26;d++){mesh(boxg(.05,.06,5),mat(d<=3?0x9be37a:0x557480),XS(d),0,0,g);if(d>3&&d%3===0)label('10'+sup(d),'#a0bcc4',.85,g,XS(d),.1,2.9);}
+  label('做得到干涉','#9be37a',1,g,XS(1.1),.1,3.2);label('還沒有人看到干涉','#ff8fa8',1.1,g,XS(8),1.2,0);label('還沒有人看到干涉','#ff8fa8',1.1,g,XS(20),1.2,0);
+  const ped=x=>mesh(cyl(.8,.95,.7),mat(0x2c5663),x,.35,0,g);
+  EX.forEach((e,i)=>{const x=XS(e.l);if(i<5&&i!==3)ped(x);
+    if(i===0)mesh(sph(.28),mat(0x6fe0e6,{emissive:0x2b8a90}),x,1.2,0,g);
+    if(i===1){const o=new THREE.Group();o.position.set(x,1.4,0);g.add(o);const v=new THREE.IcosahedronGeometry(.55,1).attributes.position;for(let k=0;k<v.count;k+=2)mesh(sph(.1,10,8),mat(0x8fa9b3),v.getX(k),v.getY(k),v.getZ(k),o);o.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(.55,1)),new THREE.LineBasicMaterial({color:0x8fd4de})));}
+    if(i===2)for(let k=0;k<40;k++){const a=k*2.4,r=.12*Math.sqrt(k);mesh(sph(.13,10,8),mat([0xb7a4ff,0x6fe0e6,0xeef8f8][k%3]),x+Math.cos(a)*r,1.35+.25*Math.sin(k),Math.sin(a)*r,g);}
+    if(i===3){const xx=x+.35;ped(xx);for(let k=0;k<70;k++){const y=1-2*(k+.5)/70,r=Math.sqrt(1-y*y),a=k*2.4;mesh(sph(.16,10,8),mat(0xe9d28a,{metalness:.5,roughness:.3}),xx+r*Math.cos(a)*.75,1.6+y*.75,r*Math.sin(a)*.75,g);}}
+    if(i===4)mesh(new THREE.IcosahedronGeometry(.7,1),mat(0xb9a284,{roughness:1,flatShading:true}),x,1.4,0,g);
+    if(i===5){const c=makeCat(false);c.position.set(x,0,0);c.scale.setScalar(1.35);g.add(c);}
+    label(e.s.replace(/（.*/,''),e.c,1,g,x+(i===3?.5:i===2?-.3:0),i===5?4.4:i===3?3.5:2.65,0);});
+})();
+
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#eef8f8',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+function P10(e,a,b,c){F(13);const w=x.measureText('10').width;F(10);const v=x.measureText(String(e)).width,l=a-(w+v)/2;F(13);T('10',l,b,c);F(10);T(String(e).replace('-','−'),l+w+1,b-6,c);}
+function face(cx,cy,r,awake){x.fillStyle=awake?'#ffb35c':'#8b7bd0';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();[-1,1].forEach(s=>{x.beginPath();x.moveTo(cx+s*r*.95,cy-r*.2);x.lineTo(cx+s*r*.85,cy-r*1.25);x.lineTo(cx+s*r*.2,cy-r*.9);x.fill();});
+  x.strokeStyle=x.fillStyle='#14222a';x.lineWidth=Math.max(1,r*.16);[-1,1].forEach(s=>{x.beginPath();if(awake){x.arc(cx+s*r*.4,cy-r*.05,r*.15,0,7);x.fill();}else{x.arc(cx+s*r*.4,cy-r*.05,r*.22,0,Math.PI);x.stroke();}});}
+function drawD(){if(!W)return;x.clearRect(0,0,W,H);x.textBaseline='alphabetic';[d0,d1,d2,d3][S.st]();}
+function d0(){const mid=W>620?W*.52:W*.5,l=38,r=mid-14,t=34,b=H-28,X=h=>l+h/4*(r-l),Y=p=>b-p*(b-t);
+  F(13,700);T('醒著的機率（橫軸：小時）',l-26,20,'#a0bcc4');x.lineWidth=1;F(11);
+  [0,.25,.5,.75,1].forEach(p=>{x.strokeStyle='#23414d';x.beginPath();x.moveTo(l,Y(p));x.lineTo(r,Y(p));x.stroke();if(p*2%1===0)T(p*100+'%',l-5,Y(p)+4,'#a0bcc4','right');});
+  for(let h=0;h<=4;h++)T(h,X(h),b+16,'#a0bcc4','center');
+  x.strokeStyle='#ffb35c';x.lineWidth=2.5;x.beginPath();for(let h=0;h<=4.001;h+=.05)h?x.lineTo(X(h),Y(pAwake(h))):x.moveTo(X(h),Y(1));x.stroke();
+  const h=S.phase==='run'||S.phase==='wait'||S.phase==='open'?S.t:S.wait;x.setLineDash([4,4]);x.strokeStyle='#6fe0e6';x.lineWidth=1.2;x.beginPath();x.moveTo(X(h),b);x.lineTo(X(h),Y(pAwake(h)));x.lineTo(l,Y(pAwake(h)));x.stroke();x.setLineDash([]);x.fillStyle='#6fe0e6';x.beginPath();x.arc(X(h),Y(pAwake(h)),5,0,7);x.fill();F(13,700);T(Math.round(pAwake(h)*100)+'%',X(h)+8,Y(pAwake(h))-8,'#6fe0e6',h>3.2?'right':'left');
+  const gx=mid+12,gw=W-gx-12;F(13,700);
+  if(!S.batch){T('100 箱的結果會畫在這裡',gx,20,'#a0bcc4');return;}
+  const n=S.batch.filter(Boolean).length;T(`醒著 ${n}`,gx,20,'#ffb35c');T(`睡著 ${100-n}`,gx+72,20,'#b7a4ff');if(gw>300)T(`（關箱 ${S.batchT.toFixed(1)} 小時）`,gx+144,20,'#a0bcc4');
+  const wide=gw>(H-40)*1.6,nc=wide?20:10,nr=100/nc,c=Math.min(gw/nc,(H-42)/nr);S.batch.forEach((a,i)=>face(gx+c*(i%nc+.5),36+c*(Math.floor(i/nc)+.55),c*.34,a));}
+function d1(){F(13,700);const sets=[['不偷看','off','#6fe0e6'],['偷看','on','#b7a4ff']],w=W/2;sets.forEach(([n,k,c],i)=>{const a=S.cnt[k],tot=a[0]+a[1],x0=i*w+16,ww=w-32,b=H-30,t=52;F(14,700);T(n,x0,22,c);F(12);T(`共 ${tot} 顆`,x0+60,22,'#a0bcc4');
+   ['甲','乙'].forEach((d,j)=>{const bw=Math.min(90,ww*.36),bx=x0+ww*(j?.72:.28)-bw/2,h=tot?a[j]/tot*(b-t):0;x.fillStyle='#15303b';x.fillRect(bx,t,bw,b-t);x.fillStyle=j?'#ff8fa8':'#9be37a';x.fillRect(bx,b-h,bw,h);F(14,700);T(d,bx+bw/2,b+19,j?'#ff8fa8':'#9be37a','center');F(13,700);T(String(a[j]),bx+bw/2,Math.max(t+14,b-h-6)>b-4?b-6:(b-h-6<t+10?t+16:b-h-6),b-h-6<t+10?'#0a1a10':'#eef8f8','center');});
+   if(i){x.strokeStyle='#2a5261';x.lineWidth=1;x.beginPath();x.moveTo(w,10);x.lineTo(w,H-10);x.stroke();}});}
+function d2(){const l=16,r=W-16,X=e=>l+(e+35)/(62)*(r-l),sm=W<520;F(13,700);T(`疊加能撐多久？${OBJ[S.obj].s}`,l,20,'#a0bcc4');
+  const y0=40,rh=Math.min(34,(H-78)/4),o=OBJ[S.obj];
+  x.strokeStyle='#ffd66b';x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(0),30);x.lineTo(X(0),H-30);x.stroke();x.setLineDash([]);F(13);
+  for(let e=-30;e<=20;e+=10){if(e)P10(e,X(e),H-10,'#a0bcc4');else{F(13,700);T('1 秒',X(0),H-10,'#ffd66b','center');}}F(12);if(!sm)T('宇宙年齡',X(17.6),H-28,'#b7a4ff','center');x.strokeStyle='#b7a4ff';x.beginPath();x.moveTo(X(17.6),30);x.lineTo(X(17.6),H-40);x.stroke();
+  ENV.forEach((n,i)=>{const y=y0+i*rh,on=i===S.env;x.fillStyle=on?'#1d3d4a':'#12262f';x.fillRect(l,y,r-l,rh-5);
+    if(o.e){x.fillStyle=on?'#6fe0e6':'#3f7480';x.fillRect(l,y,Math.max(3,X(o.e[i])-l),rh-5);}
+    F(sm?11:13,on?700:500);const in_=o.e?X(o.e[i])-l>230:false;T(n+(o.e?'':'：比塵埃更短'),in_?l+8:(o.e?Math.max(l+8,X(o.e[i])+8):l+8),y+rh/2+2,in_?(on?'#04252a':'#eef8f8'):(on?'#eef8f8':'#a0bcc4'));});}
+function d3(){const l=24,r=W-30,X=v=>l+v/27*(r-l),y=H*.56;F(13,700);T('原子數（每一格多 10 倍）',l-8,20,'#a0bcc4');
+  x.fillStyle='#1d5a4c';x.fillRect(l,y-16,X(3.85)-l,32);x.fillStyle='#1a2c34';x.fillRect(X(3.85),y-16,r-X(3.85),32);
+  for(let d=0;d<=27;d++){x.strokeStyle='#557480';x.lineWidth=1;x.beginPath();x.moveTo(X(d),y+16);x.lineTo(X(d),y+(d%3?20:25));x.stroke();if(d%(W<520?6:3)===0){if(d)P10(d,X(d),y+42,'#a0bcc4');else{F(13);T('1',X(0),y+42,'#a0bcc4','center');}}}
+  F(12,700);T('看到干涉了',l,y-24,'#9be37a');T('還沒有人看到干涉',X(20.2),y+5,'#ff8fa8','center');
+  x.fillStyle='#6fe0e6';EX.forEach(e=>{x.fillStyle=e.c;x.beginPath();x.arc(X(e.l),y,4.5,0,7);x.fill();});
+  x.strokeStyle='#ffd66b';x.lineWidth=2;x.beginPath();x.moveTo(X(S.N),y-34);x.lineTo(X(S.N),y+18);x.stroke();face(X(S.N),y-42,9,true);}
+
+/* ---------- missions ---------- */
+const MS=[
+ {t:'打開箱子',st:0,goal:'把貓關進箱子 <b>1 小時</b>，再打開箱子，看看牠是醒著還是睡著。',hint:'箱子裡有 1 顆會衰變的原子。原子一衰變，催眠瓶就會破掉，貓就睡著。',
+  init:()=>{S.wait=1;resetBox();},ok:()=>S.phase==='open'&&S.t>=.95,got:()=>S.awake?'貓還醒著！原子在這段時間裡沒有衰變。':'貓睡著了！原子在打開以前就衰變了。',
+  q:'再做一次一模一樣的實驗，結果一定會相同嗎？',
+  a:['不一定。單一顆原子什麼時候衰變是隨機的，只能算機率','一定相同，因為箱子和貓都一樣','一定相反，這次醒、下次就睡'],
+  ex:'原子核衰變是量子現象。完全相同的兩顆原子，一顆可能 1 分鐘後衰變，另一顆等了 3 天都沒事。我們只能說「1 小時內有一半的機率」。箱子還沒打開時，畫面上兩隻半透明的貓代表算出來的<b>機率</b>，不是真的看到兩隻貓。'},
+ {t:'一百個箱子',st:0,goal:'調整「關箱多久」，再按「一次做 100 箱」，讓醒著的貓大約只剩 <b>四分之一</b>。',hint:'看左下角的曲線：過了幾個小時，醒著的機率會降到 25%？',
+  init:()=>{S.wait=1;resetBox();S.batch=null;},ok:()=>S.batch&&Math.abs(S.batchT-2)<.16,got:()=>`100 隻貓裡有 ${S.batch.filter(Boolean).length} 隻醒著，接近四分之一。關箱時間是 ${S.batchT.toFixed(1)} 小時，大約是兩個半衰期。`,
+  q:'如果改成關 3 小時，醒著的貓大約剩多少？',
+  a:['八分之一，也就是 100 隻裡大約 12 隻','一隻都不剩','六分之一，也就是 100 隻裡大約 17 隻'],
+  ex:'半衰期是「剩下一半」需要的時間。每過一個半衰期就再乘以二分之一：1 小時剩 1/2，2 小時剩 1/4，3 小時剩 1/8。一隻貓的結果猜不準，一百隻貓的比例卻很有規律，這就是量子世界的特色。'},
+ {t:'怪問題怎麼來的',st:0,goal:'一顆小小的原子，怎麼影響一隻大大的貓？依照先後順序，點出箱子裡<b>五個東西</b>的連鎖反應。',hint:'最先發生事情的是最小的東西，最後才輪到貓。',
+  init:()=>{resetBox();S.phase='chain';S.chain=0;},ok:()=>S.phase==='chain'&&S.chain===5,got:()=>'原子 → 偵測器 → 鎚子 → 催眠瓶 → 貓。一顆原子的命運，和一隻貓綁在一起了！',
+  q:'薛丁格為什麼要想出這個實驗？',
+  a:['他想指出：把原子的疊加直接套到貓身上，會得到很荒謬的結論','他證明了貓真的可以又醒又睡','他想發明一種讓貓睡著的機器'],
+  ex:'量子理論說，沒被測量的原子處在「衰變了」和「沒衰變」的<b>疊加</b>。如果每個零件都照著理論算，貓也會跟著變成「醒」和「睡」的疊加。薛丁格自己說這個情況很荒謬。他在問：從原子到貓，疊加到底在哪裡消失了？很多人以為他主張貓真的又醒又睡，其實剛好相反。'},
+ {t:'疊加不是「不知道」',st:1,goal:'一次放一顆光子。先<b>不偷看</b>發射 30 顆以上，再<b>打開偵測器偷看</b>發射 30 顆以上，比較甲和乙的數量。',hint:'按兩次「發射 20 顆」，再切換成「打開，偷看」，再按兩次。',
+  init:()=>{S.cnt={off:[0,0],on:[0,0]};S.peek=false;S.queue=0;Z.ph.length=0;},ok:()=>S.cnt.off[0]+S.cnt.off[1]>=30&&S.cnt.on[0]+S.cnt.on[1]>=30,got:()=>`不偷看：乙一顆都沒有。偷看：甲 ${S.cnt.on[0]} 顆、乙 ${S.cnt.on[1]} 顆，大約各一半。`,
+  q:'如果光子本來就只走其中一條路，只是我們「不知道」是哪條，那麼不偷看時，乙應該收到多少？',
+  a:['大約一半，可是實驗結果是 0，所以「只是不知道」說不通','一顆都沒有，和實驗結果相同','全部都到乙'],
+  ex:'只走一條路的光子，到了第二片分光鏡，會有一半的機率去乙。不偷看時乙卻是 0，表示兩條路<b>同時</b>參與，並且在乙的方向互相抵消，這叫「干涉」。一旦有東西記下光子走哪條路，干涉就消失。箱子裡的貓也一樣：疊加不是「我們還沒看所以不知道」，而是一種可以用實驗分辨的不同狀態。'},
+ {t:'疊加怎麼不見的',st:2,goal:'先看看<b>塵埃</b>在一般空氣裡，疊加能撐多久。再選對東西和環境，讓疊加撐<b>超過 1 秒</b>。',hint:'東西越小越好；周圍撞它的東西越少越好。下面的長條要超過黃色的「1 秒」虛線。',
+  init:()=>{S.obj=1;S.env=3;ms.dust=false;resetQ();},ok:()=>ms.dust&&S.st===2&&S.obj<2&&tauE()>0,got:()=>`成功！${OBJ[S.obj].s}放在「${ENV[S.env]}」的環境，疊加可以撐${tauTxt()}。`,
+  q:'為什麼我們從來沒看過又醒又睡的貓？',
+  a:['空氣和光不停地碰到貓，把「牠是醒是睡」的消息帶走，疊加一瞬間就消失','因為貓不是由原子組成的','因為從來沒有人認真看過箱子'],
+  ex:'這叫<b>退相干</b>。空氣分子、光碰到物體再飛走，就等於替你「偷看」了一次。東西越大，被碰得越多，疊加消失得越快：塵埃在空氣中大約只有 10⁻³¹ 秒。所以早在你打開箱子以前，貓就已經不是可以看到干涉的疊加了。不過，為什麼最後出現的是「這一個」結果，科學家還在討論。量子電腦要放在又冷又空的地方，也是為了躲開這些碰撞。'},
+ {t:'多大的「貓」才算數',st:3,goal:'從一個原子開始往前走，找到目前<b>物質波干涉的紀錄</b>，再一路走到<b>貓</b>的面前。',hint:'綠色地板是已經看到干涉的大小。拖滑桿，或按下面的按鈕。',
+  init:()=>{S.N=0;ms.rec=false;},ok:()=>ms.rec&&S.N>26.3,got:()=>'從 7000 個原子到一隻貓，中間還差大約 6 × 10²² 倍。',
+  q:'2026 年發表的紀錄，是讓什麼東西出現干涉？',
+  a:['大約 7000 個原子組成的鈉奈米顆粒','一隻很小的老鼠','一粒肉眼看得到的沙子'],
+  ex:'科學家把這類實驗叫做「薛丁格貓態」的實驗，主角其實是原子、分子和奈米顆粒。到目前為止，沒有發現「超過某個大小，量子力學就失效」的界線；只是東西越大，越難擋住環境的干擾。2023 年也有人讓 16 微克的晶體振動進入疊加，可是兩個位置的距離比原子核還小得多，所以「最大」要看怎麼比。紀錄還在不斷更新，也許下一次就由你來打破。'},
+];
+const ms={dust:false,rec:false};
+const KEY='schrocat-stars';
+let stars=new Array(MS.length).fill(0);
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+let cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;
+const MSt=MS.map(()=>({met:false,tries:0,done:false}));
+MS.forEach((m,i)=>{const b=document.createElement('button');b.onclick=()=>enter(i);$('#mTabs').appendChild(b);});
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};S.phase==='chain'&&resetBox();MS[i].init();setSt(MS[i].st);renderM();}
+let ac=null;
+function tone(f,d,v,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+const tick=k=>tone(k?520:780,.06,.05);
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],st=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(st.met){h+=`<div class="got">✓ ${st.gotText}</div><p>${m.q}</p><div class="quiz">`+st.order.map(k=>`<button data-k="${k}" class="${st.done&&k===0?'ok':(st.wrong||[]).includes(k)?'no':''}" ${st.done||(st.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(st.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">全部完成！下次有人說「薛丁格的貓又死又活」，你就知道薛丁格真正想問的是什麼了。</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};
+}
+function answer(k){const st=MSt[cur];if(st.done||!st.met)return;st.tries++;
+  if(k===0){st.done=true;stars[cur]=Math.max(stars[cur],st.tries===1?3:st.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(st.wrong=st.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||S.st!==m.st||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},900);}
+
+/* ---------- controls ---------- */
+const SN=['箱子','光子','疊加','大小'],VIEW=[[[0,5.4,12.8],[.0,1.7,0]],[[-3.5,12.5,12.5],[0,0,-1]],[[0,2.2,12.5],[0,0,0]],[[0,4,10],[0,1.4,0]]];
+SN.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>setSt(i);$('#stn').appendChild(b);});
+function setSt(i){S.st=i;ST.forEach((g,k)=>g.visible=k===i);[...$('#stn').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));document.querySelectorAll('[data-st]').forEach(c=>c.hidden=+c.dataset.st!==i);
+  if(i!==0||cur!==2){if(S.phase==='chain')resetBox();}else if(S.phase!=='chain'){S.phase='chain';S.chain=MSt[2].met?5:0;}
+  if(i===2)resetQ();aim();fit();ui();check();}
+function aim(){const v=VIEW[S.st],ox=S.st===3?XS(S.N):0;ctl.target.set(v[1][0]+ox,v[1][1],v[1][2]);cam.position.set(v[0][0]+ox,v[0][1],v[0][2]);ctl.enableRotate=true;}
+function resetBox(){S.phase='idle';S.t=0;S.awake=true;S.chain=-1;}
+function start(){S.phase='run';S.t=0;S.tau=-Math.log2(1-Math.random());S.awake=true;tone(160,.25,.12,'square');ui();}
+function openBox(){if(S.phase!=='run'&&S.phase!=='wait')return;S.awake=S.tau>S.t;S.phase='open';S.awake?tone(880,.25,.1):tone(330,.5,.1);ui();check();}
+$('#inW').oninput=e=>{S.wait=+e.target.value;if(S.phase==='open')resetBox();if(S.phase==='wait'&&S.wait>S.t)S.phase='run';ui();};
+$('#bStart').onclick=start;$('#bOpen').onclick=openBox;
+$('#bBatch').onclick=()=>{S.batchT=S.wait;S.batch=Array.from({length:100},()=>Math.random()<pAwake(S.wait));tone(520,.12,.08);ui();check();};
+const PN=['放射性原子','偵測器','鎚子','催眠瓶','貓'];let partMsg='';
+[3,0,4,2,1].forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=PN[i];b.dataset.i=i;b.onclick=()=>pick(i);$('#parts').appendChild(b);});
+function pick(i){if(S.phase!=='chain'||S.chain>=5||i<S.chain)return;if(i===S.chain){S.chain++;partMsg='';tone(500+i*90,.2,.12);}else{partMsg=`還沒輪到「${PN[i]}」。想一想，是什麼讓它動起來的？`;ding(false);}ui();check();}
+$('#bChain0').onclick=()=>{S.chain=0;partMsg='';ui();};
+let down=null;cvS.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!down||S.st!==0||S.phase!=='chain'||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
+  const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(B.parts,true).find(h=>!h.object.isSprite&&vis(h.object));if(!h)return;let o=h.object;while(o&&o.userData.part===undefined)o=o.parent;if(o)pick(o.userData.part);});
+$('#bP1').onclick=()=>{if(Z.ph.length+S.queue<25)S.queue++;ui();};$('#bP20').onclick=()=>{if(S.queue<5)S.queue+=20;ui();};
+const setPeek=v=>{if(S.peek!==v){S.peek=v;S.queue=0;Z.ph.length=0;}ui();};$('#bOff').onclick=()=>setPeek(false);$('#bOn').onclick=()=>setPeek(true);
+$('#bPClr').onclick=()=>{S.cnt={off:[0,0],on:[0,0]};S.queue=0;Z.ph.length=0;ui();};
+const mk=(box,list,fn)=>list.forEach((n,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.onclick=()=>fn(i);$(box).appendChild(b);});
+mk('#objs',OBJ.map(o=>o.n),i=>{S.obj=i;resetQ();ui();check();});mk('#envs',ENV,i=>{S.env=i;resetQ();ui();check();});$('#bAgain').onclick=()=>{resetQ();ui();};
+mk('#exs',EX.map(e=>e.s),i=>{goN=EX[i].l;});
+let goN=null;$('#inN').oninput=e=>{goN=null;setN(+e.target.value);};
+function setN(v){const d=XS(v)-XS(S.N);S.N=v;if(S.st===3){ctl.target.x+=d;cam.position.x+=d;}if(Math.abs(v-EX[3].l)<.12)ms.rec=true;ui();check();}
+const press=(sel,i)=>[...$(sel).children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+function ui(){
+  if(S.st===2&&S.obj===1&&S.env===3)ms.dust=true;
+  $('#inW').value=S.wait;$('#oW').textContent=S.wait.toFixed(1)+' 小時';$('#inN').value=S.N;
+  const ch=S.phase==='chain',closed=S.phase==='run'||S.phase==='wait';$('#boxCtl').hidden=ch;$('#chainCtl').hidden=!ch;
+  $('#bStart').disabled=closed;$('#bStart').textContent=S.phase==='open'?'再做一次':'關箱，開始計時';$('#bOpen').disabled=!closed;
+  $('#sT').textContent=S.t.toFixed(1)+' 小時';$('#sP').textContent=S.phase==='open'?(S.awake?'打開了：醒著':'打開了：睡著'):Math.round(pAwake(S.t)*100)+'%';
+  [...$('#parts').children].forEach(b=>b.disabled=+b.dataset.i<S.chain);
+  $('#bOff').setAttribute('aria-pressed',!S.peek);$('#bOn').setAttribute('aria-pressed',S.peek);
+  press('#objs',S.obj);press('#envs',S.env);$('#sTau').textContent=tauTxt();
+  let k=0;EX.forEach((e,i)=>{if(S.N>=e.l-.12)k=i;});const near=Math.abs(S.N-EX[k].l)<.3,ex=Math.floor(S.N+.02),big=Math.max(1,Math.round(Math.pow(10,S.N-ex)))+' × 10'+sup(ex);press('#exs',near?k:-1);
+  $('#oN').textContent=S.N<3.9?Math.round(Math.pow(10,S.N))+' 個':big+' 個';
+  $('#exTxt').innerHTML=near?`<b>${EX[k].s}</b>：${EX[k].n}。${EX[k].t}`:S.N>3.9?'這一段還沒有人看過干涉，繼續往前走。':'正在走過已經看到干涉的大小。';
+  const t=[()=>ch?(partMsg||(S.chain===5?'連鎖反應完成：<b>原子衰變，貓就睡著</b>。':`依照先後順序點零件（${S.chain} / 5）`)):({idle:'箱子開著，貓醒著。準備好就<b>關箱</b>。',run:'箱子關著。半透明的影子是<b>算出來的機率</b>，不是真的看到。',wait:'時間到了！<b>打開箱子</b>看看。',open:cur===0&&!MSt[0].met&&S.t<.95?'太早打開了！要關滿 <b>1 小時</b>，再做一次。':S.awake?'打開了：貓<b>醒著</b>。影子不見了，只剩一種結果。':'打開了：貓<b>睡著了</b>。影子不見了，只剩一種結果。'})[S.phase],
+    ()=>S.peek?'偵測器<b>打開</b>：每顆光子都被記下走哪條路。':'偵測器<b>關掉</b>：光子的影子同時走兩條路。',
+    ()=>`${OBJ[S.obj].s}，${ENV[S.env]}：疊加${S.obj===2?'撐的時間<b>'+tauTxt()+'</b>':'大約撐 <b>'+tauTxt().replace('約 ','')+'</b>'}`,
+    ()=>near?`<b>${EX[k].s}</b>：${EX[k].n}`:`大約 ${S.N<3.9?Math.round(Math.pow(10,S.N)):big} 個原子`][S.st]();
+  if($('#tag').innerHTML!==t)$('#tag').innerHTML=t;drawD();}
+
+/* ---------- loop ---------- */
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const base=[42,42,40,42][S.st],need=[1.75,1.7,1.5,1.1][S.st];cam.fov=cam.aspect<need?Math.min(78,2*Math.atan(Math.tan(base*Math.PI/360)*need/cam.aspect)*180/Math.PI):base;cam.updateProjectionMatrix();
+  const px=(w<520?150:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+new ResizeObserver(()=>{fit();fitD();drawD();}).observe($('#vS'));new ResizeObserver(()=>{fitD();drawD();}).observe($('#vD'));
+let tp=performance.now();
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;const s=t/1000;
+  if(S.phase==='run'){S.t=Math.min(S.wait,S.t+dt*.55);if(S.t>=S.wait){S.phase='wait';tone(700,.2,.08);}ui();}
+  if(S.st===0)drawBox(s,dt);else if(S.st===1){drawPhotons(dt);drawD();}else if(S.st===2)drawDeco(s,dt);
+  else if(goN!==null){const d=goN-S.N,m=dt*(Math.abs(d)>6?9:4);if(Math.abs(d)<=m){const g=goN;goN=null;setN(g);}else setN(S.N+Math.sign(d)*m);}
+  ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+fitD();enter(cur);requestAnimationFrame(loop);
+</script>
