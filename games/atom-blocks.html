@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>原子積木：化學反應平衡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#17132b;--panel:#211c3b;--panel2:#2c264d;--btn:#3c3468;--rule:#52488a;--ink:#f6f3ff;--dim:#bab0de;--glass:rgba(18,14,36,.88);--acc:#ffb84d;--on:#2f1c00;--acc2:#86e3ff;--on2:#04283a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>原子積木<span>化學反應平衡</span></h1>
+    <p class="sub">化學反應就像拆積木再重組：原子不會消失，也不會多出來。調整分子的數量，讓兩邊剛剛好，再按下「反應」看原子搬家。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>平衡反應式時，只能改分子<b>前面</b>的數字（係數），不能改右下角的小數字。把 H₂O 改成 H₂O₂，就變成過氧化氫了。</li><li>課本通常寫最簡單的整數比。2：1：2 和 4：2：4 都有平衡，但我們寫 2：1：2。</li><li>原子的顏色是科學家約定的畫法，方便辨認，真正的原子沒有這些顏色。</li><li>三百多年前的科學家以為東西燃燒後會變輕。拉瓦節把容器密封起來秤重，發現總質量沒有變。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+/* atom: colour, radius, mass ; molecule: atoms [el,x,y,z], bonds [i,j,order] */
+const A={H:[0xf4f6ff,.3,1,'#f4f6ff','氫'],O:[0xff4b4b,.44,16,'#ff6b6b','氧'],C:[0x5a6270,.46,12,'#aab4c4','碳'],N:[0x4a78ff,.45,14,'#7f9fff','氮'],Mg:[0x7fd66a,.6,24,'#8fe07a','鎂']};
+const tet=(r,c=[0,0,0])=>[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(v=>v.map((q,i)=>c[i]+q*r/1.732));
+const MOL={
+ H2:{n:'氫氣',f:'H₂',a:[['H',-.37,0,0],['H',.37,0,0]],b:[[0,1,1]]},
+ O2:{n:'氧氣',f:'O₂',a:[['O',-.52,0,0],['O',.52,0,0]],b:[[0,1,2]]},
+ H2O:{n:'水',f:'H₂O',a:[['O',0,.12,0],['H',-.62,-.36,0],['H',.62,-.36,0]],b:[[0,1,1],[0,2,1]]},
+ CH4:{n:'甲烷',f:'CH₄',a:[['C',0,0,0],...tet(.82).map(p=>['H',...p])],b:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]]},
+ CO2:{n:'二氧化碳',f:'CO₂',a:[['C',0,0,0],['O',-.98,0,0],['O',.98,0,0]],b:[[0,1,2],[0,2,2]]},
+ N2:{n:'氮氣',f:'N₂',a:[['N',-.5,0,0],['N',.5,0,0]],b:[[0,1,3]]},
+ NH3:{n:'氨',f:'NH₃',a:[['N',0,.15,0],['H',.7,-.25,0],['H',-.35,-.25,.61],['H',-.35,-.25,-.61]],b:[[0,1,1],[0,2,1],[0,3,1]]},
+ Mg:{n:'鎂',f:'Mg',a:[['Mg',0,0,0]],b:[]},
+ MgO:{n:'氧化鎂',f:'MgO',a:[['Mg',-.5,0,0],['O',.58,0,0]],b:[]},
+ C3H8:{n:'丙烷',f:'C₃H₈',a:[['C',-1.05,-.2,0],['C',0,.35,0],['C',1.05,-.2,0],['H',-1.05,-.85,.5],['H',-1.05,-.85,-.5],['H',-1.8,.25,0],['H',0,.95,.55],['H',0,.95,-.55],['H',1.05,-.85,.5],['H',1.05,-.85,-.5],['H',1.8,.25,0]],b:[[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1],[2,8,1],[2,9,1],[2,10,1]]},
+ C6H12O6:{n:'葡萄糖',f:'C₆H₁₂O₆',a:[],b:[]}};
+/* glucose, drawn as the six-membered ring (schematic positions) */
+{const a=[],b=[],R0=1.15;for(let i=0;i<6;i++){const t=i/6*TAU;a.push([i===5?'O':'C',Math.cos(t)*R0,i%2?.18:-.18,Math.sin(t)*R0]);b.push([i,(i+1)%6,1]);}
+ for(let i=0;i<4;i++){const t=i/6*TAU,k=a.length;a.push(['O',Math.cos(t)*2,i%2?.5:-.5,Math.sin(t)*2]);a.push(['H',Math.cos(t)*2.55,i%2?.75:-.75,Math.sin(t)*2.55]);a.push(['H',Math.cos(t)*1.25,i%2?-.6:.6,Math.sin(t)*1.25]);b.push([i,k,1],[k,k+1,1],[i,k+2,1]);}
+ const t=4/6*TAU,k=a.length;a.push(['C',Math.cos(t)*2,-.45,Math.sin(t)*2],['O',Math.cos(t)*2.9,.1,Math.sin(t)*2.9],['H',Math.cos(t)*3.3,-.3,Math.sin(t)*3.3],['H',Math.cos(t)*2.1+.6,-.9,Math.sin(t)*2.1],['H',Math.cos(t)*2.1-.6,-.9,Math.sin(t)*2.1],['H',Math.cos(t)*1.2,.65,Math.sin(t)*1.2]);b.push([4,k,1],[k,k+1,1],[k+1,k+2,1],[k,k+3,1],[k,k+4,1],[4,k+5,1]);MOL.C6H12O6.a=a;MOL.C6H12O6.b=b;}
+const RX=[{l:['H2','O2'],r:['H2O'],k:[2,1,2]},{l:['CH4','O2'],r:['CO2','H2O'],k:[1,2,1,2]},{l:['N2','H2'],r:['NH3'],k:[1,3,2]},{l:['Mg','O2'],r:['MgO'],k:[2,1,2]},{l:['C3H8','O2'],r:['CO2','H2O'],k:[1,5,3,4]},{l:['CO2','H2O'],r:['C6H12O6','O2'],k:[6,6,1,6]}];
+const S={rx:0,k:[1,1,1],run:0,done:false,t:0};const X=()=>RX[S.rx],all=()=>[...X().l,...X().r];
+const cnt=s=>{const c={};(s?X().r:X().l).forEach((m,i)=>MOL[m].a.forEach(a=>c[a[0]]=(c[a[0]]||0)+S.k[(s?X().l.length:0)+i]));return c;};
+const els=()=>[...new Set(X().l.flatMap(m=>MOL[m].a.map(a=>a[0])))],mass=s=>Object.entries(cnt(s)).reduce((a,[e,n])=>a+A[e][2]*n,0),bal=()=>{const a=cnt(0),b=cnt(1);return els().every(e=>a[e]===b[e]);},gcd=(a,b)=>b?gcd(b,a%b):a,simple=()=>S.k.reduce(gcd)===1;
+/* ---------- 3D: two trays ---------- */
+view({pos:[0,14,13],tgt:[0,-.4,-.3],need:1.5,fov:42});
+const tm=mat(0x2d2752,{roughness:.8}),tr=mat(0x51478c);[-1,1].forEach(s=>{mesh(boxg(9.2,.35,9.6),tm,s*5.2,-1.4,0);[[0,-4.8,9.2,.2],[0,4.8,9.2,.2],[-4.6,0,.2,9.6],[4.6,0,.2,9.6]].forEach(([a,b,w,d])=>mesh(boxg(w,.5,d),tr,s*5.2+a,-1.15,b));label(s<0?'反應前':'反應後',s<0?'#86e3ff':'#ffb84d',1.05,scene,s*5.2,.6,-5.6);});
+const arrow=group();mesh(boxg(.7,.12,.28),mat(0xffffff),-.1,-1,0,arrow);mesh(cone(.32,.5,4),mat(0xffffff),.42,-1,0,arrow).rotation.z=-Math.PI/2;
+const G3=group(),aM={},aG={};Object.keys(A).forEach(e=>{aM[e]=mat(A[e][0],{roughness:.3});aG[e]=sph(A[e][1],24,16);});const bM=mat(0xc9c4e6),bG=cyl(.085,.085,1,10);
+let atoms=[[],[]],bonds=[[],[]],spots=[[],[]];
+function cellsFor(s){const L=s?X().r:X().l,o=s?X().l.length:0,list=[];L.forEach((m,i)=>{for(let k=0;k<S.k[o+i];k++)list.push(m);});return list;}
+function build(){while(G3.children.length)G3.remove(G3.children[0]);atoms=[[],[]];bonds=[[],[]];
+ [0,1].forEach(s=>{const list=cellsFor(s),n=list.length,cx=s?5.2:-5.2,sz=m=>m==='C6H12O6'?3.4:m==='C3H8'?2.1:m==='CO2'?1.75:1.15;const big=Math.max(...list.map(sz),1);let cols=Math.max(1,Math.ceil(Math.sqrt(n*.95)));const rows=Math.ceil(n/cols),cw=8.6/cols,rh=8.8/rows,k=Math.min(1.25,cw/2/big*.98,rh/2/Math.max(1,big*.75));
+  list.forEach((m,i)=>{const px=cx+(i%cols-(cols-1)/2)*cw,pz=(Math.floor(i/cols)-(rows-1)/2)*rh,g=group(G3,px,-.35,pz),M0=MOL[m];g.scale.setScalar(k);g.rotation.set(m==='C6H12O6'?.3:-.55,m==='C6H12O6'?.4:(i*.7)%1.2-.6,0);g.userData.side=s;g.updateMatrixWorld(true);
+   M0.a.forEach(([e,a,b,c])=>{const o=mesh(aG[e],aM[e],a,b,c,g);atoms[s].push({e,o,p:o.getWorldPosition(V3()),k});});
+   M0.b.forEach(([i,j,od])=>{const a=V3(...M0.a[i].slice(1)),b=V3(...M0.a[j].slice(1)),d=b.clone().sub(a),L=d.length();for(let q=0;q<od;q++){const r=mesh(bG,bM,0,0,0,g);r.scale.set(od>1?.8:1,L,od>1?.8:1);r.position.copy(a).add(b).multiplyScalar(.5);r.position.y+=(q-(od-1)/2)*.2;r.quaternion.setFromUnitVectors(V3(0,1,0),d.clone().normalize());bonds[s].push(r);}});
+  });});S.sig=S.rx+'|'+S.k;}
+let fly=[];
+function react(){if(!bal()){const a=cnt(0),b=cnt(1),e=els().find(e=>a[e]!==b[e]);S.msg=`還不能反應：${A[e][4]}原子左邊 ${a[e]} 個、右邊 ${b[e]} 個。`;ding(false);return;}if(!simple()){S.msg='兩邊一樣了！不過還可以約成更小的整數。';ding(false);return;}
+ S.msg='';build();fly=[];const pool=atoms[1].slice();atoms[0].forEach((a,i)=>{const j=pool.findIndex(q=>q.e===a.e),t=pool.splice(j,1)[0];const o=mesh(aG[a.e],aM[a.e],a.p.x,a.p.y,a.p.z,G3);fly.push({o,a:a.p,b:t.p,ka:a.k,kb:t.k,d:(i%9)*.06});});S.run=1;S.t=0;tone(200,.5,.1,'sawtooth');}
+/* ---------- controls ---------- */
+const cc=card('控制台：調整分子數量');const box=el('div','',cc.el);let rows=[];
+function mkRows(){box.innerHTML='';rows=all().map((m,i)=>{const r=el('div','row',box);r.style.justifyContent='space-between';const nm=el('div','',r,`<b style="font-family:var(--f-num);font-size:18px;color:${i<X().l.length?'var(--acc2)':'var(--acc)'}">${MOL[m].f}</b> <span style="color:var(--dim);font-size:13px">${MOL[m].n}（${i<X().l.length?'反應前':'反應後'}）</span>`);const b=el('div','',r);b.style.cssText='display:flex;align-items:center;gap:8px;flex:none';const mk=(t,d)=>{const q=el('button','chip',b,t);q.style.cssText='width:40px;height:38px;padding:0;font-size:20px;line-height:1';q.setAttribute('aria-label',(d>0?'增加':'減少')+MOL[m].n);q.onclick=()=>{S.k[i]=clamp(S.k[i]+d,1,9);S.run=0;S.done=false;S.msg='';tone(d>0?520:400,.08,.08);build();ui();};};mk('−',-1);const v=el('b','',b);v.style.cssText='font-family:var(--f-num);font-size:22px;min-width:22px;text-align:center';mk('＋',1);return v;});}
+REF.push(()=>rows.forEach((v,i)=>setH(v,String(S.k[i]))));
+cc.btns([['反應！',react,{go:1,dis:()=>S.run===1}],['全部變回 1',()=>{S.k=S.k.map(()=>1);S.run=0;S.done=false;S.msg='';build();}]]).stats([['反應前總質量',()=>mass(0)],['反應後總質量',()=>mass(1)]]).text('質量用原子量計算：H＝1、C＝12、N＝14、O＝16、Mg＝24。');
+const eq=()=>{const p=(L,o)=>L.map((m,i)=>(S.k[o+i]>1?S.k[o+i]+' ':'')+MOL[m].f).join(' ＋ ');return p(X().l,0)+' → '+p(X().r,X().l.length);};
+/* ---------- draw ---------- */
+function draw(){const a=cnt(0),b=cnt(1),E=els(),sm=W<520;F(sm?15:19,700);T(eq(),W/2,26,bal()?'#9be37a':'#fff','center');const mx=Math.max(...E.map(e=>Math.max(a[e],b[e]))),rh=(H-44)/(E.length+1),cx=W/2,bw=W/2-(sm?62:86);
+ E.forEach((e,i)=>{const y=38+rh*i,h=Math.min(30,rh-10),yy=y+(rh-h)/2,ok=a[e]===b[e];F(15,700);T(e,cx,yy+h/2+5,A[e][3],'center');const wa=a[e]/mx*bw,wb=b[e]/mx*bw;rect(cx-26-wa,yy,wa,h,A[e][3]);rect(cx+26,yy,wb,h,A[e][3]);F(14,700);T(a[e],cx-32-wa,yy+h/2+5,'#fff','right');T(b[e],cx+32+wb,yy+h/2+5,'#fff');F(14,700);T(ok?'✓':'✗',W-8,yy+h/2+5,ok?'#9be37a':'#ff8fa8','right');});
+ const y=38+rh*E.length+rh/2+4;F(sm?13:14,700);const ok=mass(0)===mass(1);T('質量 '+mass(0),cx-26,y,'#86e3ff','right');T(ok?'＝':'≠',cx,y,ok?'#9be37a':'#ff8fa8','center');T(mass(1)+' 質量',cx+26,y,'#ffb84d');}
+const setM=i=>{S.rx=i;S.k=all().map(()=>1);S.run=0;S.done=false;S.msg='';mkRows();build();};
+const ok=()=>S.done,got=()=>`平衡了！${eq()}`;
+startGame({key:'atoms-stars',draw,end:'全部完成！從生火到光合作用，都是同一批原子換了排列方式。',
+ tag:()=>S.msg||(S.run===1?'原子正在<b>拆開、重組</b>…':S.done?'反應完成：原子一個也沒少，只是換了排列。':bal()?(simple()?'兩邊一樣多了！按下<b>「反應！」</b>':'兩邊一樣了，但還能<b>約分</b>。'):`拖曳可以旋轉。現在兩邊的原子數<b>不一樣</b>。`),
+ step(dt,now){if(S.run===1){S.t+=dt*(calm?2:.55);atoms[0].forEach(a=>a.o.visible=false);atoms[1].forEach(a=>a.o.visible=false);bonds.flat().forEach(b=>b.visible=false);fly.forEach((f,i)=>{const u=clamp((S.t-f.d)/1,0,1),e=u*u*(3-2*u);f.o.position.lerpVectors(f.a,f.b,e);f.o.position.y+=Math.sin(e*Math.PI)*(2.2+(i%5)*.35);f.o.scale.setScalar(lerp(f.ka,f.kb,e));});
+   if(S.t>1.6){S.run=2;S.done=true;fly.forEach(f=>G3.remove(f.o));fly=[];atoms[1].forEach(a=>a.o.visible=true);bonds[1].forEach(b=>b.visible=true);tone(660,.3,.14);}}
+  else if(S.run===0){const gh=.0;G3.children.forEach((g,i)=>{if(g.isGroup&&!calm)g.position.y=-.35+Math.sin(now*1.6+i)*.06;});}
+  arrow.position.x=calm?0:Math.sin(now*3)*.12;},
+ missions:[
+ {t:'氫氣燒成水',goal:'調整分子數量，讓兩邊的<b>氫原子和氧原子一樣多</b>，再按「反應！」。',hint:'先看下圖哪一種原子兩邊不一樣。1 個 O₂ 有 2 個氧，可以做出幾個水？',init(){setM(0);},ok,got,
+  q:'反應前有 4 克氫氣和 32 克氧氣，剛好完全反應。會得到幾克的水？',a:['36 克','32 克','28 克'],ex:'原子只是換了排列，沒有增加也沒有減少，所以總質量不變：4 ＋ 32 ＝ <b>36 克</b>。這就是<b>質量守恆定律</b>。氫氣燃燒只產生水，所以被當成乾淨的燃料。'},
+ {t:'天然氣燃燒',goal:'天然氣的主要成分是甲烷 CH₄。把它的燃燒反應平衡，再按「反應！」。',hint:'先調碳和氫，最後才調氧，會比較快。',init(){setM(1);},ok,got,
+  q:'蠟燭燒一燒會變短、變輕。質量守恆定律是不是錯了？',a:['沒有錯，燃燒產生的二氧化碳和水蒸氣跑到空氣裡了','錯了，燃燒會讓原子消失','沒有錯，因為蠟燭其實沒有變輕'],ex:'把產生的氣體也一起秤，再加上用掉的氧氣，總質量就不變。所以做質量守恆的實驗，有氣體產生時要用<b>密閉的容器</b>。'},
+ {t:'製造氨',goal:'氮氣和氫氣可以合成氨 NH₃，用來做肥料。把它平衡，再按「反應！」。',hint:'左邊的氮是 2 個一組，右邊至少要有 2 個 NH₃。',init(){setM(2);},ok,got,
+  q:'為什麼不能把 NH₃ 改成 NH₂ 來讓兩邊相等？',a:['改了右下角的小數字，就變成另一種物質了','因為 NH₂ 比較重','可以改，這樣比較快'],ex:'化學式右下角的數字，表示<b>一個分子裡有幾個原子</b>，改了就不是氨了。平衡時只能改分子的<b>數量</b>，也就是前面的係數。氨做成的肥料，幫助農田養活了很多人。'},
+ {t:'鎂帶的白光',goal:'鎂在空氣中燃燒，發出很亮的白光，變成白色的氧化鎂。平衡它，再按「反應！」。',hint:'氧氣總是兩個氧原子在一起。',init(){setM(3);},ok,got,
+  q:'24 克的鎂完全燃燒後，白色粉末反而比 24 克重。多出來的是什麼？',a:['和鎂結合的氧','火焰的重量','空氣裡的灰塵'],ex:'兩個鎂原子和一個氧分子結合，所以 24 克的鎂會抓住 16 克的氧，變成 <b>40 克</b>的氧化鎂。燃燒後變重還是變輕，要看產物留下來，還是變成氣體跑掉。燒鎂帶的光很刺眼，不可以直視。'},
+ {t:'瓦斯爐的藍火',goal:'桶裝瓦斯裡有丙烷 C₃H₈。平衡它的燃燒反應，再按「反應！」。',hint:'碳有 3 個，所以要 3 個 CO₂；氫有 8 個，所以要 4 個 H₂O。最後再數氧。',init(){setM(4);},ok,got:()=>`平衡了！1 個丙烷要用掉 5 個氧分子。`,
+  q:'在門窗緊閉的地方用瓦斯熱水器，為什麼很危險？',a:['氧氣不夠，會燒出有毒的一氧化碳','水會變得太燙','瓦斯會變成氫氣'],ex:'1 個丙烷需要 <b>5 個</b>氧分子，非常耗氧。氧氣不夠時，碳只能抓到一個氧，變成<b>一氧化碳 CO</b>。它沒有顏色、沒有味道，會搶走血紅素，讓身體缺氧。所以熱水器要裝在通風的地方，浴室也要保持通風。'},
+ {t:'挑戰：光合作用',goal:'植物用二氧化碳和水，做出葡萄糖 C₆H₁₂O₆ 和氧氣。平衡它，再按「反應！」。',hint:'葡萄糖有 6 個碳、12 個氫，先決定 CO₂ 和 H₂O 的數量。',init(){setM(5);},ok,got,
+  q:'把這個反應式倒過來（葡萄糖＋氧氣 → 二氧化碳＋水），是哪一種作用？',a:['呼吸作用','蒸散作用','光合作用'],ex:'光合作用把光的能量存進葡萄糖；<b>呼吸作用</b>把葡萄糖分解，放出能量給細胞用。兩個反應的原子數量一樣，方向相反，所以碳和氧一直在生物和空氣之間循環。'}]});
+</script>
+</body></html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>颱風怎麼長大</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0c2630;--panel:#12313d;--panel2:#1a404e;--btn:#245363;--rule:#35687a;--ink:#effafa;--dim:#a5c4cc;--glass:rgba(9,30,38,.88);--acc:#ffd24a;--on:#2e2200;--acc2:#7be3da;--on2:#04302d}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>颱風<span>怎麼長大</span></h1>
+    <p class="sub">調海水溫度、緯度和高空的風，親手養出一個颱風。走進颱風眼，看它撞上中央山脈，最後換你決定什麼時候發布警報。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>這是簡化的模型，數字用統計公式估計。真正的颱風預報，要用超級電腦計算整個大氣。</li><li>颱風、颶風和氣旋是同一種天氣系統，只是在不同海域的名字不同。</li><li>臺灣的分級看中心附近最大平均風速：每秒 17.2 公尺起是輕度颱風，32.7 公尺起是中度，51 公尺起是強烈颱風。</li><li>颱風帶來災害，也帶來臺灣很重要的雨水。</li><li>颱風天不要去海邊看浪、不要到溪邊。停班停課是為了安全，不是出遊假期。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const KU=1/30,LON0=120.95,LAT0=23.65,P=(lon,lat)=>[(lon-LON0)*101.9*KU,-(lat-LAT0)*110.9*KU];
+const S={sst:29,lat:15,shear:4,V:10,t:0,hist:[],mode:'grow',probe:-250,seen:{},route:1,res:{},go:false,px:0,pz:0,trk:[],sea:null,land:null,msg:'',fail:false};
+const CAT=[[17.2,'熱帶性低氣壓','#9db7c4'],[32.7,'輕度颱風','#9be37a'],[51,'中度颱風','#ffd24a'],[999,'強烈颱風','#ff7d66']],catI=v=>CAT.findIndex(c=>v<c[0]);
+const press=v=>1010-Math.pow(v*1.944/6.7,1/.644),RM=35;
+const vAt=r=>{r=Math.abs(r);return r<RM?S.V*Math.pow(r/RM,1.3):S.V*Math.pow(RM/r,.55);},pAt=r=>{r=Math.max(1,Math.abs(r));const p0=press(S.V);return p0+(1010-p0)*Math.exp(-RM*1.1/r);};
+const target=()=>{const a=Math.abs(S.lat)>=5?1:0,b=clamp((S.sst-25)/2,0,1),c=clamp(1-(S.shear-4)/12,0,1);return Math.max(8,a*b*c*(28.2+55.8*Math.exp(.1813*(S.sst-30))));};
+/* ---------- scene ---------- */
+ctl.maxDistance=110;scene.fog=new THREE.Fog(0x0c2630,60,150);
+const seaM=new THREE.MeshBasicMaterial({color:0x14506a}),sea=mesh(new THREE.PlaneGeometry(260,200,1,1).rotateX(-Math.PI/2),seaM,0,-.45,0);
+const isle=group();
+const OUT=[[121.54,25.3],[121.74,25.15],[122,25.01],[121.82,24.85],[121.87,24.6],[121.75,24.32],[121.62,24],[121.52,23.65],[121.5,23.46],[121.38,23.1],[121.17,22.75],[120.98,22.5],[120.9,22.25],[120.86,21.92],[120.73,21.95],[120.7,22.1],[120.6,22.36],[120.45,22.46],[120.28,22.58],[120.17,22.85],[120.06,23.1],[120.13,23.4],[120.16,23.65],[120.3,23.9],[120.43,24.1],[120.52,24.28],[120.65,24.5],[120.78,24.68],[120.92,24.85],[121.05,25.05],[121.25,25.12],[121.42,25.17]].map(p=>P(...p));
+{const s=new THREE.Shape();OUT.forEach(([a,b],i)=>i?s.lineTo(a,-b):s.moveTo(a,-b));s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:.28,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});g.rotateX(-Math.PI/2);mesh(g,mat(0x6a9458),0,-.3,0,isle);const rg=[mat(0x5f8a5a,{flatShading:true}),mat(0x8a9c78,{flatShading:true})];[[121.35,24.4,.8],[121.4,24.2,.75],[121.25,24.15,.9],[121.2,23.9,.85],[121.1,23.7,.9],[120.95,23.47,1.15],[121.05,23.35,.95],[120.95,23.15,.9],[120.85,22.95,.8],[120.75,22.75,.75],[120.76,22.55,.6]].forEach(([a,b,h],i)=>{const[X,Z]=P(a,b);mesh(cone(h*.75,h,6),rg[i%2],X,h/2,Z,isle);});label('臺灣','#d8f5b8',.95,isle,-1.2,1.6,1.4);}
+const inside=(X,Z)=>{let c=false;for(let i=0,j=OUT.length-1;i<OUT.length;j=i++){const[a,b]=OUT[i],[d,e]=OUT[j];if((b>Z)!==(e>Z)&&X<(d-a)*(Z-b)/(e-b)+a)c=!c;}return c;};
+const storm=group();
+const N=4200,pp=new Float32Array(N*3),pd=Array.from({length:N},(_,i)=>({wall:i%5===0,s:Math.random(),arm:i%4,j:Math.random()*TAU,w:(Math.random()-.5),h:Math.random(),k:Math.random()}));
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+const pm=new THREE.PointsMaterial({map:glowTex('255,255,255'),color:0xf4fbff,size:1.15,transparent:true,opacity:.32,depthWrite:false});const pts=new THREE.Points(pg,pm);pts.frustumCulled=false;pts.renderOrder=3;storm.add(pts);
+/* surface wind arrows */
+const arrows=Array.from({length:36},(_,i)=>{const a=group(storm);const m=new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.9,depthTest:false});mesh(boxg(.9,.05,.1),m,-.2,0,0,a);const c=mesh(cone(.17,.42,8),m,.42,0,0,a);c.rotation.z=-Math.PI/2;a.userData={r:[2.2,4.6,7.4][i%3],a:i/36*TAU*1+(i%3)*.5,m};a.renderOrder=9;return a;});
+const boat=group(storm);{mesh(boxg(.9,.3,.4),mat(0xff7d66),0,0,0,boat);mesh(cyl(.04,.04,.9),mat(0xffffff),0,.5,0,boat);mesh(sph(.16),mat(0xffd24a,{emissive:0xffd24a,emissiveIntensity:.6}),0,1,0,boat);label('觀測船','#ffd24a',.9,boat,0,1.9,0);boat.traverse(o=>{if(o.material)o.material.depthTest=false;o.renderOrder=10;});}
+const nameL=label('颱風','#ffffff',1,storm,0,3.4,0);
+const ring=(c)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:128},(_,k)=>V3(Math.cos(k/128*TAU),0,Math.sin(k/128*TAU)))),new THREE.LineBasicMaterial({color:c,depthTest:false}));l.renderOrder=8;return l;};
+const R7=200,r7=ring(0xff7d66);r7.scale.set(R7*KU,1,R7*KU);storm.add(r7);const r7L=label('七級風暴風範圍','#ffb0a0',.95,storm,0,0,R7*KU+.6);
+const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffd24a,depthTest:false}));trail.frustumCulled=false;trail.renderOrder=8;scene.add(trail);
+let rot=0;
+function drawStorm(dt,now){const org=clamp((S.V-9)/34,0,1),dir=S.lat>=0?1:-1,eye=S.V>30?lerp(.3,1,clamp((S.V-30)/15,0,1)):.15;rot+=dt*(.12+S.V/50*.75)*(calm?.2:1);
+  for(let i=0;i<N;i++){const d=pd[i];d.s+=dt*.012*(.3+org);if(d.s>1)d.s-=1;let r,a,y;
+    if(d.wall){r=eye+.12+d.k*d.k*1.1+(1-org)*d.k*4;a=d.j+rot*1.5;y=d.h*(1+org*1.6);}
+    else{r=eye+.6+9.6*Math.pow(1-d.s,1.25);a=d.arm*TAU/4-2.1*Math.log(r+.4)+rot+d.w*(1.15-.45*org)+(1-org)*(d.j-3)*.9;y=d.h*(.35+org*.9*Math.exp(-r/5));r+=(1-org)*Math.sin(d.j*3)*1.6;}
+    pp[i*3]=Math.cos(a)*r+y*S.shear*.2*(S.mode==='grow'?1:.2);pp[i*3+1]=y+.15;pp[i*3+2]=-Math.sin(a)*r*dir;}
+  pg.attributes.position.needsUpdate=true;pm.opacity=.1+.26*org;pm.size=1.5-.35*org;
+  const sh=S.mode==='spin';arrows.forEach(a=>{a.visible=sh;if(!sh)return;const u=a.userData;u.a+=dt*(S.V/50)*1.6/u.r*(calm?.2:1);u.r-=dt*.25*(S.V/50);if(u.r<1.5)u.r=8;const X=Math.cos(u.a)*u.r,Z=-Math.sin(u.a)*u.r*dir;a.position.set(X,1.5,Z);const tx=-Math.sin(u.a)*.92-Math.cos(u.a)*.38,tz=(-Math.cos(u.a)*.92+Math.sin(u.a)*.38)*dir;a.rotation.y=Math.atan2(-tz,tx);});
+  boat.visible=S.mode==='eye';if(S.mode==='eye'){boat.position.set(S.probe*KU,.15+Math.sin(now*3)*.04*vAt(S.probe)/10,0);boat.rotation.z=calm?0:Math.sin(now*4)*.012*vAt(S.probe);}
+  nameL.visible=S.mode==='grow'||S.mode==='map';setLabel(nameL,CAT[catI(S.V)][1],CAT[catI(S.V)][2]);nameL.position.y=S.mode==='map'?2.6:3.8;r7.visible=r7L.visible=S.mode==='warn';seaM.color.setHSL(lerp(.56,.49,clamp((S.sst-23)/8,0,1)),.62,.2);}
+/* ---------- map runs ---------- */
+const RT=[['北方海面',26.1],['橫越中部',23.75],['巴士海峽',20.9]];
+function launch(){S.go=true;S.V=50;S.t=0;S.trk=[];const[X,Z]=P(125.3,RT[S.route][1]);S.px=X;S.pz=Z;S.crossed=false;}
+const dCoast=()=>Math.min(...OUT.map(([a,b])=>Math.hypot(S.px-a,S.pz-b)))/KU;
+const SPD=20,hSea=()=>(dCoast()-R7-100)/SPD,hLand=()=>(dCoast()-R7)/SPD;
+function startWarn(){S.go=true;S.t=0;S.sea=S.land=null;S.msg='';S.fail=false;S.V=48;S.trk=[];const[a,b]=P(121.62,24),an=-.35;S.px=a+1130*KU*Math.cos(an);S.pz=b-1130*KU*Math.sin(an);S.ax=-Math.cos(an);S.az=Math.sin(an);}
+const issue=k=>{const h=k==='sea'?hSea():hLand(),lim=k==='sea'?24:18;if(h>lim+.4){S.msg=`還太早，${k==='sea'?'海上':'陸上'}警報要在預計侵襲前 ${lim} 小時發布。`;ding(false);}else if(h<lim-7){S.fail=true;S.msg='太晚了，大家來不及準備。按「重來」再試一次。';ding(false);}else{S[k]=h;S.msg=`${k==='sea'?'海上':'陸上'}颱風警報已發布！`;tone(760,.2,.12);tone(980,.3,.12,'triangle',.2);}};
+/* ---------- controls ---------- */
+card('控制台：颱風養成',()=>S.mode==='grow'||S.mode==='spin')
+ .slider({label:'海水溫度',min:23,max:31,step:.5,get:()=>S.sst,set:v=>S.sst=v,fmt:v=>v.toFixed(1)+'°C',show:()=>S.mode==='grow'})
+ .slider({label:'緯度',min:-25,max:25,step:1,get:()=>S.lat,set:v=>S.lat=v,fmt:v=>v===0?'赤道':(v>0?'北緯 ':'南緯 ')+Math.abs(v)+'°'})
+ .slider({label:'風切',min:0,max:18,step:1,get:()=>S.shear,set:v=>S.shear=v,fmt:v=>v<6?'小（'+v+'）':v<12?'中（'+v+'）':'大（'+v+'）',show:()=>S.mode==='grow'})
+ .btns([['重新養一個',()=>{S.V=10;S.t=0;S.hist=[];}]]).stats([['中心最大風速',()=>S.V.toFixed(0)+' 公尺／秒'],['中心氣壓',()=>press(S.V).toFixed(0)+' 百帕'],['目前等級',()=>CAT[catI(S.V)][1]],['經過時間',()=>(S.t/24).toFixed(1)+' 天']]).text('風切：高空和低空的風差多少（公尺／秒）。遊戲裡 1 秒大約是 4 小時。');
+card('控制台：穿過颱風',()=>S.mode==='eye').slider({label:'觀測船',min:-250,max:250,step:5,get:()=>S.probe,set:v=>S.probe=v,fmt:v=>v===0?'正中心':(v<0?'西邊 ':'東邊 ')+Math.abs(v)+' km'}).stats([['這裡的風速',()=>vAt(S.probe).toFixed(0)+' 公尺／秒'],['這裡的氣壓',()=>pAt(S.probe).toFixed(0)+' 百帕'],['已找到風最強的地方',()=>S.seen.wall?'✓':'還沒'],['已找到最平靜的中心',()=>S.seen.eye?'✓':'還沒']]);
+card('控制台：颱風路徑',()=>S.mode==='map').chips('讓颱風走哪條路',RT.map(r=>r[0]),()=>S.route,i=>{if(!S.go)S.route=i;},{dis:()=>S.go}).btns([['出發',launch,{go:1,dis:()=>S.go}]]).stats(RT.map((r,i)=>[r[0]+'：離開時風速',()=>S.res[i]?S.res[i].toFixed(0)+' 公尺／秒':'還沒試'])).text('三次都從風速 50 公尺／秒出發。');
+card('控制台：發布警報',()=>S.mode==='warn').btns([[()=>S.t?'重來':'開始值班',startWarn,{go:()=>0}]]).btns([['發布海上颱風警報',()=>issue('sea'),{go:1,dis:()=>!S.go||S.sea!==null||S.fail}],['發布陸上颱風警報',()=>issue('land'),{go:1,dis:()=>!S.go||S.land!==null||S.fail}]]).stats([['暴風範圍到近海 100 公里',()=>S.t?Math.max(0,hSea()).toFixed(0)+' 小時後':'—'],['暴風範圍碰到陸地',()=>S.t?Math.max(0,hLand()).toFixed(0)+' 小時後':'—']]).text('規則：海上警報在侵襲近海 <b>24 小時前</b>發布，陸上警報在侵襲陸地 <b>18 小時前</b>發布。太早或太晚都不行。');
+/* ---------- draw ---------- */
+function windChart(list,X0,tit){const l=44,r=W-14,t=30,b=H-24,Y=v=>b-v/80*(b-t);F(13,700);T(tit,12,18,DIM);[[17.2,'輕度'],[32.7,'中度'],[51,'強烈']].forEach(([v,n],i)=>{line(l,Y(v),r,Y(v),CAT[i+1][2],1,[4,5]);F(11,700);T(n,l+4,Y(v)-4,CAT[i+1][2]);});F(11);[0,20,40,60,80].forEach(v=>T(v,l-6,Y(v)+4,DIM,'right'));return{l,r,b,t,Y};}
+function draw(){
+  if(S.mode==='grow'||S.mode==='spin'){const c=windChart(0,0,'中心最大風速（公尺／秒）'),T1=Math.max(120,S.t),X=t=>c.l+t/T1*(c.r-c.l);F(11);for(let d=0;d<=T1/24;d+=T1>300?2:1)T(d?d+' 天':'0',X(d*24),H-7,DIM,'center');if(S.hist.length>1){x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();S.hist.forEach(([t,v],i)=>i?x.lineTo(X(t),c.Y(v)):x.moveTo(X(t),c.Y(v)));x.stroke();}dot(X(S.t),c.Y(S.V),5,CAT[catI(S.V)][2]);}
+  else if(S.mode==='eye'){const l=44,r=W-44,t=34,b=H-24,X=d=>l+(d+250)/500*(r-l),Y=v=>b-v/60*(b-t),Yp=p=>b-(p-930)/90*(b-t);F(13,700);T('風速',12,18,'#7be3da');T('氣壓',W-12,18,'#ffd24a','right');line(l,b,r,b,RULE);F(11);[0,20,40,60].forEach(v=>T(v,l-6,Y(v)+4,'#7be3da','right'));[940,970,1000].forEach(v=>T(v,r+6,Yp(v)+4,'#ffd24a'));[-200,-100,0,100,200].forEach(d=>T(d?Math.abs(d)+' km':'中心',X(d),H-7,DIM,'center'));
+    [[vAt,Y,'#7be3da'],[pAt,Yp,'#ffd24a']].forEach(([f,y,c])=>{x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();for(let d=-250;d<=250;d+=2)d>-250?x.lineTo(X(d),y(f(d))):x.moveTo(X(d),y(f(d)));x.stroke();dot(X(S.probe),y(f(S.probe)),5,c);});line(X(S.probe),t,X(S.probe),b,'#ff7d66',2,[4,4]);}
+  else if(S.mode==='map'){const c=windChart(0,0,W<520?'一路上的風速':'颱風一路上的風速（由東往西）'),X=q=>c.l+(13-q)/26*(c.r-c.l),cs=['#7be3da','#ff7d66','#ffd24a'];const[a]=P(121.6,23.7),[b]=P(120.3,23.7);x.fillStyle='rgba(155,227,122,.13)';x.fillRect(X(a),c.t,X(b)-X(a),c.b-c.t);F(12,700);T('臺灣',(X(a)+X(b))/2,c.t+12,'#9be37a','center');const all=Object.assign({},S.log||{});RT.forEach((r,i)=>{const L=i===S.route&&S.trk.length?S.trk:all[i];if(!L)return;x.strokeStyle=cs[i];x.lineWidth=2.5;x.beginPath();L.forEach((p,k)=>k?x.lineTo(X(p[0]),c.Y(p[2])):x.moveTo(X(p[0]),c.Y(p[2])));x.stroke();});F(12,700);RT.forEach((r,i)=>T(r[0],W-12-(2-i)*72,18,cs[i],'right'));}
+  else{const l=W<520?88:120,r=W-20,X=h=>l+clamp(h,0,44)/44*(r-l);F(13,700);T('預計幾小時後侵襲',12,18,DIM);[['近海 100 km',hSea(),24,S.sea,'#7be3da'],['臺灣陸地',hLand(),18,S.land,'#ffd24a']].forEach(([n,h,lim,ok,c],i)=>{const y=44+i*(H-76)/2,hh=(H-76)/2-18;F(13,700);T(n,12,y+hh/2+5,c);rect(l,y,r-l,hh,'rgba(255,255,255,.06)');rect(X(lim-7),y,X(lim)-X(lim-7),hh,'rgba(155,227,122,.35)');if(S.t)rect(l,y,X(Math.max(0,h))-l,hh,c);line(X(lim),y-5,X(lim),y+hh+5,'#fff',2);F(12,700);T(lim+' 小時',X(lim),y-7,'#fff','center');if(ok!==null)T('已發布 ✓',l+8,y+hh/2+5,'#12313d');});F(11);[0,12,24,36].forEach(h=>T(h,X(h),H-6,DIM,'center'));}
+}
+const VW={grow:{pos:[0,11,17],tgt:[0,0,0],need:1.6},spin:{pos:[0,19,7],tgt:[0,0,0],need:1.4},eye:{pos:[0,12,15],tgt:[0,0,.5],need:1.5},map:{pos:[1,25,16],tgt:[1,0,1],need:1.35},warn:{pos:[15,44,26],tgt:[15,0,2.5],need:1.55}};
+const set=(m,o={})=>{Object.assign(S,{mode:m},o);isle.visible=m==='map'||m==='warn';storm.position.set(0,0,0);storm.visible=true;trail.visible=isle.visible;view(VW[m]);};
+startGame({key:'typhoon-stars',draw,end:'全部完成！下次看颱風新聞，你會知道那些數字和警報是怎麼來的。',
+ reset(){Object.assign(S,{sst:29,lat:15,shear:4,V:10,t:0,hist:[],probe:-250,seen:{},go:false,res:{},log:{},trk:[],msg:'',sea:null,land:null,fail:false});},
+ tag:()=>({grow:()=>S.V<17.2?(Math.abs(S.lat)<5?'太靠近<b>赤道</b>，轉不起來。':S.sst<26.5?'海水<b>不夠暖</b>，水氣太少。':S.shear>9?'高空的<b>風切太大</b>，把雲吹散了。':'條件不錯，正在慢慢長大。'):`<b>${CAT[catI(S.V)][1]}</b>，中心風速每秒 ${S.V.toFixed(0)} 公尺`,
+   spin:()=>S.lat===0?'在赤道上轉不起來。':`${S.lat>0?'北':'南'}半球：從上往下看，<b>${S.lat>0?'逆時針':'順時針'}</b>往中心吹`,
+   eye:()=>{const r=Math.abs(S.probe);return r<12?'颱風眼：風小、雲少，甚至看得到<b>藍天</b>':r<55?'眼牆：<b>風雨最強</b>的地方':'外圍雨帶：一陣一陣的風雨';},
+   map:()=>S.go?`颱風從東往西前進，風速每秒 <b>${S.V.toFixed(0)}</b> 公尺`:'選一條路徑，按「出發」。',
+   warn:()=>S.msg||(S.go?'注意時間！白線就是該發布的時刻。':'按「開始值班」，盯著颱風靠近。')})[S.mode](),
+ step(dt,now){const h=dt*4;
+  if(S.mode==='grow'||S.mode==='spin'){S.t+=h;const g=S.lat===0&&S.mode==='spin'?8:S.mode==='spin'?45:target();S.V+=(g-S.V)*h/(g<S.V?16:26);if(!S.hist.length||S.t-S.hist[S.hist.length-1][0]>1.5)S.hist.push([S.t,S.V]);if(S.hist.length>600)S.hist=S.hist.filter((_,i)=>i%2===0);if(S.mode==='spin'&&S.V>25)S.seen[S.lat>0?'n':S.lat<0?'s':'z']=1;}
+  if(S.mode==='eye'){const r=Math.abs(S.probe);if(r<=10)S.seen.eye=1;if(r>=25&&r<=50)S.seen.wall=1;}
+  if(S.mode==='map'){storm.visible=S.go||S.trk.length>0;if(S.go){const q=dt*3;S.t+=q;S.px-=20*q*KU;if(inside(S.px,S.pz))S.V-=(S.V-13.7)*.19*q;else{const nr=Math.abs(S.px)<5&&Math.min(...OUT.map(([a,b])=>Math.hypot(S.px-a,S.pz-b)))<2.2;S.V-=(S.V-13.7)*(nr?.02:.002)*q;}S.trk.push([S.px,S.pz,S.V]);if(S.px<-9.5){S.go=false;S.res[S.route]=S.V;S.log=Object.assign({},S.log,{[S.route]:S.trk.slice()});}}storm.position.set(S.px,0,S.pz);}
+  if(S.mode==='warn'){storm.visible=S.t>0||S.go;if(S.go){const q=dt*2;S.t+=q;S.px+=S.ax*SPD*q*KU;S.pz+=S.az*SPD*q*KU;S.trk.push([S.px,S.pz,0]);if(!S.fail&&((S.sea===null&&hSea()<17)||(S.land===null&&hLand()<11))){S.fail=true;S.msg='太晚了，大家來不及準備。按「重來」再試一次。';ding(false);}if(hLand()<-8)S.go=false;}storm.position.set(S.px,0,S.pz);}
+  if(isle.visible){trail.geometry.dispose();trail.geometry=new THREE.BufferGeometry().setFromPoints(S.trk.length>1?S.trk.filter((_,i)=>i%4===0||i===S.trk.length-1).map(p=>V3(p[0],.4,p[1])):[V3(0,-9,0),V3(0,-9,0)]);}
+  drawStorm(dt,now);},
+ missions:[
+ {t:'颱風的搖籃',goal:'現在的條件養不出颱風。調整海水溫度、緯度和風切，讓它變成<b>颱風</b>（風速到每秒 17.2 公尺）。',hint:'看左上角的說明，一次解決一個問題。',init(){set('grow',{sst:24,lat:2,shear:13});},ok:()=>S.V>=17.2,got:()=>`成功！海水 ${S.sst}°C、${S.lat>0?'北緯':'南緯'} ${Math.abs(S.lat)} 度、風切 ${S.shear}，颱風誕生了。`,
+  q:'下面哪個地方，最容易形成颱風？',a:['北緯 15 度、海水 29°C 的菲律賓東方海面','剛好在赤道上、海水 29°C 的海面','北緯 45 度、海水 12°C 的海面'],ex:'颱風需要三個條件：海水夠暖（大約 <b>26.5°C 以上</b>）、離赤道夠遠（通常 5 度以上，地球自轉才能讓空氣轉起來），以及高空和低空的風差不多，雲才不會被吹歪。'},
+ {t:'養出強烈颱風',goal:'繼續調整條件，讓颱風變成<b>強烈颱風</b>（風速到每秒 51 公尺）。',hint:'海水越暖、風切越小，颱風長得越壯。',init(){set('grow',{sst:27,lat:14,shear:8});},ok:()=>S.V>=51,got:()=>`強烈颱風！中心氣壓降到 ${press(S.V).toFixed(0)} 百帕。`,
+  q:'颱風這麼大的能量，主要從哪裡來？',a:['溫暖海水蒸發的水氣，上升凝結成雲時放出的熱','海底火山的熱','月球的引力'],ex:'暖海水蒸發成水氣，水氣上升變冷，<b>凝結成水滴時放出熱</b>，空氣變得更暖、上升得更快，海面的氣壓就更低，又把更多潮濕空氣吸進來。這個循環一直轉，颱風就越長越強。'},
+ {t:'往哪邊轉',goal:'黃色箭頭是海面的風。先看<b>北半球</b>的颱風，再把緯度拉到<b>南半球</b>，比較旋轉方向。',hint:'把緯度滑桿從北緯拉到南緯，各等幾秒。',init(){set('spin',{lat:15,V:40});},ok:()=>S.seen.n&&S.seen.s,got:()=>'北半球逆時針，南半球順時針，方向剛好相反。',
+  q:'在臺灣，颱風中心在你的東邊，離你很近。這時風大約從哪裡吹來？',a:['北邊','南邊','西邊'],ex:'北半球的颱風從上往下看是<b>逆時針</b>旋轉。中心在你的東邊，你就在颱風的西側，風由北往南吹，所以吹的是北風。旋轉是因為地球自轉，讓吹向低壓中心的空氣偏向一邊；赤道上沒有這個效果，所以赤道上幾乎沒有颱風。'},
+ {t:'走進颱風眼',goal:'開觀測船穿過颱風，找到<b>風最強的地方</b>，再找到<b>最平靜的中心</b>。',hint:'拖「觀測船」滑桿，看下圖的兩條線。',init(){set('eye',{V:50,probe:-250});},ok:()=>S.seen.eye&&S.seen.wall,got:()=>'風最強的是包住眼睛的「眼牆」，正中心反而很平靜，氣壓也最低。',
+  q:'颱風天，狂風突然停了，還看到藍天。這時候該怎麼做？',a:['留在室內，因為另一邊的眼牆很快會帶來更強的反方向風','趕快出門買東西，颱風走了','到海邊拍照'],ex:'這可能是<b>颱風眼</b>經過。眼裡的空氣往下沉，雲會散開，所以天氣突然變好。等眼睛走過去，另一側的眼牆就到了，風會突然變強，而且方向相反，非常危險。'},
+ {t:'撞上中央山脈',goal:'讓颱風<b>橫越中部</b>走一次，再走<b>另一條</b>不登陸的路，比較離開時的風速。',hint:'選路徑，按「出發」，等它走完。',init(){set('map',{route:1});},ok:()=>S.res[1]&&(S.res[0]||S.res[2]),got:()=>`橫越臺灣後只剩 ${S.res[1].toFixed(0)} 公尺／秒，沒登陸的還有 ${(S.res[0]||S.res[2]).toFixed(0)} 公尺／秒。`,
+  q:'颱風登陸以後，為什麼會變弱？',a:['離開溫暖的海面，沒有水氣補充能量，高山又擋住氣流','陸地上的氣溫比較低','城市的大樓把颱風吸走了'],ex:'登陸後，颱風失去海水提供的水氣，又被三千多公尺高的中央山脈破壞結構，所以很快變弱。不過山也會把濕空氣往上推，<b>迎風面常下很大的雨</b>，可能造成土石流。風變小，不代表沒有危險。'},
+ {t:'發布警報',goal:'颱風正朝臺灣前進。在正確的時間，發布<b>海上</b>和<b>陸上颱風警報</b>。',hint:'長條縮到白線時就按。海上警報先、陸上警報後。',init(){set('warn');S.px=40;S.pz=-9;S.t=0;},ok:()=>S.sea!==null&&S.land!==null&&!S.fail,got:()=>'兩個警報都準時發布，大家有時間把東西收好、船也進港了。',
+  q:'為什麼陸上颱風警報要在 18 小時前就發布，而不是等風雨來了再說？',a:['讓大家有時間固定物品、清水溝、準備停班停課','因為颱風一定會準時到','因為警報發布後颱風會轉彎'],ex:'氣象署的規則是：預測七級風暴風範圍可能侵襲臺灣<b>近海 100 公里以內</b>時，24 小時前發海上警報；可能侵襲<b>陸地</b>時，18 小時前發陸上警報。颱風路徑會變，所以要隨時更新資料，也要做最壞的打算。'}]});
+</script>
+</body></html>

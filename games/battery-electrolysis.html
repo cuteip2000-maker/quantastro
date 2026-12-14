@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>電池與電解實驗桌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0d1a1c;--panel:#142528;--panel2:#1c3236;--btn:#284449;--rule:#3a5d63;--ink:#eefaf8;--dim:#a3c0c0;--glass:rgba(9,20,22,.88);--acc:#ffc53d;--on:#2d1f00;--acc2:#5be0c0;--on2:#03281f}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>電池與電解<span>實驗桌</span></h1>
+    <p class="sub">用兩片金屬點亮燈泡，再反過來用電把水拆開、替鑰匙鍍上一層銅。看看電子往哪裡跑。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>不要在家裡用插座的電做電解實驗，會觸電。課堂上用的是電池，而且要有老師在旁邊。</li><li>義大利的伏打在 1800 年發表了世界上第一個能持續供電的電池，所以電壓的單位叫做伏特。</li><li>電壓是標準狀況下的理論值。真正的電池有內電阻，接上燈泡後電壓會低一點。</li><li>手機的鋰電池也是靠電子和離子移動。電池膨脹、受損或過熱就不要再用，要拿去回收。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const ME=[{n:'鎂',s:'Mg',e:-2.37,c:0xd5dade,sol:0xcfeaf2},{n:'鋅',s:'Zn',e:-.76,c:0x9fb0bd,sol:0xcfeaf2},{n:'銅',s:'Cu',e:.34,c:0xd9803f,sol:0x2f8fff},{n:'銀',s:'Ag',e:.8,c:0xf3f3f6,sol:0xdfeef2}];
+const S={mode:'cell',L:2,R:2,br:false,sw:false,t:0,mZ:100,mC:100,fast:1,hist:[],volt:0,naoh:false,h:0,o:0,tests:{},msg:'',kp:0,sol:0,other:1,on:false,cu:0,ion:1,fe:0};
+view({pos:[0,4.6,12.5],tgt:[0,2.2,0],need:1.35,fov:42});
+mesh(boxg(17,.4,9),mat(0x4a3626,{roughness:.8}),0,-.22,0);mesh(boxg(17.2,.12,9.2),mat(0x5d4530),0,-.02,0);
+const glass=new THREE.MeshStandardMaterial({color:0xdff6ff,transparent:true,opacity:.17,roughness:.1,side:THREE.DoubleSide,depthWrite:false}),liq=c=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.42,roughness:.2,depthWrite:false}),wireM=mat(0x2f3b40),redM=mat(0xe2574c),blkM=mat(0x33424a);
+const beaker=(p,X,r=1.65,h=3.1,lv=2.3)=>{const g=group(p,X,.05,0);mesh(new THREE.CylinderGeometry(r,r,h,40,1,true),glass,0,h/2,0,g).renderOrder=4;mesh(new THREE.TorusGeometry(r,.05,8,48),new THREE.MeshStandardMaterial({color:0xe8fbff,transparent:true,opacity:.6}),0,h,0,g).rotation.x=Math.PI/2;const l=mesh(cyl(r-.05,r-.05,lv,40),liq(0xcfeaf2),0,lv/2,0,g);l.renderOrder=3;return l;};
+/* ---------- galvanic cell ---------- */
+const GC=group(),lq=[-2.7,2.7].map(a=>beaker(GC,a)),pl=[-2.7,2.7].map(a=>mesh(boxg(1.15,3.4,.16),mat(0xffffff,{metalness:.5,roughness:.35}),a,2,0,GC)),plL=[-2.7,2.7].map(a=>label('','#fff',1,GC,a*1.0,-.1,2.3)),sgL=[-1,1].map(s=>label('','#ffc53d',1,GC,s*4.5,3.9,0));
+const bridge=mesh(tube([[-1.75,1.1,.75],[-1.75,2.6,.75],[-1.5,3.35,.75],[0,3.5,.75],[1.5,3.35,.75],[1.75,2.6,.75],[1.75,1.1,.75]],.17,70),new THREE.MeshStandardMaterial({color:0xffe6b0,transparent:true,opacity:.85}),0,0,0,GC),brL=label('鹽橋','#ffe6b0',.85,bridge,0,3.05,.75);
+const WP=[[-2.7,3.7,0],[-2.7,4.7,0],[-1.6,5.2,0],[0,5.2,0],[1.6,5.2,0],[2.7,4.7,0],[2.7,3.7,0]];const wire=mesh(tube(WP,.05,80),wireM,0,0,0,GC),wc=new THREE.CatmullRomCurve3(WP.map(p=>V3(...p)));
+const bulb=group(GC,0,5.45,0);mesh(cyl(.22,.18,.35),mat(0x9aa7ac,{metalness:.6}),0,0,0,bulb);const bM=new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffc53d,emissiveIntensity:0,transparent:true,opacity:.75});mesh(sph(.42),bM,0,.5,0,bulb);const bG=glow('255,205,90',3.6,bulb,0,.5,.1),bl=new THREE.PointLight(0xffc860,0,14);bl.position.set(0,6,2);GC.add(bl);
+const el_=Array.from({length:14},()=>{const m=mesh(sph(.1,10,8),new THREE.MeshBasicMaterial({color:0x66d9ff}),0,0,0,GC);return m;}),elL=label('電子','#66d9ff',.85,GC,0,4.55,0);
+/* ---------- water electrolysis ---------- */
+const WE=group(),tub=mesh(new THREE.CylinderGeometry(3.3,3.3,2,56,1,true),glass,0,1.05,0,WE),wl=mesh(cyl(3.24,3.24,1.6,56),liq(0x9fd8ef),0,.85,0,WE);wl.renderOrder=3;
+const tubes=[-1.35,1.35].map((a,i)=>{const g=group(WE,a,.6,0);mesh(new THREE.CylinderGeometry(.5,.5,4,28,1,true),glass,0,2,0,g).renderOrder=5;mesh(new THREE.SphereGeometry(.5,28,10,0,TAU,0,Math.PI/2),glass,0,4,0,g);const w=mesh(cyl(.46,.46,1,24),liq(0x7fc8ea),0,2,0,g);for(let k=0;k<=4;k++)mesh(new THREE.TorusGeometry(.505,.012,6,28),new THREE.MeshBasicMaterial({color:0xe8fbff}),0,4-k*.8,0,g).rotation.x=Math.PI/2;mesh(cyl(.07,.07,1.1),mat(0x5f6b70,{metalness:.6}),0,.25,0,g);const l=label('','#fff',.95,g,0,5,0);return{g,w,l};});
+const batt=group(scene,0,0,0);{const b=group(batt);const a=mesh(cyl(.42,.42,1.3,28),blkM,-.35,0,0,b);a.rotation.z=Math.PI/2;const c=mesh(cyl(.42,.42,.7,28),mat(0xffb02e),.65,0,0,b);c.rotation.z=Math.PI/2;mesh(cyl(.15,.15,.16),mat(0xd0d6da),1.08,0,0,b).rotation.z=Math.PI/2;label('－','#8fd0ff',1.15,b,-.75,.8,0);label('＋','#ff8a7a',1.15,b,.85,.8,0);}
+const wW=[[[-.95,0,3.9],[-2.6,.1,3.9],[-3.8,.3,2],[-3.7,.15,.4],[-2.4,.16,.1],[-1.35,.2,0],[-1.35,.6,0]],[[1.1,0,3.9],[2.6,.1,3.9],[3.8,.3,2],[3.7,.15,.4],[2.4,.16,.1],[1.35,.2,0],[1.35,.6,0]]];wW.forEach((w,i)=>mesh(tube(w.map(([a,b,c])=>[a,Math.max(.14,b+.25),c]),.05,70),i?redM:wireM,0,0,0,WE));
+const bub=Array.from({length:60},(_,i)=>{const m=mesh(sph(.06,8,6),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.75}),0,0,0,WE);m.userData={i:i%3<2?0:1,p:Math.random(),a:Math.random()*TAU,r:Math.random()*.3};return m;});
+const flame=glow('255,170,60',1.6,WE,0,6,.4);flame.visible=false;let boom=0,boomI=0;
+/* ---------- plating ---------- */
+const PL=group(),pq=beaker(PL,0,2.6,3.3,2.5);const keyM=mat(0xaeb8bd,{metalness:.6,roughness:.35}),keyG=group(PL,-1.15,1.5,0);mesh(new THREE.TorusGeometry(.42,.12,12,30),keyM,0,.55,0,keyG);mesh(cyl(.1,.1,1.35,14),keyM,0,-.5,0,keyG);[[-.85],[-1.08]].forEach(([y])=>mesh(boxg(.34,.13,.14),keyM,.2,y,0,keyG));mesh(cyl(.03,.03,1.7),wireM,0,1.75,0,keyG);
+const othM=mat(0xd9803f,{metalness:.5,roughness:.4}),oth=mesh(boxg(.95,2.5,.16),othM,1.2,1.9,0,PL);mesh(cyl(.03,.03,.9),wireM,0,1.6,0,oth);const kL=label('鑰匙','#fff',.95,PL,-3.5,1.4,0),oL=label('','#fff',.95,PL,3.5,1.4,0);
+const pW=[0,1].map(v=>{const g=group(PL);const a=v?[[-1.15,4.15,0],[-1.6,5,0],[1.4,6.6,0],[1.1,5.6,0]]:[[-1.15,4.15,0],[-1.3,4.9,0],[-1.5,5.5,0],[-.95,5.6,0]],b=v?[[1.2,3.95,0],[1.7,4.9,.3],[-1.5,6.7,.3],[-.95,5.6,0]]:[[1.2,3.95,0],[1.35,4.9,0],[1.6,5.5,0],[1.1,5.6,0]];mesh(tube(a,.05,50),v?redM:wireM,0,0,0,g);mesh(tube(b,.05,50),v?wireM:redM,0,0,0,g);return g;});
+const ions=Array.from({length:16},(_,i)=>{const m=mesh(sph(.1,10,8),new THREE.MeshBasicMaterial({color:0x4fa4ff}),0,0,0,PL);m.userData={p:i/16,y:.5+((i*7)%10)/5,z:((i*5)%9)/9*1.6-.8};return m;});
+/* ---------- physics ---------- */
+const FA=96485,neg=()=>ME[S.L].e<ME[S.R].e?'L':'R',emf=()=>Math.abs(ME[S.L].e-ME[S.R].e),run=()=>S.sw&&S.br&&S.L!==S.R,lit=()=>run()?clamp((emf()-.25)/1.6,0,1):0;
+const Iw=()=>S.naoh?Math.max(0,(S.volt-1.7))*.22:0;
+const plate=()=>S.on?(S.kp!==0?'pos':S.sol!==1?'salt':S.other===0&&S.ion<=.02?'empty':'ok'):'off';
+/* ---------- controls ---------- */
+const mn=ME.map(m=>m.n+' '+m.s);
+card('控制台：做一個電池',()=>S.mode==='cell').chips('左邊的金屬',mn,()=>S.L,i=>S.L=i).chips('右邊的金屬',mn,()=>S.R,i=>S.R=i).btns([[()=>S.br?'拿掉鹽橋':'放上鹽橋',()=>{S.br=!S.br;},{on:()=>S.br}],[()=>S.sw?'斷開電路':'接通電路',()=>{S.sw=!S.sw;tone(S.sw?500:300,.06,.1);},{on:()=>S.sw}]]).stats([['電壓',()=>run()?emf().toFixed(2)+' 伏特':'0 伏特'],['負極（放出電子）',()=>S.L===S.R?'—':ME[neg()==='L'?S.L:S.R].n],['正極（得到電子）',()=>S.L===S.R?'—':ME[neg()==='L'?S.R:S.L].n]]).text('每片金屬泡在含有自己離子的溶液裡，例如銅片泡在硫酸銅溶液。');
+card('控制台：電池放電',()=>S.mode==='weigh').btns([[()=>S.sw?'暫停':'開始放電',()=>S.sw=!S.sw,{go:1}],['換新的電極',()=>{S.t=0;S.mZ=S.mC=100;S.hist=[];S.sw=false;}]]).stats([['經過時間',()=>(S.t/3600).toFixed(1)+' 小時'],['鋅片',()=>S.mZ.toFixed(1)+' 克'],['銅片',()=>S.mC.toFixed(1)+' 克']]).text('電流固定 1 安培，時間加快了約 3000 倍。');
+card('控制台：電解水',()=>S.mode==='water'||S.mode==='test').slider({label:'電壓',min:0,max:9,step:.5,get:()=>S.volt,set:v=>S.volt=v,fmt:v=>v.toFixed(1)+' 伏特'}).btns([[()=>S.naoh?'已加氫氧化鈉 ✓':'加一點氫氧化鈉',()=>{S.naoh=true;},{dis:()=>S.naoh}],['重新裝水',()=>{S.h=S.o=0;S.tests={};}]]).stats([['左管（接負極）',()=>S.h.toFixed(1)+' 毫升'],['右管（接正極）',()=>S.o.toFixed(1)+' 毫升']]).text('純水幾乎不導電，加入氫氧化鈉，水裡才有足夠的離子。時間加快了 60 倍。');
+const tst=(i,k)=>{const key=''+i+k;S.tests[key]=1;boomI=i;boom=1;if(i===0&&k===0){tone(90,.25,.35,'square');S.msg='「啵！」左管發出爆鳴聲，是<b>氫氣</b>。';}else if(i===1&&k===1){tone(300,.5,.1,'sawtooth');S.msg='線香<b>重新燃起火焰</b>！右管是<b>氧氣</b>。';}else if(i===0)S.msg='餘燼的線香放進左管，沒有復燃。換一種方法試試。';else S.msg='火柴在右管燒得比較旺，但沒有爆鳴聲。換餘燼的線香更清楚。';};
+card('檢驗氣體',()=>S.mode==='test').btns([['點燃的火柴 → 左管',()=>tst(0,0)],['點燃的火柴 → 右管',()=>tst(1,0)],['餘燼線香 → 左管',()=>tst(0,1)],['餘燼線香 → 右管',()=>tst(1,1)]]);
+card('控制台：替鑰匙鍍銅',()=>S.mode==='plate').chips('鑰匙接電池的哪一極',['負極 －','正極 ＋'],()=>S.kp,i=>S.kp=i).chips('另一端放什麼',['碳棒','銅片'],()=>S.other,i=>{S.other=i;}).chips('溶液',['食鹽水','硫酸銅溶液'],()=>S.sol,i=>{S.sol=i;S.ion=1;}).btns([[()=>S.on?'關掉電源':'打開電源',()=>S.on=!S.on,{go:1}],['換一把新鑰匙',()=>{S.cu=S.fe=0;S.ion=1;S.on=false;}]]).stats([['鑰匙上的銅',()=>S.cu.toFixed(2)+' 克'],['溶液裡的銅離子',()=>S.sol===1?Math.round(S.ion*100)+'%':'沒有']]);
+/* ---------- draw ---------- */
+function ser(get,c,X,Y){x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();S.hist.forEach((h,i)=>i?x.lineTo(X(h[0]),Y(get(h))):x.moveTo(X(h[0]),Y(get(h))));x.stroke();}
+function draw(){const sm=W<520;F(13,700);
+  if(S.mode==='cell'){T('金屬放出電子的本領（越左邊越強）',12,20,DIM);const l=44,r=W-44,y=H*.52,X=e=>l+(e+2.5)/3.5*(r-l);line(l-20,y,r+20,y,RULE,3);ME.forEach((m,i)=>{const u=i===S.L||i===S.R,c='#'+m.c.toString(16).padStart(6,'0');dot(X(m.e),y,u?15:9,c);F(sm?12:14,700);T(m.n,X(m.e),y-24,u?'#ffc53d':'#eefaf8','center');F(11);T(m.e.toFixed(2),X(m.e),y+32,DIM,'center');});if(S.L!==S.R){const a=X(ME[S.L].e),b=X(ME[S.R].e);line(a,y+46,b,y+46,run()?'#ffc53d':DIM,3);F(14,700);T('差距 '+emf().toFixed(2)+' 伏特',clamp((a+b)/2,70,W-70),y+66,run()?'#ffc53d':DIM,'center');}}
+  else if(S.mode==='weigh'){T('電極的質量（克）',12,20,DIM);const l=44,r=W-14,t=34,b=H-24,T1=Math.max(36000,S.t),X=q=>l+q/T1*(r-l),Y=v=>b-(v-85)/30*(b-t);F(11);[90,100,110].forEach(v=>{line(l,Y(v),r,Y(v),RULE);T(v,l-6,Y(v)+4,DIM,'right');});for(let h=0;h<=T1/3600;h+=2)T(h+(h?' 小時':''),X(h*3600),H-7,DIM,'center');ser(h=>h[1],'#b9c8d4',X,Y);ser(h=>h[2],'#ff9a52',X,Y);dot(X(S.t),Y(S.mZ),5,'#b9c8d4');dot(X(S.t),Y(S.mC),5,'#ff9a52');F(13,700);T('銅片',r-60,20,'#ff9a52','right');T('鋅片',r,20,'#b9c8d4','right');}
+  else if(S.mode==='plate'){T('鑰匙上鍍了多少銅（目標 2 克）',12,20,DIM);const l=14,w=W-28,y=H*.42;rect(l,y,w,34,'rgba(255,255,255,.08)');rect(l,y,w*clamp(S.cu/2.4,0,1),34,'#d9803f');const g=l+w*2/2.4;line(g,y-8,g,y+42,'#ffc53d',2);F(14,700);T(S.cu.toFixed(2)+' 克',l+8,y+23,'#fff');F(13);T(S.kp===0?'電子從電池負極流到鑰匙，把銅離子變成銅。':'鑰匙接正極時，會失去電子。',W/2,H-18,DIM,'center');}
+  else{T('收集到的氣體（毫升）',12,20,DIM);const bw=Math.min(130,W/4),b=H-26,h=b-52,mx=Math.max(24,S.h);[['左管',S.h,'#8fd0ff'],['右管',S.o,'#ff8a7a']].forEach(([n,v,c],i)=>{const a=W*(i?.6:.16)-(sm?10:0),q=v/mx*h;rect(a,b-q,bw,q,c);F(16,700);T(v.toFixed(1),a+bw/2,b-q-7,c,'center');F(13);T(n,a+bw/2,H-8,'#fff','center');});if(S.o>1){F(sm?14:18,700);T((S.h/S.o).toFixed(1)+'：1',W/2,H/2+8,'#ffc53d','center');}}
+}
+const setM=m=>{S.mode=m;GC.visible=m==='cell'||m==='weigh';WE.visible=m==='water'||m==='test';PL.visible=m==='plate';batt.visible=!GC.visible;if(WE.visible)batt.position.set(0,.55,3.9);else batt.position.set(0,5.6,0);batt.scale.setScalar(WE.visible?.85:1);
+ view(m==='plate'?{pos:[0,4.8,13],tgt:[0,3,0],need:1.2,fov:42}:WE.visible?{pos:[0,5.4,13],tgt:[0,2.5,.3],need:1.15,fov:42}:{pos:[0,4.6,14],tgt:[0,2.9,0],need:1.3,fov:42});};
+startGame({key:'battery-stars',draw,end:'全部完成！化學能變成電能、電能再變成化學能，充電電池就是把這兩件事反覆做。',
+ reset(){Object.assign(S,{L:2,R:2,br:false,sw:false,t:0,mZ:100,mC:100,hist:[],volt:0,naoh:false,h:0,o:0,tests:{},msg:'',kp:1,sol:0,other:0,on:false,cu:0,ion:1,fe:0});},
+ tag:()=>({cell:()=>S.L===S.R?'兩邊是<b>同一種金屬</b>，沒有電壓。':!S.sw?'電路還沒接通。':!S.br?'少了<b>鹽橋</b>，離子過不去，電流馬上停了。':lit()<=.4?'燈泡只有<b>一點點亮</b>，電壓太小。換一種金屬試試。':`燈泡亮了！電子從<b>${ME[neg()==='L'?S.L:S.R].n}</b>流向<b>${ME[neg()==='L'?S.R:S.L].n}</b>`,
+   weigh:()=>S.sw?'鋅片越來越薄，銅片越來越厚。':'按「開始放電」，盯著兩片電極。',
+   water:()=>S.volt<=0?'先調高電壓。':!S.naoh?'純水<b>幾乎不導電</b>，沒什麼泡泡。':S.volt<2?'電壓太小，還拆不開水分子。':'冒泡了！兩邊的氣體<b>不一樣多</b>。',
+   test:()=>S.msg||'兩管都收集好了。用火柴和線香，分辨是什麼氣體。',
+   plate:()=>({off:'選好接法，再打開電源。',pos:'鑰匙接正極，鐵反而<b>溶進水裡</b>了！',salt:'溶液裡沒有銅離子，只會冒泡，<b>鍍不上銅</b>。',empty:'溶液的藍色褪光，<b>銅離子用完了</b>。誰能補充銅離子？',ok:'銅離子得到電子，在鑰匙上變成<b>金屬銅</b>。'})[plate()]})[S.mode](),
+ step(dt,now){if(GC.visible){const w=S.mode==='weigh';if(w){S.L=1;S.R=2;S.br=true;if(S.sw&&S.mZ>86){S.t+=dt*3000;S.mZ=100-S.t/FA/2*65.4;S.mC=100+S.t/FA/2*63.5;if(!S.hist.length||S.t-S.hist[S.hist.length-1][0]>200)S.hist.push([S.t,S.mZ,S.mC]);}else if(w&&S.mZ<=86)S.sw=false;}
+   [S.L,S.R].forEach((m,i)=>{const M=ME[m];pl[i].material.color.setHex(M.c);lq[i].material.color.setHex(M.sol);setLabel(plL[i],`${M.n}片 ${M.s}`);const ne=(neg()==='L')===(i===0);setLabel(sgL[i],S.L===S.R?'':ne?'負極 －':'正極 ＋',ne?'#8fd0ff':'#ff8a7a');pl[i].scale.z=w?(i?1+(S.mC-100)/9:Math.max(.2,1-(100-S.mZ)/17)):1;pl[i].scale.x=w&&!i?1-(100-S.mZ)/60:1;});
+   bridge.visible=S.br;const q=lit();bM.emissiveIntensity+=(q*1.3-bM.emissiveIntensity)*Math.min(1,dt*8);bG.material.opacity=bM.emissiveIntensity*.65;bl.intensity=bM.emissiveIntensity*.9;const on=run(),d=neg()==='L'?1:-1;elL.visible=on;el_.forEach((m,i)=>{m.visible=on;const u=((i/14+d*now*.09*(calm?.3:1))%1+1)%1;m.position.copy(wc.getPoint(u));});}
+  if(WE.visible){const I=S.mode==='test'&&S.h>=24?0:Iw();if(S.h<32){const a=I*dt*60*.127;S.h+=a;S.o+=a/2;}[S.h,S.o].forEach((v,i)=>{const t=tubes[i],g=v/32*3.2,h=4-g;t.w.scale.y=Math.max(.01,h);t.w.position.y=h/2;setLabel(t.l,`${i?'右管':'左管'} ${v.toFixed(0)} mL`,i?'#ffb3a8':'#a9dcff');});wl.material.color.setHex(S.naoh?0xa8d8f5:0x9fd8ef);
+   bub.forEach(b=>{const u=b.userData;b.visible=I>0&&S.h<32&&(b.id%10)/10<.3+I;u.p+=dt*(.35+I*.3);if(u.p>1)u.p-=1;const top=.6+4-[S.h,S.o][u.i]/32*3.2;b.position.set((u.i?1.35:-1.35)+Math.cos(u.a)*u.r,lerp(1,top,u.p),Math.sin(u.a)*u.r);});
+   boom=Math.max(0,boom-dt*.9);flame.visible=boom>0&&S.mode==='test';flame.position.set(boomI?1.35:-1.35,5.2,.4);flame.scale.setScalar(1+Math.sin(now*30)*.15+boom*1.4);}
+  if(PL.visible){const p=plate();if(p==='ok'&&S.cu<2.4){S.cu+=dt*.2;if(S.other===0)S.ion=Math.max(0,S.ion-dt*.2);}if(p==='pos'){S.fe=Math.min(1,S.fe+dt*.1);S.cu=Math.max(0,S.cu-dt*.2);}keyM.color.setHex(0xaeb8bd).lerp(new THREE.Color(0xd9733a),clamp(S.cu/.7,0,1));keyG.scale.set(1+S.cu*.05-S.fe*.25,1,1+S.cu*.12-S.fe*.4);pq.material.color.setHex(S.sol===1?0x2f8fff:0xcfeaf2).lerp(new THREE.Color(0xcfeaf2),S.sol===1?1-S.ion:0);othM.color.setHex(S.other?0xd9803f:0x3a4045);oth.scale.z=S.other?Math.max(.4,1-S.cu*.2):1.6;oth.scale.x=S.other?1:.4;setLabel(oL,S.other?'銅片':'碳棒');setLabel(kL,S.cu>.5?'鍍銅鑰匙':'鑰匙');pW[0].visible=S.kp===0;pW[1].visible=S.kp===1;
+   ions.forEach((m,i)=>{const u=m.userData;m.visible=S.sol===1&&i/16<S.ion;if(p==='ok'){u.p=(u.p+dt*.16)%1;}m.position.set(lerp(1.1,-1.05,u.p),u.y,u.z*(.4+.6*Math.sin(u.p*Math.PI)));});}},
+ missions:[
+ {t:'點亮燈泡',goal:'選兩種金屬，放上鹽橋、接通電路，讓<b>燈泡亮起來</b>。',hint:'現在兩邊都是銅。先把其中一邊換成鋅。',init(){setM('cell');},ok:()=>run()&&lit()>.4,got:()=>`燈泡亮了！${ME[S.L].n}和${ME[S.R].n}產生 ${emf().toFixed(2)} 伏特。`,
+  q:'鋅銅電池接上燈泡時，導線裡的電子往哪裡流？',a:['從鋅流向銅','從銅流向鋅','從燈泡同時流向兩邊'],ex:'鋅比較容易放出電子，所以鋅是<b>負極</b>，電子沿著導線流向銅（<b>正極</b>）。我們說的「電流方向」剛好相反，是從正極流向負極。鹽橋裡的離子會移動，讓兩杯溶液保持電中性，電流才不會停下來。'},
+ {t:'誰變輕，誰變重',goal:'讓鋅銅電池放電，直到<b>鋅片剩下 90 克以下</b>，比較兩片電極。',hint:'按「開始放電」，看下圖兩條線。',init(){setM('weigh');},ok:()=>S.mZ<=90,got:()=>`鋅片少了 ${(100-S.mZ).toFixed(1)} 克，銅片多了 ${(S.mC-100).toFixed(1)} 克。`,
+  q:'銅片為什麼會變重？',a:['溶液裡的銅離子得到電子，變成銅附著上去','鋅片的鋅飛過去黏在上面','銅片吸了很多水'],ex:'鋅片：<b>Zn → Zn²⁺ ＋ 2e⁻</b>，鋅原子變成離子溶進水裡，所以變輕。銅片：<b>Cu²⁺ ＋ 2e⁻ → Cu</b>，藍色溶液裡的銅離子變成金屬銅，所以變重，溶液的藍色也會變淡。'},
+ {t:'最強的電池',goal:'四種金屬任你選，做出電壓<b>超過 3 伏特</b>的電池。',hint:'看下圖，兩種金屬離得越遠，電壓越大。',init(){setM('cell');S.L=1;S.R=2;S.br=S.sw=true;},ok:()=>run()&&emf()>3,got:()=>`鎂和銀相差最遠，電壓有 ${emf().toFixed(2)} 伏特！`,
+  q:'用鎂和鋅做電池，哪一片是負極？',a:['鎂，因為它更容易放出電子','鋅，因為它比較重','兩片都是正極'],ex:'負極不是固定的某一種金屬，要看<b>誰比較容易放出電子</b>。鋅遇到銅時是負極，遇到鎂時就變成正極。放出電子的本領：鎂 ＞ 鋅 ＞ 銅 ＞ 銀，差距越大，電壓就越高。'},
+ {t:'用電拆開水',goal:'通電把水分解，讓左管收集到 <b>20 毫升以上</b>的氣體。',hint:'純水不太導電，先加一點氫氧化鈉，再把電壓調高。',init(){setM('water');},ok:()=>S.h>=20,got:()=>`左管 ${S.h.toFixed(0)} 毫升、右管 ${S.o.toFixed(0)} 毫升，剛好 2：1。`,
+  q:'電解水產生的氫氣和氧氣，體積比是 2：1。這和什麼有關？',a:['水分子 H₂O 有 2 個氫原子、1 個氧原子','氫氣比較輕，所以比較多','左邊的試管比較大'],ex:'反應式是 <b>2H₂O → 2H₂ ＋ O₂</b>。同溫同壓時，氣體的體積比等於分子數的比，所以是 2：1。加入的氫氧化鈉只是幫忙導電，不會被用掉。它有腐蝕性，實驗時要戴護目鏡和手套。'},
+ {t:'這是什麼氣體',goal:'兩管氣體看起來都一樣。用正確的方法，檢驗出<b>氫氣</b>和<b>氧氣</b>。',hint:'氫氣遇到火會「啵」一聲，氧氣會讓餘燼重新燃燒。',init(){setM('test');S.naoh=true;S.h=24;S.o=12;},ok:()=>S.tests['00']&&S.tests['11'],got:()=>'左管（接負極）是氫氣，右管（接正極）是氧氣。',
+  q:'電解水時，接電池負極的那一端產生什麼氣體？',a:['氫氣','氧氣','二氧化碳'],ex:'負極送出電子，水在那裡得到電子，產生<b>氫氣</b>；接正極的那一端失去電子，產生<b>氧氣</b>。記法：「負氫正氧」。氫氣會爆炸，這個檢驗只能用少量氣體，而且要由老師示範。'},
+ {t:'替鑰匙鍍銅',goal:'選對接法、溶液和另一端的材料，在鑰匙上鍍 <b>2 克以上</b>的銅。',hint:'銅離子帶正電，會往負極跑。溶液裡的銅離子用完了，要有東西補充。',init(){setM('plate');},ok:()=>S.cu>=2,got:()=>'鑰匙穿上了一層亮亮的銅！',
+  q:'電鍍時，要被鍍上金屬的東西應該接電池的哪一極？',a:['負極','正極','哪一極都可以'],ex:'被鍍的東西接<b>負極</b>，鍍上去的金屬接<b>正極</b>，溶液裡要有那種金屬的離子。銅片一邊溶解、一邊補充銅離子，所以溶液的藍色不會變淡。水龍頭的亮面、金色的首飾，很多都是電鍍做的。電鍍廢液含重金屬，一定要回收處理。'}]});
+</script>
+</body></html>

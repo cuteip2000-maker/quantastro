@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>地震測站：找出震央</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0f1722;--panel:#18222f;--panel2:#212e3e;--btn:#2c3c50;--rule:#3a4d64;--ink:#f2f5f9;--dim:#a6b5c6;--glass:rgba(12,19,29,.88);--acc:#ff7a59;--on:#2a0c03;--acc2:#7cc7ff;--on2:#06233a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>地震測站：<span>找出震央</span></h1>
+    <p class="sub">地震一來，測站的指針開始跳。你是值班的地震學家：讀懂 P 波和 S 波，找出震央，再搶在大搖晃之前發出警報。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>這個模型假設 P 波每秒走 6 公里、S 波每秒走 3.5 公里。真正的速度會隨著岩石和深度改變。</li><li>臺灣的地震測站很密，地震發生後只要幾秒到十幾秒，就能算出位置和規模，發出手機警報。</li><li>1999 年 9 月 21 日的集集地震規模 7.3；2024 年 4 月 3 日的花蓮地震規模 7.2。</li><li>臺灣在菲律賓海板塊和歐亞板塊的交界，所以常常有地震。</li><li>手機收到警報時，先<b>趴下、掩護、穩住</b>，不要急著往外跑。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const VP=6,VS=3.5,KU=1/30,LON0=120.95,LAT0=23.65,P=(lon,lat)=>[(lon-LON0)*101.9*KU,-(lat-LAT0)*110.9*KU],kmOf=(a,b)=>Math.hypot((a[0]-b[0])*101.9,(a[1]-b[1])*110.9);
+const STN=[['臺北',121.51,25.04],['宜蘭',121.75,24.76],['花蓮',121.61,23.98],['臺東',121.15,22.76],['臺中',120.68,24.15],['嘉義',120.43,23.5],['高雄',120.32,22.57]].map(([n,a,b],i)=>({n,ll:[a,b],i,off:[6,4,3,5,4,6,5][i]}));
+const COL=['#7cc7ff','#ffd66b','#9be37a','#ff9ec4','#c9a8ff','#ffb35c','#6fe0c8'];
+const S={q:[121.6,24],M:6,h:0,t:0,run:false,mode:'watch',sel:0,marks:{},guess:null,show:false,alert:null,speed:4};
+/* ---------- map ---------- */
+view({pos:[0,14.5,10.5],tgt:[0,0,.6],need:1.15,fov:44});
+const sea=mesh(new THREE.BoxGeometry(22,.3,16),mat(0x1d4a6b,{roughness:.4}),0,-.4,0);
+const OUT=[[121.54,25.3],[121.74,25.15],[122,25.01],[121.82,24.85],[121.87,24.6],[121.75,24.32],[121.62,24],[121.52,23.65],[121.5,23.46],[121.38,23.1],[121.17,22.75],[120.98,22.5],[120.9,22.25],[120.86,21.92],[120.73,21.95],[120.7,22.1],[120.6,22.36],[120.45,22.46],[120.28,22.58],[120.17,22.85],[120.06,23.1],[120.13,23.4],[120.16,23.65],[120.3,23.9],[120.43,24.1],[120.52,24.28],[120.65,24.5],[120.78,24.68],[120.92,24.85],[121.05,25.05],[121.25,25.12],[121.42,25.17]];
+{const s=new THREE.Shape();OUT.forEach((p,i)=>{const[a,b]=P(...p);i?s.lineTo(a,-b):s.moveTo(a,-b);});s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:.28,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:2});g.rotateX(-Math.PI/2);mesh(g,mat(0x6a9458),0,-.25,0);
+ const rg=[mat(0x5f8a5a,{flatShading:true}),mat(0x7a9a6c,{flatShading:true}),mat(0x9aa58c,{flatShading:true})];[[121.5,24.6,.55],[121.35,24.4,.8],[121.4,24.2,.75],[121.25,24.15,.9],[121.2,23.9,.85],[121.1,23.7,.9],[120.95,23.47,1.15],[121.05,23.35,.95],[120.95,23.15,.9],[120.85,22.95,.8],[120.75,22.75,.75],[120.76,22.55,.6],[121.3,23.35,.35],[121.55,25.18,.35],[120.85,24.3,.5],[121.15,24.5,.65]].forEach(([a,b,h],i)=>{const[X,Z]=P(a,b);mesh(cone(h*.75,h,6),rg[i%3],X,.08+h/2,Z).rotation.y=i;});}
+const pin=STN.map((s,i)=>{const[X,Z]=P(...s.ll),g=group(scene,X,.1,Z);const m=mat(0xffffff,{emissive:0xffffff,emissiveIntensity:.15});mesh(cyl(.16,.2,.5,12),m,0,.25,0,g);const ring=mesh(new THREE.TorusGeometry(.3,.045,8,28),new THREE.MeshBasicMaterial({color:COL[i]}),0,.05,0,g);ring.rotation.x=Math.PI/2;g.userData={m,lab:label(s.n,COL[i],.82,g,0,1.05,0)};return g;});
+const ringGeo=(a,b)=>{const g=new THREE.RingGeometry(a,b,96);g.rotateX(-Math.PI/2);return g;};
+const wave=(c,o)=>{const m=mesh(ringGeo(.965,1),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}),0,.5,0);m.visible=false;return m;};
+const wP=wave(0x7cc7ff,.95),wS=wave(0xff7a59,.95);
+const star=group();{const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.2:.46,a=i/10*TAU+Math.PI/2;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r);}const g=new THREE.ShapeGeometry(s);g.rotateX(-Math.PI/2);const m=mesh(g,new THREE.MeshBasicMaterial({color:0xff4a2e,depthTest:false}),0,0,0,star);m.renderOrder=12;label('震央','#ff9a80',.95,star,0,.9,0);}
+const guessM=group();{const m=mesh(ringGeo(.2,.32),new THREE.MeshBasicMaterial({color:0xffd66b,depthTest:false}),0,0,0,guessM);m.renderOrder=12;label('你的答案','#ffd66b',.9,guessM,0,.9,0);}
+const circ=STN.map((s,i)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:120},(_,k)=>V3(Math.cos(k/120*TAU),0,Math.sin(k/120*TAU)))),new THREE.LineBasicMaterial({color:COL[i],depthTest:false,transparent:true}));const[X,Z]=P(...s.ll);l.position.set(X,.55,Z);l.renderOrder=11;const l2=l.clone();scene.add(l,l2);return[l,l2];});
+/* ---------- physics ---------- */
+const D=i=>Math.hypot(kmOf(S.q,STN[i].ll),S.h),tP=i=>D(i)/VP,tS=i=>D(i)/VS;
+const K=VP*VS/(VP-VS);                                   /* 8.4 km per second of S-P */
+const pga=i=>1.657*Math.exp(1.533*S.M)*Math.pow(Math.max(5,D(i)),-1.607);
+const LV=[[.8,'0 級',0x8fa1b5],[2.5,'1 級',0xbfe3ff],[8,'2 級',0x8fe0b0],[25,'3 級',0xbfe86a],[80,'4 級',0xffe066],[140,'5 弱',0xffb347],[250,'5 強',0xff8f3a],[440,'6 弱',0xff5f3a],[800,'6 強',0xd9343a],[1e9,'7 級',0xa02a8a]];
+const lvI=g=>LV.findIndex(v=>g<v[0]);
+function sig(i,t){const p=t-tP(i),s=t-tS(i);let a=.02*Math.sin(t*31+i*7)+.015*Math.sin(t*47+i*3);if(p>0)a+=.24*Math.min(1,p*3)*Math.exp(-p/9)*(Math.sin(p*17+i)+.6*Math.sin(p*27+i*2));if(s>0)a+=.85*Math.min(1,s*2.5)*Math.exp(-s/10)*(Math.sin(s*9+i)+.5*Math.sin(s*14.3+i*2))*.75;return a;}
+const mk=i=>S.marks[i]=S.marks[i]||{p:STN[i].off*.5,s:STN[i].off*.5+2,m:0};
+const good=i=>{const m=S.marks[i];return m?[Math.abs(m.p-STN[i].off-tP(i))<.8,Math.abs(m.s-STN[i].off-tS(i))<1]:[false,false];},done=i=>good(i)[0]&&good(i)[1];
+const span=i=>STN[i].off+tS(i)*1.35+8;
+const nDone=()=>STN.filter(s=>done(s.i)).length;
+const trig=()=>STN.filter(s=>tP(s.i)<=S.t).length;
+onTap=rc=>{const pt=rc.ray.intersectPlane(new THREE.Plane(V3(0,1,0),-.55),V3()),h=pt&&Math.abs(pt.x)<11&&Math.abs(pt.z)<8?{point:pt}:null;const si=tapData(rc,pin,'idx');if(S.mode==='mark'&&si!==undefined){S.sel=si;mk(si);return;}if(!h)return;const ll=[h.point.x/KU/101.9+LON0,-h.point.z/KU/110.9+LAT0];
+  if(S.mode==='inten'){S.q=ll;tone(300,.12,.08);}else if(S.mode==='mark'&&cur!==1){S.guess=ll;tone(500,.1,.08);}};
+pin.forEach((g,i)=>g.userData.idx=i);
+/* drag markers on the seismogram */
+let drag=null;const GX=[44,14],toT=px=>clamp((px-GX[0])/(W-GX[0]-GX[1]),0,1)*span(S.sel);
+cvD.addEventListener('pointerdown',e=>{if(S.mode!=='mark')return;const r=cvD.getBoundingClientRect(),t=toT(e.clientX-r.left),m=mk(S.sel);drag=Math.abs(t-m.p)<Math.abs(t-m.s)?'p':'s';m[drag]=t;m.m=1;cvD.setPointerCapture(e.pointerId);ui();});
+cvD.addEventListener('pointermove',e=>{if(!drag)return;const r=cvD.getBoundingClientRect();mk(S.sel)[drag]=toT(e.clientX-r.left);ui();});
+cvD.addEventListener('pointerup',()=>drag=null);cvD.addEventListener('pointercancel',()=>drag=null);cvD.style.touchAction='pan-y';
+const fire=()=>{S.t=0;S.run=true;S.alert=null;tone(70,.9,.25,'sawtooth');};
+const randQ=()=>{do{S.q=[120.2+Math.random()*2,22.4+Math.random()*2.5];}while(STN.some(s=>kmOf(S.q,s.ll)<18));};
+/* ---------- controls ---------- */
+card('控制台：地震波',()=>S.mode==='watch').btns([[()=>S.t?'再來一次':'地震發生！',fire,{go:1}]]).stats([['經過時間',()=>S.t.toFixed(0)+' 秒'],['已收到 P 波的測站',()=>trig()+' 站'],['已收到 S 波的測站',()=>STN.filter(s=>tS(s.i)<=S.t).length+' 站']]).text('藍圈是 P 波，橘紅圈是 S 波。畫面比真實快 4 倍。');
+card('控制台：讀地震圖',()=>S.mode==='mark').chips('選測站（也可以點地圖上的測站）',STN.map(s=>()=>s.n+(done(s.i)?' ✓':'')),()=>S.sel,i=>{S.sel=i;mk(i);})
+ .slider({label:'P 波開始',min:0,max:90,step:.1,get:()=>+mk(S.sel).p.toFixed(1),set:v=>{mk(S.sel).p=v;mk(S.sel).m=1;},fmt:v=>v.toFixed(1)+' 秒'})
+ .slider({label:'S 波開始',min:0,max:90,step:.1,get:()=>+mk(S.sel).s.toFixed(1),set:v=>{mk(S.sel).s=v;mk(S.sel).m=1;},fmt:v=>v.toFixed(1)+' 秒'})
+ .stats([['標記對了嗎',()=>{const g=good(S.sel);return S.marks[S.sel].m?`P ${g[0]?'✓':'再調整'}　S ${g[1]?'✓':'再調整'}`:'還沒標記';}],['時間差（S − P）',()=>(mk(S.sel).s-mk(S.sel).p).toFixed(1)+' 秒'],['測站到震央的距離',()=>Math.max(0,(mk(S.sel).s-mk(S.sel).p)*K).toFixed(0)+' 公里']])
+ .text('距離（公里）＝ 時間差（秒）× 8.4。8.4 是從 P 波、S 波的速度算出來的。');
+card('控制台：規模與震度',()=>S.mode==='inten').slider({label:'規模',min:4,max:7.5,step:.1,get:()=>S.M,set:v=>S.M=v,fmt:v=>v.toFixed(1),dis:()=>!MSt[cur].met}).slider({label:'深度',min:5,max:100,step:1,get:()=>S.h,set:v=>S.h=v,fmt:v=>v+' 公里'}).text('點一下地圖，可以移動震央。這裡的震度是用加速度粗略估計的；氣象署判定 5 級以上時看的是地動速度，也會受地質影響。');
+card('控制台：地震預警',()=>S.mode==='alert').btns([[()=>S.t?'重來':'開始值班',fire,{go:1}],['發布警報！',()=>{S.alert=S.t;[0,.18,.36].forEach(a=>tone(980,.15,.14,'square',a));},{go:1,dis:()=>!S.run||S.alert!==null||trig()<3}]]).stats([['經過時間',()=>S.t.toFixed(1)+' 秒'],['已收到 P 波的測站',()=>trig()+' / 3 站'],['臺北還有多久開始大搖',()=>S.t?Math.max(0,tS(0)-S.t).toFixed(1)+' 秒':'—'],['你替臺北爭取到',()=>S.alert===null?'—':Math.max(0,tS(0)-S.alert).toFixed(1)+' 秒']]).text('至少 3 個測站收到 P 波，才能確定震央並發布，避免誤報。');
+/* ---------- draw ---------- */
+function strip(i,y,h,t0,t1,upto,off){const X=t=>GX[0]+(t-t0)/(t1-t0)*(W-GX[0]-GX[1]);x.strokeStyle=COL[i];x.lineWidth=1.3;x.beginPath();const n=Math.min(1600,Math.floor((W-60)*1.6));for(let k=0;k<=n;k++){const t=t0+(t1-t0)*k/n;if(t>upto)break;const v=y-clamp(sig(i,t-off),-1,1)*h;k?x.lineTo(X(t),v):x.moveTo(X(t),v);}x.stroke();return X;}
+function draw(){
+  if(S.mode==='watch'||S.mode==='alert'){const n=STN.length,h=(H-26)/n,T1=90;STN.forEach((s,i)=>{const y=8+h*(i+.5);line(GX[0],y,W-GX[1],y,RULE);const X=strip(i,y,h*.46,0,T1,S.t,0);F(12,700);T(s.n,8,y+4,COL[i]);if(S.t>tP(i))line(X(tP(i)),y-h*.45,X(tP(i)),y+h*.45,'#7cc7ff',2);if(S.t>tS(i))line(X(tS(i)),y-h*.45,X(tS(i)),y+h*.45,'#ff7a59',2);});
+    const X=t=>GX[0]+t/T1*(W-GX[0]-GX[1]);F(12);for(let t=0;t<=90;t+=15)T(t+(t===90?' 秒':''),X(t),H-5,DIM,t===90?'right':'center');if(S.alert!==null)line(X(S.alert),4,X(S.alert),H-20,'#ffd66b',2,[5,4]);}
+  else if(S.mode==='mark'){const i=S.sel,m=mk(i),t1=span(i),y=H*.5,X=strip(i,y,H*.31,0,t1,t1,STN[i].off);F(13,700);T(STN[i].n+(W>520?'測站的地震圖':'')+'：拖曳兩條線，對準 P 波和 S 波的起點'+(W>520?'（單位：秒）':''),12,18,COL[i]);F(12);const st=t1>50?10:5;for(let t=0;t<=t1;t+=st){line(X(t),H-24,X(t),H-18,RULE);T(t,X(t),H-5,DIM,'center');}
+    [['p','P','#7cc7ff'],['s','S','#ff7a59']].forEach(([k,n,c],j)=>{const px=X(m[k]);line(px,30,px,H-24,c,2.5);rect(px-11,28,22,18,c);F(13,700);T(n,px,42,'#101820','center');});}
+  else{const n=STN.length,bw=(W-24)/n;F(13,700);T('各地估計震度',12,18,DIM);STN.forEach((s,i)=>{const g=pga(i),l=lvI(g),h=(l+.35)/9.4*(H-66),c='#'+LV[l][2].toString(16).padStart(6,'0'),a=12+bw*i;rect(a+bw*.14,H-24-h,bw*.72,h,c);F(W<520?11:13,700);T(LV[l][1],a+bw/2,H-29-h,c,'center');T(s.n,a+bw/2,H-7,'#f2f5f9','center');});}}
+/* ---------- missions ---------- */
+const nearT=km=>S.guess&&kmOf(S.guess,S.q)<km;
+startGame({key:'quake-stars',draw,end:'全部完成！下次手機警報響起，你會知道那幾秒是怎麼搶來的。記得先趴下、掩護、穩住。',
+ reset(){Object.assign(S,{t:0,run:false,marks:{},guess:null,alert:null,h:0,M:6,sel:0,speed:4});mk(0);},
+ tag:()=>S.mode==='watch'?(S.t?'<b>橘紅圈 S 波</b>追不上藍圈 P 波：離震央越遠，差得越多。':'按下「地震發生！」，看兩種波怎麼傳到各測站。'):S.mode==='mark'?(cur===1?'先從一張地震圖開始：找出 <b>P 波</b>和 <b>S 波</b>的起點。':nDone()<3?`已經讀好 <b>${nDone()} / 3</b> 個測站。每讀好一站，就多一個圓。`:S.guess?(MSt[cur].met?`找到了！震央就在這裡。`:`差了一點。圓圈的交點在哪裡？再點一次。`):'三個圓都有了！<b>點一下地圖</b>，標出震央。'):S.mode==='inten'?`規模 <b>${S.M.toFixed(1)}</b>、深度 ${S.h} 公里：臺北震度 <b>${LV[lvI(pga(0))][1]}</b>`:S.alert!==null?`警報已發出，臺北有 <b>${Math.max(0,tS(0)-S.alert).toFixed(1)} 秒</b>可以躲。${MSt[cur].met?'':'可以再快一點，按「重來」。'}`:trig()>=3?'三個測站都收到了，<b>快發布警報！</b>':'盯著測站：要有 3 個測站收到 P 波。',
+ step(dt,now){if(S.run){S.t+=dt*S.speed;STN.forEach((s,i)=>{const u=pin[i].userData;if(S.t>=tS(i)&&!u.hit){u.hit=1;tone(110,.25,.12,'sawtooth');}});if(S.t>90){S.run=false;S.t=90;}}if(S.t<.1)pin.forEach(p=>p.userData.hit=0);
+  const[X,Z]=P(...S.q),sh=S.mode==='watch'||S.mode==='alert'||S.mode==='inten'||MSt[cur].met;star.visible=sh&&(S.mode!=='watch'||S.t>0||true);star.position.set(X,.6,Z);star.scale.setScalar(1+(calm?0:.1*Math.sin(now*5)));
+  [[wP,VP],[wS,VS]].forEach(([w,v])=>{const r=Math.sqrt(Math.max(0,(S.t*v)**2-S.h**2))*KU;w.visible=S.run&&r>.05&&r<14;w.position.set(X,.5,Z);w.scale.set(r||1,1,r||1);w.material.opacity=clamp(1.2-r/13,.15,.95);});
+  pin.forEach((p,i)=>{const u=p.userData,mk_=S.mode==='inten',shake=S.run&&S.t>tS(i)?Math.exp(-(S.t-tS(i))/10)*.14:S.run&&S.t>tP(i)?.025:0;p.children[0].position.x=calm?0:Math.sin(now*55+i)*shake;u.m.color.setHex(mk_?LV[lvI(pga(i))][2]:S.run&&S.t>tS(i)?0xff7a59:S.run&&S.t>tP(i)?0x7cc7ff:0xffffff);u.m.emissive.copy(u.m.color);p.children[0].scale.y=mk_?1+lvI(pga(i))*.45:1;p.children[0].position.y=.25*p.children[0].scale.y;u.lab.position.y=.5*p.children[0].scale.y+.6;p.children[1].scale.setScalar(S.mode==='mark'&&S.sel===i?1.5+.15*Math.sin(now*5):1);});
+  circ.forEach(([a,b],i)=>{const m=S.marks[i],on=S.mode==='mark'&&m&&m.m&&m.s>m.p,r=on?(m.s-m.p)*K*KU:1;a.visible=b.visible=!!on;a.scale.set(r,1,r);b.scale.set(r+.04,1,r+.04);a.material.opacity=done(i)?1:.35;});
+  guessM.visible=S.mode==='mark'&&!!S.guess&&!MSt[cur].met;if(S.guess){const g=P(...S.guess);guessM.position.set(g[0],.6,g[1]);}},
+ missions:[
+ {t:'兩種波',goal:'讓地震發生，看 P 波和 S 波跑出去。等到<b>每個測站都收到 S 波</b>。',hint:'看下面的地震圖：藍線是 P 波到達，橘紅線是 S 波到達。',init(){S.mode='watch';S.q=[121.62,24.02];S.q=[121.75,23.75];},ok:()=>STN.every(s=>S.t>=tS(s.i)),got:()=>'每個測站都先收到 P 波，再收到 S 波。',
+  q:'地震來時，常常先感覺輕輕的上下抖，過幾秒才大力左右搖。為什麼？',a:['P 波跑得快、搖得小，先到；S 波跑得慢、搖得大，後到','地震通常會連續發生兩次','房子需要幾秒鐘才會開始搖'],ex:'P 波是<b>縱波</b>，振動方向和前進方向相同，速度最快，固體和液體都能通過。S 波是<b>橫波</b>，振動方向和前進方向垂直，速度較慢，只能在固體裡傳，搖得比較大，破壞力也比較強。'},
+ {t:'讀地震圖',goal:'看臺北測站的地震圖，把 <b>P 線</b>和 <b>S 線</b>拖到兩種波開始的地方。',hint:'小小的抖動突然出現，是 P 波；後來突然變大，是 S 波。也可以用滑桿微調。',init(){S.mode='mark';S.q=[121.5,23.85];},ok:()=>done(0),got:()=>`時間差 ${(S.marks[0].s-S.marks[0].p).toFixed(1)} 秒，震央離臺北大約 ${((S.marks[0].s-S.marks[0].p)*K).toFixed(0)} 公里。`,
+  q:'另一個測站的 P 波和 S 波相差更久。這代表什麼？',a:['那個測站離震央比較遠','那個測站離震央比較近','那裡的地震規模比較大'],ex:'就像兩個人一起起跑，一個快、一個慢，跑得越遠就差越多。時間差每多 1 秒，距離大約多 8.4 公里。這個方法<b>不需要知道地震幾點發生</b>，一個測站就能算出距離。'},
+ {t:'三個圓找震央',goal:'讀好<b>三個測站</b>的地震圖，地圖上會出現三個圓。再點一下地圖，標出震央。',hint:'選距離遠一點、方向不同的測站，例如臺北、臺東、臺中。三個圓交會的地方就是震央。',init(){S.mode='mark';S.q=[121.32,23.62];},ok:()=>nDone()>=3&&nearT(18),got:()=>`你標的位置，離真正的震央只有 ${kmOf(S.guess,S.q).toFixed(0)} 公里！`,
+  q:'為什麼只有兩個測站還不夠？',a:['兩個圓通常交在兩個點，不知道是哪一個','兩個測站的時鐘一定不一樣','兩個圓永遠不會相交'],ex:'一個測站只知道「多遠」，不知道「哪個方向」，所以震央可能在圓上的任何一點。兩個圓交在兩點，第三個圓才能決定是哪一點。手機的衛星定位也用類似的方法，靠好幾顆衛星的距離算出位置。'},
+ {t:'規模和震度',goal:'規模固定 6.0。點地圖移動震央，再調深度，讓<b>臺北的震度到達 5 弱以上</b>。',hint:'震央越近、震源越淺，搖得越厲害。',init(){S.mode='inten';S.q=[121.6,23.9];S.M=6;S.h=60;},ok:()=>lvI(pga(0))>=5,got:()=>`規模還是 6.0，臺北卻到了 ${LV[lvI(pga(0))][1]}；同一時間，高雄只有 ${LV[lvI(pga(6))][1]}。`,
+  q:'新聞說「這次地震規模 6.0，臺北震度 5 弱」。哪個說法正確？',a:['一次地震只有一個規模，但每個地方的震度不同','規模和震度是同一件事','一次地震只有一個震度，但每個地方的規模不同'],ex:'<b>規模</b>是地震放出多少能量，一次地震只有一個數字；規模多 1，能量大約多 32 倍。<b>震度</b>是某個地方搖得多厲害，臺灣分成 0、1、2、3、4、5 弱、5 強、6 弱、6 強、7 級，會受到距離、深度和地質影響。現在規模的滑桿也可以調了，試試看。'},
+ {t:'和 S 波賽跑',goal:'花蓮外海發生規模 7 的地震。等 <b>3 個測站</b>收到 P 波就發布警報，替臺北爭取 <b>12 秒以上</b>。',hint:'盯著「已收到 P 波的測站」，一到 3 就按下「發布警報！」。',init(){S.mode='alert';S.q=[121.78,23.93];S.M=7;S.h=10;S.speed=2;},ok:()=>S.alert!==null&&tS(0)-S.alert>=12,got:()=>`警報比 S 波早到臺北 ${(tS(0)-S.alert).toFixed(1)} 秒，足夠躲到桌子底下。`,
+  q:'為什麼花蓮的人，這次幾乎來不及收到警報？',a:['花蓮離震央太近，警報算出來以前 S 波就到了','花蓮的手機收不到訊號','花蓮的地震波跑得比較快'],ex:'電波幾乎瞬間就到，地震波卻要慢慢跑，預警就是利用這個時間差。可是測站要先收到波、電腦要先計算，離震央最近的地方 S 波已經到了，這一帶叫做「<b>預警盲區</b>」。所以在震央附近，感覺到搖晃就要馬上躲。'},
+ {t:'神秘地震',goal:'剛剛又發生一次地震，這次沒有提示。自己選測站、讀地震圖、畫圓，<b>找出震央</b>。',hint:'步驟和任務 3 一樣：讀好 3 站，再點地圖。',init(){S.mode='mark';randQ();S.sel=4;mk(4);},ok:()=>nDone()>=3&&nearT(20),got:()=>`破案！誤差只有 ${kmOf(S.guess,S.q).toFixed(0)} 公里。`,
+  q:'上課時突然開始搖晃，你在教室裡，第一件事該做什麼？',a:['躲到桌子底下，抓住桌腳，保護頭和脖子','馬上衝下樓跑到操場','站到窗戶旁邊看外面'],ex:'口訣是「<b>趴下、掩護、穩住</b>」。搖晃時跑動很容易跌倒，或被掉下來的東西打到。等搖晃停了，再用書包保護頭，跟著老師走到空曠的地方。'}]});
+</script>
+</body></html>

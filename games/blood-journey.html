@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>心臟與血液大旅行</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#230f17;--panel:#301620;--panel2:#401f2c;--btn:#562b3b;--rule:#70394c;--ink:#fff3f4;--dim:#d9b0ba;--glass:rgba(28,11,17,.88);--acc:#ff6f7d;--on:#36040a;--acc2:#8fc9ff;--on2:#06233c}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>心臟與血液<span>大旅行</span></h1>
+    <p class="sub">跟著一顆紅血球，從左心室出發繞全身一圈。你還要調整心跳、認出三種血管，最後親手設定心臟的力氣。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>畫面是示意圖，血管的位置和粗細都簡化了。你看到的是對面那個人的心臟，所以他的左心在你的右手邊。</li><li>缺氧血其實是暗紅色，不是藍色。圖上畫成藍色，只是為了容易分辨。</li><li>人的血液大約有 5 公升。休息時，大約 1 分鐘就能繞完全身一圈。</li><li>心跳「撲通、撲通」的聲音，是心臟裡的瓣膜關上時發出來的。</li><li>運動時胸痛、頭暈或喘不過氣，要馬上停下來休息，並告訴大人。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const S={mode:'order',seq:[],hl:[],msg:'',hr:75,sv:70,beat:0,st:0,u:0,go:false,o2:98,gas:{},v:0,job:[-1,-1,-1],lp:60,rp:60};
+const RED=new THREE.Color(0xff4d5a),BLU=new THREE.Color(0x4f8dff);
+view({pos:[0,1,13.6],tgt:[0,-.1,0],need:1.25,fov:42});ctl.maxPolarAngle=2.2;
+/* ---------- circulation model ---------- */
+const CM=group();
+const PT={ra:[-1.15,1.05,.1],rv:[-.95,-.55,.45],la:[1.1,1.05,-.1],lv:[.95,-.65,.35]};
+const P1=[PT.ra,PT.rv,[-.35,.6,.95],[-.45,2,.7]],P3=[PT.la,PT.lv,[1.9,.05,.6],[3.2,-.9,.3],[2.9,-2.6,0],[1.5,-3.5,.1],[0,-3.6,.2],[-1.5,-3.5,.1],[-2.9,-2.6,0],[-3.2,-.9,0],[-2.4,.9,0]];
+const LA_=[[-1.6,3,.4],[-2.8,3,0],[-3,2.1,-.2],[-1.4,1.75,-.8],[0,1.6,-.8]],LB_=[[1.1,3.1,.4],[2.8,3,0],[3,2.1,-.2],[2,1.6,-.3]];
+const mkP=m=>{const c=new THREE.CatmullRomCurve3([...P1,...m,...P3].map(p=>V3(...p)),true),n=480,a=c.getSpacedPoints(n);a.n=n;return a;};const PA=mkP(LA_),PB=mkP(LB_);
+const near=(L,p)=>{let b=0,d=1e9;L.forEach((q,i)=>{const e=q.distanceTo(V3(...p));if(e<d){d=e;b=i;}});return b/L.n;};
+const ST=[['左心室',PT.lv],['大動脈',[3.2,-.9,.3]],['全身微血管',[0,-3.6,.2]],['大靜脈',[-3.2,-.9,0]],['右心房',PT.ra],['右心室',PT.rv],['肺動脈',[-.45,2,.7]],['肺部微血管',[-2.95,2.6,0]],['肺靜脈',[-1.4,1.75,-.8]],['左心房',PT.la]].map(([n,p],i)=>({n,p,i,u:near(PA,p)}));
+const uL=near(PA,[-2.95,2.6,0]),uB=near(PA,[0,-3.6,.2]),uLb=near(PB,[2.95,2.6,0]),uBb=near(PB,[0,-3.6,.2]);
+const oxy=(u,b)=>{const l=b?uLb:uL,d=b?uBb:uB;return u>l&&u<d;};
+/* vessels */
+const sub=(L,a,b)=>{const r=[];for(let i=Math.round(a*L.n);i<=Math.round(b*L.n);i+=4)r.push(L[i%L.n].toArray());return r;};
+const vm=c=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.34,roughness:.3,depthWrite:false,side:THREE.DoubleSide});
+const vR=vm(0xff5c66),vB=vm(0x5a94ff);
+[[PA,uL,uB],[PB,uLb,uBb]].forEach(([L,l,b],k)=>{const s=u=>near(L,u);mesh(tube(sub(L,s([-.35,.6,.95]),l-.02),.2,70),vB,0,0,0,CM);mesh(tube(sub(L,l+.02,s(PT.la)),.2,60),vR,0,0,0,CM);if(!k){mesh(tube(sub(L,s(PT.lv),b-.07),.27,80),vR,0,0,0,CM);mesh(tube(sub(L,b+.07,.995),.27,80),vB,0,0,0,CM);}});
+function net(cx,cy,w,h,n,dir){for(let i=0;i<n;i++){const y=cy+(i/(n-1)-.5)*h;[0,1].forEach(s=>{const x0=cx+(s?0:w/2)*dir,x1=cx+(s?-w/2:0)*dir;mesh(tube([[x0,s?y:cy,.1],[lerp(x0,x1,.3),lerp(cy,y,s?1:.9),.15+.2*Math.sin(i*2)],[x1,s?cy:y,.1]],.035,18),new THREE.MeshStandardMaterial({color:s?0x5a94ff:0xff5c66}),0,0,0,CM);});}}
+net(0,-3.6,2.9,1.5,7,1);
+const pink=new THREE.MeshStandardMaterial({color:0xffa9b4,transparent:true,opacity:.3,roughness:.8,depthWrite:false});const lungs=[-2.75,2.75].map(a=>{const m=mesh(sph(1.15,28,20),pink,a,2.5,0,CM);m.scale.set(.95,1.15,.7);return m;});
+const body=mesh(sph(1,28,20),new THREE.MeshStandardMaterial({color:0xe8b48a,transparent:true,opacity:.2,depthWrite:false}),0,-3.6,0,CM);body.scale.set(2.1,1.05,.7);
+const hm=(c,o=.55)=>new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:o,roughness:.45,depthWrite:false});
+const heart=group(CM),CH={};[['ra',PT.ra,[.72,.68,.6],0x6b8fe0],['rv',PT.rv,[.85,1.15,.7],0x5579d8],['la',PT.la,[.7,.62,.6],0xff7d86],['lv',PT.lv,[.95,1.35,.8],0xe8404f]].forEach(([k,p,s,c])=>{const m=mesh(sph(1,28,20),hm(c),...p,heart);m.scale.set(...s);m.userData.s=s;CH[k]=m;});
+const muscle=mesh(new THREE.TorusGeometry(1.85,.16,12,60,Math.PI),mat(0xa52f3f),0,-.35,.05,heart);muscle.rotation.z=Math.PI;muscle.scale.set(1.05,1,1);
+/* stations */
+const pins=ST.map((s,i)=>{const g=group(CM,...s.p);const m=mesh(sph(.2,18,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthTest:false}),0,0,0,g);m.renderOrder=9;const off=[[.5,-.75],[1.15,.1],[0,-.95],[-1.15,.1],[-.75,.75],[-.6,-.75],[0,.65],[-.2,.9],[1.35,.1],[.75,.75]][i];label(s.n,'#fff',.84,g,off[0],off[1],.3);g.userData={idx:i,m};return g;});
+onTap=rc=>{if(S.mode!=='order')return;const i=tapData(rc,pins,'idx');if(i!==undefined)choose(i);};
+/* cells */
+const NC=190,cg=(()=>{const g=sph(.1,10,8);g.scale(1,1,.5);return g;})(),cells=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}),NC);cells.frustumCulled=false;CM.add(cells);const cd=Array.from({length:NC},(_,i)=>({u:i/NC,b:i%2,j:[(Math.random()-.5)*.22,(Math.random()-.5)*.22,(Math.random()-.5)*.2]})),mx=new THREE.Matrix4();
+const me=group(CM);const meM=mat(0xff4d5a,{emissive:0x551018});{const g=sph(.3,24,16);g.scale(1,1,.5);mesh(g,meM,0,0,0,me);glow('255,230,140',1.5,me);label('你','#ffe27a',1,me,0,.6,.2);}
+const at=(L,u)=>{const f=((u%1)+1)%1*L.n,i=Math.floor(f);return L[i].clone().lerp(L[(i+1)%L.n],f-i);};
+/* ---------- vessel view ---------- */
+const VM=group();const VN=['動脈','靜脈','微血管'],VD=[[-4,1.35,.75,0xff6b76],[0,1.35,1.08,0x6b9aff],[4,.62,.5,0xd889c9]];
+const vg=VD.map(([X,ro,ri,c],i)=>{const g=group(VM,X,0,0);const s=new THREE.Shape();s.absarc(0,0,ro,0,TAU,false);const h=new THREE.Path();h.absarc(0,0,ri,0,TAU,false);s.holes.push(h);const e=new THREE.ExtrudeGeometry(s,{depth:3.6,bevelEnabled:false,curveSegments:40});mesh(e,mat(c,{roughness:.55}),0,0,-2.6,g);mesh(new THREE.TorusGeometry((ro+ri)/2,(ro-ri)/2*.6,8,40),mat(i===0?0xffb1a8:c),0,0,1.02,g);
+ if(i===1)[-1,1].forEach(s=>{const f=mesh(sph(.62,20,12),mat(0xe9f0ff,{side:THREE.DoubleSide}),s*.52,0,.5,g);f.scale.set(.14,1.3,.9);f.rotation.y=-s*.6;g.userData['f'+s]=f;});
+ const cs=Array.from({length:i===2?3:12},(_,k)=>{const q=sph(i===2?.36:.2,14,10);q.scale(1,1,.45);const m=mesh(q,mat([0xff4d5a,0x4f74d8,0xd8506a][i]),0,0,0,g);m.userData={z:k/(i===2?3:12),a:k*2.4,r:i===2?0:(ri-.25)*(.25+.75*((k*7)%5)/5)};return m;});
+ label(VN[i],'#fff',1,g,0,-ro-.7,1);Object.assign(g.userData,{cs,v:i,ring:mesh(new THREE.TorusGeometry(ro+.2,.05,8,48),new THREE.MeshBasicMaterial({color:0xffe27a}),0,0,1.1,g)});return g;});
+/* ---------- rules ---------- */
+const NEED=[[0,1,2,3,4],[5,6,7,8,9]];
+function choose(i){const q=NEED[cur===1?1:0];if(S.seq.length>=q.length)return;if(i===q[S.seq.length]){S.seq.push(i);S.msg='';tone(440+S.seq.length*70,.15,.1);}else{S.msg=`不是「${ST[i].n}」。想一想，血液從「${S.seq.length?ST[S.seq[S.seq.length-1]].n:'心臟'}」流出來後，先到哪裡？`;ding(false);}}
+const RJ=['管壁最厚、有彈性，承受高壓','有瓣膜，防止血液倒流','管壁只有一層細胞，負責交換物質'],RA=[0,1,2],CO=()=>S.hr*S.sv/1000;
+const lst=()=>S.lp<90?'太弱，血送不到頭和腳':S.lp<=135?'剛好，全身都收得到血':'太強，血管長期會受傷',rst=()=>S.rp<15?'太弱，血過不了肺部':S.rp<=30?'剛好，血慢慢流過肺部':'太強，水分會滲進肺泡';
+const atX=()=>S.st%10===2||S.st%10===7;
+function move(){if(S.go)return;const k=S.st%10;if(atX()&&S.gas[k]!==1){S.msg='先完成氣體交換，再出發。';ding(false);return;}S.msg='';S.go=true;}
+function gas(g){const k=S.st%10;if(S.go||!atX()){S.msg='這裡不能交換氣體。只有<b>微血管</b>的管壁夠薄。';ding(false);return;}const ok=(k===2&&g===0)||(k===7&&g===1);if(ok){S.gas[k]=1;S.msg=k===2?'把氧氣交給細胞，帶走二氧化碳。':'放掉二氧化碳，裝滿氧氣。';S.o2=k===2?75:98;tone(880,.2,.12);tone(1175,.25,.1,'triangle',.12);}else{S.msg=k===2?'身體的細胞需要氧氣，想想該給什麼、帶走什麼。':'這裡的肺泡有很多新鮮空氣，想想該換什麼。';ding(false);}}
+/* ---------- controls ---------- */
+const oc=card(()=>cur===1?'肺循環：點出順序':'體循環：點出順序',()=>S.mode==='order');const mixA=[3,0,4,2,1],mixB=[8,6,5,9,7];
+oc.chips('點 3D 圖上的白點，或按這裡',mixA.map(i=>ST[i].n),()=>-1,k=>choose(mixA[k]),{show:()=>cur!==1,dis:k=>S.seq.includes(mixA[k])}).chips('點 3D 圖上的白點，或按這裡',mixB.map(i=>ST[i].n),()=>-1,k=>choose(mixB[k]),{show:()=>cur===1,dis:k=>S.seq.includes(mixB[k])}).btns([['重來',()=>{S.seq=[];S.msg='';}]]);
+card('控制台：當一顆紅血球',()=>S.mode==='ride').btns([[()=>S.go?'前進中…':'前進到下一站 →',move,{go:1,dis:()=>S.go}]]).btns([['放出氧氣，帶走二氧化碳',()=>gas(0)],['放出二氧化碳，裝進氧氣',()=>gas(1)]]).stats([['現在位置',()=>S.go?'移動中':ST[S.st%10].n],['氧氣',()=>Math.round(S.o2)+'%'],['已經過',()=>S.st+' / 10 站']]);
+card('控制台：心臟幫浦',()=>S.mode==='pump').slider({label:'心跳',min:50,max:190,step:1,get:()=>S.hr,set:v=>S.hr=v,fmt:v=>v+' 次／分'}).slider({label:'每跳送出',min:50,max:110,step:1,get:()=>S.sv,set:v=>S.sv=v,fmt:v=>v+' 毫升'}).stats([['每分鐘送出',()=>(S.hr*S.sv).toLocaleString()+' 毫升'],['換算',()=>CO().toFixed(2)+' 公升']]).btns([['休息',()=>{S.hr=75;S.sv=70;}],['快走',()=>{S.hr=110;S.sv=85;}]]).text('每分鐘送出的血量 ＝ 心跳次數 × 每跳送出的血量。');
+const jc=card('控制台：認出血管',()=>S.mode==='vessel');RJ.forEach((r,k)=>jc.chips(r,VN,()=>S.job[k],i=>{S.job[k]=i;if(i!==RA[k])ding(false);else tone(660,.15,.1);}));
+card('控制台：心室的力氣',()=>S.mode==='press').slider({label:'左心室',min:5,max:200,step:1,get:()=>S.lp,set:v=>S.lp=v,fmt:v=>v+' mmHg'}).slider({label:'右心室',min:5,max:200,step:1,get:()=>S.rp,set:v=>S.rp=v,fmt:v=>v+' mmHg'}).stats([['左心室 → 全身',lst],['右心室 → 肺部',rst]]).text('mmHg（毫米汞柱）是血壓的單位，數字是心室收縮時的壓力。');
+/* ---------- draw ---------- */
+const wav=(ph)=>{ph=ph%1;return ph<.38?Math.pow(Math.sin(ph/.38*Math.PI),.8):0;};
+function plot(f,l,r,t,b,c,w=2.5){x.strokeStyle=c;x.lineWidth=w;x.beginPath();const n=Math.floor(r-l);for(let i=0;i<=n;i+=1.5){const y=b-clamp(f(i/n),0,1.05)*(b-t);i?x.lineTo(l+i,y):x.moveTo(l+i,y);}x.stroke();}
+function draw(){F(13,700);const sm=W<520;
+  if(S.mode==='order'){const q=NEED[cur===1?1:0];T(cur===1?'肺循環：右心 → 肺 → 左心':'體循環：左心 → 全身 → 右心',12,20,DIM);const bw=(W-24)/q.length;q.forEach((s,i)=>{const a=12+bw*i,on=S.seq.length>i,red=cur===1?i>=3:i<=1,mid=i===2,y=H*.36,h=H*.36;x.fillStyle=on?(mid?'#b07ad9':red?'#ff6f7d':'#6fa5ff'):'rgba(255,255,255,.07)';x.beginPath();x.roundRect(a+5,y,bw-10,h,10);x.fill();F(sm?11:15,700);T(on?ST[s].n:'？',a+bw/2,y+h/2+5,on?'#1c0b11':DIM,'center');if(i)T('→',a,y+h/2+5,'#fff','center');});F(12);T('紅：充氧血　藍：缺氧血　紫：正在交換',W/2,H-12,DIM,'center');}
+  else if(S.mode==='ride'){const l=46,r=W-14,t=34,b=H-34,X=k=>l+k/10*(r-l),Y=v=>b-(v-60)/40*(b-t);T('紅血球帶的氧氣（%）',12,20,DIM);F(11);[60,80,100].forEach(v=>{line(l,Y(v),r,Y(v),RULE);T(v,l-6,Y(v)+4,DIM,'right');});const now=S.st+(S.go?S.k||0:0);x.lineWidth=3;x.strokeStyle='#ff6f7d';x.beginPath();x.moveTo(X(0),Y(98));const lv=[[2,98],[2,75],[7,75],[7,98],[10,98]];let end=[0,98];for(const[k,v]of lv){if(k<now||(k===now&&(v===S.o2||lv.findIndex(z=>z[0]===k&&z[1]===v)%2===0))){x.lineTo(X(k),Y(v));end=[k,v];}else break;}if(now>end[0])x.lineTo(X(now),Y(S.o2));x.stroke();dot(X(now),Y(S.o2),6,'#ffe27a');F(sm?9:11);['左心室','大動脈','全身','大靜脈','右心房','右心室','肺動脈','肺部','肺靜脈','左心房','左心室'].forEach((n,k)=>T(sm?n.slice(0,3):n,X(k),H-(sm&&k%2?6:18),k===2||k===7?'#ffe27a':DIM,k===10?'right':'center'));}
+  else if(S.mode==='pump'){T('每跳一下，送出一份血（畫面是 10 秒）',12,20,DIM);const l=14,r=W-14,b=H-44,t=40;plot(q=>wav(q*10*S.hr/60)*S.sv/115,l,r,t,b,'#ff6f7d');line(l,b,r,b,RULE);const w=(r-l)*clamp(CO()/21,0,1);rect(l,H-34,r-l,20,'rgba(255,255,255,.08)');rect(l,H-34,w,20,CO()>=15?'#9be37a':'#ff6f7d');const g=l+(r-l)*15/21;line(g,H-40,g,H-8,'#ffe27a',2);F(12,700);T(CO().toFixed(1)+' 公升／分',l+8,H-19,'#1c0b11');T('運動需要 15',g-6,H-19,'#ffe27a','right');}
+  else if(S.mode==='vessel'){const gx=(W-24)/2;[['血壓（mmHg，大約）',[95,5,25],100],['血流速度（每秒幾公分，大約）',[30,15,.05],32]].forEach(([n,v,m],k)=>{const x0=12+gx*k,bw=gx/3;F(sm?11:13,700);T(n,x0,20,DIM);v.forEach((q,i)=>{const h=Math.max(2,q/m*(H-78));rect(x0+bw*i+bw*.2,H-28-h,bw*.6,h,['#ff6f7d','#7fadff','#d889c9'][i]);F(14,700);T(q,x0+bw*(i+.5),H-34-h,'#fff','center');F(12);T(VN[i],x0+bw*(i+.5),H-9,DIM,'center');});});}
+  else{const l=46,r=W-14,t=34,b=H-16,Y=v=>b-v/200*(b-t);T('心室收縮的壓力（mmHg）',12,20,DIM);rect(l,Y(135),r-l,Y(90)-Y(135),'rgba(255,111,125,.22)');rect(l,Y(30),r-l,Y(15)-Y(30),'rgba(111,165,255,.3)');F(11);[0,50,100,150,200].forEach(v=>T(v,l-6,Y(v)+4,DIM,'right'));const t0=performance.now()/1000;plot(q=>wav(q*4+(calm?0:t0*.5))*S.lp/200,l,r,t,b,'#ff6f7d');plot(q=>wav(q*4+(calm?0:t0*.5))*S.rp/200,l,r,t,b,'#7fadff');F(12,700);T('左心室',r-60,20,'#ff6f7d','right');T('右心室',r,20,'#7fadff','right');}
+}
+const setM=m=>{S.mode=m;CM.visible=m!=='vessel';VM.visible=!CM.visible;view(m==='vessel'?{pos:[1.5,2.6,10.5],tgt:[0,-.2,0],need:1.5,fov:42}:{pos:[0,1,13.6],tgt:[0,-.1,0],need:1.1,fov:42});};
+let q2=V3();
+startGame({key:'blood-stars',draw,end:'全部完成！你的心臟今天大約會跳十萬下，多運動、好好睡，就是對它最好的照顧。',
+ reset(){Object.assign(S,{seq:[],msg:'',hr:75,sv:70,st:0,go:false,o2:98,gas:{},job:[-1,-1,-1],lp:60,rp:60});},
+ tag:()=>S.msg?S.msg:({order:()=>MSt[cur].met?'走完了！看血液一圈一圈地流。':`下一站是哪裡？已經找到 <b>${S.seq.length} / 5</b>`,ride:()=>S.go?'出發！':atX()&&S.gas[S.st%10]!==1?`到了<b>${ST[S.st%10].n}</b>，這裡可以交換氣體。`:`你在<b>${ST[S.st%10].n}</b>`,pump:()=>`每分鐘送出 <b>${CO().toFixed(1)} 公升</b>的血`,vessel:()=>'三種血管的切面：看<b>管壁</b>有多厚。',press:()=>`左心室：${lst()}<br>右心室：${rst()}`})[S.mode](),
+ step(dt,now){S.beat+=dt*S.hr/60*(calm?.3:1);const p=wav(S.beat),pa=wav(S.beat+.3);['rv','lv'].forEach(k=>{const m=CH[k],f=1-.13*p*(S.mode==='pump'?S.sv/75:1);m.scale.set(m.userData.s[0]*f,m.userData.s[1]*f,m.userData.s[2]*f);});['ra','la'].forEach(k=>{const m=CH[k],f=1-.1*pa;m.scale.set(m.userData.s[0]*f,m.userData.s[1]*f,m.userData.s[2]*f);});
+  CH.lv.material.opacity=S.mode==='press'?.35+S.lp/300:.5;CH.rv.material.opacity=S.mode==='press'?.35+S.rp/300:.5;
+  if(CM.visible){const v=(S.mode==='pump'?CO()/5.25:1)*.055*(calm?.4:1)*(.45+1.5*p);cd.forEach((c,i)=>{c.u=(c.u+v*dt)%1;const q=at(c.b?PB:PA,c.u);mx.makeTranslation(q.x+c.j[0],q.y+c.j[1],q.z+c.j[2]);cells.setMatrixAt(i,mx);cells.setColorAt(i,oxy(c.u,c.b)?RED:BLU);});cells.instanceMatrix.needsUpdate=true;cells.instanceColor.needsUpdate=true;lungs.forEach(l=>l.scale.y=1.15+(calm?0:.05*Math.sin(now*1.4)));}
+  const q=NEED[cur===1?1:0];pins.forEach((g,i)=>{const m=g.userData.m,on=S.mode==='order'&&S.seq.includes(i),vis=S.mode==='order'?q.includes(i):S.mode==='ride'?i!==undefined:i===0||i===5;g.visible=vis;m.material.color.setHex(on?0x9be37a:S.mode==='ride'&&!S.go&&S.st%10===i?0xffe27a:0xffffff);m.scale.setScalar(S.mode==='ride'||S.mode==='press'||S.mode==='pump'?.55:on?1:1+(calm?0:.15*Math.sin(now*4+i)));});
+  me.visible=S.mode==='ride';if(me.visible){const a=ST[S.st%10].u;if(S.go){const b=ST[(S.st+1)%10].u,d=((b-a)%1+1)%1;S.k=(S.k||0)+dt*Math.min(1.1,.12/d);if(S.k>=1){S.k=0;S.st++;S.go=false;if(S.st%10===2||S.st%10===7)tone(700,.2,.1);}S.u=S.go?a+d*S.k:ST[S.st%10].u;}else S.u=a;me.position.copy(at(PA,S.u)).add(q2.set(0,0,.45));meM.color.copy(S.o2>85?RED:BLU);}
+  if(VM.visible)vg.forEach((g,i)=>{const u=g.userData,sp=[1.1,.5,.1][i];u.cs.forEach(c=>{const d=c.userData;d.z=(d.z+dt*sp*(i===0?.4+1.4*p:1)*(calm?.4:1))%1;c.position.set(Math.cos(d.a)*d.r,Math.sin(d.a)*d.r,-2.5+d.z*4.3);});u.ring.visible=S.job.includes(i);if(i===0)g.scale.set(1+.04*p,1+.04*p,1);});},
+ missions:[
+ {t:'體循環',goal:'血液從<b>左心室</b>出發，繞過全身回到右心房。依照順序點出 5 站。',hint:'第一站是左心室。離開心臟的是動脈，回到心臟的是靜脈。',init(){setM('order');},ok:()=>S.seq.length>=5,got:()=>'左心室 → 大動脈 → 全身微血管 → 大靜脈 → 右心房。',
+  q:'體循環最主要的工作是什麼？',a:['把氧氣和養分送到全身，帶回二氧化碳和廢物','到肺部換新鮮的氧氣','製造新的紅血球'],ex:'充氧血從左心室被擠進大動脈，越分越細，到<b>全身的微血管</b>和細胞交換。交換完的缺氧血，匯集到大靜脈，回到右心房。'},
+ {t:'肺循環',goal:'血液從<b>右心室</b>出發，到肺部換氣，再回到左心房。依照順序點出 5 站。',hint:'離開心臟往肺部走的血管，叫做肺動脈。',init(){setM('order');},ok:()=>S.seq.length>=5,got:()=>'右心室 → 肺動脈 → 肺部微血管 → 肺靜脈 → 左心房。',
+  q:'哪一條血管是「動脈」，裡面卻是缺氧血？',a:['肺動脈','大動脈','肺靜脈'],ex:'動脈和靜脈是看<b>方向</b>，不是看含氧多少：離開心臟的叫動脈，回到心臟的叫靜脈。肺動脈要把缺氧血送去肺部，所以裡面是缺氧血；肺靜脈剛換好氣，裡面是充氧血。'},
+ {t:'當一顆紅血球',goal:'你是一顆紅血球。走完 <b>10 站</b>回到左心室，並且在對的地方<b>交換氣體</b>。',hint:'一圈要交換兩次：一次在全身微血管，一次在肺部微血管。',init(){setM('ride');},ok:()=>S.st>=10&&S.gas[2]===1&&S.gas[7]===1,got:()=>'繞完一圈！經過心臟兩次，交換氣體兩次。',
+  q:'紅血球走完完整的一圈，會經過心臟幾次？',a:['2 次：一次在右邊、一次在左邊','1 次','4 次，每個腔室各算一次'],ex:'心臟像兩個並排的幫浦：右邊負責肺循環，左邊負責體循環。中間有一道牆隔開，充氧血和缺氧血才不會混在一起。氧氣靠紅血球裡的<b>血紅素</b>帶著走。'},
+ {t:'運動時的心臟',goal:'休息時，心臟每分鐘送出約 5 公升的血。賽跑需要 <b>15 公升以上</b>，調整心跳和每跳送出的量。',hint:'兩個數字相乘。只靠其中一個，很難到 15 公升。',init(){setM('pump');},ok:()=>CO()>=15,got:()=>`${S.hr} 次 × ${S.sv} 毫升 ＝ 每分鐘 ${CO().toFixed(1)} 公升！`,
+  q:'小明每分鐘心跳 75 次，每跳送出 70 毫升。1 分鐘送出多少血？',a:['5250 毫升，大約 5.25 公升','145 毫升','525 毫升'],ex:'75 × 70 ＝ <b>5250 毫升</b>，幾乎等於全身的血量。運動時肌肉需要更多氧氣，心跳會變快，每跳送出的血也會變多。常運動的人，心臟一次能送出較多的血，休息時心跳就比較慢。'},
+ {t:'三種血管',goal:'觀察三種血管的切面，把每個特徵配對到<b>正確的血管</b>。',hint:'看管壁的厚薄，也找找哪一種裡面有白色的小門。',init(){setM('vessel');},ok:()=>S.job.every((v,k)=>v===RA[k]),got:()=>'三種血管都配對成功！',
+  q:'微血管裡的血流得最慢。這有什麼好處？',a:['有足夠的時間讓氧氣、養分和廢物交換','可以讓血液變涼','可以讓心臟休息'],ex:'一條微血管很細，但全身的微血管加起來，<b>總截面積</b>非常大，所以血流得很慢，加上管壁只有一層細胞，最適合交換。靜脈的血壓低，要靠瓣膜和肌肉擠壓，血才能往心臟走。久坐久站時，記得起來動一動。'},
+ {t:'左右不一樣',goal:'設定兩個心室的力氣，讓血<b>剛好</b>送到全身，也<b>剛好</b>送到肺部。',hint:'全身很遠，肺部就在旁邊，而且肺部的微血管很脆弱。',init(){setM('press');},ok:()=>S.lp>=90&&S.lp<=135&&S.rp>=15&&S.rp<=30,got:()=>`左心室 ${S.lp}、右心室 ${S.rp}。兩邊的力氣差好幾倍！`,
+  q:'為什麼左心室的肌肉，比右心室厚很多？',a:['左心室要把血送到全身，需要更大的壓力','左心室裝的血比較多','右心室不會收縮'],ex:'左心室收縮時壓力大約 <b>120 mmHg</b>，右心室大約只有 <b>25 mmHg</b>。兩邊每一跳送出的血量其實一樣多，只是目的地的遠近和阻力不同。量血壓時，比較大的數字（收縮壓）就是左心室收縮時，動脈裡的壓力。'}]});
+</script>
+</body></html>

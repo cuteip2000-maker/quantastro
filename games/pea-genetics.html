@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>豌豆與基因</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#16210f;--panel:#1f2d16;--panel2:#2a3b1e;--btn:#385029;--rule:#4b6638;--ink:#f6faec;--dim:#b8c9a3;--glass:rgba(17,27,11,.88);--acc:#ffd95c;--on:#2d2300;--acc2:#b5e86b;--on2:#1b2a05}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1><span>豌豆</span>與基因</h1>
+    <p class="sub">你接手了孟德爾的豌豆園。選兩株豌豆來授粉，播種、數一數，找出藏在後代裡的規律。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>孟德爾是奧地利的修士，1856 到 1863 年在修道院的菜園裡，種了大約兩萬八千株豌豆。</li><li>他在 1866 年發表結果，當時幾乎沒有人注意。三十多年後，科學家才重新發現他的研究。</li><li>人的身高、膚色由很多基因一起決定，也受營養和環境影響，不像豌豆高莖、矮莖這麼單純。</li><li>每一對親代生下的後代，都是重新抽籤。前一胎的結果不會影響下一胎。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const GE=['TT','Tt','tt'],S={mode:'one',a:'TT',b:'tt',n:0,c:{},seeds:[],grid:[null,null,null,null],brush:'TT',mys:'TT',guess:null,known:true,log:[],sow:0,f2:false,miss:''};
+const tall=g=>g.includes('T'),gl=(s,n)=>s.map((v,i)=>i===n?v:v);
+const gam=g=>g[Math.random()<.5?0:1],pair=(p,q)=>p<q?p+q:q+p,joinT=(p,q)=>p===q?p+q:'Tt';
+const ph2=g=>(/Y/.test(g)?'黃':'綠')+(/R/.test(g)?'圓':'皺');
+/* ---------- garden ---------- */
+view({pos:[0,6.3,13.5],tgt:[0,1.9,0],need:1.6,fov:42});scene.fog=new THREE.Fog(0x16210f,22,60);
+mesh(cyl(30,30,.4,48),mat(0x35501f),0,-.35,0);
+const soil=mat(0x5b3a22,{roughness:1});for(let i=0;i<4;i++)mesh(boxg(15,.35,1.15),soil,0,-.05,-5+i*1.75);
+[-1,1].forEach(s=>{const f=mat(0xd9c9a3);for(let i=0;i<9;i++)mesh(boxg(.18,1.2,.08),f,s*9.2,.4,-6.4+i*1.25);mesh(boxg(.1,.12,11),f,s*9.2,.7,-1.4);});for(let i=0;i<15;i++)mesh(boxg(.18,1.2,.08),mat(0xd9c9a3),-9+i*1.28,.4,-6.9);mesh(boxg(18,.12,.1),mat(0xd9c9a3),0,.7,-6.9);
+const leafG=(()=>{const g=sph(.3,10,6);g.scale(1.25,.16,.8);return g;})(),M={stem:mat(0x77b34a),leaf:mat(0x5d9a3a),leaf2:mat(0x84c554),fl:mat(0xf6f2ff),fl2:mat(0xc77dff),pod:mat(0x9bd65b)};
+function plant(p,X,Z,k=1){const g=group(p,X,.1,Z);g.scale.setScalar(k);const H0=3;const st=mesh(tube([[0,0,0],[.08,.9,.05],[-.06,1.9,-.05],[.05,3,0]],.06,24),M.stem,0,0,0,g);const top=[];for(let i=0;i<6;i++){const y=.5+i*.46,s=i%2?1:-1,q=group(g,0,y,0);q.rotation.y=i*1.9;mesh(leafG,i%2?M.leaf:M.leaf2,.36,0,.12,q).rotation.z=.35;mesh(leafG,M.leaf,.36,0,-.16,q).rotation.z=.2;top.push(q);}
+  const f=group(g,0,2.75,0);mesh(sph(.2,12,8),M.fl,0,.1,.18,f).scale.set(1.2,1,.5);mesh(sph(.13,10,8),M.fl2,0,.05,.3,f);g.userData={h:0,set(t){g.userData.t=t;},tick(dt){const u=g.userData;u.h+=((u.t||0)-u.h)*Math.min(1,dt*3);g.scale.set(k,Math.max(.001,u.h)*k,k);top.forEach(q=>q.scale.y=Math.min(3,1/Math.max(.2,u.h)));f.scale.y=Math.min(3,1/Math.max(.2,u.h));}};return g;}
+const PA=plant(scene,-3.1,3,1),PB=plant(scene,3.1,3,1);const LA=label('親代甲','#fff',1,scene,-3.1,0,3),LB=label('親代乙','#fff',1,scene,3.1,0,3);
+const X_=label('×','#ffd95c',1.2,scene,0,2,3);const kids=[];for(let r=0;r<4;r++)for(let c=0;c<13;c++)kids.push(plant(scene,-6.6+c*1.1,-5+r*1.75,.62));
+/* pollen */const pol=Array.from({length:14},()=>mesh(sph(.07,8,6),new THREE.MeshBasicMaterial({color:0xffe27a})));let polT=2;
+/* seeds tray for two traits */
+const tray=group(scene,0,.35,2.2);mesh(boxg(10.8,.3,7.6),mat(0x7a5230),0,-.25,0,tray);mesh(boxg(10.2,.05,7),mat(0x3a2716),0,-.08,0,tray);
+const beadR=sph(.22,16,12),beadW=(()=>{const g=new THREE.IcosahedronGeometry(.23,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const v=V3(p.getX(i),p.getY(i),p.getZ(i)),k=1-.24*Math.abs(Math.sin(v.x*23+v.y*17)*Math.cos(v.z*21));p.setXYZ(i,v.x*k,v.y*k,v.z*k);}g.computeVertexNormals();return g;})();
+const mY=mat(0xf6cf3c,{roughness:.35}),mG=mat(0x6fbf45,{roughness:.35}),mYw=mat(0xf6cf3c,{roughness:.8,flatShading:true}),mGw=mat(0x6fbf45,{roughness:.8,flatShading:true});
+const beads=[];for(let r=0;r<10;r++)for(let c=0;c<16;c++){const b=mesh(beadR,mY,-4.6+c*.613,.15,-3+r*.667,tray);b.visible=false;beads.push(b);}
+/* ---------- model ---------- */
+const cross=(n)=>{if(S.mode==='test'&&!S.b)return;for(let i=0;i<n;i++){let g;if(S.mode==='two'){const p=()=>'Yy'[Math.random()<.5?0:1]+'Rr'[Math.random()<.5?0:1],a=p(),b=p();g=(a[0]<b[0]?a[0]+b[0]:b[0]+a[0])+(a[1]<b[1]?a[1]+b[1]:b[1]+a[1]);}else g=joinT(gam(S.mode==='test'?S.mys:S.a),gam(S.b));S.n++;const k=S.mode==='two'?ph2(g):g;S.c[k]=(S.c[k]||0)+1;S.seeds.push(g);}
+  if(S.seeds.length>160)S.seeds=S.seeds.slice(-160);polT=0;S.sow++;[523,659,784].forEach((f,i)=>tone(f,.14,.07,'triangle',i*.06));S.last=S.seeds.slice(-Math.min(52,n));if(S.mode==='small'){S.log.push(S.last.filter(tall).length);}paint();};
+const wipe=()=>{S.n=0;S.c={};S.seeds=[];S.last=[];S.log=[];paint();};
+function paint(){const L=S.mode==='two'?[]:(S.seeds.slice(-52));kids.forEach((k,i)=>{k.userData.t=L[i]?(tall(L[i])?1:.34):0;if(S.mode!=='two'&&L[i]&&S.sow!==k.userData.s){k.userData.s=S.sow;k.userData.h*=.2;}});beads.forEach((b,i)=>{const g=S.mode==='two'&&S.seeds[i];b.visible=!!g;if(g){const y=/Y/.test(g),r=/R/.test(g);b.geometry=r?beadR:beadW;b.material=y?(r?mY:mYw):(r?mG:mGw);}});}
+const nT=()=>(S.c.TT||0)+(S.c.Tt||0),nt=()=>S.c.tt||0,ratio=()=>nt()?(nT()/nt()).toFixed(2)+'：1':nT()?'全部高莖':'—';
+/* ---------- controls ---------- */
+const nm=g=>`${g}（${tall(g)?'高':'矮'}莖）`;
+card('控制台：選親代',()=>S.mode==='one'||S.mode==='free').chips('親代甲',GE.map(nm),()=>GE.indexOf(S.a),i=>{S.a=GE[i];wipe();}).chips('親代乙',GE.map(nm),()=>GE.indexOf(S.b),i=>{S.b=GE[i];wipe();}).text('每一株有兩個遺傳因子，一個來自爸爸、一個來自媽媽。T 是高莖（顯性），t 是矮莖（隱性）。');
+card('控制台：測試神秘豌豆',()=>S.mode==='test').text('甲是一株高莖豌豆，可能是 TT，也可能是 Tt，光看外表分不出來。').chips('用哪一株來測試',GE.map(nm),()=>GE.indexOf(S.b),i=>{S.b=GE[i];wipe();}).chips('我判斷神秘豌豆是',['TT','Tt'],()=>S.guess===null?-1:['TT','Tt'].indexOf(S.guess),i=>{const g=['TT','Tt'][i];if(S.b!=='tt'||S.n<20){S.miss='證據還不夠：用 tt 授粉，至少種 20 株再判斷。';ding(false);return;}S.guess=g;if(g!==S.mys){S.miss='再看一次後代：有沒有出現矮莖？';ding(false);}else S.miss='';}).text(()=>S.miss||' ');
+const sowC=card(()=>S.mode==='two'?'播種：YyRr × YyRr':'播種',()=>S.mode!=='grid');sowC.btns([['種 4 株',()=>cross(4)],['種 40 株',()=>cross(40),{go:1,show:()=>S.mode!=='small'}],['種 400 株',()=>cross(400),{show:()=>S.mode==='one'||S.mode==='two'||S.mode==='free'}],['清空',wipe]])
+ .stats([['總共',()=>S.n+' 株'],['高莖',()=>nT()],['矮莖',()=>nt()],['高：矮',ratio]],()=>S.mode!=='two'&&S.mode!=='small')
+ .stats([['總共',()=>S.n+' 顆'],['黃色圓形',()=>S.c['黃圓']||0],['黃色皺皮',()=>S.c['黃皺']||0],['綠色圓形',()=>S.c['綠圓']||0],['綠色皺皮',()=>S.c['綠皺']||0]],()=>S.mode==='two')
+ .stats([['種了幾次',()=>S.log.length],['每次的高莖數',()=>S.log.slice(-8).join('、')||'—'],['剛好 3 高 1 矮',()=>S.log.filter(v=>v===3).length+' 次']],()=>S.mode==='small').text('花園最多顯示最近的 52 株。',()=>S.mode!=='two');
+const gc=card('棋盤方格：Tt × tt',()=>S.mode==='grid');gc.chips('先選要填的基因型',GE,()=>GE.indexOf(S.brush),i=>S.brush=GE[i]);
+const grid=el('div','',gc.el);grid.style.cssText='display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;margin-top:12px;text-align:center;font-family:var(--f-num);font-size:18px;align-items:center';
+const hd=t=>{const e=el('div','',grid,t);e.style.color='var(--acc)';e.style.fontWeight=700;};hd('');hd('T');hd('t');const cells=[0,1,2,3].map(i=>{if(i%2===0)hd('t');const b=el('button','chip',grid,'？');b.style.cssText='border-radius:10px;height:46px;font-size:18px';b.onclick=()=>{S.grid[i]=S.brush;tone(500,.1,.08);ui();};REF.push(()=>setH(b,S.grid[i]||'？'));return b;});
+const ANS=['Tt','tt','Tt','tt'];gc.text('上面是甲（Tt）的配子，左邊是乙（tt）的配子。把直的和橫的合起來，填進格子。').text(()=>S.grid.every(Boolean)&&S.grid.some((v,i)=>v!==ANS[i])?'有些格子還不對，再合一次看看。':' ');
+/* ---------- draw ---------- */
+function bars(list,exp){const n=list.length,mw=Math.min(150,(W-24)/n),x0=(W-mw*n)/2,b=H-28,h=b-46,mx=Math.max(.0001,...list.map(l=>l[1]),...(exp||[0]).map(e=>e*S.n));list.forEach(([t,v,c],i)=>{const a=x0+mw*i;const q=v/mx*h;rect(a+mw*.18,b-q,mw*.64,q,c);F(15,700);T(v,a+mw/2,b-q-7,c,'center');F(W<520?11:13);T(t,a+mw/2,H-9,'#f6faec','center');if(exp&&S.n){const y=b-exp[i]*S.n/mx*h;line(a+mw*.08,y,a+mw*.92,y,'#fff',2,[5,4]);}});}
+function draw(){F(13,700);
+  if(S.mode==='two'){T('種子的樣子（白色虛線＝9：3：3：1 的預測）',12,18,DIM);bars([['黃圓',S.c['黃圓']||0,'#f6cf3c'],['黃皺',S.c['黃皺']||0,'#c9a02a'],['綠圓',S.c['綠圓']||0,'#8fd65b'],['綠皺',S.c['綠皺']||0,'#5f9a3a']],[9/16,3/16,3/16,1/16]);}
+  else if(S.mode==='grid'){T('方格告訴我們：每一格的機會都是 4 分之 1',12,18,DIM);const g=S.grid,c={TT:0,Tt:0,tt:0};g.forEach(v=>v&&c[v]++);F(W<520?17:22,700);const t=c.TT+c.Tt,s=c.tt;T(`高莖 ${t} 格　矮莖 ${s} 格`,W/2,H/2+4,'#b5e86b','center');F(14);T(t+s===4?`預測：高 ${t*25}%、矮 ${s*25}%`:'把四格都填滿',W/2,H/2+34,'#f6faec','center');}
+  else if(S.mode==='small'){T('每次只種 4 株，高莖有幾株？',12,18,DIM);const cn=[0,1,2,3,4].map(k=>S.log.filter(v=>v===k).length),save=S.n;bars(cn.map((v,k)=>[k+' 株高莖',v,k===3?'#ffd95c':'#b5e86b']));S.n=save;}
+  else{const known=S.mode!=='test'||MSt[cur].met;T('後代有幾株',12,18,DIM);const p=S.mode==='test'?null:(()=>{const c={TT:0,Tt:0,tt:0};for(const u of S.a)for(const v of S.b)c[joinT(u,v)]+=.25;return c;})();
+    if(known&&p)bars([['高莖 TT',S.c.TT||0,'#ffd95c'],['高莖 Tt',S.c.Tt||0,'#b5e86b'],['矮莖 tt',nt(),'#8fc7ff']],[p.TT,p.Tt,p.tt]);else bars([['高莖',nT(),'#b5e86b'],['矮莖',nt(),'#8fc7ff']]);if(p&&S.n){F(12);T('虛線＝棋盤方格的預測',W-12,18,'#fff','right');}}}
+const setM=(m,a,b)=>{Object.assign(S,{mode:m,a,b,guess:null,miss:'',grid:[null,null,null,null],log:[]});wipe();const t=m==='two';tray.visible=t;PA.visible=PB.visible=!t;LA.visible=LB.visible=X_.visible=!t;kids.forEach(k=>k.visible=!t);view(t?{pos:[0,9.5,9.5],tgt:[0,0,2],need:1.5}:{pos:[0,6.3,13.5],tgt:[0,1.7,0],need:1.6});};
+startGame({key:'pea-stars',draw,end:'全部完成！孟德爾數了兩萬多株豌豆才看出的規律，你也找到了。',
+ tag:()=>({one:()=>S.n?`高莖 <b>${nT()}</b> 株、矮莖 <b>${nt()}</b> 株，高：矮＝${ratio()}`:'選好親代，再按「種 40 株」。',free:()=>'自由實驗',test:()=>MSt[cur].met?`答案揭曉：神秘豌豆是 <b>${S.mys}</b>`:S.n?`後代：高莖 ${nT()} 株、<b>矮莖 ${nt()} 株</b>`:'神秘豌豆是 TT 還是 Tt？讓後代告訴你。',grid:()=>'不用種，用<b>棋盤方格</b>先算出後代的機會。',two:()=>S.n?`黃圓：黃皺：綠圓：綠皺＝<b>${['黃圓','黃皺','綠圓','綠皺'].map(k=>((S.c[k]||0)/S.n*16).toFixed(1)).join('：')}</b>（總和 16）`:'種子有兩種特徵：顏色和形狀。',small:()=>'一次只種 <b>4 株</b>，每次都會剛好 3 高 1 矮嗎？'})[S.mode](),
+ step(dt,now){const a=S.mode==='test'?S.mys:S.a;PA.userData.t=tall(a)?1:.34;PB.userData.t=tall(S.b)?1:.34;[PA,PB,...kids].forEach(p=>p.userData.tick(dt));LA.position.y=PA.userData.h*3+1;LB.position.y=PB.userData.h*3+1;setLabel(LA,S.mode==='test'&&!MSt[cur].met?'神秘豌豆 T？':'甲 '+(S.mode==='test'?S.mys:S.a));setLabel(LB,'乙 '+S.b);
+  polT+=dt;pol.forEach((p,i)=>{const u=clamp(polT*1.3-i*.04,0,1);p.visible=S.mode!=='two'&&u>0&&u<1&&polT<2;const ya=PA.userData.h*2.8,yb=PB.userData.h*2.8;p.position.set(lerp(-3.1,3.1,u),lerp(ya,yb,u)+Math.sin(u*Math.PI)*1.2+Math.sin(i*5)*.14,3.2+Math.cos(i*7)*.2);});},
+ missions:[
+ {t:'消失的矮莖',goal:'讓純種高莖 <b>TT</b> 和矮莖 <b>tt</b> 授粉，種出至少 <b>40 株</b>後代。',hint:'甲選 TT、乙選 tt，再按「種 40 株」。',init(){setM('one','tt','tt');},ok:()=>S.n>=40&&((S.a==='TT'&&S.b==='tt')||(S.a==='tt'&&S.b==='TT')),got:()=>`${S.n} 株全部是高莖，矮莖不見了！`,
+  q:'後代全部長得高。矮莖的遺傳因子 t 到哪裡去了？',a:['還在每一株裡面，只是沒有表現出來','被 T 變成 T 了','授粉的時候消失了'],ex:'後代的基因型都是 <b>Tt</b>：一個 T 來自高莖，一個 t 來自矮莖。只要有一個 T 就會長高，所以高莖是<b>顯性</b>、矮莖是<b>隱性</b>。t 沒有消失，下一代還會出現。'},
+ {t:'3：1 的祕密',goal:'讓兩株 <b>Tt</b> 授粉，種出 <b>300 株以上</b>，看高莖和矮莖的比。',hint:'甲、乙都選 Tt。種越多，越接近規律。',init(){setM('one','TT','tt');},ok:()=>S.a==='Tt'&&S.b==='Tt'&&S.n>=300,got:()=>`高莖 ${nT()}、矮莖 ${nt()}，大約是 ${ratio()}。`,
+  q:'兩株高莖豌豆，生出了矮莖的後代。為什麼？',a:['兩株都是 Tt，各給一個 t，後代就是 tt','土壤不夠肥沃','其中一株其實是 TT'],ex:'Tt 產生的配子，一半帶 T、一半帶 t。組合起來是 <b>TT：Tt：tt＝1：2：1</b>。TT 和 Tt 都長得高，所以外表是高：矮＝<b>3：1</b>。孟德爾當年數了 787 株高、277 株矮，比例是 2.84：1。'},
+ {t:'棋盤方格',goal:'不種豌豆，先用方格預測 <b>Tt × tt</b> 的後代，把四格填對。',hint:'每一格＝上面的字母＋左邊的字母。先選基因型，再按格子。',init(){setM('grid','Tt','tt');},ok:()=>S.grid.every((v,i)=>v===ANS[i]),got:()=>'四格裡有兩格 Tt、兩格 tt，高莖和矮莖各一半。',
+  q:'Tt 和 tt 的後代種了 200 株，大約會有幾株矮莖？',a:['100 株左右','50 株左右','200 株，全部都是'],ex:'方格裡 4 格有 2 格是 tt，機會是 <b>2 分之 1</b>，200 株的一半大約是 100 株。方格算的是「機會」，實際種出來會有一點上下，不一定剛好 100。'},
+ {t:'神秘豌豆',goal:'甲是高莖，但不知道是 <b>TT 還是 Tt</b>。選一株來授粉，至少種 20 株，再說出你的判斷。',hint:'用哪一株當對象，藏著的 t 才會現形？試試 tt。',init(){S.mys=Math.random()<.5?'TT':'Tt';setM('test','TT','TT');},ok:()=>S.guess===S.mys&&S.b==='tt'&&S.n>=20,got:()=>S.mys==='Tt'?`答對！後代有 ${nt()} 株矮莖，所以甲一定藏著 t。`:`答對！${S.n} 株後代全部高莖，甲應該是 TT。`,
+  q:'為什麼要用矮莖 tt 來測試，而不是用高莖 TT？',a:['tt 只會給 t，後代高或矮，完全看神秘豌豆給了什麼','tt 長得比較快','TT 沒有花粉'],ex:'如果用 TT 授粉，後代一定都有 T，全部長高，什麼也看不出來。用 <b>tt</b> 時，神秘豌豆給 T 就高、給 t 就矮，藏起來的因子會直接顯示。這叫做<b>試交</b>。如果 20 株全部高莖，幾乎可以確定是 TT，因為 Tt 連續 20 次都給 T 的機會只有大約百萬分之一。'},
+ {t:'每次都 3：1 嗎',goal:'兩株 Tt 授粉，每次只種 <b>4 株</b>。重複 <b>8 次以上</b>，看看結果。',hint:'一直按「種 4 株」，注意每次高莖有幾株。',init(){setM('small','Tt','Tt');},ok:()=>S.log.length>=8&&new Set(S.log).size>1,got:()=>`${S.log.length} 次裡，只有 ${S.log.filter(v=>v===3).length} 次剛好 3 高 1 矮。`,
+  q:'一對夫妻生男生、女生的機會各一半。他們已經生了 3 個女兒，下一胎是男生的機會是多少？',a:['還是 2 分之 1','一定是男生','比 2 分之 1 高很多'],ex:'每一次受精都是<b>重新抽籤</b>，不會記得前面的結果。3：1 是「機會」，種很多株才會很接近；只種 4 株，剛好 3 高 1 矮的機會大約只有 42%。'},
+ {t:'挑戰：兩種特徵',goal:'親代都是 <b>YyRr</b>（黃色圓形）。種出 <b>400 顆以上</b>的種子，看四種樣子的比。',hint:'Y 黃色是顯性、y 綠色；R 圓形是顯性、r 皺皮。',init(){setM('two','','');},ok:()=>S.n>=400,got:()=>`四種種子大約是 ${['黃圓','黃皺','綠圓','綠皺'].map(k=>((S.c[k]||0)/S.n*16).toFixed(1)).join('：')}，接近 9：3：3：1。`,
+  q:'如果只看顏色，不管形狀，黃色和綠色的比大約是多少？',a:['3：1','9：1','1：1'],ex:'黃色有 9＋3＝12 份，綠色有 3＋1＝4 份，還是 <b>3：1</b>。顏色和形狀各自抽籤，互不影響，所以 (3：1)×(3：1) 就變成 9：3：3：1。國中主要學一種特徵，這一關是給你挑戰的。'}]});
+</script>
+</body></html>

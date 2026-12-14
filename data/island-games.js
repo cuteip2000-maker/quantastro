@@ -185,6 +185,12 @@ window.ISLAND_ZONES=[
   "z": -1.6,
   "games": [
    {
+    "title": "電池與電解實驗桌",
+    "desc": "兩片金屬點亮燈泡，比較誰變輕、誰變重，再用電把水拆成氫氣和氧氣，最後替鑰匙鍍上一層銅",
+    "url": "games/battery-electrolysis.html",
+    "isNew": true
+   },
+   {
     "title": "節拍器同步",
     "desc": "各打各的節拍器，放上滾動板就整齊擺動，動手玩耦合效應",
     "url": "games/metronome-sync.html",
@@ -302,7 +308,7 @@ window.ISLAND_ZONES=[
     "title": "彩虹怎麼來的",
     "desc": "3D 放大雨滴：看陽光折射、反射、分出七彩，找出 42° 的主虹和顏色相反的副虹，再到草地上背對太陽找彩虹",
     "url": "games/rainbow.html",
-    "isNew": true
+    "isNew": false
    }
   ]
  },
@@ -315,10 +321,16 @@ window.ISLAND_ZONES=[
   "z": 4.2,
   "games": [
    {
+    "title": "原子積木：化學反應平衡",
+    "desc": "像積木一樣拆開分子再重組，調整數量讓兩邊的原子一樣多，從氫氣燃燒一路挑戰到光合作用",
+    "url": "games/atom-blocks.html",
+    "isNew": true
+   },
+   {
     "title": "薛丁格的貓",
     "desc": "把貓關進箱子 1 小時，打開前牠是醒還是睡？一次放一顆光子看見真正的疊加，再找出貓為什麼不會又醒又睡",
     "url": "games/schrodinger-cat.html",
-    "isNew": true
+    "isNew": false
    },
    {
     "title": "量子糾纏實驗室",
@@ -734,6 +746,50 @@ window.ISLAND_ZONES=[
     "desc": "網頁版風洞：用手指畫障礙物、調風速和黏稠度，看見卡門渦街，比一比圓、機翼和自行車騎士誰的阻力最小",
     "url": "games/wind-tunnel.html",
     "isNew": true
+   }
+  ]
+ },
+ {
+  "id": "earth",
+  "name": "地球科學島",
+  "tag": "地震・颱風・國中地科",
+  "color": "#f7c08a",
+  "x": -7.6,
+  "z": 5.5,
+  "games": [
+   {
+    "title": "地震測站：找出震央",
+    "desc": "讀懂 P 波和 S 波，用三個測站畫圓找出震央，比較規模和震度，再搶在大搖晃前發出警報",
+    "url": "games/quake-lab.html",
+    "isNew": true
+   },
+   {
+    "title": "颱風怎麼長大",
+    "desc": "調海水溫度、緯度和風切養出颱風，走進颱風眼，看它撞上中央山脈，最後準時發布警報",
+    "url": "games/typhoon-lab.html",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": "life",
+  "name": "生命科學島",
+  "tag": "遺傳・人體・國中生物",
+  "color": "#ffb3bd",
+  "x": 7.6,
+  "z": -5.3,
+  "games": [
+   {
+    "title": "心臟與血液大旅行",
+    "desc": "當一顆紅血球走完體循環和肺循環，調整心跳、認出三種血管，看左右心室的力氣差多少",
+    "url": "games/blood-journey.html",
+    "isNew": true
+   },
+   {
+    "title": "豌豆與基因",
+    "desc": "接手孟德爾的豌豆園：授粉、播種、數一數，找出 3：1 的祕密，還要查出神秘豌豆的基因",
+    "url": "games/pea-genetics.html",
+    "isNew": false
    }
   ]
  },
