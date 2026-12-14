@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科學新聞星星站：2026/12/14 這一週</title>
+<meta name="claude:search" content="給國中生讀的本週天文與太空新聞摘要，2026 年 12 月中的四則新聞加上一則觀星提醒，每則附資料來源、先備知識、延伸加廣和想一想。讀完回答選擇題，答對就能得到星星，星星會裝進頁首的星星罐。像是科學版的閱讀測驗或新聞學習單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 親切的科學老師，清楚、不幼稚，像學校的科學週報
+   IDEA: 一張「觀測學習單」：每則新聞是一張觀測卡，答對就把星星投進罐子
+   PICTURE: 頁首夜空裡的星星罐，答對的星星會一顆顆裝進去
+   COLOUR and TYPE: 夜空藍 #10223b 為主、紙白為輔、星星金 #f2b705 為點綴；Noto Sans TC
+   LAYOUT: 夜空頁首(標題＋星星罐) → 新聞目錄 → 四張新聞卡＋一張觀星卡 → 成績 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0c1422);--card:light-dark(#ffffff,#152033);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6372,#a3adbd);--line:light-dark(#e1dfd6,#26344c);--night:#10223b;--gold:#f2b705;--goldInk:light-dark(#8a6500,#f2c94c);--ok:light-dark(#1d7a4f,#5fd39b);--bad:light-dark(#c2412d,#ff8a75);--soft:light-dark(#f1efe6,#1b2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:inherit}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--night);color:#f3f6fb;position:relative;overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;font-weight:900;margin:6px 0 14px;text-wrap:balance}
+.date{color:#c9d4e6;font-size:15px}
+.lead{color:#dbe3ef;max-width:34em;margin:0 0 18px}
+.how{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.how li{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:15px}
+.jarbox{text-align:center}
+.jarbox svg{width:100%;max-width:300px;height:auto}
+.score{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--gold);line-height:1.1}
+.rank{color:#dbe3ef;font-size:15px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1200px;margin:0 auto}
+.scroll a{flex:none;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px;background:var(--soft);display:flex;gap:6px;align-items:center}
+.scroll a b{color:var(--goldInk);font-weight:700}
+@media(max-width:900px){nav.toc{position:static}}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.5vw,40px);margin:0 auto 28px;max-width:1100px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:15px}
+.tag{background:var(--night);color:#fff;border-radius:6px;padding:1px 10px;font-weight:700}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.25;margin:8px 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.key{background:var(--soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.key ul{margin:4px 0 0;padding-left:1.2em}
+.box{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:0 0 18px}
+.box h3{margin-top:0}
+.box p,.box ul{margin:6px 0}
+.box ul{padding-left:1.2em}
+.think{background:var(--soft);border-radius:12px;padding:12px 18px}
+sup a{color:var(--goldInk);text-decoration:none;font-weight:700;padding:0 1px}
+.quiz{margin-top:26px;border-top:2px dashed var(--line);padding-top:6px}
+.q{margin:18px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;line-height:1.45}
+.opts button:hover:not(:disabled){border-color:var(--gold)}
+.opts button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.opts button.right{border-color:var(--ok);background:light-dark(#e8f6ee,#173829)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fdecea,#3a1f1b)}
+.fb{margin:8px 0 0;font-size:16px}
+.fb.ok b{color:var(--ok)}.fb.no b{color:var(--bad)}
+.src{margin-top:24px;font-size:15px;color:var(--mute)}
+.src ol{padding-left:1.4em;margin:6px 0}
+.src a{overflow-wrap:anywhere}
+footer.band{background:var(--night);color:#e6ecf5;text-align:center}
+footer .btn{font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;margin-top:10px}
+footer .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.small{font-size:14px;color:#b8c3d6}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}to{transform:none;opacity:1}}
+.newstar{animation:drop .7s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.newstar{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.jarbox svg{max-width:220px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="wrap hero">
+    <div>
+      <a href="../" style="color:#c9d4e6;font-size:15px;text-decoration:none">← 回 Quantastro 首頁</a>
+      <div class="date">2026 年 12 月 14 日 整理</div>
+      <h1>科學新聞星星站</h1>
+      <p class="lead">這一週的主角是「一對」和「一群」：兩艘探測器在水星分頭上班、三個疑似的系外月亮、一對遠古的黑洞，還有登月火箭要大彩排。用國中生讀得懂的話整理好了，讀完回答問題：第一次就答對得 3 顆星，第二次答對得 2 顆，之後答對得 1 顆。</p>
+      <ul class="how"><li>1. 讀新聞速讀</li><li>2. 看先備與延伸</li><li>3. 回答問題拿星星</li></ul>
+    </div>
+    <div class="jarbox">
+      <svg id="jar" viewBox="0 0 240 280" role="img" aria-label="星星罐"></svg>
+      <div class="score" id="score">0 / 0</div>
+      <div class="rank" id="rank">星星見習生</div>
+    </div>
+  </div>
+</header>
+<nav class="toc"><div class="scroll" id="toc"></div></nav>
+<main class="band" id="main"></main>
+<footer class="band">
+  <div class="wrap">
+    <div class="score" id="score2">0 / 0</div>
+    <p id="rank2" style="margin:4px 0 0">星星見習生</p>
+    <button class="btn" id="reset" type="button">全部重新挑戰</button>
+    <p class="small">星星數是你每題的最佳紀錄，登入好奇島時會記進你的成就；重新挑戰只會清掉作答，不會扣掉已經拿到的星星。新聞內容依各篇附的資料來源整理，數字如有不同報導，以括號說明。</p>
+  </div>
+</footer>
+<script>
+{
+const NEWS=[
+{id:"bepi",tag:"太空任務",date:"2026/12/9–10",title:"貝皮可倫坡號抵達水星，一艘太空船變成兩艘",
+sum:[
+"歐洲太空總署（ESA）和日本宇宙航空研究開發機構（JAXA）合作的「貝皮可倫坡號」，在太空飛了八年，終於到水星上班了。台灣時間 12 月 10 日早上 6 點 47 分（歐洲是 12 月 9 日深夜），原本連在一起的兩艘探測器，在離水星表面 8,847 公里的地方成功分開<sup><a href='#bepi-s1'>[1]</a></sup>。",
+"這兩艘分別是歐洲的 MPO 和日本的 Mio（澪）。MPO 會飛得比較低，替水星表面畫詳細的地圖，還要尋找極區坑洞裡的水冰；Mio 飛得比較遠，研究水星周圍的磁場和太陽帶來的影響。這是第一次有兩艘太空船同時繞著水星工作<sup><a href='#bepi-s1'>[1]</a></sup>。",
+"過程並不輕鬆：11 月 21 日進入水星軌道時，軟體出了小毛病，引擎提早熄火，團隊幾天內就重新規劃好路線<sup><a href='#bepi-s2'>[2]</a></sup>。ESA 也公布了主科學相機拍到的第一張水星照片，是 10 月 18 日在 20 萬公里外拍的。正式的科學觀測預計 2027 年 4 月開始<sup><a href='#bepi-s3'>[3]</a></sup>。"],
+key:["飛了八年，兩艘探測器在水星成功分開","MPO 看水星表面，Mio 看周圍的磁場","正式科學觀測預計 2027 年 4 月開始"],
+pre:["<b>水星</b>：離太陽最近、也是八大行星中最小的一顆。白天約 430°C，晚上可降到約 −180°C。","<b>磁場</b>：磁鐵周圍會影響其他磁鐵的空間。地球有磁場，所以指南針會指方向。","<b>軌道</b>：太空船繞著行星飛的路線。"],
+ext:["<b>水星不算遠，為什麼要飛八年？</b>往太陽的方向飛，太陽的重力會讓太空船越飛越快。為了慢到能被水星「抓住」，它一路借用地球、金星和水星的重力來調整速度。","<b>為什麼要兩艘？</b>同一時間從兩個位置測量，才分得出變化是「發生在某個地方」還是「整個環境都變了」。","<b>和地球的共同點</b>：太陽系的岩石行星裡，只有水星和地球現在還有從核心產生的全球磁場。"],
+think:"水星這麼靠近太陽，為什麼科學家還認為極區的坑洞裡可能有冰？（提示：想想陽光照不照得到坑底）",
+qs:[
+{q:"貝皮可倫坡號這次創下的「第一次」是什麼？",o:["第一次有太空船登陸水星","第一次有人類飛到水星","第一次發現水星","第一次有兩艘太空船同時繞著水星工作"],a:3,e:"MPO 和 Mio 分開後，水星第一次同時有兩艘探測器環繞。它們是繞著水星飛，沒有降落。"},
+{q:"Mio 這艘探測器主要研究什麼？",o:["水星上的植物","水星周圍的磁場和太陽的影響","水星的海洋","水星的衛星"],a:1,e:"MPO 主要看水星本身，Mio 主要看水星周圍的環境。順帶一提，水星沒有衛星。"},
+{q:"為什麼飛到水星需要花很多功夫減速？",o:["水星會發射東西阻擋","太空中空氣太多","太陽的重力會讓太空船越飛越快","水星比木星還遠"],a:2,e:"往太陽方向飛就像往山谷裡滑，會越來越快，要想辦法慢下來才能進入水星軌道。"}],
+src:[["ESA：Arrival: BepiColombo becomes first two-spacecraft mission at Mercury","https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury"],["ESA：Latest updates: BepiColombo's arrival at Mercury","https://www.esa.int/articles/about-us/directorates/science/bepicolombo/latest-updates-bepicolombo-s-arrival-at-mercury"],["首頁照片：貝皮可倫坡號主科學相機拍的第一張水星照片（ESA & JAXA/BepiColombo/SIMBIO-SYS，影像處理 E. Simioni、A. Tullo，CC BY-SA 3.0 IGO；本站裁切、放大並調亮）","https://www.esa.int/media/first-image-of-mercury-by-bepicolombo-s-science-camera"]]},
+
+{id:"exomoon",tag:"天文",date:"2026/12/9",title:"別的行星也有月亮嗎？韋伯望遠鏡發現三個「嫌疑犯」",
+sum:[
+"太陽系裡有好幾百顆衛星，但人類已經確認的太陽系外行星將近 6,500 顆，卻還沒有一顆確認擁有「月亮」<sup><a href='#exomoon-s1'>[1]</a></sup>。12 月 9 日，天文學家宣布用韋伯太空望遠鏡，在獵戶座大星雲裡找到三個可能的「系外衛星」。",
+"它們的主人叫 STORM 58，質量約是木星的 8 倍，離地球約 1,500 光年，年紀大約只有 100 萬歲，表面還熱到將近 2,000°C<sup><a href='#exomoon-s3'>[3]</a></sup>。研究團隊發現它的亮度短時間內變暗了四次，推測是有三顆衛星輪流從它前面經過，擋住了一部分的光<sup><a href='#exomoon-s2'>[2]</a></sup>。它們繞一圈只要不到一天到幾天（各報導估計不同，最長約 3～5 天）。",
+"不過，這還不是定案！變暗也可能是一團團灰塵經過造成的，有些科學家仍然存疑。所以現在只能叫「候選」衛星，要等更多次觀測才能確認<sup><a href='#exomoon-s2'>[2]</a></sup>。"],
+key:["在 STORM 58 旁邊找到三個候選衛星","線索是它的亮度變暗了四次","還沒確認，也可能只是灰塵"],
+pre:["<b>衛星</b>：繞著行星轉的天體，例如月球繞著地球。","<b>系外行星</b>：太陽系以外的行星。","<b>紅外線</b>：眼睛看不見、但溫熱的物體會發出的光。韋伯望遠鏡就是專門看紅外線的。"],
+ext:["<b>凌日法</b>：天體從前面經過、擋住一點點光，就像一隻小蟲飛過路燈前。很多系外行星也是用這種方法找到的。","<b>為什麼挑「年輕」的行星？</b>剛形成的行星還很熱，自己會發出明亮的紅外線，亮度有小變化就比較容易發現。","<b>像河豚一樣的衛星？</b>如果真的是衛星，它們可能包著厚厚的氫氣，看起來有地球的 3～7 倍大，質量卻可能和地球差不多。"],
+think:"如果你是研究團隊，下一步要看到什麼證據，才敢說「這真的是衛星，不是灰塵」？",
+qs:[
+{q:"天文學家是靠什麼線索，推測 STORM 58 旁邊可能有衛星？",o:["它的亮度短暫變暗了四次","直接拍到衛星上的山","收到衛星傳來的訊號","太空船飛過去看"],a:0,e:"有東西從前面經過會擋住一部分的光，亮度就會短暫下降。"},
+{q:"為什麼這三個天體只能叫做「候選」衛星？",o:["因為它們太小，不值得命名","因為它們已經消失了","因為還有其他可能的解釋，例如灰塵","因為它們在太陽系裡"],a:2,e:"同樣的變暗也可能是灰塵造成的，需要更多觀測才能確認。科學家不會急著下結論。"},
+{q:"為什麼選擇剛形成不久的行星來觀測？",o:["它們離地球最近","它們還很熱，會發出較亮的紅外線","它們的衛星比較聽話","年輕的行星不會轉動"],a:1,e:"行星剛形成時留有很多熱，在紅外線下很亮，韋伯望遠鏡就容易看出小小的亮度變化。"}],
+src:[["哈佛與史密松天文物理中心（CfA）：In a star nursery close to Earth, signs of three newborn moons","https://www.cfa.harvard.edu/news/star-nursery-close-earth-signs-three-newborn-moons"],["Sky & Telescope：Did Astronomers Just Find Three Exomoons?","https://skyandtelescope.org/astronomy-news/did-astronomers-just-find-three-exomoons/"],["EarthSky：3 newborn exomoons orbiting a giant planet in the Orion Nebula?","https://earthsky.org/space/newborn-exomoons-storm-58-orion-nebula-webb-space-telescope/"]]},
+
+{id:"blackhole",tag:"天文",date:"2026/12/9",title:"宇宙幼年時期的黑洞雙人組，靠天然放大鏡現形",
+sum:[
+"天文學家用 NASA 的錢卓 X 射線太空望遠鏡，加上智利的甚大望遠鏡（VLT），確認了一對靠得很近的超大質量黑洞。它們所在的系統叫 MG B2016+112，兩個黑洞只相距大約 570 光年<sup><a href='#blackhole-s1'>[1]</a></sup>。",
+"它們的光走了約 118 億年才到地球，所以我們看到的是宇宙大約 20 億歲時的樣子。在那麼早的宇宙裡，這是目前確認過、靠得最近的一對超大質量黑洞<sup><a href='#blackhole-s1'>[1]</a></sup>。",
+"這麼遠的地方，通常根本分不清是一個還是兩個。幸好中間剛好有一個星系，它的重力把後方的光放大、分開，像天然的放大鏡，這叫「重力透鏡」。科學家認為，這對黑洞是兩個星系相撞合併後湊在一起的，大約再過 20 億年，可能會合併成一個更大的黑洞<sup><a href='#blackhole-s1'>[1]</a></sup>。"],
+key:["兩個超大質量黑洞只相距約 570 光年","看到的是宇宙約 20 億歲時的樣子","靠「重力透鏡」這個天然放大鏡才分得清"],
+pre:["<b>黑洞</b>：重力強到連光都逃不出來的天體。","<b>超大質量黑洞</b>：質量是太陽的幾十萬倍到幾十億倍，大多住在星系中心。銀河系中心也有一個。","<b>X 射線</b>：能量很高的光，醫院照骨頭用的就是它。黑洞旁邊的高熱氣體也會發出 X 射線。"],
+ext:["<b>黑洞不會發光，怎麼看見？</b>看見的是被黑洞吸過去的氣體。氣體掉進去以前會變得非常熱，發出 X 射線。","<b>570 光年算近嗎？</b>銀河系的直徑大約 10 萬光年，570 光年還不到它的 1%，所以以宇宙的尺度來說非常近。","<b>時空的漣漪</b>：如果有一天兩個黑洞越轉越近，會發出「重力波」。科學家在 2015 年第一次直接偵測到重力波，那次來自兩個比較小的黑洞。"],
+think:"宇宙現在大約 138 億歲。你能用「光走了 118 億年」算出我們看到的是宇宙幾歲的樣子嗎？如果把宇宙比喻成一個 80 歲的人，那時大約是幾歲？",
+qs:[
+{q:"這次觀測中，「重力透鏡」扮演什麼角色？",o:["太空人帶上去的鏡片","像天然放大鏡，把遠方的光放大、分開","把黑洞推開的力量","望遠鏡的品牌"],a:1,e:"中間星系的重力讓光線轉彎，把後方的影像放大並分開，才看得出有兩個黑洞。"},
+{q:"我們看到的這對黑洞，是什麼時候的樣子？",o:["今天早上的樣子","宇宙剛誕生那一秒的樣子","20 億年以後的樣子","宇宙大約 20 億歲時的樣子"],a:3,e:"光走了約 118 億年，宇宙現在約 138 億歲，相減大約是 20 億歲。"},
+{q:"科學家認為這兩個黑洞為什麼會湊在一起？",o:["它們原本所在的星系相撞、合併了","它們是從同一顆行星變成的","被地球的重力吸引","被望遠鏡移動了"],a:0,e:"星系碰撞合併時，各自中心的黑洞也會慢慢靠近。"}],
+src:[["錢卓 X 射線天文台：MG B2016+112","https://chandra.harvard.edu/photo/2026/doubleagn/"],["NASA：Close Black Hole Pair Confirmed by Chandra","https://www.nasa.gov/image-article/close-black-hole-pair-confirmed-by-chandra/"],["ScienceDaily：Astronomers discover a record-breaking pair of supermassive black holes","https://www.sciencedaily.com/releases/2026/12/261209235644.htm"]]},
+
+{id:"artemis",tag:"太空任務",date:"2026/12/9",title:"登月火箭要「沒有頭」上發射台？阿提米絲三號大彩排",
+sum:[
+"NASA 在 12 月 9 日宣布，最快 12 月 28 日會把阿提米絲三號的 SLS 火箭搬到佛羅里達州的 39B 發射台做測試<sup><a href='#artemis-s1'>[1]</a></sup>。特別的是，這次只搬「下半身」：有核心節和兩支助推器，沒有上面的火箭節，也沒有太空人搭乘的獵戶座太空船<sup><a href='#artemis-s2'>[2]</a></sup>。",
+"這不是要發射，而是加油測試：把超低溫的液態氫和液態氧灌進核心節，再練習倒數，數到大約剩 30 秒就停下來，然後把燃料抽掉<sup><a href='#artemis-s2'>[2]</a></sup>。今年阿提米絲二號準備發射時，燃料管路的接頭出過問題，這次要檢查改良後的接頭好不好用<sup><a href='#artemis-s1'>[1]</a></sup>。",
+"阿提米絲三號預計 2027 年年中發射（也有報導寫 6 月）。四位太空人這次不登月，而是在地球附近的軌道，練習讓獵戶座太空船和登月艇對接，替之後的登月做準備<sup><a href='#artemis-s1'>[1]</a></sup>。"],
+key:["最快 12 月 28 日把火箭下半部搬到發射台","目的是測試加燃料和倒數，不是發射","任務預計 2027 年年中，在地球軌道練習對接"],
+pre:["<b>液態氫和液態氧</b>：氣體要冷到非常低溫才會變成液體。氫大約要 −253°C，氧大約要 −183°C。","<b>燃燒需要氧</b>：太空中沒有空氣，所以火箭要自己帶氧。","<b>對接</b>：兩艘太空船在太空中連接在一起。"],
+ext:["<b>為什麼氫很難管？</b>氫分子是最小的分子，很小的縫隙也會漏出去，再加上超低溫會讓零件收縮，所以接頭特別重要。","<b>為什麼要變成液體？</b>液體比氣體緊密得多，同樣大小的燃料箱可以裝更多燃料。","<b>回顧</b>：阿提米絲二號在 2026 年 4 月 1 日發射，載著四位太空人繞過月球再回到地球。"],
+think:"花這麼多時間「彩排」卻不發射，值得嗎？想想生活中還有哪些事情，正式開始前一定要先演練？",
+qs:[
+{q:"這次把火箭搬到發射台，主要是要做什麼？",o:["載太空人登陸月球","發射人造衛星","練習加燃料和倒數","讓遊客上去參觀"],a:2,e:"這是地面測試，倒數到大約剩 30 秒就停下來，不會真的發射。"},
+{q:"火箭為什麼要自己帶液態氧？",o:["太空中沒有空氣，燃燒需要氧","讓火箭變漂亮","給植物呼吸","讓火箭變重一點才穩"],a:0,e:"燃燒需要氧。離開大氣層後沒有空氣可用，只能自己帶。"},
+{q:"依照目前的計畫，阿提米絲三號的太空人會做什麼？",o:["在月球上蓋房子","飛到火星","修理哈伯望遠鏡","在地球附近的軌道練習和登月艇對接"],a:3,e:"這次任務留在地球軌道，先確認對接沒問題，之後的任務才登月。"}],
+src:[["Florida Today（Yahoo 轉載）：Artemis III 'short stack' to head to Kennedy Space Center pad for key test","https://tech.yahoo.com/science/articles/artemis-iii-short-stack-head-224458870.html"],["Starlust：NASA to move SLS rocket short stack to launch pad later this month","https://starlust.org/artemis-iii-update-nasa-to-move-sls-rocket-short-stack-to-launch-pad-later-this-month-for-testing/"],["NASA：Artemis III SLS Core Stage Joins Boosters at Kennedy","https://www.nasa.gov/image-article/artemis-iii-sls-core-stage-joins-boosters-at-kennedy/"]]},
+
+{id:"sky",tag:"本週抬頭看",date:"2026/12/23–24 晚上",title:"聖誕夜超級月亮：今年最大的滿月",
+sum:[
+"先把日期記下來：台灣時間 12 月 24 日早上 9 點 28 分，月亮會達到「最圓」的一刻，距離地球約 35 萬 6,700 公里，是 2026 年最大的滿月<sup><a href='#sky-s1'>[1]</a></sup>。大約七小時後，它會到達這一圈離地球最近的位置<sup><a href='#sky-s2'>[2]</a></sup>。",
+"最圓的時候台灣是白天，看不到月亮，所以 12 月 23 日或 24 日的晚上看最適合。傍晚天快黑時朝東方看，就能看見又大又圓的月亮升起，用眼睛看就好。",
+"在這之前還有冬至：台灣是 12 月 22 日（歐美是 12 月 21 日），是北半球一年中白天最短的一天<sup><a href='#sky-s1'>[1]</a></sup>。"],
+key:["台灣時間 12 月 24 日早上 9 點 28 分最圓","23 日、24 日晚上都適合看，朝東方找","12 月 22 日冬至，白天最短"],
+pre:["<b>滿月</b>：地球大約在太陽和月亮中間，我們看到月亮整面被照亮。","<b>近地點</b>：月亮繞地球的路線是橢圓形，離地球最近的位置叫近地點，最遠的叫遠地點。"],
+ext:["<b>到底大多少？</b>和離地球最遠時的滿月相比，直徑最多大約 14%，亮度最多約 30%。因為沒辦法兩顆並排比，單用眼睛其實不容易看出差別。","<b>剛升起的月亮特別大？</b>那是「月亮錯覺」，是大腦騙了你。伸直手臂用小指的指甲比比看，升起時和升到高空時幾乎一樣大。","<b>冬天的滿月特別高</b>：滿月在太陽的對面，冬天中午太陽低，半夜的滿月就高。"],
+think:"你要怎麼用手機或紙筆設計一個實驗，證明剛升起的月亮其實沒有變大？",
+qs:[
+{q:"「超級月亮」看起來比較大，主要的原因是什麼？",o:["月亮那天會膨脹","滿月時月亮剛好離地球比較近","月亮自己發出更多光","地球變小了"],a:1,e:"月亮的軌道是橢圓形，滿月又剛好在近地點附近，看起來就比較大、比較亮。"},
+{q:"在台灣，什麼時候看這次的超級月亮比較適合？",o:["12 月 24 日早上 9 點 28 分","12 月 24 日中午","12 月 23 日或 24 日的晚上","只有凌晨 3 點整"],a:2,e:"最圓的那一刻台灣是白天，月亮在地平線下面，前後兩個晚上看起來都非常圓。"},
+{q:"剛從地平線升起的月亮看起來特別大，是因為什麼？",o:["大腦產生的「月亮錯覺」","月亮剛升起時離我們比較近","空氣像放大鏡把它放大一倍","月亮正在靠近地球"],a:0,e:"用指甲比一比就知道，月亮升起時和升高後的大小幾乎一樣。"}],
+src:[["格林威治皇家天文台：Night sky highlights – December 2026","https://www.rmg.co.uk/stories/space-astronomy/astronomy/night-sky-highlights-december-2026"],["BBC Sky at Night：How to see the Christmas Eve Supermoon 2026","https://www.skyatnightmagazine.com/news/christmas-eve-supermoon-2026"],["Space & Telescope：Supermoon December 2026","https://spaceandtelescope.com/supermoon-december-2026/"]]}
+];
+const KEY="sci-news-20261214-stars",SKEY="sci-news-20261214-state";
+const ORDER=[];NEWS.forEach(n=>n.qs.forEach((q,i)=>ORDER.push(n.id+"-"+i)));
+const TOTAL=ORDER.length,MAX=TOTAL*3;
+let st={},stars=new Array(TOTAL).fill(0);
+try{st=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}}catch(e){st={}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))s.forEach((v,i)=>{if(i<TOTAL)stars[i]=+v||0})}catch(e){}
+const ent=k=>st[k]||(st[k]={w:[],ok:false});
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(st));localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}};
+const solved=k=>!!(st[k]&&st[k].ok);
+const sumOf=n=>n.qs.reduce((a,q,i)=>a+stars[ORDER.indexOf(n.id+"-"+i)],0);
+const L="ABCD";
+const art=n=>`<article id="${n.id}">
+<div class="meta"><span class="tag">${n.tag}</span><span>${n.date}</span><span id="${n.id}-got"></span></div>
+<h2>${n.title}</h2>
+<div class="grid"><div>
+<h3>新聞速讀</h3>${n.sum.map(p=>`<p>${p}</p>`).join("")}
+<div class="key"><b>三句話記重點</b><ul>${n.key.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+</div><div>
+<div class="box"><h3>先備知識</h3><ul>${n.pre.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="box"><h3>延伸加廣</h3><ul>${n.ext.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="think"><b>想一想（沒有標準答案）</b><br>${n.think}</div>
+</div></div>
+<div class="quiz"><h3>小測驗：一次答對得 3 顆星</h3>
+${n.qs.map((q,i)=>`<div class="q" data-k="${n.id}-${i}"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" data-j="${j}">${L[j]}. ${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("")}
+</div>
+<div class="src"><b>資料來源</b><ol>${n.src.map((s,i)=>`<li id="${n.id}-s${i+1}"><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ol></div>
+</article>`;
+document.getElementById("main").innerHTML=NEWS.map(art).join("");
+const Q={};NEWS.forEach(n=>n.qs.forEach((q,i)=>Q[n.id+"-"+i]=q));
+const starPath=(cx,cy,r)=>{let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1)}return d+"Z"};
+const slots=[];for(let row=0;slots.length<TOTAL;row++){const n=row%2?3:4,x0=row%2?84:66;for(let c=0;c<n&&slots.length<TOTAL;c++)slots.push([x0+c*36,232-row*34])}
+let lastCount=-1;
+function drawJar(){
+  const got=ORDER.filter(solved).length,pts=stars.reduce((a,b)=>a+b,0);
+  const s=document.getElementById("jar");
+  let h=`<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+  <rect x="78" y="14" width="84" height="22" rx="6" fill="#c98f2a"/><rect x="78" y="14" width="84" height="7" rx="3" fill="#e6b450"/>
+  <path d="M84 36 h72 v14 q38 10 38 48 v138 q0 26 -26 26 h-96 q-26 0 -26 -26 v-138 q0 -38 38 -48 z" fill="url(#gl)" stroke="#cfe0f5" stroke-opacity=".7" stroke-width="3"/>`;
+  for(let i=0;i<TOTAL;i++){const [x,y]=slots[i];const on=i<got;
+    h+=`<path class="${on&&i>=lastCount&&lastCount>=0?"newstar":""}" d="${starPath(x,y,on?17:13)}" fill="${on?"#f2b705":"none"}" stroke="${on?"#ffe08a":"#cfe0f5"}" stroke-opacity="${on?1:.25}" stroke-width="2" stroke-linejoin="round"/>`}
+  h+=`<path d="M60 110 q-6 50 0 110" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  s.innerHTML=h;lastCount=got;
+  const ranks=[[0,"星星見習生"],[10,"觀星小隊員"],[20,"太空研究員"],[30,"新聞達人"],[MAX,"宇宙小博士！全部一次答對"]];
+  let r="";for(const [m,t] of ranks)if(pts>=m)r=t;
+  for(const id of["score","score2"])document.getElementById(id).textContent=`★ ${pts} / ${MAX}`;
+  for(const id of["rank","rank2"])document.getElementById(id).textContent=`${r}（答對 ${got} / ${TOTAL} 題）`;
+  document.getElementById("toc").innerHTML=NEWS.map(n=>`<a href="#${n.id}">${n.tag}：${n.title.split(/[，：]/)[0]} <b>★${sumOf(n)}/${n.qs.length*3}</b></a>`).join("");
+  NEWS.forEach(n=>{document.getElementById(n.id+"-got").textContent=`本篇星星 ★ ${sumOf(n)} / ${n.qs.length*3}`});
+}
+function paint(div){
+  const k=div.dataset.k,q=Q[k],s=st[k]||{w:[],ok:false},fb=div.querySelector(".fb");
+  div.querySelectorAll("button").forEach(b=>{const j=+b.dataset.j;b.disabled=s.ok||s.w.includes(j);b.classList.toggle("right",s.ok&&j===q.a);b.classList.toggle("wrong",s.w.includes(j))});
+  if(s.ok){const got=stars[ORDER.indexOf(k)];fb.className="fb ok";fb.innerHTML=`<b>答對了！這題得到 ${"★".repeat(got)}（${got} 顆星）。</b> ${q.e}`}
+  else if(s.w.length){fb.className="fb no";fb.innerHTML="<b>還不對喔！</b>回去看看上面的新聞速讀和先備知識，再選一次。"}
+  else{fb.className="fb";fb.innerHTML=""}
+}
+const all=()=>document.querySelectorAll(".q").forEach(paint);
+document.getElementById("main").addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".opts button");if(!b)return;
+  const div=b.closest(".q"),k=div.dataset.k,s=ent(k),j=+b.dataset.j;if(s.ok||s.w.includes(j))return;
+  if(j===Q[k].a){s.ok=true;const i=ORDER.indexOf(k),earn=Math.max(1,3-s.w.length);stars[i]=Math.max(stars[i],earn)}
+  else s.w.push(j);
+  save();paint(div);drawJar();
+});
+let armed=false;const rb=document.getElementById("reset");
+rb.addEventListener("click",()=>{
+  if(!armed){armed=true;rb.textContent="確定要清空星星？再按一次";setTimeout(()=>{armed=false;rb.textContent="全部重新挑戰"},4000);return}
+  armed=false;rb.textContent="全部重新挑戰";st={};lastCount=-1;save();
+  all();drawJar();window.scrollTo(0,0);
+});
+const sky=document.getElementById("sky");
+const drawSky=()=>{const W=sky.clientWidth,H=sky.clientHeight;let h="",seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<Math.round(W*H/2600);i++){const r=rnd()*1.4+.3;h+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*H).toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`}
+  sky.setAttribute("viewBox",`0 0 ${W} ${H}`);sky.innerHTML=h};
+const ro=new ResizeObserver(drawSky);ro.observe(sky);
+all();drawJar();
+}
+</script>
+</body>
+</html>
