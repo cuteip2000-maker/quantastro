@@ -151,7 +151,7 @@
 <script src="../qa.js?v=7b3e3966"></script>
 <script src="../assets/avatars.js?v=f6d933f4"></script>
 <script src="../data/catalog.js?v=8a2aa312"></script>
-<script src="../data/island-games.js?v=a322727d"></script>
+<script src="../data/island-games.js?v=1f901f67"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,12 +251,17 @@ async function showMe(u){
   const rows=d.progress.filter(p=>GAMES[p.game]);
   const played=new Set(rows.map(p=>p.game)),nIsland=[...played].filter(k=>ISLAND.has(k)).length;
   const visits=rows.reduce((n,p)=>n+p.visits,0);
-  $('stats').innerHTML=[[`${nIsland}<small style="font-size:16px;color:var(--muted)"> / ${TOTAL}</small>`,'玩過的遊戲'],[visits,'總共開啟次數'],[rows[0]?fmt(rows[0].last_at):'—','最近一次']]
+  /* 星星：從伺服器上的遊戲存檔（名稱以 -stars 結尾）數，每一格 1、2、3 或 true 就是幾顆星 */
+  let sv={};try{sv=(await QA.call('/api/saves')).saves||{};}catch(e){}
+  const SK=window.STAR_KEYS||{},starBy={};let stars=0;
+  const leaf=v=>v===true?1:typeof v==='number'&&v>0&&v<=10?Math.floor(v):v&&typeof v==='object'?Object.values(v).reduce((n,x)=>n+leaf(x),0):0;
+  Object.keys(sv).filter(k=>/-stars$/.test(k)).forEach(k=>{let v;try{v=JSON.parse(sv[k]);}catch(e){return;}const n=leaf(v);stars+=n;if(SK[k])starBy[SK[k]]=(starBy[SK[k]]||0)+n;});
+  $('stats').innerHTML=[[`${nIsland}<small style="font-size:16px;color:var(--muted)"> / ${TOTAL}</small>`,'玩過的遊戲'],[visits,'總共開啟次數'],[`★ ${stars}`,'拿到的星星'],[rows[0]?fmt(rows[0].last_at):'—','最近一次']]
     .map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   $('zones').innerHTML=ALLZ.map(z=>{const n=z.games.filter(g=>played.has(g.url.replace(/^games\/|\.html$/g,''))).length;
     return `<div class="zone" style="--c:${esc(z.color)}"><div class="zh"><b>${esc(z.name)}</b><span class="num">${n} / ${z.games.length}</span></div><div class="bar"><i style="width:${(100*n/z.games.length).toFixed(1)}%"></i></div></div>`;}).join('');
-  $('played').innerHTML=rows.length?`<div class="tablebox"><table><thead><tr><th>遊戲</th><th>第一次</th><th>最近一次</th><th>次數</th><th>成就</th></tr></thead><tbody>${rows.map(p=>{const g=GAMES[p.game];
-    return `<tr><td><span class="dot" style="--c:${esc(g.zone.color)}"></span><a href="../${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td class="num">${fmt(p.first_at)}</td><td class="num">${fmt(p.last_at)}</td><td class="num">${p.visits}</td><td>${esc(QA.achText(d.achievements.filter(a=>a.game===p.game)))||'—'}</td></tr>`;}).join('')}</tbody></table></div>`
+  $('played').innerHTML=rows.length?`<div class="tablebox"><table><thead><tr><th>遊戲</th><th>第一次</th><th>最近一次</th><th>次數</th><th>星星</th><th>成就</th></tr></thead><tbody>${rows.map(p=>{const g=GAMES[p.game];
+    return `<tr><td><span class="dot" style="--c:${esc(g.zone.color)}"></span><a href="../${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title)}</a></td><td class="num">${fmt(p.first_at)}</td><td class="num">${fmt(p.last_at)}</td><td class="num">${p.visits}</td><td class="num">${starBy[p.game]?'★ '+starBy[p.game]:'—'}</td><td>${esc(QA.achText(d.achievements.filter(a=>a.game===p.game)))||'—'}</td></tr>`;}).join('')}</tbody></table></div>`
     :'<div class="empty">還沒有紀錄。去好奇島挑一個遊戲開始吧！</div>';
   const todo=Object.entries(GAMES).filter(([k])=>!played.has(k));
   $('todoSum').textContent=todo.length?`還沒玩過的遊戲（${todo.length} 個）`:'全部的遊戲都玩過了，太厲害了！';
