@@ -263,6 +263,8 @@
       });
       return { total: total, by: by };
     },
+    /* 全部可拿的星星（STAR_MAX 是建置時產生的每個遊戲上限） */
+    starMax: function (game) { var M = window.STAR_MAX || {}; if (game) return M[game] || 0; var n = 0; for (var k in M) n += M[k]; return n; },
     achText: function (list) {
       var N = { quiz: '測驗', found: '收集', year: '達成任務', orbit: '站位成功', build: '組裝完成', align: '校正完成', balance: '平衡完成', tail: '甩出潮汐尾', thief: '星星小偷', calm: '毫髮無傷', wall: '水爬滿牆壁', drink: '用吸管喝光', search: '平均誤差',
         guess: '猜測', nets: '展開圖', lock: '潮汐鎖定', half: '過半抵達', solved: '全對', distance: '量出距離', target: '打靶',
