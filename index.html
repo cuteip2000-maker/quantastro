@@ -234,7 +234,7 @@ function fromHash(){let h='';try{h=decodeURIComponent(location.hash.slice(1));}c
  if(TYPE_NAME[h]){setType(h,true);return true;}return false;}
 addEventListener('hashchange',fromHash);
 $('yr').textContent=new Date().getFullYear();
-QA.me().then(u=>{if(!u)return;const a=$('acct');if(u.kind==='teacher'){a.textContent='老師後台';a.href='teacher/';}else{a.textContent=`${u.className} · ${u.seat} 號`;a.href='account/';}});
+QA.me().then(u=>{if(!u)return;const a=$('acct');if(u.kind==='teacher'){a.textContent='老師後台';a.href='teacher/';}else{a.textContent=u.kind==='guest'?`${u.nickname||'訪客'} 的存檔`:`${u.className} · ${u.seat} 號`;a.href='account/';}});
 /* 網站更新日誌：內容在 data/changelog.js，新的在前，先顯示 5 則 */
 function changes(){const all=(window.SITE_CHANGES||[]).filter(c=>c&&c.title&&/^\d{4}-\d\d-\d\d$/.test(c.date)),LOG=5;$('updates').hidden=!all.length;if(!all.length)return;
  let open=false;const draw=()=>{$('log').innerHTML=(open?all:all.slice(0,LOG)).map(c=>`<li><div class="meta"><time datetime="${c.date}">${c.date.replace(/-/g,'.')}</time>${c.tag?`<span class="tag" data-t="${esc(c.tag)}">${esc(c.tag)}</span>`:''}</div><h3>${esc(c.title)}</h3>${c.desc?`<p>${esc(c.desc)}</p>`:''}</li>`).join('');
