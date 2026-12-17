@@ -148,7 +148,7 @@
 </main>
 <footer><div class="wrap">共用電腦用完請記得登出。我們不收集姓名、Email 或電話。</div></footer>
 
-<script src="../qa.js?v=7b3e3966"></script>
+<script src="../qa.js?v=d94b2ea4"></script>
 <script src="../assets/avatars.js?v=f6d933f4"></script>
 <script src="../data/catalog.js?v=8a2aa312"></script>
 <script src="../data/island-games.js?v=1f901f67"></script>
@@ -253,9 +253,7 @@ async function showMe(u){
   const visits=rows.reduce((n,p)=>n+p.visits,0);
   /* 星星：從伺服器上的遊戲存檔（名稱以 -stars 結尾）數，每一格 1、2、3 或 true 就是幾顆星 */
   let sv={};try{sv=(await QA.call('/api/saves')).saves||{};}catch(e){}
-  const SK=window.STAR_KEYS||{},starBy={};let stars=0;
-  const leaf=v=>v===true?1:typeof v==='number'&&v>0&&v<=10?Math.floor(v):v&&typeof v==='object'?Object.values(v).reduce((n,x)=>n+leaf(x),0):0;
-  Object.keys(sv).filter(k=>/-stars$/.test(k)).forEach(k=>{let v;try{v=JSON.parse(sv[k]);}catch(e){return;}const n=leaf(v);stars+=n;if(SK[k])starBy[SK[k]]=(starBy[SK[k]]||0)+n;});
+  const sc=QA.starCount(Object.keys(sv).map(k=>({skey:k,value:sv[k]}))),stars=sc.total,starBy=sc.by;
   $('stats').innerHTML=[[`${nIsland}<small style="font-size:16px;color:var(--muted)"> / ${TOTAL}</small>`,'玩過的遊戲'],[visits,'總共開啟次數'],[`★ ${stars}`,'拿到的星星'],[rows[0]?fmt(rows[0].last_at):'—','最近一次']]
     .map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
   $('zones').innerHTML=ALLZ.map(z=>{const n=z.games.filter(g=>played.has(g.url.replace(/^games\/|\.html$/g,''))).length;

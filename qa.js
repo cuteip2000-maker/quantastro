@@ -252,6 +252,17 @@
       return Promise.resolve(record(game, key, value));
     },
     /* 成就的中文說明，給學生頁和老師頁用 */
+    /* 數星星：rows 是 [{skey, value}]（遊戲存檔原文），名稱以 -stars 結尾的才算；每一格 1、2、3 或 true 就是幾顆星 */
+    starCount: function (rows) {
+      var SK = window.STAR_KEYS || {}, by = {}, total = 0;
+      function leaf(v) { return v === true ? 1 : typeof v === 'number' && v > 0 && v <= 10 ? Math.floor(v) : v && typeof v === 'object' ? Object.keys(v).reduce(function (n, k) { return n + leaf(v[k]); }, 0) : 0; }
+      (rows || []).forEach(function (r) {
+        if (!/-stars$/.test(r.skey)) return;
+        var v; try { v = JSON.parse(r.value); } catch (e) { return; }
+        var n = leaf(v); total += n; var g = SK[r.skey]; if (g) by[g] = (by[g] || 0) + n;
+      });
+      return { total: total, by: by };
+    },
     achText: function (list) {
       var N = { quiz: '測驗', found: '收集', year: '達成任務', orbit: '站位成功', build: '組裝完成', align: '校正完成', balance: '平衡完成', tail: '甩出潮汐尾', thief: '星星小偷', calm: '毫髮無傷', wall: '水爬滿牆壁', drink: '用吸管喝光', search: '平均誤差',
         guess: '猜測', nets: '展開圖', lock: '潮汐鎖定', half: '過半抵達', solved: '全對', distance: '量出距離', target: '打靶',
