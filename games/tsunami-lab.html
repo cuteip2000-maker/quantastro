@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>海嘯來了：從深海到海岸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0c1a2a;--panel:#13263a;--panel2:#1a3149;--btn:#27465f;--rule:#385a7a;--ink:#eef6ff;--dim:#a6c0d8;--glass:rgba(8,18,30,.88);--acc:#ffb04d;--on:#2e1a00;--acc2:#7fdcff;--on2:#042a3a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>海嘯來了<span>從深海到海岸</span></h1>
+    <p class="sub">海底發生大地震，海床突然上下移動，整片海水被推了起來。跟著海嘯從深海跑到岸邊，看它怎麼變快、變慢、變高，最後練習怎麼逃。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>海嘯的速度只看水深：速度＝√(9.8 × 水深)。水深 4000 公尺時，每秒大約 200 公尺，和噴射客機差不多快。</li><li>臺灣近海如果發生規模 7.0 以上、震源深度淺於 35 公里的地震，氣象署會發布海嘯警報，大約在地震後 10 分鐘（氣象署〈海嘯資訊〉說明文件，2025 年 12 月修訂）。</li><li>海嘯常常一波接一波，第一波不一定最大。一定要等警報解除，才能回到海邊。</li><li>在海邊感覺到很強或很久的搖晃、看到海水突然退得很遠、聽到海上傳來轟隆聲，都是海嘯的警訊，要馬上往高處跑。</li><li>這個遊戲的浪高、時間和地形都是簡化的模型；畫面的高度和深度也沒有照比例畫。真實的海嘯會受海底地形和海岸形狀影響。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+/* s = distance along the path in km: sea 0–150, coast at 150, land 150–153. Time in seconds. */
+const g=9.8,COAST=150,LAND=153,S={fault:0,M:8.5,D0:4000,mag:true,run:false,t:0,s0:40,sp:60,shake:0,runs:[],cur:null,ev:null};
+const dAt=s=>{const D=S.D0;if(s<105)return D;if(s<135)return lerp(D,200,(s-105)/30);return Math.max(2,lerp(200,0,(s-135)/15));};
+const eAt=s=>s<150.15?lerp(0,2,(s-150)/.15):s<150.95?lerp(3,6,(s-150.15)/.8):s<151.6?lerp(6,30,(s-150.95)/.65):lerp(30,33,(s-151.6)/1.4);
+const A0=()=>({7:.05,7.5:.2,8:.5,8.5:1,9:2}[S.M]||1)*(S.fault===2?.03:1);
+const SHAPES=[[1,-.5],[-.6,1,-.3],[1,-.6,1.3,-.5,.7]],TP=480;
+/* sample points (dense on land) and travel time from s=0 */
+const SS=[];for(let s=0;s<COAST;s+=.6)SS.push(s);for(let s=COAST;s<=LAND+1e-6;s+=.03)SS.push(+s.toFixed(3));
+let TT=[];function travel(){TT=[];let T=0;for(let i=0;i<SS.length;i++){if(i){const a=SS[i-1],b=SS[i];if(b<=COAST){const m=(a+b)/2;T+=(b-a)*1000/Math.sqrt(g*dAt(m));}}TT.push(T);}}
+const Tat=s=>{if(s>=COAST)return TT[SS.indexOf(COAST)]||TT[TT.length-1];let i=Math.min(SS.length-2,Math.floor(s/.6));return lerp(TT[i],TT[i+1],(s-SS[i])/(SS[i+1]-SS[i]));};
+const tau=s=>Math.abs(Tat(Math.min(s,COAST))-Tat(S.s0));
+const shp=()=>S.cur?S.cur.shape:SHAPES[0];
+function f(u){if(u<=0)return 0;const sh=shp(),h=TP/2,k=Math.floor(u/h);return k>=sh.length?0:sh[k]*Math.sin(Math.PI*(u-k*h)/h);}
+const amp=s=>A0()*Math.pow(S.D0/Math.max(10,dAt(Math.min(s,COAST))),.25);
+const eta=(s,t)=>S.cur?amp(s)*S.cur.k*f(t-tau(s)):0;
+const level=t=>1.3*eta(COAST,t);/* water level on land (run-up) */
+const front=t=>{if(!S.cur)return null;let best=null;for(const s of SS){if(s>COAST)break;if(s>=S.s0&&tau(s)<=t)best=s;}return best;};
+const cover=L=>{let s=COAST;if(L<=0)return COAST;for(const q of SS){if(q<COAST)continue;if(eAt(q)>=L)return q;s=q;}return s;};
+/* ---------- 3D: a cut-away slice of ocean ---------- */
+const X=s=>s<=COAST?-15+s/COAST*21:6+(s-COAST)/3*8,YF=s=>s<=COAST?-3.2*Math.sqrt(dAt(s)/4000):eAt(s)*.08;
+const ky=s=>.08*(S.mag?lerp(9,1,clamp((s-132)/18,0,1)):1);
+view({pos:[0,6,33],tgt:[0,-1.2,0],need:1.35,fov:40});
+const Z=1.6,gM=mat(0x8a6e4f,{roughness:.95}),gTop=mat(0x6f9a52,{roughness:.9}),wM=new THREE.MeshStandardMaterial({color:0x2a8fd0,transparent:true,opacity:.72,roughness:.15,side:THREE.DoubleSide});
+let ground=null;function buildGround(){if(ground)scene.remove(ground);ground=group();const sh=new THREE.Shape();sh.moveTo(X(0),-6.2);SS.forEach(s=>sh.lineTo(X(s),YF(s)));sh.lineTo(X(LAND),-6.2);sh.lineTo(X(0),-6.2);
+  const g2=new THREE.ExtrudeGeometry(sh,{depth:2*Z,bevelEnabled:false});const m=mesh(g2,[gTop,gM],0,0,-Z,ground);m.material=[gM,gM];
+  /* grass on land */const gs=SS.filter(s=>s>=150.1);const gg=new THREE.BufferGeometry(),p=[];gs.forEach((s,i)=>{if(!i)return;const a=gs[i-1];p.push(X(a),YF(a)+.01,-Z,X(s),YF(s)+.01,-Z,X(s),YF(s)+.01,Z,X(a),YF(a)+.01,-Z,X(s),YF(s)+.01,Z,X(a),YF(a)+.01,Z);});gg.setAttribute('position',new THREE.Float32BufferAttribute(p,3));gg.computeVertexNormals();mesh(gg,new THREE.MeshStandardMaterial({color:0x6fae52,side:THREE.DoubleSide,roughness:.9}),0,0,0,ground);
+}
+const townG=group();[150.3,150.45,150.6,150.75,150.88].forEach((s,i)=>{const h=.35+(i%3)*.18;mesh(boxg(.42,h,.6+(i%2)*.4),mat([0xf2d6a2,0xe8a87c,0xcfe0f0][i%3]),X(s),YF(s)+h/2,(i%2?.5:-.6),townG);mesh(cone(.36,.28,4),mat(0x9b4a3a),X(s),YF(s)+h+.13,(i%2?.5:-.6),townG).rotation.y=Math.PI/4;});
+  [151.7,151.95,152.3,152.7].forEach((s,i)=>{mesh(cone(.3,.8,7),mat(0x3f7f45),X(s),YF(s)+.4,(i%2?-.8:.7),townG);});
+  const sign=label('避難高地 30 公尺','#9be37a',.7,townG,X(151.9),YF(151.9)+1.2,0);sign.renderOrder=21;
+  label('小鎮','#ffd9a0',.7,townG,X(150.3),YF(150.3)+1.6,0);
+/* water: front face (z=Z) + top surface, rebuilt every frame */
+const N=SS.length,wG=new THREE.BufferGeometry(),wP=new Float32Array(N*4*3);wG.setAttribute('position',new THREE.BufferAttribute(wP,3));
+{const idx=[];for(let i=0;i<N-1;i++){const a=i*2,b=a+1,c=a+2,d=a+3;idx.push(a,c,b,b,c,d);const o=N*2,a2=o+i*2,b2=a2+1,c2=a2+2,d2=a2+3;idx.push(a2,c2,b2,b2,c2,d2);}wG.setIndex(idx);}
+const water=mesh(wG,wM);water.frustumCulled=false;
+function drawWater(){const t=S.t,L=S.cur?level(t):0,cv=cover(L);for(let i=0;i<N;i++){const s=SS[i];let top,bot=YF(s);
+   if(s<=COAST){top=Math.max(bot,clamp(eta(s,t)*ky(s),-1,1));}else{top=s<=cv&&L>0?Math.max(bot,L*.08):bot;}
+   const x0=X(s);wP.set([x0,top,Z,x0,bot,Z],i*6);wP.set([x0,top,Z,x0,top,-Z],N*6+i*6);}
+  wG.attributes.position.needsUpdate=true;wG.computeVertexNormals();}
+/* quake marker, boat, person */
+const quake=group();mesh(boxg(1.2,.25,2*Z+.1),mat(0xffb04d,{emissive:0x5a2a00}),0,0,0,quake);const qL=label('震央','#ffb04d',.8,quake,0,.9,0);quake.visible=false;
+const BOAT=70,boat=group();mesh(boxg(.7,.18,.32),mat(0xf2f2f2),0,0,0,boat);mesh(boxg(.25,.22,.22),mat(0xff7a59),-.05,.2,0,boat);const bL=label('漁船','#ffffff',.6,boat,0,.75,0);
+const person=group();mesh(cyl(.07,.09,.32,10),mat(0x4aa3ff),0,.16,0,person);mesh(sph(.09,12,8),mat(0xffd7b0),0,.4,0,person);person.scale.setScalar(1.3);const pL=label('你','#ffffff',.6,person,0,.9,0);
+const waveL=label('','#ffd166',.75,scene,0,1,0);waveL.visible=false;
+function rebuild(){travel();buildGround();env=SS.map(()=>0);}
+let env=[];
+/* ---------- run ---------- */
+function quakeGo(shape){S.cur={shape:shape||SHAPES[S.fault===1?1:0],k:1,M:S.M,fault:S.fault,D0:S.D0,mag:S.mag,maxShore:0,minShore:0,passBoat:false,deep:Math.sqrt(g*S.D0)*3.6,reach105:false,coast:false};S.t=0;S.run=true;S.shake=1.6;env=SS.map(()=>0);
+  quake.position.set(X(S.s0),YF(S.s0),0);quake.visible=true;[90,70,55].forEach((f2,i)=>tone(f2,.6,.16,'sawtooth',i*.12));}
+const tEnd=()=>tau(COAST)+TP/2*(shp().length+.5);
+function stepRun(dt){if(!S.run)return;S.t+=dt*S.sp;const c=S.cur,t=S.t;quake.position.y=YF(S.s0)+(S.fault===2?0:.18*Math.min(1,t/40)*(S.fault===1?-1:1));
+  const fr=front(t);if(fr!==null){if(fr>=105)c.reach105=true;if(fr>=COAST)c.coast=true;}
+  const e0=eta(COAST,t);c.maxShore=Math.max(c.maxShore,1.3*e0);c.minShore=Math.min(c.minShore,e0);if(t>tau(BOAT)+TP)c.passBoat=true;
+  for(let i=0;i<N;i++){const s=SS[i];if(s<=COAST)env[i]=Math.max(env[i],Math.abs(eta(s,t)));}
+  if(S.ev)evStep();
+  if(t>tEnd()){S.run=false;S.runs.push(Object.assign({m:cur},c));if(S.ev&&!S.ev.fail)S.ev.ok=true;}}
+/* ---------- evacuation drill (mission 6) ---------- */
+const WALK=480,HOME=150.7,TOP=151.75;
+const CH=[['立刻往山上走',0,'go'],['先回家收拾東西（約 10 分鐘）',600,'go'],['等手機警報響了再走（約 10 分鐘後）',600,'go'],['去海邊看看浪',0,'beach']];
+function evStart(){Object.assign(S,{fault:0,M:9,mag:true,D0:4000});travel();S.s0=sFor(720);rebuild();S.ev={ch:null,fail:false,ok:false};quakeGo(SHAPES[2]);S.sp=70;S.ev.wait=true;}
+function sFor(sec){let best=0;for(let s=0;s<140;s+=.5){if(Math.abs(Tat(COAST)-Tat(s)-sec)<Math.abs(Tat(COAST)-Tat(best)-sec))best=s;}return best;}
+function evPick(i){const e=S.ev;if(!e||e.ch!==null)return;e.ch=i;e.t0=S.t;e.wait=false;}
+function pPos(){const e=S.ev;if(!e)return HOME;if(e.ch===null)return HOME;const c=CH[e.ch];if(c[2]==='beach')return lerp(HOME,150.08,clamp((S.t-e.t0)/240,0,1));const u=clamp((S.t-e.t0-c[1])/WALK,0,1);return lerp(HOME,TOP,u);}
+function evStep(){const e=S.ev;if(e.wait&&S.t>60){S.run=false;}/* pause after the shaking until the player chooses */
+  const s=pPos();if(!e.fail&&level(S.t)>eAt(s)+.3&&s<=cover(level(S.t))){e.fail=true;S.run=false;tone(140,.5,.12,'square');}}
+/* ---------- controls ---------- */
+const mine=()=>S.runs.filter(r=>r.m===cur);
+card('控制台：海底地震',()=>cur<5).chips('斷層怎麼動',['海床往上推','海床往下沉','海床左右滑動'],()=>S.fault,i=>S.fault=i,{dis:()=>S.run})
+ .slider({label:'地震規模',min:7,max:9,step:.5,get:()=>S.M,set:v=>S.M=v,fmt:v=>v.toFixed(1),dis:()=>S.run})
+ .slider({label:'深海水深',min:1000,max:6000,step:1000,get:()=>S.D0,set:v=>{S.D0=v;rebuild();},fmt:v=>v+' 公尺',dis:()=>S.run})
+ .btns([[()=>S.mag?'浪高放大顯示：開':'浪高放大顯示：關',()=>{S.mag=!S.mag;},{on:()=>S.mag}],[()=>S.run?'海嘯前進中…':'地震發生！',()=>quakeGo(),{go:1,dis:()=>S.run}]])
+ .stats([['經過時間',()=>clock(S.t)],['浪的前緣',()=>{const fr=front(S.t);return fr===null?'—':fr>=COAST?'已經到岸':'離岸 '+(COAST-fr).toFixed(0)+' 公里';}],['前緣的水深',()=>{const fr=front(S.t);return fr===null||fr>=COAST?'—':dAt(fr).toFixed(0)+' 公尺';}],['前緣的速度',()=>{const fr=front(S.t);return fr===null||fr>=COAST?'—':(Math.sqrt(g*dAt(fr))*3.6).toFixed(0)+' 公里/時';}],['漁船被抬高',()=>S.cur?(eta(BOAT,S.t)*100).toFixed(0)+' 公分':'—'],['海岸的水位',()=>S.cur?level(S.t).toFixed(1)+' 公尺':'—']])
+ .text('畫面上的深度和高度沒有照比例。「浪高放大顯示」打開時，深海的浪被放大了 9 倍。');
+card('控制台：疏散演練',()=>cur===5).btns([[()=>S.ev?'重新演練':'開始演練',()=>evStart(),{go:1,dis:()=>S.run&&!(S.ev&&S.ev.wait)}]])
+ .text(()=>!S.ev?'你住在海邊的小鎮。按「開始演練」，地震就會發生。':S.ev.ch===null&&S.ev.wait&&!S.run?'<b>搖晃停了。</b>你在家裡，住的地方海拔 5 公尺。後面的山有 30 公尺高，快走過去要 8 分鐘。你要怎麼做？':S.ev.ch===null?'地面劇烈搖晃中…':'你選了：'+CH[S.ev.ch][0])
+ .btns(CH.map((c,i)=>[c[0],()=>{evPick(i);S.run=true;},{dis:()=>!S.ev||S.ev.ch!==null||!S.ev.wait||S.t<60}]))
+ .stats([['經過時間',()=>clock(S.t)],['你的位置',()=>{if(!S.ev)return '—';const s=pPos();return s>=TOP-.01?'山上（30 公尺）':s<150.2?'海邊':'海拔 '+eAt(s).toFixed(0)+' 公尺';}],['海嘯到岸還有',()=>S.ev?Math.max(0,(tau(COAST)-S.t)/60).toFixed(1)+' 分鐘':'—'],['海岸的水位',()=>S.ev?level(S.t).toFixed(1)+' 公尺':'—']]);
+const clock=t=>{const m=Math.floor(t/60),s=Math.floor(t%60);return `${m} 分 ${String(s).padStart(2,'0')} 秒`;};
+/* ---------- data: speed and height along the path ---------- */
+function draw(){const sm=W<520,L=sm?40:52,R=sm?40:52,Tp=32,B=H-(sm?30:34),Xs=s=>L+s/COAST*(W-L-R),vmax=900,hmax=Math.max(2,...env.map(v=>v*1.3))*1.1,Yv=v=>B-v/vmax*(B-Tp),Yh=v=>B-v/hmax*(B-Tp);
+  F(sm?12:14,700);T('沿著海嘯的路線',L,18,'#fff');F(sm?10:11.5);T('速度',W-R-(sm?92:118),18,'#7fdcff');T('最大浪高',W-R-(sm?60:78),18,'#ffb04d');
+  /* seabed silhouette */x.fillStyle='rgba(138,110,79,.22)';x.beginPath();x.moveTo(Xs(0),B);for(let s=0;s<=COAST;s+=1)x.lineTo(Xs(s),B-(1-Math.sqrt(dAt(s)/6000))*(B-Tp)*.35);x.lineTo(Xs(COAST),B);x.fill();
+  line(L,B,W-R,B,RULE);line(L,Tp,L,B,RULE);line(W-R,Tp,W-R,B,RULE);F(sm?10:11);
+  for(let k=0;k<=150;k+=30)T(String(150-k),Xs(k),B+13,DIM,'center');T(sm?'離岸（公里）':'離海岸的距離（公里）',W-R,B+(sm?26:28),DIM,'right');
+  for(let v=0;v<=900;v+=300)T(v,L-5,Yv(v)+4,'#7fdcff','right');for(let k=0;k<=3;k++){const v=hmax*k/3;T(v.toFixed(v<10?1:0),W-R+5,Yh(v)+4,'#ffb04d');}
+  x.strokeStyle='#7fdcff';x.lineWidth=2;x.beginPath();for(let s=0;s<=COAST;s+=1){const v=Math.sqrt(g*dAt(s))*3.6;s?x.lineTo(Xs(s),Yv(v)):x.moveTo(Xs(s),Yv(v));}x.stroke();
+  if(S.cur){x.strokeStyle='#ffb04d';x.lineWidth=2.2;x.beginPath();let st=0;SS.forEach((s,i)=>{if(s>COAST)return;const v=env[i]*(s>=COAST-.6?1.3:1);st++?x.lineTo(Xs(s),Yh(v)):x.moveTo(Xs(s),Yh(v));});x.stroke();
+    const fr=front(S.t);if(fr!==null&&fr<COAST){line(Xs(fr),Tp,Xs(fr),B,'rgba(255,255,255,.35)',1,[4,4]);dot(Xs(fr),Yv(Math.sqrt(g*dAt(fr))*3.6),4.5,'#7fdcff');}}
+  else{F(sm?12:13);T('按「地震發生！」後，這裡會畫出浪高的變化',(L+W-R)/2,(Tp+B)/2+20,DIM,'center');}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'會不會有海嘯？',goal:'同樣是規模 8.5 的海底地震，分別試試<b>「海床左右滑動」</b>和<b>「海床往上推」</b>，比較哪一種會引起海嘯。',hint:'選好斷層，按「地震發生！」，看藍色海面有沒有隆起。',init(){Object.assign(S,{fault:2,M:8.5,D0:4000,mag:true,s0:40});rebuild();},
+  ok:()=>mine().some(r=>r.fault===2)&&mine().some(r=>r.fault!==2&&r.M>=8),got:()=>'兩種地震都試過了。',
+  q:'為什麼「海床往上推」的地震，容易引起海嘯？',a:['海床突然上下移動，把上面整柱海水都推了起來','它的聲音比較大','它震動的時間比較久'],
+  ex:'海嘯不是風吹出來的浪。海床突然往上推或往下沉，上面<b>幾千公尺深的整柱海水</b>都跟著被抬高或拉低，海面就產生了海嘯。海床只是左右滑動時，海水幾乎不會被推高，所以很少引起大海嘯。'},
+ {t:'比噴射客機還快',goal:'海嘯的速度和水深有關。用兩種不同的<b>深海水深</b>各做一次，等浪跑過深海，比較速度。',hint:'拉「深海水深」滑桿，再按「地震發生！」。看下面藍色的速度線。',init(){Object.assign(S,{fault:0,M:8.5,D0:4000,s0:40});rebuild();},
+  ok:()=>new Set(mine().filter(r=>r.reach105).map(r=>r.D0)).size>=2,got:()=>'兩種水深都試過了。',
+  q:'在 4000 公尺深的海裡，海嘯大約跑多快？',a:['每小時約 700 公里，和噴射客機差不多','每小時約 70 公里，和汽車差不多','每小時約 7 公里，和走路差不多'],
+  ex:'海嘯的速度＝√(9.8 × 水深)。√(9.8 × 4000) 大約是每秒 198 公尺，也就是<b>每小時約 710 公里</b>。水越深跑得越快，所以海嘯可以在一天之內橫越整個太平洋。'},
+ {t:'漁船感覺不到',goal:'把<b>「浪高放大顯示」關掉</b>，看看海嘯經過深海的漁船時，船被抬高多少。',hint:'關掉放大後再按「地震發生！」，看「漁船被抬高」。',init(){Object.assign(S,{fault:0,M:8.5,D0:4000,mag:false,s0:40});rebuild();},
+  ok:()=>mine().some(r=>r.passBoat&&!r.mag),got:()=>'海嘯經過漁船了。',
+  q:'為什麼在深海的漁船，幾乎感覺不到海嘯經過？',a:['浪很矮又非常長，船只是慢慢被抬高幾十公分','海嘯在深海會躲到海底下','漁船開得比海嘯快'],
+  ex:'在深海，海嘯的浪通常<b>不到一公尺高</b>，但一個浪從頭到尾可以長達上百公里，要好幾分鐘才通過。船只是慢慢升高又降低，幾乎感覺不到。所以海嘯警報時，在深海的船反而比較安全，靠港的船才危險。'},
+ {t:'靠岸變高',goal:'用規模 8.5 以上的地震，看海嘯跑到岸邊。注意它在淺水區的速度和浪高。',hint:'看下面的圖：藍線（速度）往右邊掉下去時，橘線（浪高）怎麼變？',init(){Object.assign(S,{fault:0,M:8.5,D0:4000,mag:true,s0:40});rebuild();},
+  ok:()=>mine().some(r=>r.coast&&r.M>=8.5&&r.fault===0),got:()=>'海嘯到岸了，浪高變了好多。',
+  q:'為什麼海嘯接近岸邊時會變高？',a:['水變淺，前面的浪變慢，後面的水追上來堆高','岸邊的風比較大','岸邊的海水比較溫暖'],
+  ex:'速度只看水深，所以水越淺，浪跑得越慢。前面的水慢下來，後面的水還很快，就像高速公路塞車一樣<b>擠在一起往上堆</b>。深海不到一公尺的浪，到岸邊可以變成好幾公尺，衝上陸地。'},
+ {t:'海水突然退了',goal:'選<b>「海床往下沉」</b>，看海嘯到岸前，海邊發生了什麼事。',hint:'把視線放在畫面右邊的海灘。',init(){Object.assign(S,{fault:1,M:8.5,D0:4000,mag:true,s0:40});rebuild();},
+  ok:()=>mine().some(r=>r.coast&&r.minShore<-1),got:()=>'海水先退下去，露出了海底！',
+  q:'在海邊看到海水突然退得很遠，應該怎麼做？',a:['馬上往高處跑','走下去撿魚和貝殼','拿手機拍照'],
+  ex:'海床往下沉時，先到岸的是<b>浪谷</b>，海水會先退得很遠，接著大浪就衝上來。2004 年南亞海嘯前，有些海灘的海水突然退去，不少人走下去看，來不及逃。不過不是每次海嘯都會先退潮，所以感覺到強烈搖晃就要先跑。'},
+ {t:'疏散演練',goal:'近海發生規模 9.0 的地震，你在海邊小鎮的家裡。選對行動，在海嘯來之前到達安全的地方，而且<b>撐到最後一波過去</b>。',hint:'海嘯可能比警報還早到。',init(){S.ev=null;S.cur=null;S.run=false;Object.assign(S,{fault:0,M:8.5,D0:4000,mag:true,s0:40});rebuild();},
+  ok:()=>!!(S.ev&&S.ev.ok),got:()=>'你安全了！而且一直待在高處，等到所有的浪都過去。',
+  q:'第一波海嘯退回去之後，可以回家看看了嗎？',a:['不行，後面可能還有更大的浪，要等警報解除','可以，第一波一定最大','可以，海水退了就安全了'],
+  ex:'剛剛的演練裡，<b>第二個浪峰比第一個還高</b>。海嘯常常一波接一波，持續好幾個小時。近海的海嘯可能 10 多分鐘就到，比警報還快，所以在海邊感覺到強烈搖晃，就要<b>自己先往高處跑</b>，等警報解除才能回去。'}];
+startGame({key:'tsunami-stars',missions:MISS,draw,end:'全部完成！記住：海邊大地震，先往高處跑，等警報解除再回來。',
+ reset(){S.run=false;S.cur=null;S.ev=null;S.t=0;quake.visible=false;S.sp=60;},
+ tag:()=>{const e=S.ev,fr=front(S.t),L=S.cur?level(S.t):0;
+  if(cur===5){if(!e)return '按<b>「開始演練」</b>。';if(e.fail)return '<b>被海水追上了！</b>按「重新演練」再試一次。';if(e.ok)return '<b>安全了！</b>所有的浪都過去了。';if(e.ch===null)return S.t<60?'<b>地震！</b>地面劇烈搖晃…':'搖晃停了，<b>快做決定！</b>';
+   const k=Math.floor((S.t-tau(COAST))/(TP/2));return S.t<tau(COAST)?`海嘯還沒到岸，還有 <b>${((tau(COAST)-S.t)/60).toFixed(1)} 分鐘</b>。`:k>=2&&k<=3?'<b>第二個浪峰更高！</b>':'海嘯上岸了！水位 <b>'+L.toFixed(1)+' 公尺</b>';}
+  if(!S.cur)return '選好條件，按<b>「地震發生！」</b>。拖曳畫面可以旋轉。';
+  if(S.t<40)return '<b>海底大地震！</b>海床突然移動…';if(S.cur.fault===2&&!S.run)return '海床左右滑動，海面<b>幾乎沒有動</b>。';
+  if(fr!==null&&fr<COAST)return `海嘯前緣離岸 <b>${(COAST-fr).toFixed(0)} 公里</b>，速度每小時 <b>${(Math.sqrt(g*dAt(fr))*3.6).toFixed(0)} 公里</b>`;
+  return L<-.5?'<b>海水退了！</b>海底露出來了…':L>.3?`海嘯上岸，水位 <b>${L.toFixed(1)} 公尺</b>！`:S.run?'海嘯在海岸附近…':'這次的海嘯結束了。';},
+ step(dt){stepRun(dt);drawWater();
+  const p=pPos();person.visible=cur===5;person.position.set(X(p),YF(p),.2);
+  const eb=S.cur?eta(BOAT,S.t)*ky(BOAT):0;boat.position.set(X(BOAT),Math.max(YF(BOAT),eb)+.08,0);boat.rotation.z=S.cur?clamp(-(eta(BOAT+3,S.t)-eta(BOAT-3,S.t))*ky(BOAT)*2,-.3,.3):0;
+  if(S.shake>0){S.shake-=dt;const k=.12*S.shake;cam.position.x+=(Math.random()-.5)*k;cam.position.y+=(Math.random()-.5)*k;}}});
+</script>
+</body></html>
