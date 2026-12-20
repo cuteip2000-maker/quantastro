@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>火山：地底下的岩漿</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#1c0f0c;--panel:#2a1612;--panel2:#371d17;--btn:#4f2a20;--rule:#6e3c2e;--ink:#fff3ee;--dim:#dcb8a8;--glass:rgba(30,14,10,.88);--acc:#ff9a4d;--on:#3a1600;--acc2:#8fd3ff;--on2:#062a3d}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>火山<span>地底下的岩漿</span></h1>
+    <p class="sub">有的火山岩漿慢慢流，有的火山轟一聲噴出火山灰。調整岩漿的成分、堆出不同形狀的火山、看岩漿冷卻成岩石，再當一次火山觀測員。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>岩漿裡的<b>二氧化矽</b>越多，岩漿就越黏。黏的岩漿把氣體關在裡面，壓力越來越大，常常<b>爆炸性噴發</b>；稀的岩漿讓氣體跑掉，比較常<b>慢慢流出</b>。</li><li>夏威夷的火山是稀的玄武岩岩漿一層一層流出來堆成的，又寬又平緩，叫<b>盾狀火山</b>。</li><li>岩漿在地表很快冷卻，晶體來不及長大，變成顆粒很細的<b>火山岩</b>（例如澎湖的玄武岩、大屯山的安山岩）；在地底慢慢冷卻，晶體長得大，變成<b>深成岩</b>（例如金門的花崗岩）。</li><li>中研院的研究發現大屯火山群和龜山島底下都有岩漿庫，所以是<b>活火山</b>。陽明山的大屯火山觀測站一直在監測地震、溫度和氣體。</li><li>火山灰會隨風飄。火山灰落下時，要待在室內、關好門窗，出門戴口罩、保護眼睛。</li><li>火山也帶來溫泉、地熱和肥沃的土壤，北投溫泉就在大屯火山群旁邊。</li><li>這個遊戲是簡化模型，觀測和火山灰的情境都是假設的，數字只是讓你比較用的。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const D2R=Math.PI/180;
+view({pos:[0,4.2,15],tgt:[0,.6,0],need:1.4,fov:40});
+scene.background=new THREE.Color(0xbcd8ec);scene.fog=new THREE.Fog(0xbcd8ec,30,70);
+const S={si:50,ph:0,t1:0,log1:{},n2:[0,0],where:0,grow:[0,0],cdone:[false,false],
+ day:0,run4:false,warn:false,erupt4:false,a4:30,msg4:'',wind:0,logW:{},drill:[0,0],site:0,erupting:0};
+const GV=group(),GU=group(),G2=group(),G4=group(),G5=group(),G6=group();
+const ground=mesh(new THREE.PlaneGeometry(120,120).rotateX(-Math.PI/2),mat(0x7d9b5a,{roughness:1}),0,-.02,0);
+/* ---------- the main volcano (lathe) ---------- */
+const VH=3.2,VR=4.6,vProf=r=>r<.45?VH-.35+.35*(r/.45)**2:VH*Math.pow(Math.max(0,1-(r-.45)/(VR-.45)),1.5);
+{const pts=[];for(let i=0;i<=40;i++){const r=i/40*VR;pts.push(new THREE.Vector2(Math.max(.001,r),vProf(r)));}const vm=mat(0x6e5446,{roughness:.95,side:THREE.DoubleSide});var vFull=mesh(new THREE.LatheGeometry(pts,64),vm,0,0,0,GV),vHalf=mesh(new THREE.LatheGeometry(pts,48,Math.PI/2,Math.PI),vm,0,0,0,GV);const sh=new THREE.Shape();sh.moveTo(-VR,0);pts.slice().reverse().forEach(p=>sh.lineTo(-p.x,p.y));pts.forEach(p=>sh.lineTo(p.x,p.y));sh.lineTo(-VR,0);var vCap=mesh(new THREE.ShapeGeometry(sh),mat(0x5a4236,{roughness:1,side:THREE.DoubleSide}),0,0,-.32,GV);}
+/* ---------- underground cutaway ---------- */
+const slab=mesh(boxg(15,3.2,6),new THREE.MeshStandardMaterial({color:0x6b4c38,transparent:true,opacity:.3,depthWrite:false}),0,-1.6,0,GU);
+const chamber=mesh(sph(1,32,20),mat(0xff5a1f,{emissive:0xff3300,emissiveIntensity:.6}),0,-2.5,0,GU);chamber.scale.set(1.8,.55,1.2);
+const conduit=mesh(cyl(.18,.24,5.5,16),mat(0xff7a2a,{emissive:0xff4400,emissiveIntensity:.5}),0,.35,0,GU);
+label('岩漿庫','#ffd2b8',.9,GU,-2.6,-2.4,2.2);
+const BUB=[];for(let k=0;k<22;k++){const m=mesh(sph(.07,10,8),new THREE.MeshBasicMaterial({color:0xfff2d0}),0,0,0,GU);BUB.push({m,y:-2.4+Math.random()*5,s:1});}
+/* ---------- particles: ash, fountain, steam ---------- */
+function cloud(n,col,size,parent){const g=new THREE.BufferGeometry(),p=new Float32Array(n*3).fill(-50);g.setAttribute('position',new THREE.BufferAttribute(p,3));const o=new THREE.Points(g,new THREE.PointsMaterial({color:col,size,transparent:true,opacity:.85,depthWrite:false}));o.frustumCulled=false;parent.add(o);o.userData.P=[...Array(n)].map(()=>({x:0,y:-50,z:0,vx:0,vy:0,vz:0,on:false}));return o;}
+const ash=cloud(500,0x6b6460,.32,scene),fount=cloud(160,0xffa040,.14,scene),steam=cloud(120,0xffffff,.22,scene);
+function emit(o,n,f){const P=o.userData.P;let k=0;for(const p of P){if(k>=n)break;if(!p.on){f(p);p.on=true;k++;}}}
+function stepCloud(o,dt,g,wind){const P=o.userData.P,a=o.geometry.attributes.position.array;P.forEach((p,i)=>{if(p.on){p.vy-=g*dt;if(o===ash&&p.y>4.8){p.vy=Math.min(p.vy,.15);if(Math.abs(p.vx)<.6)p.vx+=(p.vx<0?-1:1)*dt*3;p.vx*=1+dt*.8;}p.vx+=(wind||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<0||p.y>16||Math.abs(p.x)>9)p.on=false;}a[i*3]=p.x;a[i*3+1]=p.on?p.y:-50;a[i*3+2]=p.z;});o.geometry.attributes.position.needsUpdate=true;}
+const clearClouds=()=>[ash,fount,steam].forEach(o=>o.userData.P.forEach(p=>p.on=false));
+/* lava flow down one side */
+const LAV=[];for(let k=0;k<3;k++){const th=[Math.PI-.15,-Math.PI/2,.15][k],pts=[];for(let i=0;i<=24;i++){const r=.45+i/24*(VR-.2);pts.push(new THREE.Vector3(Math.cos(th)*r,vProf(r)+.06,Math.sin(th)*r));}
+  const m=mesh(tube(pts.map(v=>[v.x,v.y,v.z]),.13,60),mat(0xff6a1a,{emissive:0xff4400,emissiveIntensity:.9}),0,0,0,GV);m.geometry.setDrawRange(0,0);m.userData.n=m.geometry.index.count;LAV.push(m);}
+const setLava=(f,hot)=>LAV.forEach((m,k)=>{m.geometry.setDrawRange(0,Math.floor(m.userData.n*clamp(f-k*.08,0,1)/6)*6);m.material.emissiveIntensity=hot;m.material.color.setHex(hot>.3?0xff6a1a:0x3a2a24);});
+/* ---------- mission 2: two growing volcanoes ---------- */
+const KIND=[{n:'稀的岩漿（玄武岩）',t0:.1,R:3.6,c:0x4a3f3a},{n:'黏的岩漿（安山岩）',t0:.18,R:1.6,c:0x7a6a5e}],V2=[];
+KIND.forEach((k,i)=>{V2.push({m:null,x:i?3.6:-3.6});label(i?'黏的岩漿':'稀的岩漿','#fff',.9,G2,i?3.6:-3.6,3.2,0);});
+const hOf=(i,r)=>{const K=KIND[i];return Math.max(0,S.n2[i]*K.t0*(1-r/K.R));};
+function build2(i){const v=V2[i];if(v.m){G2.remove(v.m);v.m.geometry.dispose();}if(!S.n2[i]){v.m=null;return;}const pts=[];for(let j=0;j<=30;j++){const r=j/30*(KIND[i].R+.05);pts.push(new THREE.Vector2(Math.max(.001,r),hOf(i,r)+.005));}
+  v.m=mesh(new THREE.LatheGeometry(pts,48),mat(KIND[i].c,{roughness:.95}),v.x,0,0,G2);}
+const slope2=i=>S.n2[i]?Math.atan(S.n2[i]*KIND[i].t0/KIND[i].R)/D2R:0;
+/* ---------- mission 3: crystals ---------- */
+const CW=90,CH=46;function seeds(n){const s=[];for(let k=0;k<n;k++)s.push({x:Math.random()*CW,y:Math.random()*CH,c:['#e8e2d6','#d9a07a','#3b3b3b','#b9b4a8','#e0c1a8'][Math.random()*5|0]});
+  const near=new Int16Array(CW*CH),dist=new Float32Array(CW*CH);for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let b=0,bd=1e9;s.forEach((q,k)=>{const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;b=k;}});near[y*CW+x]=b;dist[y*CW+x]=Math.sqrt(bd);}let mx=0;dist.forEach(d=>mx=Math.max(mx,d));return {s,near,dist,mx};}
+const CRY=[null,null],CN=[180,12];
+const mark3=group(GV);mesh(cone(.25,.6,16),mat(0x8fd3ff,{emissive:0x2a6a8a}),0,0,0,mark3).rotation.x=Math.PI;
+/* ---------- mission 4: instruments ---------- */
+[[-2.4,1.25,1.6,'地震儀'],[1.1,2.6,.4,'溫度計'],[2.3,1.2,-1.4,'氣體偵測']].forEach(([x0,y0,z0,n])=>{mesh(boxg(.3,.3,.3),mat(0xffd84d),x0,vProf(Math.hypot(x0,z0))+.15,z0,G4);label(n,'#ffe9a8',.75,G4,x0,vProf(Math.hypot(x0,z0))+.75,z0);});
+const DATA=[];function makeData(){DATA.length=0;S.a4=24+Math.floor(Math.random()*10);for(let d=0;d<=80;d++){const r=Math.max(0,d-S.a4);DATA.push({q:Math.max(0,Math.round(4+(Math.random()-.5)*4+4*r*.25+ (r>0?Math.random()*2*r*.1:0))),T:95+(Math.random()-.5)*1.6+.6*r,g:1+(Math.random()-.5)*.3+.12*r});}}
+const E4=()=>S.a4+24;
+const alarmDay=()=>{for(let d=3;d<DATA.length;d++){let ok=true;for(let k=0;k<3;k++){const v=DATA[d-k];if(!(v.q>=8&&v.T>=100))ok=false;}if(ok)return d;}return 99;};
+/* ---------- mission 5: northern Taiwan map (1 unit = 2 km, x east, z south) ---------- */
+G5.scale.setScalar(.42);G5.rotation.x=.5;G5.position.y=.6;
+mesh(new THREE.PlaneGeometry(30,20).rotateX(-Math.PI/2),mat(0x86a866,{roughness:1}),0,.01,0,G5);
+mesh(new THREE.PlaneGeometry(30,6).rotateX(-Math.PI/2),mat(0x3d79b0,{roughness:.4}),0,.02,-8,G5);
+{const pts=[];for(let i=0;i<=20;i++){const r=i/20*2.4;pts.push(new THREE.Vector2(Math.max(.001,r),1.6*Math.pow(1-r/2.4,1.4)));}mesh(new THREE.LatheGeometry(pts,40),mat(0x6e5446,{roughness:.95}),0,0,0,G5);}
+const TOWN=[{n:'臺北車站',x:-1.7,z:6.75},{n:'北投',x:-2.5,z:2.2},{n:'淡水',x:-5.5,z:0},{n:'基隆',x:9.5,z:2},{n:'金山',x:4.5,z:-2.75}];
+TOWN.forEach(t=>{mesh(boxg(.6,.5,.6),mat(0xf2f2f2),t.x,.25,t.z,G5);t.L=label(t.n,'#ffffff',2.1,G5,t.x,1.6,t.z);});
+label('大屯火山群（假設噴發）','#ffd2b8',2.1,G5,-3,4.6,-3);
+const ashC=document.createElement('canvas');ashC.width=300;ashC.height=200;const ashX=ashC.getContext('2d'),ashT=new THREE.CanvasTexture(ashC);
+mesh(new THREE.PlaneGeometry(30,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:ashT,transparent:true,depthWrite:false}),0,.06,0,G5);
+const WINDS=[['北風',0,1],['東北風',-.7071,.7071],['東風',-1,0],['南風',0,-1],['西風',1,0]];/* direction the wind blows TOWARD (x,z) */
+const ashAt=(x,z)=>{if(S.wind<0)return 0;const[,ux,uz]=WINDS[S.wind],s=(x*ux+z*uz)*2,d=Math.abs(-x*uz+z*ux)*2;if(s<-2)return 0;const sg=1.2+.28*Math.max(0,s);return 40*S.ashF*Math.exp(-Math.max(0,s)/14)*Math.exp(-d*d/(2*sg*sg))*(s<0?Math.exp(s):1);};
+function paintAsh(){ashX.clearRect(0,0,300,200);if(S.ashF<=0)return;const im=ashX.createImageData(300,200);for(let j=0;j<200;j++)for(let i=0;i<300;i++){const x=(i/300-.5)*30,z=(j/200-.5)*20,t=ashAt(x,z);if(t>.3){const o=(j*300+i)*4,a=Math.min(220,60+t*12);im.data[o]=90;im.data[o+1]=86;im.data[o+2]=82;im.data[o+3]=a;}}ashX.putImageData(im,0,0);ashT.needsUpdate=true;}
+/* ---------- mission 6: drilling ---------- */
+const SITES=[{n:'火山旁邊',x:3.4,gr:80},{n:'一般地區',x:-6,gr:30}],KM=.55;
+SITES.forEach((s,i)=>{const g=group(G6,s.x,0,1.2);mesh(cyl(.04,.04,1.6,6),mat(0xdddddd),-.35,.8,0,g);mesh(cyl(.04,.04,1.6,6),mat(0xdddddd),.35,.8,0,g);mesh(boxg(.8,.08,.08),mat(0xdddddd),0,1.6,0,g);
+  s.pipe=mesh(cyl(.06,.06,1,8),mat(0x9aa4ad,{metalness:.5}),0,0,0,g);s.pipe.visible=false;s.tip=label('',  '#fff',.85,g,0,-1,0);s.tip.visible=false;label(s.n,'#ffffff',.9,g,0,2.2,0);});
+const tempAt=(i,km)=>20+SITES[i].gr*km;
+function drawDrill(){SITES.forEach((s,i)=>{const d=S.drill[i];s.pipe.visible=d>0;if(d>0){s.pipe.scale.y=d*KM;s.pipe.position.y=-d*KM/2;s.tip.visible=true;s.tip.position.y=-d*KM-.35;setLabel(s.tip,Math.round(tempAt(i,d))+'°C');}else s.tip.visible=false;});}
+/* ---------- which pieces each mission shows ---------- */
+function show(i){GV.visible=[0,2,3,5].includes(i);GU.visible=[0,2,5].includes(i);G2.visible=i===1;G4.visible=i===3;G5.visible=i===4;G6.visible=i===5;ground.visible=[1,3].includes(i);S.ph=0;const cut=GU.visible;vFull.visible=!cut;vHalf.visible=cut;vCap.visible=cut;mark3.visible=i===2;
+  clearClouds();[ash,fount,steam].forEach(o=>stepCloud(o,0,0,0));setLava(0,1);GV.position.set(0,0,0);}
+/* ---------- eruption (missions 1 and 4) ---------- */
+const visc=()=>2+(S.si-50)*.3,explosive=()=>visc()>5;
+function erupt(dt){const t=S.t1;if(S.ph===1){/* magma rising, bubbles */ if(explosive()&&t>3){S.ph=2;S.t1=0;tone(70,.9,.25,'sawtooth');tone(110,.6,.18,'square');}else if(!explosive()&&t>1.5){S.ph=3;S.t1=0;}}
+ else if(S.ph===2){emit(ash,6,p=>{p.x=(Math.random()-.5)*.4;p.y=VH;p.z=(Math.random()-.5)*.4;p.vx=(Math.random()-.5)*.8;p.vy=3+Math.random()*2.5;p.vz=(Math.random()-.5)*.8;});if(t>5){S.ph=4;S.log1.ex=cur+1;}}
+ else if(S.ph===3){emit(fount,8,p=>{p.x=(Math.random()-.5)*.3;p.y=VH-.2;p.z=(Math.random()-.5)*.3;p.vx=(Math.random()-.5)*.8;p.vy=2.5+Math.random()*1.5;p.vz=(Math.random()-.5)*.8;});setLava(t/4,.9);if(t>5){S.ph=4;S.log1.ef=cur+1;}}
+ else if(S.ph===4){if(!explosive())setLava(1.1,Math.max(.15,.9-(t)*.1));}}
+/* ---------- controls ---------- */
+card('控制台：岩漿的成分',()=>cur===0).slider({label:'二氧化矽',min:45,max:75,step:1,get:()=>S.si,set:v=>{S.si=v;if(S.ph!==0){S.ph=0;clearClouds();setLava(0,1);}},fmt:v=>v+'%',dis:()=>S.ph===1||S.ph===2||S.ph===3})
+ .btns([[()=>S.ph===0||S.ph===4?'▶ 讓岩漿上升':'噴發中…',()=>{clearClouds();setLava(0,1);S.ph=1;S.t1=0;BUB.forEach(b=>{b.y=-2.4+Math.random()*1.2;b.s=1;});},{go:1,dis:()=>S.ph>0&&S.ph<4}]])
+ .stats([['岩漿有多黏',()=>`約 10 的 ${visc().toFixed(0)} 次方（水的 ${visc()+3>9?'十億':Math.round(Math.pow(10,visc()+3)).toLocaleString()} 倍以上）`],['氣泡',()=>explosive()?'被困住，壓力變大':'很容易跑出來']]);
+card('控制台：堆火山',()=>cur===1).btns([['稀的岩漿噴一次',()=>{if(S.n2[0]<8){S.n2[0]++;build2(0);tone(300,.2,.08);}},{go:1,dis:()=>S.n2[0]>=8}],['黏的岩漿噴一次',()=>{if(S.n2[1]<8){S.n2[1]++;build2(1);tone(200,.2,.08);}},{go:1,dis:()=>S.n2[1]>=8}],['剷平重來',()=>{S.n2=[0,0];build2(0);build2(1);}]])
+ .stats([['稀的岩漿：噴發次數／坡度',()=>S.n2[0]+' 次／'+slope2(0).toFixed(0)+' 度'],['黏的岩漿：噴發次數／坡度',()=>S.n2[1]+' 次／'+slope2(1).toFixed(0)+' 度']]);
+card('控制台：岩漿冷卻',()=>cur===2).chips('岩漿在哪裡冷卻？',['地表（幾天就冷了）','地底深處（幾萬年）'],()=>S.where,i=>{S.where=i;},{dis:()=>S.grow[S.where]>0&&S.grow[S.where]<1})
+ .btns([['▶ 開始冷卻',()=>{const w=S.where;CRY[w]=seeds(CN[w]);S.grow[w]=.001;S.cdone[w]=false;},{go:1,dis:()=>S.grow[S.where]>0&&S.grow[S.where]<1}]]).text('藍色箭頭指出岩漿在哪裡冷卻。');
+card('控制台：火山觀測站',()=>cur===3).btns([[()=>S.run4?'⏸ 暫停':'▶ 開始觀測',()=>{if(!S.erupt4&&!S.warn)S.run4=!S.run4;},{go:1,dis:()=>S.erupt4||S.warn}],['📢 發布火山警訊',()=>{
+   if(S.day<alarmDay()){S.msg4='現在的數據還在正常範圍，太早發布會讓大家白跑一趟。再觀察看看。';tone(220,.3,.08,'square');return;}S.warn=true;S.run4=false;S.msg4=`第 ${Math.floor(S.day)} 天發布警訊，居民有 ${Math.max(0,E4()-Math.floor(S.day))} 天可以撤離。`;ding(true);},{dis:()=>S.erupt4||S.warn||S.day<1}],['重新開始',()=>{makeData();S.day=0;S.run4=false;S.warn=false;S.erupt4=false;S.msg4='';clearClouds();}]])
+ .text(()=>S.msg4||'這是一座虛構的火山「星糖山」。一天一天看數據，覺得火山快要噴發時就發布警訊。');
+card('控制台：火山灰',()=>cur===4).chips('風從哪裡吹來？',WINDS.map(w=>w[0]),()=>S.wind,i=>{S.wind=i;S.ashF=0;S.logW[i]=cur+1;paintAsh();clearClouds();}).text('冬天常吹東北季風；夏天常吹西南風或南風。');
+card('控制台：鑽地熱井',()=>cur===5).chips('在哪裡鑽？',SITES.map(s=>s.n),()=>S.site,i=>S.site=i)
+ .slider({label:'鑽井深度',min:0,max:5,step:.1,get:()=>S.drill[S.site],set:v=>{S.drill[S.site]=v;drawDrill();},fmt:v=>v.toFixed(1)+' 公里'})
+ .stats([['火山旁邊：井底溫度',()=>S.drill[0]?Math.round(tempAt(0,S.drill[0]))+' °C':'—'],['一般地區：井底溫度',()=>S.drill[1]?Math.round(tempAt(1,S.drill[1]))+' °C':'—']]);
+/* ---------- data canvas ---------- */
+function draw(){const sm=W<520,L=sm?38:48,R=14,Tp=30,B=H-(sm?26:30);F(sm?12:14,700);
+ if(cur===0){T('岩漿裡的氣泡',L,18,'#fff');const pr=S.ph===1&&explosive()?Math.min(1,S.t1/3):S.ph===2||(S.ph===4&&S.log1.ex===cur+1&&explosive())?1:0;
+  F(sm?11:13);T(explosive()?'岩漿很黏：氣泡跑不出去，壓力越來越大':'岩漿很稀：氣泡一路跑出去，岩漿慢慢流出',L,Tp+22,DIM);
+  T('壓力',L,Tp+52,'#fff');rect(L+44,Tp+40,W-L-R-44,14,'rgba(255,255,255,.12)');rect(L+44,Tp+40,(W-L-R-44)*pr,14,pr>.95?'#ff5a3a':'#ff9a4d');
+  const msg=S.ph===2?'轟！爆炸性噴發，噴出火山灰':S.ph===3?'岩漿慢慢流下山坡':S.ph===4?(explosive()?'噴發結束：火山灰飄到天上':'噴發結束：熔岩冷卻變黑'):'';F(sm?13:15,700);T(msg,L,B-6,S.ph===2?'#ff8a70':'#ffc861');return;}
+ if(cur===1){T('兩座火山的側面',L,18,'#fff');const k=(W-L-R)/16,base=B-6;[0,1].forEach(i=>{const cx=L+(W-L-R)*(i?.75:.25);x.fillStyle=i?'#9a887a':'#6a5c55';x.beginPath();x.moveTo(cx-4*k,base);for(let j=-40;j<=40;j++){const r=Math.abs(j)/40*4;x.lineTo(cx+(j/40)*4*k,base-hOf(i,r)*k);}x.lineTo(cx+4*k,base);x.fill();
+  F(sm?11:13,700);T(S.n2[i]?slope2(i).toFixed(0)+'°':'還沒噴發',cx,base-hOf(i,0)*k-8,'#fff','center');F(sm?10:12);T(i?'黏的岩漿':'稀的岩漿',cx,Tp+8,DIM,'center');});line(L,base,W-R,base,RULE);return;}
+ if(cur===2){T('岩漿冷卻後的岩石（放大）',L,18,'#fff');const pw=(W-L-R-16)/2,ph=Math.min(B-Tp-24,pw*CH/CW);[0,1].forEach(w=>{const x0=L+w*(pw+16),y0=Tp+18,cs=pw/CW;rect(x0,y0,pw,ph,'#201510');const c=CRY[w];
+  if(c){const rr=S.grow[w]*c.mx;for(let y=0;y<CH;y++)for(let xx=0;xx<CW;xx++){const o=y*CW+xx;if(c.dist[o]<=rr){x.fillStyle=c.s[c.near[o]].c;x.fillRect(x0+xx*cs,y0+y*ph/CH,cs+.6,ph/CH+.6);}}}
+  F(sm?10.5:12,700);T(w?'地底慢慢冷卻':'地表很快冷卻',x0,Tp+12,w?'#8fd3ff':'#ffc861');if(S.cdone[w]){F(sm?10:11.5);T(w?`晶體 ${CN[1]} 顆，很大（深成岩）`:`晶體 ${CN[0]} 顆，很細（火山岩）`,x0,y0+ph+14,DIM);}});return;}
+ if(cur===3){const rows=[['地震次數（每天）','q',0,30,'#ffc861'],['噴氣孔溫度（°C）','T',90,125,'#ff8a70'],['火山氣體（倍）','g',0,5,'#8fd3ff']],rh=(B-Tp+10)/3,X=d=>L+d/80*(W-L-R);
+  rows.forEach((r,i)=>{const y0=Tp-12+rh*i,y1=y0+rh-14,Y=v=>y1-(v-r[2])/(r[3]-r[2])*(y1-y0-10);F(sm?10:11.5,700);T(r[0],L,y0+8,r[4]);line(L,y1,W-R,y1,RULE);
+   x.strokeStyle=r[4];x.lineWidth=1.8;x.beginPath();for(let d=0;d<=Math.min(80,Math.floor(S.day));d++){const v=DATA[d][r[1]];d?x.lineTo(X(d),Y(Math.min(r[3],v))):x.moveTo(X(d),Y(Math.min(r[3],v)));}x.stroke();});
+  F(sm?10:11.5);T('第 '+Math.floor(S.day)+' 天',W-R,18,'#fff','right');if(S.warn)line(X(S.wd),Tp,X(S.wd),B,'#9be37a',2,[4,3]);if(S.erupt4){line(X(E4()),Tp,X(E4()),B,'#ff5a3a',2);}return;}
+ if(cur===4){T('火山灰落在哪裡？',L,18,'#fff');const rows=TOWN.map(t=>[t.n,ashAt(t.x,t.z)]);const rh=(B-Tp)/rows.length;rows.forEach((r,i)=>{const y=Tp+rh*(i+.6),v=S.ashF>=1?r[1]:0;F(sm?11:13,700);T(r[0],L,y,'#fff');const bw=W-L-R-(sm?150:190);rect(L+(sm?64:80),y-10,bw,12,'rgba(255,255,255,.1)');rect(L+(sm?64:80),y-10,bw*Math.min(1,v/30),12,'#9a928a');F(sm?10:12);T(v<.5?'沒有':v<5?'薄薄一層':'很多',W-R,y,v<.5?'#9be37a':v<5?'#ffc861':'#ff8a70','right');});return;}
+ if(cur===5){T('越往地底下，溫度越高',L,18,'#fff');const X=v=>L+v/450*(W-L-R),Y=k=>Tp+8+k/5*(B-Tp-8);line(L,Tp+8,L,B,RULE);F(sm?9.5:11);[0,1,2,3,4,5].forEach(k=>{T(k+'',L-4,Y(k)+4,DIM,'right');line(L,Y(k),W-R,Y(k),'rgba(255,255,255,.07)',1);});[0,150,300,450].forEach(v=>T(v+'°C',X(v),Tp+2,DIM,'center'));T('深度（公里）',L+4,B+14,DIM);
+  line(X(150),Tp+8,X(150),B,'rgba(255,154,77,.5)',1,[5,4]);F(sm?9.5:10.5);T('可以發電',X(150)+4,B-4,'#ff9a4d');
+  SITES.forEach((s,i)=>{const c=i?'#8fd3ff':'#ff8a70';line(X(20),Y(0),X(tempAt(i,5)>450?450:tempAt(i,5)),Y(tempAt(i,5)>450?(430/s.gr):5),c+'55',1.5);if(S.drill[i]){line(X(20),Y(0),X(tempAt(i,S.drill[i])),Y(S.drill[i]),c,3);dot(X(tempAt(i,S.drill[i])),Y(S.drill[i]),5,c);}F(sm?10:12,700);T(s.n,W-R,Tp+18+i*16,c,'right');});}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'爆炸還是流出來',goal:'調整岩漿裡的二氧化矽：先試<b>小於 52%</b>，再試<b>大於 66%</b>，各讓岩漿上升一次。',hint:'拉「二氧化矽」，按「▶ 讓岩漿上升」，看氣泡和噴發的樣子。',init(){show(0);S.si=50;S.ph=0;S.log1={};},
+  ok:()=>S.log1.ef===1&&S.log1.ex===1,got:()=>'兩種噴發都看過了。',
+  q:'為什麼有的火山會猛烈爆炸？',a:['岩漿很黏，氣體跑不出來，壓力越來越大','岩漿的溫度特別低','火山口被人蓋住了'],
+  ex:'岩漿裡溶有水蒸氣等氣體。二氧化矽多的岩漿<b>很黏</b>，氣泡跑不出來，壓力一直累積，最後把岩漿炸成碎片，變成<b>火山灰</b>噴上天空。二氧化矽少的岩漿比較稀，氣體容易跑掉，岩漿就比較常慢慢流出來。'},
+ {t:'火山的形狀',goal:'用兩種岩漿各噴發 <b>6 次</b>，比較堆出來的火山形狀和坡度。',hint:'兩個噴發按鈕各按 6 次。',init(){show(1);S.n2=[0,0];build2(0);build2(1);},
+  ok:()=>S.n2[0]>=6&&S.n2[1]>=6,got:()=>`稀的岩漿 ${slope2(0).toFixed(0)} 度，黏的岩漿 ${slope2(1).toFixed(0)} 度。`,
+  q:'夏威夷的火山為什麼又寬又平緩？',a:['岩漿很稀，流得很遠才停下來','那裡的風把火山吹平了','火山是被海浪磨平的'],
+  ex:'稀的玄武岩岩漿流得很遠，一層一層鋪開，堆成又寬又平緩的<b>盾狀火山</b>，像夏威夷的火山。黏的岩漿流不遠，就在火山口附近堆高，火山就比較陡。'},
+ {t:'冷卻成岩石',goal:'讓岩漿分別在<b>地表</b>和<b>地底深處</b>冷卻，比較長出來的晶體。',hint:'選地點，按「▶ 開始冷卻」，兩個地點都要做。',init(){show(2);S.where=0;S.grow=[0,0];S.cdone=[false,false];CRY[0]=CRY[1]=null;},
+  ok:()=>S.cdone[0]&&S.cdone[1],got:()=>'兩種岩石都冷卻好了。',
+  q:'金門的花崗岩為什麼晶體比較大？',a:['岩漿在地底慢慢冷卻，晶體有時間長大','它冷得特別快','它被太陽曬過'],
+  ex:'岩漿冷卻時，礦物會結晶。在地表冷得快，很多小晶體同時長，來不及長大，就是顆粒很細的<b>火山岩</b>，例如澎湖的玄武岩、大屯山的安山岩。在地底慢慢冷卻，晶體有很長的時間長大，就變成晶體很大的<b>深成岩</b>，例如金門的花崗岩。'},
+ {t:'火山觀測員',goal:'看地震、溫度和氣體的數據。數據明顯變多時<b>發布火山警訊</b>，要在噴發之前。',hint:'按「▶ 開始觀測」。三種數據都一直升高時再發布；太早發布不算。',init(){show(3);makeData();S.day=0;S.run4=false;S.warn=false;S.erupt4=false;S.msg4='';},
+  ok:()=>S.warn,got:()=>S.msg4,
+  q:'火山噴發前，可能會出現哪些徵兆？',a:['地震變多、地面溫度升高、火山氣體變多','天空變成紅色','附近的花都開了'],
+  ex:'岩漿往上移動時，會擠裂岩石造成<b>小地震</b>，把熱帶上來讓<b>溫度升高</b>，也放出更多<b>火山氣體</b>。科學家一直監測這些數據，有時可以提早幾週到幾個月發出警告。陽明山的大屯火山觀測站就是在做這件事。'},
+ {t:'火山灰往哪飄',goal:'假設大屯火山群噴發。換不同的風向，找出會讓火山灰落到<b>臺北車站</b>的風。',hint:'選「風從哪裡吹來」，看灰色的火山灰落在哪裡。至少試兩種風向。',init(){show(4);S.wind=-1;S.ashF=0;S.logW={};paintAsh();},
+  ok:()=>Object.keys(S.logW).filter(k=>S.logW[k]===cur+1).length>=2&&S.ashF>=1&&ashAt(-1.7,6.75)>=5,got:()=>`${WINDS[S.wind][0]}把火山灰吹到臺北市區了。`,
+  q:'火山灰落下來的時候，應該怎麼做？',a:['待在室內、關好門窗，出門戴口罩','到外面撿火山灰回家','用水把火山灰沖進水溝'],
+  ex:'火山灰是很細的岩石和玻璃碎片，吸進去會傷害肺和眼睛，下雨後變重還可能壓垮屋頂。火山灰落下時要<b>待在室內、關好門窗</b>，出門<b>戴口罩、保護眼睛</b>。火山灰也不要沖進水溝，會像水泥一樣把水溝塞住。'},
+ {t:'火山的禮物',goal:'在<b>火山旁邊</b>和<b>一般地區</b>各鑽一口井，找出要鑽多深，井底才會到 <b>150°C</b>。',hint:'選地點，拉「鑽井深度」。兩個地方都要到 150°C。',init(){show(5);S.drill=[0,0];S.site=0;drawDrill();},
+  ok:()=>tempAt(0,S.drill[0])>=150&&tempAt(1,S.drill[1])>=150,got:()=>`火山旁邊鑽 ${S.drill[0].toFixed(1)} 公里，一般地區要鑽 ${S.drill[1].toFixed(1)} 公里。`,
+  q:'為什麼地熱發電和溫泉常常在火山附近？',a:['地底的熱源離地面比較近，不用鑽很深就很熱','火山附近的太陽比較大','火山附近的水比較多'],
+  ex:'一般的地方，大約每往下 1 公里溫度升高 25～30°C。火山附近地底有岩漿，熱離地面很近，淺淺的地方就很熱，所以有<b>溫泉</b>，也適合<b>地熱發電</b>。北投溫泉就在大屯火山群旁邊。火山灰風化後的土壤也很肥沃。'}];
+startGame({key:'volcano-stars',missions:MISS,draw,end:'全部完成！火山會帶來危險，也帶來溫泉、地熱和肥沃的土壤。了解它、監測它，就能和火山一起生活。',
+ reset(){S.ph=0;S.run4=false;},
+ tag:()=>{if(cur===0)return S.ph===2?'<b>轟！</b>火山灰衝上天空':S.ph===3?'熔岩慢慢流下山坡':S.ph===1?'岩漿上升中…':`二氧化矽 <b>${S.si}%</b>・拖曳可以旋轉`;
+  if(cur===1)return '兩座火山並排，按按鈕讓它們噴發';if(cur===2)return S.where?'岩漿在地底深處的岩漿庫裡慢慢冷卻':'熔岩在地表很快冷卻';
+  if(cur===3)return S.erupt4?'<b>火山噴發了！</b>警訊太晚了，按「重新開始」再試一次':S.warn?'<b>警訊發布了</b>，居民開始撤離':`星糖山觀測第 ${Math.floor(S.day)} 天`;
+  if(cur===4)return S.wind<0?'選一個風向':`${WINDS[S.wind][0]}・火山灰${S.ashF<1?'飄落中…':'落完了'}`;return '拉「鑽井深度」往下鑽';},
+ step(dt){
+  if(cur===0){if(S.ph>0)S.t1+=dt;erupt(dt);const ex=explosive(),sp=ex?.25:1.6;
+   BUB.forEach(b=>{if(S.ph===1||S.ph===3||(S.ph===2&&S.t1<.2)){b.y+=sp*dt*(ex?1:1.2);if(ex){b.s=Math.min(2.4,b.s+dt*.4);}if(b.y>3){b.y=-2.4;b.s=1;}}b.m.position.set(Math.sin(b.y*3+b.s)*.08,b.y,Math.cos(b.y*2)*.08);b.m.scale.setScalar(b.s);b.m.visible=S.ph>0&&b.y<3;});
+   const shake=S.ph===2&&S.t1<.6?(Math.random()-.5)*.12:0;GV.position.x=shake;
+   stepCloud(ash,dt,.25,.1);stepCloud(fount,dt,5,0);}
+  if(cur===2){const sp=[.5,.35];[0,1].forEach(w=>{if(S.grow[w]>0&&S.grow[w]<1){S.grow[w]=Math.min(1,S.grow[w]+dt*sp[w]);if(S.grow[w]>=1){S.cdone[w]=true;ding(true);}}});
+   const p=S.where?new THREE.Vector3(1.6,-1.3,1):new THREE.Vector3(Math.cos(Math.PI/2+.0)*2.4,vProf(2.4)+1.1,Math.sin(Math.PI/2)*2.4);mark3.position.lerp(p,Math.min(1,dt*5));mark3.position.y+=Math.sin(performance.now()/300)*.004;setLava(S.where?0:1.1,S.where?.9:.2);}
+  if(cur===3){if(S.run4&&!S.erupt4&&!S.warn){S.day=Math.min(80,S.day+dt*2.5);if(S.day>=E4()){S.erupt4=true;S.run4=false;tone(70,.9,.25,'sawtooth');}}
+   if(S.warn&&S.wd===undefined)S.wd=S.day;if(!S.warn)S.wd=undefined;
+   const d=DATA[Math.floor(S.day)]||DATA[0];if(Math.random()<d.g*.25)emit(steam,1,p=>{p.x=1.1+(Math.random()-.5)*.3;p.y=vProf(1.14)+.1;p.z=.4;p.vx=(Math.random()-.5)*.2;p.vy=.6+Math.random()*.4;p.vz=(Math.random()-.5)*.2;});
+   if(S.erupt4)emit(ash,6,p=>{p.x=(Math.random()-.5)*.4;p.y=VH;p.z=(Math.random()-.5)*.4;p.vx=(Math.random()-.5)*.8;p.vy=3+Math.random()*2.5;p.vz=(Math.random()-.5)*.8;});
+   GV.position.x=Math.random()<d.q/400?(Math.random()-.5)*.08:0;stepCloud(steam,dt,-.05,.05);stepCloud(ash,dt,.25,.1);}
+  if(cur===4&&S.wind>=0){if(S.ashF<1){S.ashF=Math.min(1,S.ashF+dt*.4);paintAsh();const[,ux,uz]=WINDS[S.wind];
+    }
+}}});
+makeData();
+</script>
+</body></html>
