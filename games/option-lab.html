@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>選擇權：買一個「可以反悔」的權利</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#12141f;--panel:#1b1e2e;--panel2:#23273b;--btn:#2f3550;--rule:#454c70;--ink:#f2f4ff;--dim:#b3b9d6;--glass:rgba(14,16,28,.88);--acc:#ffd166;--on:#3a2a00;--acc2:#7fe0c8;--on2:#05302a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>選擇權<span>可以反悔的權利</span></h1>
+    <p class="sub">花一點錢，買下「以後可以用固定價格買或賣」的權利。用虛構的「星糖公仔」算算看：什麼時候該用這個權利、它值多少錢、為什麼有人賺很多倍，也有人一下子賠光。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li><b>買權</b>：付一筆錢（權利金），換到「到期時可以用約定價格<b>買</b>」的權利；<b>賣權</b>：換到「可以用約定價格<b>賣</b>」的權利。</li><li>買方有權利、沒有義務：划算就用，不划算就放棄，最多損失權利金。賣方先收權利金，但買方要用權利時，賣方一定要配合。</li><li>一個權利「公平」的價格，大約是它未來能帶來的平均好處，這就是<b>期望值</b>的想法。</li><li>選擇權用小錢控制大的價格變動，叫<b>槓桿</b>：可能賺很多倍，也常常整筆歸零。</li><li>在臺灣，選擇權是在期貨商交易的高風險商品。臺灣期貨交易所的開戶規定，未滿 20 歲的人不能開戶。</li><li>這個遊戲用的是虛構的商品和簡化的數字，用來學機率和期望值，<b>不是投資建議</b>。真實的選擇權還有手續費、稅、時間價值等很多因素。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+view({pos:[0,3.4,11],tgt:[0,1.6,0],need:1.3,fov:40});
+scene.background=new THREE.Color(0x1a1e33);
+mesh(new THREE.PlaneGeometry(40,40).rotateX(-Math.PI/2),mat(0x2a2f4a,{roughness:1}));
+const K0=1000,HK=2.4,hOf=p=>p/K0*HK;
+const S={p:1000,pend:false,c1:{hi:false,lo:false},last1:'',seen:[],seen3:[],prem:100,sim4:null,run4:0,A:[],B:[],SL:[]};
+/* price tower */
+const tower=mesh(cyl(.55,.55,1,32),mat(0x7fe0c8,{transparent:true,opacity:.75,roughness:.2,emissive:0x1d5c50}),-2.2,0,0);
+mesh(cyl(.6,.6,.06,32),mat(0x9aa3c7),-2.2,.03,0);
+const strike=mesh(boxg(2.2,.04,1.6),mat(0xffd166,{transparent:true,opacity:.65,emissive:0x5a4400}),-2.2,HK,0);
+const priceL=label('','#ffffff',.8,scene,-2.2,3,0),strikeL=label('約定價 1000 元','#ffd166',.65,scene,-.1,HK+.25,0);
+label('星糖公仔的價格','#bfe9de',.7,scene,-2.2,-.45,1.2);
+/* coin stacks */
+const COIN=[];function stack(x,name){const g=group(scene,x,0,0),m=mesh(cyl(.5,.5,1,32),mat(0xffd166,{metalness:.6,roughness:.3}),0,0,0,g);const l=label('','#ffffff',.75,g,0,1,0),n=label(name,'#c9cff0',.65,g,0,-.45,1);const o={g,m,l,n};COIN.push(o);return o;}
+const C1=stack(1.4,'你的輸贏'),C2=stack(3.6,'');
+function setCoin(o,v,txt){const h=Math.min(4.2,Math.abs(v)/1000*1.6)+.04;o.m.scale.y=h;o.m.position.y=h/2;o.m.material.color.setHex(v>=0?0xffd166:0xff6b7a);o.m.material.emissive=new THREE.Color(v>=0?0x3a2a00:0x3a0008);o.l.position.y=h+.45;setLabel(o.l,txt||((v>=0?'+':'')+Math.round(v)+' 元'),v>=0?'#ffe39a':'#ffb3bb');}
+function setTower(p){const h=Math.max(.05,hOf(p));tower.scale.y=h;tower.position.y=h/2;priceL.position.y=h+.45;setLabel(priceL,Math.round(p)+' 元');}
+/* ---------- payoff helpers ---------- */
+const callPay=(p,k=K0)=>Math.max(0,p-k),putPay=(p,k)=>Math.max(0,k-p);
+const SC4=[{p:1400,q:.25},{p:1100,q:.25},{p:900,q:.25},{p:600,q:.25}],FAIR4=SC4.reduce((a,s)=>a+s.q*callPay(s.p),0);
+const SC5=[600,800,1000,1200,1400],PR5=120,N5=8;
+const outA=p=>p-1000,outB=p=>N5*callPay(p)-N5*PR5;
+const draw6=()=>{let p=1000*Math.exp((Math.random()+Math.random()+Math.random()-1.5)*.18);if(Math.random()<.03)p*=2+Math.random();return Math.round(p/10)*10;};
+/* ---------- controls ---------- */
+card('控制台：到期日',()=>cur===0).btns([['📅 到期日到了',()=>{let p;do{p=600+Math.floor(Math.random()*17)*50;}while(p===1000);S.p=p;S.pend=true;S.last1='';},{go:1,dis:()=>S.pend}],
+  ['用 1000 元買下',()=>dec(true),{dis:()=>!S.pend}],['放棄權利',()=>dec(false),{dis:()=>!S.pend}]]).text(()=>S.last1||'你已經付了 100 元權利金，買下「到期時可以用 1000 元買星糖公仔」的權利。');
+function dec(use){const p=S.p,win=use?p-K0-100:-100,right=use===(p>K0);S.pend=false;S.res1=win;if(right){if(p>K0)S.c1.hi=true;else S.c1.lo=true;ding(true);}else tone(200,.3,.08,'square');
+ S.last1=(right?'✓ 做得好！':'✗ 想想看：')+(use?`你用 1000 元買下市價 ${p} 元的公仔，`:`你放棄了，`)+`扣掉權利金，總共${win>=0?'賺':'賠'} ${Math.abs(win)} 元。`+(right?'':(p>K0?`用權利可以賺 ${p-K0-100} 元。`:'放棄只會損失 100 元。'));}
+card('控制台：到期時的價格',()=>cur===1).slider({label:'到期時的價格',min:500,max:1500,step:10,get:()=>S.p,set:v=>{S.p=v;S.seen.push(v);},fmt:v=>v+' 元'})
+ .stats([['買權：到期的好處',()=>callPay(S.p)+' 元'],['扣掉權利金 100 元後',()=>{const v=callPay(S.p)-100;return (v>=0?'賺 ':'賠 ')+Math.abs(v)+' 元';}]]);
+card('控制台：到期時的價格',()=>cur===2).slider({label:'到期時的價格',min:400,max:1500,step:10,get:()=>S.p,set:v=>{S.p=v;S.seen3.push(v);},fmt:v=>v+' 元'})
+ .stats([['沒買保險：輸贏',()=>{const v=S.p-1000;return (v>=0?'賺 ':'賠 ')+Math.abs(v)+' 元';}],['有買賣權：輸贏',()=>{const v=Math.max(S.p,900)-1000-50;return (v>=0?'賺 ':'賠 ')+Math.abs(v)+' 元';}]]);
+card('控制台：定價格',()=>cur===3).slider({label:'權利金',min:50,max:250,step:5,get:()=>S.prem,set:v=>{S.prem=v;S.sim4=null;},fmt:v=>v+' 元'})
+ .btns([['🎲 模擬賣 1000 張',()=>{let t=0;const cnt=[0,0,0,0];for(let i=0;i<1000;i++){const r=Math.random();let k=0,a=0;for(;k<3;k++){a+=SC4[k].q;if(r<a)break;}cnt[k]++;t+=callPay(SC4[k].p);}S.sim4={avg:t/1000,cnt,prem:S.prem};},{go:1}]])
+ .stats([['賣方平均每張賺',()=>S.sim4?((S.sim4.prem-S.sim4.avg)>=0?'+':'')+(S.sim4.prem-S.sim4.avg).toFixed(1)+' 元':'—'],['買方平均每張賺',()=>S.sim4?((S.sim4.avg-S.sim4.prem)>=0?'+':'')+(S.sim4.avg-S.sim4.prem).toFixed(1)+' 元':'—']]);
+card('控制台：1000 元怎麼用',()=>cur===4).btns([['🎲 模擬 100 次',()=>{for(let i=0;i<100;i++){const p=SC5[Math.random()*5|0];S.A.push(outA(p));S.B.push(outB(p));}},{go:1}],['清除',()=>{S.A=[];S.B=[];}]])
+ .stats([['已經模擬',()=>S.A.length+' 次'],['A 直接買：平均',()=>avg(S.A)],['B 買選擇權：平均',()=>avg(S.B)],['B 整筆歸零的比例',()=>S.B.length?Math.round(S.B.filter(v=>v<=-900).length/S.B.length*100)+'%':'—']])
+ .text(`A：花 1000 元直接買 1 個公仔。B：花 ${N5*PR5} 元買 ${N5} 張買權（每張 ${PR5} 元，約定價 1000）。到期價格可能是 600、800、1000、1200、1400，機會一樣大。`);
+const avg=a=>a.length?((v=>(v>=0?'+':'')+v.toFixed(0))(a.reduce((x,y)=>x+y,0)/a.length))+' 元':'—';
+card('控制台：當賣方',()=>cur===5).btns([['🎲 賣出 100 張買權',()=>{for(let i=0;i<100;i++){const p=draw6();S.SL.push({p,v:PR5-callPay(p)});}},{go:1}],['清除',()=>S.SL=[]]])
+ .stats([['已經賣出',()=>S.SL.length+' 張'],['賺到權利金的次數',()=>S.SL.filter(s=>s.v>0).length+' 次'],['平均每張',()=>avg(S.SL.map(s=>s.v))],['最慘的一次',()=>S.SL.length?Math.min(...S.SL.map(s=>s.v))+' 元':'—']])
+ .text(`每賣一張先收 ${PR5} 元權利金。到期價格比 1000 高多少，你就要賠多少。`);
+/* ---------- data canvas ---------- */
+function draw(){const sm=W<520,L=sm?44:56,R=14,Tp=30,B=H-(sm?26:30);F(sm?12:14,700);
+ const axes=(x0,x1,y0,y1,fx,fy,tx,ty)=>{const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>B-(v-y0)/(y1-y0)*(B-Tp);line(L,Y(0),W-R,Y(0),'rgba(255,255,255,.3)',1);line(L,Tp,L,B,RULE);F(sm?9.5:11);tx.forEach(v=>T(fx(v),X(v),B+14,DIM,'center'));ty.forEach(v=>T(fy(v),L-4,Y(v)+4,DIM,'right'));return [X,Y];};
+ if(cur===0){T('你的權利',L,18,'#fff');F(sm?12:14);T(S.pend?`到期了！公仔現在市價 ${S.p} 元，約定價 1000 元。要用權利嗎？`:'按「📅 到期日到了」看看價格。',L,Tp+24,DIM);
+  F(sm?11:13,700);T((S.c1.hi?'✓':'○')+' 價格比約定價高的時候，做對選擇',L,Tp+62,S.c1.hi?'#7fe0c8':DIM);T((S.c1.lo?'✓':'○')+' 價格比約定價低的時候，做對選擇',L,Tp+86,S.c1.lo?'#7fe0c8':DIM);return;}
+ if(cur===1||cur===2){const [X,Y]=cur===1?axes(500,1500,-200,500,v=>v,v=>v,[500,1000,1500],[-100,0,250,500]):axes(400,1500,-600,500,v=>v,v=>v,[400,900,1500],[-500,0,500]);
+  T(cur===1?'買權的輸贏圖（已扣權利金）':'手上的公仔：有沒有買保險',L,18,'#fff');
+  const f=cur===1?[[p=>callPay(p)-100,'#ffd166']]:[[p=>p-1000,'#ff6b7a'],[p=>Math.max(p,900)-1050,'#7fe0c8']];const seen=cur===1?S.seen:S.seen3;
+  f.forEach(([g,c])=>{const pts=[...new Set(seen)].sort((a,b)=>a-b);x.strokeStyle=c+'33';x.lineWidth=1.5;x.beginPath();for(let p=cur===1?500:400;p<=1500;p+=10){const px=X(p),py=Y(g(p));p===(cur===1?500:400)?x.moveTo(px,py):x.lineTo(px,py);}x.stroke();pts.forEach(p=>dot(X(p),Y(g(p)),2.5,c));dot(X(S.p),Y(g(S.p)),6,c);});
+  if(cur===2){F(sm?10:11.5,700);T('沒買保險',W-R,Y(500)+14,'#ff6b7a','right');T('有買賣權',W-R,Y(400)+30,'#7fe0c8','right');}
+  line(X(1000),Tp,X(1000),B,'rgba(255,209,102,.35)',1,[4,4]);return;}
+ if(cur===3){T('每 1000 張裡，到期價格各出現幾次',L,18,'#fff');const bw=(W-L-R)/4;SC4.forEach((s,i)=>{const n=S.sim4?S.sim4.cnt[i]:0,h=n/400*(B-Tp-30),x0=L+bw*i+8;rect(x0,B-h,bw-16,h,callPay(s.p)>0?'#ffd166':'#5a6390');F(sm?10:12,700);T(s.p+' 元',x0+(bw-16)/2,B+14,'#fff','center');F(sm?9.5:11);T('好處 '+callPay(s.p),x0+(bw-16)/2,B-h-6,DIM,'center');if(S.sim4)T(n+' 次',x0+(bw-16)/2,B-h-20,'#fff','center');});return;}
+ if(cur===4){T(sm?'各種價格的賺賠':'五種到期價格：A 和 B 各賺賠多少',L,18,'#fff');const gw=(W-L-R)/5,Y=v=>Tp+(B-Tp-18)*(2400-v)/3900;line(L,Y(0),W-R,Y(0),'rgba(255,255,255,.35)',1);F(sm?9:10.5);[-1000,0,1000,2000].forEach(v=>T((v>0?'+':'')+v,L-4,Y(v)+4,DIM,'right'));
+  SC5.forEach((p,i)=>{const x0=L+gw*i,bw=Math.min(34,gw*.32),n=S.A.filter(v=>v===outA(p)).length;[[outA(p),'#7fe0c8'],[outB(p),'#ffd166']].forEach(([v,c],j)=>{const xx=x0+gw/2-bw-2+j*(bw+4);rect(xx,Math.min(Y(0),Y(v)),bw,Math.max(1,Math.abs(Y(v)-Y(0))),c);F(sm?8.5:10,700);T((v>0?'+':'')+v,xx+bw/2,v>=0?Y(v)-4:Y(v)+12,c,'center');});
+   F(sm?10:12,700);T(p+' 元',x0+gw/2,B+2,'#fff','center');F(sm?9:10.5);T(S.A.length?'出現 '+n+' 次':'',x0+gw/2,B+14,DIM,'center');});F(sm?10:11.5,700);T('■ A 直接買',W-R-(sm?150:180),18,'#7fe0c8');T('■ B 買選擇權',W-R,18,'#ffd166','right');return;}
+ if(cur===5){const data=[['賣方每張的輸贏',S.SL.map(s=>s.v),'#ff9a7a']];T('賣方的結果分布',L,18,'#fff');
+  const lo=-2000,hi=200,nb=22,bwid=(hi-lo)/nb,rowH=(B-Tp)/data.length;
+  data.forEach(([n,a,c],r)=>{const cnt=new Array(nb).fill(0);a.forEach(v=>{const k=clamp(Math.floor((v-lo)/bwid),0,nb-1);cnt[k]++;});const mx=Math.max(1,...cnt),y1=Tp+rowH*(r+1)-14,cw=(W-L-R)/nb;
+   F(sm?10:12,700);T(n,L,Tp+rowH*r+10,c);cnt.forEach((k,i)=>{const h=k/mx*(rowH-34);rect(L+i*cw+1,y1-h,cw-2,h,c);});F(sm?9:10.5);[lo,0,hi].forEach(v=>T((v>0?'+':'')+v,L+(v-lo)/(hi-lo)*(W-L-R),y1+12,DIM,'center'));});}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'權利，不是義務',goal:'你買了一張<b>買權</b>：到期時可以用 1000 元買公仔。價格比 1000 <b>高</b>和比 1000 <b>低</b>的時候，各做對一次選擇。',hint:'按「📅 到期日到了」，再決定要不要用權利。',init(){S.p=1000;S.pend=false;S.c1={hi:false,lo:false};S.last1='';S.res1=0;},
+  ok:()=>S.c1.hi&&S.c1.lo,got:()=>'兩種情況都做對了。',
+  q:'到期時，公仔的價格比約定價還低，買權的買方應該怎麼做？',a:['放棄權利，只損失權利金','一定要用約定價買下來','去跟賣方要回權利金'],
+  ex:'買方買到的是<b>權利，不是義務</b>。市價比約定價低，用約定價買反而吃虧，所以就放棄，最多只損失當初付的<b>權利金</b>。市價比約定價高時才用權利，價差就是好處。'},
+ {t:'畫出輸贏圖',goal:'慢慢拉動「到期時的價格」，從 <b>700 以下</b>拉到 <b>1300 以上</b>，把買權的輸贏圖畫出來。',hint:'每拉到一個價格，圖上就多一個點。',init(){S.p=1000;S.seen=[];},
+  ok:()=>S.seen.length>=8&&Math.min(...S.seen)<=700&&Math.max(...S.seen)>=1300,got:()=>'輸贏圖畫好了，像一根曲棍球桿。',
+  q:'付了 100 元權利金、約定價 1000 元的買權，到期價格要到多少才<b>不賺不賠</b>？',a:['1100 元','1000 元','900 元'],
+  ex:'價格到 1000 元以前，買權沒有好處，你賠掉的就是 100 元權利金，圖是一條平線。超過 1000 元以後，每多 1 元就多賺 1 元，所以要到 <b>1000 + 100 = 1100 元</b>，賺的才剛好補回權利金。'},
+ {t:'賣權像保險',goal:'你用 1000 元買了一個公仔，又花 50 元買了<b>賣權</b>：到期可以用 900 元賣掉。把價格拉到 <b>500 以下</b>，也拉到 <b>1300 以上</b>，比較有沒有買保險。',hint:'看圖上紅線（沒買）和綠線（有買）。',init(){S.p=1000;S.seen3=[];},
+  ok:()=>S.seen3.length>=4&&Math.min(...S.seen3)<=500&&Math.max(...S.seen3)>=1300,got:()=>'兩條線都看清楚了。',
+  q:'公仔大跌到 500 元。有買這個賣權的人，總共賠多少？',a:['150 元','500 元','50 元'],
+  ex:'賣權讓你可以用 900 元賣掉，所以公仔最多只少 1000 − 900 = 100 元，再加上 50 元權利金，<b>最多賠 150 元</b>。沒買的人要賠 500 元。代價是：價格上漲時，你每次都少賺那 50 元，就像付了保險費。'},
+ {t:'公平的價格',goal:'到期價格可能是 1400、1100、900、600 元，機會一樣大。調整權利金，模擬賣 1000 張，找出讓<b>買賣雙方平均都不賺不賠</b>的價格（差距 5 元以內）。',hint:'賣方平均賺太多，就把權利金調低；賠錢就調高。',init(){S.prem=200;S.sim4=null;},
+  ok:()=>!!S.sim4&&Math.abs(S.sim4.prem-FAIR4)<=5,got:()=>`權利金 ${S.sim4.prem} 元，雙方平均差不多打平。`,
+  q:'這張買權的「公平」權利金大約是多少？',a:['125 元','400 元','0 元'],
+  ex:'四種結果的好處是 400、100、0、0 元，每種機會 1/4，平均 = (400 + 100 + 0 + 0) ÷ 4 = <b>125 元</b>。這個平均就是<b>期望值</b>。權利金比期望值高，賣方長期平均會賺；比期望值低，買方平均會賺。'},
+ {t:'槓桿的兩面',goal:'同樣大約 1000 元，比較 A 直接買和 B 買選擇權。模擬至少 <b>200 次</b>，看結果的分布。',hint:'按「🎲 模擬 100 次」兩次以上，看下面兩排長條圖。',init(){S.A=[];S.B=[];},
+  ok:()=>S.A.length>=200,got:()=>`B 有 ${Math.round(S.B.filter(v=>v<=-900).length/S.B.length*100)}% 的時候整筆歸零。`,
+  q:'和直接買比起來，買選擇權的結果是怎樣？',a:['可能賺很多倍，但也常常整筆賠光','一定賺得比較多','一定比較安全'],
+  ex:`價格漲到 1400 元時，A 賺 400 元，B 賺 ${outB(1400)} 元，好像很厲害；但價格只要沒超過 1000 元，B 的 ${N5*PR5} 元就<b>全部歸零</b>，這種情況有 60%。兩種方法平均起來差不多，B 只是把結果拉得<b>更極端</b>，這就是槓桿。`},
+ {t:'賣方的風險',goal:'換你當賣方：每賣一張買權先收 120 元。賣出至少 <b>300 張</b>，看看最慘的一次。',hint:'按「🎲 賣出 100 張買權」三次以上。',init(){S.SL=[];},
+  ok:()=>S.SL.length>=300,got:()=>`最慘的一次賠了 ${-Math.min(...S.SL.map(s=>s.v))} 元。`,
+  q:'賣出買權的人，最多可能賠多少？',a:['價格漲越多賠越多，可能沒有上限','最多賠權利金','不會賠，因為已經先收錢了'],
+  ex:'賣方大部分時候都能把權利金收進口袋，看起來很穩。但價格<b>偶爾暴漲</b>時，買方一定會用權利，賣方就要賠「市價 − 約定價」，價格漲越多賠越多，<b>理論上沒有上限</b>。很多次小賺，可能被一次大賠全部吃掉。'}];
+startGame({key:'option-stars',missions:MISS,draw,end:'全部完成！選擇權是用機率和期望值算出來的「權利」。它可以當保險，也可能讓人一下子賠光；記得：這是數學練習，不是投資建議。',
+ reset(){S.pend=false;},
+ tag:()=>['買權：到期可以用 1000 元買公仔','拉動價格，畫出輸贏圖','手上有公仔，加買一張賣權（約定價 900）','到期價格：1400／1100／900／600，各 1/4','A 直接買 vs B 買選擇權','當賣方，先收權利金'][cur],
+ step(){C2.g.visible=cur===4;setLabel(C1.n,cur===4?'A 直接買（平均）':cur===5?'賣方（平均每張）':cur===3?'賣方平均每張':'你的輸贏');setLabel(C2.n,'B 買選擇權（平均）');
+  if(cur===0){setTower(S.p);setCoin(C1,S.pend?0:S.res1||0);}
+  if(cur===1){setTower(S.p);setCoin(C1,callPay(S.p)-100);}
+  if(cur===2){setTower(S.p);setCoin(C1,Math.max(S.p,900)-1050);}
+  if(cur===3){setTower(1000);setCoin(C1,S.sim4?S.sim4.prem-S.sim4.avg:0);}
+  const m=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  if(cur===4){setTower(1000);setCoin(C1,m(S.A));setCoin(C2,m(S.B));}
+  if(cur===5){const l=S.SL[S.SL.length-1];setTower(l?l.p:1000);setCoin(C1,m(S.SL.map(s=>s.v)));}
+  strike.position.y=cur===2?hOf(900):HK;strikeL.position.y=strike.position.y+.25;setLabel(strikeL,cur===2?'約定價 900 元':'約定價 1000 元');}});
+</script>
+</body></html>
