@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>颱風走哪條路</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0b1626;--panel:#112237;--panel2:#172d47;--btn:#21405f;--rule:#335a80;--ink:#eef6ff;--dim:#a9c3dc;--glass:rgba(8,16,28,.88);--acc:#ffcf5a;--on:#3a2a00;--acc2:#8fe3ff;--on2:#04293a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>颱風<span>走哪條路</span></h1>
+    <p class="sub">颱風自己不太會走路，是被周圍的風推著走。移動太平洋高壓、看懂預報圖上的圓圈、讓兩個颱風跳雙人舞，再看颱風怎麼帶來豪雨、也帶來我們喝的水。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>颱風主要是被周圍的大氣「推著走」。夏天<b>太平洋高壓</b>很強時，颱風常沿著高壓的南邊往西走；高壓減弱或往東退，颱風就容易往北轉。</li><li>氣象署颱風路徑圖上的<b>潛勢範圍</b>，是用過去五年預報誤差的第 70 百分位畫出來的：颱風中心大約有七成機會落在裡面。它<b>不是</b>暴風圈的大小。</li><li>兩個颱風靠近到大約 1000～1350 公里以內，可能互相牽引、繞著彼此轉，這叫<b>藤原效應</b>，會讓路徑變得很難預測。</li><li>颱風的逆時針環流會把西南方的溼空氣引進臺灣，撞上山脈下大雨。2009 年莫拉克颱風，8 月 6～10 日的累積雨量達 3060 毫米。</li><li>2020 年臺灣 56 年來第一次沒有颱風登陸，水庫進帳很少，2021 年臺中、苗栗等地實施「供五停二」限水。</li><li>這個遊戲是簡化模型，颱風的位置、雨量和水庫的數字都是示意，用來比較。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+view({pos:[0,7.5,9.5],tgt:[0,0,.3],need:1.25,fov:40});
+scene.background=new THREE.Color(0x0b1626);
+const LO0=110,LO1=160,LA0=5,LA1=40,MW=16,MH=MW*(LA1-LA0)/(LO1-LO0),U=MW/(LO1-LO0);
+const P2=(lo,la)=>[(lo-LO0)*U-MW/2,MH/2-(la-LA0)*U];
+const KM=111;/* km per degree (rough) */
+const LAND={tw:[[121.0,25.3],[121.9,25.1],[121.6,24.0],[121.0,22.5],[120.8,21.9],[120.2,22.6],[120.1,23.5],[120.7,24.6]],
+ luzon:[[120.6,18.6],[122.2,18.5],[122.0,16.5],[121.6,15.5],[122.2,14.0],[121.0,13.8],[120.0,14.8],[119.8,16.3],[120.4,17.0]],
+ vis:[[123.5,13.5],[125.5,12.5],[125.2,10.0],[124,9.6],[122.6,10.4],[123,12]],mind:[[122,8],[123.5,8.6],[125.3,9.6],[126.5,7.5],[125.5,6],[124,6.5]],
+ china:[[100,45],[100,18],[110,21.4],[110.5,21.5],[113,22.3],[116.5,23],[118.5,24.5],[119.6,26],[120.5,28],[121.9,30.8],[120.8,32.5],[119.2,35],[122.5,37],[121,38.5],[118,39],[121,40.8],[121,45]],
+ korea:[[126.1,34.4],[129.3,35.2],[129.5,37],[128.4,38.6],[127.5,40.5],[124.5,40],[126.5,37.6],[126.3,35]],
+ japan:[[129.7,33],[131,31.2],[131.9,32.9],[133,33.6],[135,33.5],[136.8,34.3],[139,34.8],[140.9,35.7],[141,38],[141.5,41],[140,41],[139.7,38.7],[138.5,37.4],[136.8,37.3],[135.5,35.6],[132.5,35.4],[130.9,34.2]],
+ hainan:[[108.6,19],[110.5,20.1],[111,19.6],[110,18.2],[109,18.4]]};
+function mapTex(lo0,lo1,la0,la1,w,extra){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*(la1-la0)/(lo1-lo0));const g=c.getContext('2d'),X=lo=>(lo-lo0)/(lo1-lo0)*c.width,Y=la=>(la1-la)/(la1-la0)*c.height;
+ g.fillStyle='#174a78';g.fillRect(0,0,c.width,c.height);g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;for(let lo=Math.ceil(lo0/5)*5;lo<=lo1;lo+=5){g.beginPath();g.moveTo(X(lo),0);g.lineTo(X(lo),c.height);g.stroke();}for(let la=Math.ceil(la0/5)*5;la<=la1;la+=5){g.beginPath();g.moveTo(0,Y(la));g.lineTo(c.width,Y(la));g.stroke();}
+ Object.entries(LAND).forEach(([k,p])=>{g.fillStyle=k==='tw'?'#7cc86a':'#5e9a58';g.beginPath();p.forEach(([lo,la],i)=>i?g.lineTo(X(lo),Y(la)):g.moveTo(X(lo),Y(la)));g.closePath();g.fill();});
+ g.fillStyle='#5e9a58';[[127.8,26.5],[124.2,24.4],[129.5,28.3]].forEach(([lo,la])=>{g.beginPath();g.arc(X(lo),Y(la),Math.max(2,c.width/300),0,7);g.fill();});if(extra)extra(g,X,Y);const t=new THREE.CanvasTexture(c);return t;}
+const GM=group(),G4=group(),G5=group(),G6=group();
+mesh(new THREE.PlaneGeometry(MW,MH).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:mapTex(LO0,LO1,LA0,LA1,1024)}),0,0,0,GM);
+const lbl=(t,lo,la,c,k)=>label(t,c||'#ffffff',k||.6,GM,P2(lo,la)[0],.35,P2(lo,la)[1]);
+lbl('臺灣',119.2,23.6,'#c8ffb8');lbl('日本',138,37.5);lbl('菲律賓',121,15.5);lbl('中國',113,30);
+/* typhoon sprite */
+function spiralTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.translate(128,128);for(let a=0;a<3;a++){g.rotate(TAU/3);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=16;g.beginPath();for(let t=0;t<1;t+=.02){const r=14+t*110,an=t*4.2;g.lineTo(Math.cos(an)*r,Math.sin(an)*r);}g.stroke();}
+ g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(0,0,30,0,7);g.fill();g.fillStyle='#174a78';g.beginPath();g.arc(0,0,9,0,7);g.fill();return new THREE.CanvasTexture(c);}
+const STX=spiralTex();
+function typhoon(parent,s){const m=mesh(new THREE.PlaneGeometry(s,s).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:STX,transparent:true,depthWrite:false}),0,.25,0,parent);return m;}
+const TY=[typhoon(GM,1.1),typhoon(GM,1.1)];
+/* high pressure dome */
+const HP=group(GM);mesh(sph(1,32,16,),new THREE.MeshStandardMaterial({color:0xff9a7a,transparent:true,opacity:.28,depthWrite:false}),0,0,0,HP).scale.set(3.4,.6,2.4);const hpL=label('H 太平洋高壓','#ffd2c2',.8,HP,0,.9,0);
+/* track lines */
+function trackLine(col){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(3*600),3));g.setDrawRange(0,0);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:col}));GM.add(l);return l;}
+const TL=[trackLine(0xffcf5a),trackLine(0x8fe3ff)],OLD=[trackLine(0x9a8a6a),trackLine(0x6a8a9a)];
+function setTrack(l,pts){const a=l.geometry.attributes.position.array;pts.slice(0,600).forEach((p,i)=>{const[x0,z0]=P2(p[0],p[1]);a[i*3]=x0;a[i*3+1]=.12;a[i*3+2]=z0;});l.geometry.attributes.position.needsUpdate=true;l.geometry.setDrawRange(0,Math.min(600,pts.length));}
+/* ensemble points + cone (mission 2) */
+const eG=new THREE.BufferGeometry(),eP=new Float32Array(300);eG.setAttribute('position',new THREE.BufferAttribute(eP,3));const ens=new THREE.Points(eG,new THREE.PointsMaterial({color:0xffffff,size:.09}));ens.frustumCulled=false;GM.add(ens);
+const ring=mesh(new THREE.RingGeometry(.9,1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.9,side:THREE.DoubleSide}),0,.15,0,GM);
+const disc=mesh(new THREE.CircleGeometry(1,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffcf5a,transparent:true,opacity:.3,depthWrite:false}),0,.14,0,GM);
+const S={hx:150,run:false,tr:[],log1:{},t:0,R2:200,ens:[],mean:null,in2:0,d3:1500,tr3:[[],[]],rot3:0,log3:{},pos4:-1,tried4:{},sc5:0,m5:0,run5:false,log5:{},hist5:[],sel6:[],chk6:''};
+/* ---------- mission 1: steering by the high ---------- */
+const TW=[121,23.7];
+/* simple steering: west along the south side of the high, north at its western edge, then north-east */
+function steer(p,hx){const xe=hx-14,turn=1/(1+Math.exp((p[0]-(xe+2))/1.2)),rec=1/(1+Math.exp((29-p[1])/1.5));let vx=-.2*(1-turn)-.02*turn,vy=.06*(1-turn)+.2*turn;vx=vx*(1-rec)+.22*rec;vy=vy*(1-rec)+.13*rec;return [vx,vy];}
+function track1(hx){const pts=[[140,18]];let p=pts[0];for(let h=0;h<240;h++){const v=steer(p,hx);p=[p[0]+v[0],p[1]+v[1]];pts.push(p);if(p[0]<LO0+.5||p[1]>LA1-.5||p[0]>LO1-.5)break;}return pts;}
+const hitsTW=pts=>pts.some(p=>Math.hypot(p[0]-TW[0],p[1]-TW[1])<1.3);
+/* ---------- mission 2: ensemble ---------- */
+function ensemble(){S.ens=[];for(let k=0;k<100;k++){let p=[133,17];const dh=(Math.random()+Math.random()+Math.random()-1.5)*.22,ds=1+(Math.random()+Math.random()-1)*.25;for(let h=0;h<72;h++){const a=Math.atan2(.11,-.16)+dh*(h/72)*1.6;p=[p[0]+Math.cos(a)*.19*ds,p[1]+Math.sin(a)*.19*ds];}S.ens.push(p);}
+ S.mean=S.ens.reduce((a,p)=>[a[0]+p[0]/100,a[1]+p[1]/100],[0,0]);S.ens.forEach((p,i)=>{const[x0,z0]=P2(p[0],p[1]);eP[i*3]=x0;eP[i*3+1]=.2;eP[i*3+2]=z0;});eG.attributes.position.needsUpdate=true;}
+const inside2=()=>S.mean?S.ens.filter(p=>Math.hypot(p[0]-S.mean[0],p[1]-S.mean[1])*KM<=S.R2).length:0;
+/* ---------- mission 3: Fujiwhara ---------- */
+function run3(d){const c=[136,21],half=d/KM/2;let a=0;const A=[],B=[];let cx=c[0],cy=c[1];for(let h=0;h<=96;h++){const w=1.1*clamp((1300-d)/400,0,1)*(1+.3*Math.max(0,1-d/1000));a+=w*Math.PI/180;cx-=.07;cy+=.06;A.push([cx+Math.cos(a)*half,cy+Math.sin(a)*half]);B.push([cx-Math.cos(a)*half,cy-Math.sin(a)*half]);}return {A,B,rot:a*180/Math.PI};}
+/* ---------- mission 4: Taiwan close-up, rain from SW flow ---------- */
+const T4={lo0:116,lo1:127,la0:19.5,la1:28.5},W4=8.4,H4=W4*(T4.la1-T4.la0)/(T4.lo1-T4.lo0),U4=W4/(T4.lo1-T4.lo0);
+const P4=(lo,la)=>[(lo-T4.lo0)*U4-W4/2,H4/2-(la-T4.la0)*U4];
+let rainCv;const m4tex=mapTex(T4.lo0,T4.lo1,T4.la0,T4.la1,800,(g,X,Y)=>{rainCv={g,X,Y};});
+const baseImg=(()=>{const c=m4tex.image,b=document.createElement('canvas');b.width=c.width;b.height=c.height;b.getContext('2d').drawImage(c,0,0);return b;})();
+mesh(new THREE.PlaneGeometry(W4,H4).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:m4tex}),0,0,0,G4);
+label('臺灣','#c8ffb8',.75,G4,P4(122.6,24.2)[0],.4,P4(122.6,24.2)[1]);
+const POS4=[['東方海面',124.6,23.6],['東南方',123.6,21.0],['巴士海峽',120.8,20.6],['北部海面',121.6,26.7],['臺灣海峽北部',119.4,26.4],['大陸沿海',117.4,24.4]];
+const ty4=typhoon(G4,1.6);const arrows4=[];for(let k=0;k<5;k++){const a=mesh(cone(.12,.4,10),mat(0x8fe3ff,{emissive:0x1d5a70}),0,.3,0,G4);a.visible=false;arrows4.push(a);}
+const Q4=[120.6,23.0];
+function rain4(i){if(i<0)return 0;const[,lo,la]=POS4[i],dx=Q4[0]-lo,dy=Q4[1]-la,d=Math.hypot(dx,dy),tx=-dy/d,ty=dx/d,sw=Math.max(0,(tx+ty)*.7071),g=(d/3)*Math.exp(1-d/3);return Math.round(3200*sw*g/10)*10;}
+function paint4(){const g=m4tex.image.getContext('2d');g.drawImage(baseImg,0,0);const r=rain4(S.pos4);if(r>0&&rainCv){const{X,Y}=rainCv;const al=Math.min(.85,r/2400);g.fillStyle=`rgba(80,60,220,${al})`;g.beginPath();[[120.2,22.6],[120.9,22.4],[121.1,23.4],[121.0,24.2],[120.5,24.0],[120.2,23.4]].forEach(([lo,la],i)=>i?g.lineTo(X(lo),Y(la)):g.moveTo(X(lo),Y(la)));g.closePath();g.fill();}m4tex.needsUpdate=true;}
+/* ---------- mission 5: a reservoir ---------- */
+mesh(boxg(6,1.6,.5),mat(0x9aa3ad),0,.8,-1.6,G5);const basin=mesh(boxg(6,2,3),new THREE.MeshStandardMaterial({color:0x6b5a46,transparent:true,opacity:.35,side:THREE.BackSide}),0,1,0,G5);
+const water=mesh(boxg(5.9,1,2.9),mat(0x3a8fd0,{transparent:true,opacity:.85,roughness:.2}),0,.5,0,G5);const wL=label('','#ffffff',.85,G5,0,2.6,0);
+label('水庫','#cfe8ff',.8,G5,-3.6,2.2,0);
+const RAIN5=[3,4,6,6,12,14,6,6,6,5,3,3],TYR=[0,0,0,0,0,0,22,26,0,0,0,0],USE5=9.2;
+function sim5(withTy){let s=55;const out=[s];for(let m=0;m<12;m++){s=clamp(s+RAIN5[m]+(withTy?TYR[m]:0)-USE5,0,100);out.push(s);}return out;}
+/* ---------- mission 6: preparing a home ---------- */
+const ITEMS=[['清理排水溝',1],['固定陽台的盆栽和招牌',1],['準備手電筒、飲用水和乾糧',1],['住在低窪或山坡地，聽從撤離',1],['隨時注意氣象署的警報',1],['去海邊看大浪',0],['颱風天上山露營',0],['風雨突然停了就出門買東西',0]];
+{const h=group(G6,0,0,0);mesh(boxg(3,1.8,2.4),mat(0xe8d8b8),0,.9,0,h);const roof=mesh(cone(2.4,1.2,4),mat(0xb5523f),0,2.4,0,h);roof.rotation.y=Math.PI/4;mesh(boxg(.6,1,.05),mat(0x6b4a2b),0,.5,1.22,h);
+ [[-1,1.1],[1,1.1]].forEach(([x0,y0])=>mesh(boxg(.6,.5,.05),mat(0x8fe3ff,{emissive:0x0a3040}),x0,y0,1.22,h));label('我的家','#ffffff',.8,G6,0,3.4,0);}
+/* ---------- show ---------- */
+function show(i){GM.visible=i<=2;G4.visible=i===3;G5.visible=i===4;G6.visible=i===5;HP.visible=i===0;TY[1].visible=i===2;ens.visible=i===1;ring.visible=disc.visible=i===1&&!!S.mean;TL.forEach(l=>l.geometry.setDrawRange(0,0));OLD.forEach(l=>l.geometry.setDrawRange(0,0));TY[0].visible=i<=2;}
+/* ---------- controls ---------- */
+card('控制台：太平洋高壓',()=>cur===0).slider({label:'高壓中心的經度',min:126,max:155,step:1,get:()=>S.hx,set:v=>{S.hx=v;},fmt:v=>`東經 ${v} 度`,dis:()=>S.run})
+ .btns([[()=>S.run?'颱風移動中…':'▶ 颱風出發',()=>{if(S.tr.length)setTrack(OLD[0],S.tr);S.tr=track1(S.hx);S.t=0;S.run=true;},{go:1,dis:()=>S.run}]]).text('高壓越往西伸，它南邊往西吹的風就延伸得越遠。');
+card('控制台：預報的圓圈',()=>cur===1).btns([['🎲 跑 100 種可能的路徑',()=>{ensemble();},{go:1}]]).slider({label:'圓圈半徑',min:50,max:500,step:10,get:()=>S.R2,set:v=>S.R2=v,fmt:v=>v+' 公里',dis:()=>!S.mean})
+ .stats([['圈內的颱風中心',()=>S.mean?inside2()+'／100':'—']]).text('每個白點是一種可能的 3 天後颱風中心位置。');
+card('控制台：兩個颱風',()=>cur===2).slider({label:'兩個颱風的距離',min:600,max:2000,step:50,get:()=>S.d3,set:v=>S.d3=v,fmt:v=>v+' 公里',dis:()=>S.run})
+ .btns([[()=>S.run?'移動中…':'▶ 讓颱風走 4 天',()=>{const r=run3(S.d3);S.tr3=[r.A,r.B];S.rot3=r.rot;S.t=0;S.run=true;},{go:1,dis:()=>S.run}]]).stats([['互相繞轉了',()=>S.tr3[0].length?Math.round(S.rot3)+' 度':'—']]);
+card('控制台：颱風在哪裡',()=>cur===3).chips('把颱風放在',POS4.map(p=>p[0]),()=>S.pos4,i=>{S.pos4=i;S.tried4[i]=cur+1;paint4();});
+card('控制台：一年的水庫',()=>cur===4).chips('這一年',['有 2 個颱風帶來雨','整年沒有颱風'],()=>S.sc5,i=>{S.sc5=i;S.m5=0;S.run5=false;},{dis:()=>S.run5})
+ .btns([[()=>S.run5?'一個月一個月過…':'▶ 過一年',()=>{S.m5=0;S.run5=true;S.hist5=sim5(S.sc5===0);},{go:1,dis:()=>S.run5}]]).stats([['水庫蓄水',()=>S.hist5.length?Math.round(S.hist5[Math.floor(S.m5)])+'%':'—']]);
+const c6=card('控制台：防颱準備',()=>cur===5);c6.btns(ITEMS.map((it,i)=>[()=>(S.sel6.includes(i)?'✓ ':'')+it[0],()=>{const k=S.sel6.indexOf(i);k>=0?S.sel6.splice(k,1):S.sel6.push(i);S.chk6='';},{on:()=>S.sel6.includes(i)}]));
+c6.btns([['檢查我的選擇',()=>{const ok=ITEMS.every((it,i)=>!!it[1]===S.sel6.includes(i));const miss=ITEMS.filter((it,i)=>it[1]&&!S.sel6.includes(i)).length,bad=ITEMS.filter((it,i)=>!it[1]&&S.sel6.includes(i)).length;S.chk6=ok?'ok':`還有 ${miss} 個該做的沒選、${bad} 個危險的選了。`;ding(ok);},{go:1}]]).text(()=>S.chk6==='ok'?'全部正確！':S.chk6||'選出颱風來之前和颱風天裡<b>該做的事</b>。');
+/* ---------- data canvas ---------- */
+function draw(){const sm=W<520,L=sm?40:52,R=14,Tp=30,B=H-(sm?26:30);F(sm?12:14,700);
+ if(cur===0){T('颱風被高壓推著走',L,18,'#fff');F(sm?11:13);T('撞上臺灣：'+(S.log1.hit===1?'✓ 看過了':'還沒'),L,Tp+26,S.log1.hit===1?'#9be37a':DIM);T('轉向、沒撞上臺灣：'+(S.log1.miss===1?'✓ 看過了':'還沒'),L,Tp+52,S.log1.miss===1?'#9be37a':DIM);
+  if(S.tr.length&&!S.run){F(sm?12:14,700);T(hitsTW(S.tr)?'這次颱風撞上臺灣了':'這次颱風轉彎，沒有撞上臺灣',L,Tp+92,hitsTW(S.tr)?'#ff8a70':'#8fe3ff');}return;}
+ if(cur===1){T('100 種可能位置，離平均位置多遠？',L,18,'#fff');if(!S.mean){F(13);T('先按「🎲 跑 100 種可能的路徑」',L,Tp+30,DIM);return;}
+  const ds=S.ens.map(p=>Math.hypot(p[0]-S.mean[0],p[1]-S.mean[1])*KM).sort((a,b)=>a-b),mx=Math.max(500,ds[99]),X=v=>L+v/mx*(W-L-R),Y=k=>B-k/100*(B-Tp);line(L,B,W-R,B,RULE);line(L,Tp,L,B,RULE);
+  x.strokeStyle='#8fe3ff';x.lineWidth=2;x.beginPath();ds.forEach((d,i)=>i?x.lineTo(X(d),Y(i+1)):x.moveTo(X(d),Y(1)));x.stroke();line(X(S.R2),Tp,X(S.R2),B,'#ffcf5a',2);line(L,Y(70),W-R,Y(70),'rgba(255,255,255,.3)',1,[4,4]);
+  F(sm?9.5:11);T('70 個',L-4,Y(70)+4,DIM,'right');T('100',L-4,Y(100)+4,DIM,'right');[0,200,400].forEach(v=>T(v+' 公里',X(v),B+14,DIM,'center'));F(sm?11:13,700);T(`圈內 ${inside2()} 個`,X(S.R2)+6,Tp+14,'#ffcf5a');return;}
+ if(cur===2){T('兩個颱風的雙人舞',L,18,'#fff');F(sm?11:13);T('靠近（1000 公里以內）：'+(S.log3.near===3?'✓ 看過了':'還沒'),L,Tp+26,S.log3.near===3?'#9be37a':DIM);T('離很遠（1500 公里以上）：'+(S.log3.far===3?'✓ 看過了':'還沒'),L,Tp+52,S.log3.far===3?'#9be37a':DIM);
+  if(S.tr3[0].length&&!S.run){F(sm?12:14,700);T(S.rot3>40?`互相繞轉了 ${Math.round(S.rot3)} 度！路徑很難預測`:'各走各的，幾乎沒有互相影響',L,Tp+92,S.rot3>40?'#ffcf5a':'#8fe3ff');}return;}
+ if(cur===3){T('臺灣南部山區 3 天的雨量（示意）',L,18,'#fff');const vals=POS4.map((p,i)=>rain4(i)),bw=(W-L-R)/6,mx=2600;vals.forEach((v,i)=>{const h=v/mx*(B-Tp-34),x0=L+bw*i+6;rect(x0,B-h,bw-12,h,i===S.pos4?'#6a5cff':S.tried4[i]===cur+1?'#4a5aa8':'rgba(255,255,255,.08)');F(sm?9:11);T(POS4[i][0],x0+(bw-12)/2,B+14,i===S.pos4?'#fff':DIM,'center');if(S.tried4[i]===cur+1){F(sm?9.5:11,700);T(v+' 毫米',x0+(bw-12)/2,B-h-6,'#fff','center');}});return;}
+ if(cur===4){T('水庫蓄水率（一年）',L,18,'#fff');const X=m=>L+m/12*(W-L-R),Y=v=>B-v/100*(B-Tp);line(L,B,W-R,B,RULE);line(L,Tp,L,B,RULE);rect(L,Y(25),W-L-R,Y(0)-Y(25),'rgba(255,90,90,.12)');F(sm?9.5:11);T('25% 以下要限水',L+4,Y(25)-4,'#ff8a8a');[0,50,100].forEach(v=>T(v+'%',L-4,Y(v)+4,DIM,'right'));
+  ['1月','4月','7月','10月'].forEach((s,i)=>T(s,X(i*3+.5),B+14,DIM,'center'));for(let m=0;m<12;m++){if(TYR[m]&&S.sc5===0){F(sm?9:10.5);T('颱風',X(m+.5),Tp+10,'#ffcf5a','center');}}
+  [[0,'#8fe3ff'],[1,'#ff9a7a']].forEach(([k,c])=>{const h=S.log5[k]?sim5(k===0):null;if(h&&!(S.run5&&S.sc5===k)){x.strokeStyle=c+'88';x.lineWidth=2;x.beginPath();h.forEach((v,m)=>m?x.lineTo(X(m),Y(v)):x.moveTo(X(m),Y(v)));x.stroke();}});
+  if(S.hist5.length){const c=S.sc5?'#ff9a7a':'#8fe3ff';x.strokeStyle=c;x.lineWidth=3;x.beginPath();for(let m=0;m<=Math.floor(S.m5);m++){m?x.lineTo(X(m),Y(S.hist5[m])):x.moveTo(X(m),Y(S.hist5[m]));}x.stroke();}return;}
+ if(cur===5){T('防颱準備',L,18,'#fff');F(sm?11:13);T(`已選 ${S.sel6.length} 項`,L,Tp+24,DIM);if(S.chk6==='ok'){F(sm?13:15,700);T('全部正確！',L,Tp+56,'#9be37a');}}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'被高壓推著走',goal:'移動太平洋高壓，讓颱風一次<b>撞上臺灣</b>、一次<b>轉彎沒撞上</b>。',hint:'拉「高壓中心的經度」，按「▶ 颱風出發」。高壓往西伸，颱風就容易往西走。',init(){show(0);S.hx=150;S.tr=[];S.log1={};S.run=false;},
+  ok:()=>S.log1.hit===1&&S.log1.miss===1,got:()=>'兩種路徑都看過了。',
+  q:'夏天太平洋高壓很強、往西伸的時候，颱風比較常怎麼走？',a:['沿著高壓的南邊往西走，容易靠近臺灣','一直往東走','停在原地不動'],
+  ex:'太平洋高壓周圍的風是<b>順時針</b>吹的：高壓南邊吹東風，把颱風往西推；走到高壓西邊，風轉成往北吹，颱風就往北轉。所以高壓強、往西伸時，颱風容易一路往西靠近臺灣；高壓減弱或往東退，颱風就容易提早轉向日本。'},
+ {t:'預報的圓圈',goal:'跑出 100 種可能的路徑，再調整圓圈，讓<b>大約 70 個</b>（65～75 個）颱風中心落在圈內。',hint:'先按「🎲 跑 100 種可能的路徑」，再拉「圓圈半徑」。',init(){show(1);S.mean=null;S.ens=[];S.R2=200;},
+  ok:()=>!!S.mean&&inside2()>=65&&inside2()<=75,got:()=>`半徑 ${S.R2} 公里，圈內有 ${inside2()} 個。`,
+  q:'氣象署颱風路徑圖上的潛勢範圍（圓圈），是什麼意思？',a:['颱風中心大約有七成機會落在這個範圍裡','這是暴風圈的大小','颱風一定會經過圓心'],
+  ex:'預報不可能完全準。氣象署用過去五年預報誤差的<b>第 70 百分位</b>畫出圓圈：颱風中心大約有<b>七成</b>機會落在裡面，還有三成可能跑到圈外。預報的時間越久，誤差越大，圓圈就越大。圓圈<b>不是</b>暴風圈，暴風圈是另外畫的。'},
+ {t:'兩個颱風跳舞',goal:'讓兩個颱風一次距離 <b>1000 公里以內</b>、一次 <b>1500 公里以上</b>，比較它們的路徑。',hint:'拉「兩個颱風的距離」，按「▶ 讓颱風走 4 天」。',init(){show(2);S.d3=1500;S.tr3=[[],[]];S.log3={};S.run=false;},
+  ok:()=>S.log3.near===3&&S.log3.far===3,got:()=>'近的和遠的都看過了。',
+  q:'兩個颱風靠得很近時，可能發生什麼事？',a:['互相牽引、繞著彼此轉，路徑變得難預測','一定會合併成一個超級颱風','兩個都馬上消失'],
+  ex:'兩個颱風靠近到大約 1000～1350 公里以內時，彼此的環流會互相牽引，在北半球會繞著共同的中心<b>逆時針</b>轉，這叫<b>藤原效應</b>。有時會讓颱風打轉、停留更久，路徑變得很難預測。'},
+ {t:'颱風帶來的豪雨',goal:'把颱風放到不同位置（至少 3 個），找出讓臺灣南部山區雨量超過 <b>1000 毫米</b>、而且颱風<b>已經離開臺灣往北</b>的位置。',hint:'藍色箭頭是吹向臺灣南部的風。看看颱風在哪裡時，風是從西南方吹來的。',init(){show(3);S.pos4=-1;S.tried4={};paint4();},
+  ok:()=>Object.keys(S.tried4).filter(k=>S.tried4[k]===cur+1).length>=3&&S.pos4>=0&&POS4[S.pos4][2]>25.5&&rain4(S.pos4)>=1000,got:()=>`颱風在${POS4[S.pos4][0]}，南部山區下了 ${rain4(S.pos4)} 毫米！`,
+  q:'為什麼颱風往北離開後，南部還可能下豪雨？',a:['颱風的逆時針環流把西南方的溼空氣引進來，撞上山脈下雨','颱風會倒退回來','因為南部比較熱'],
+  ex:'颱風的風是<b>逆時針</b>轉的。颱風跑到臺灣北邊或西北邊時，它南邊的風正好從<b>西南方</b>吹向臺灣，把海上的溼空氣一直送進來，撞上中央山脈就下大雨，這叫<b>引進西南氣流</b>。2009 年莫拉克颱風就是這樣，8 月 6～10 日累積雨量達 3060 毫米。'},
+ {t:'颱風也帶來水',goal:'比較「有 2 個颱風」和「整年沒有颱風」的一年，水庫的蓄水會怎樣。',hint:'兩種情況各按一次「▶ 過一年」。',init(){show(4);S.sc5=0;S.m5=0;S.run5=false;S.log5={};S.hist5=[];},
+  ok:()=>S.log5[0]===5&&S.log5[1]===5,got:()=>'兩種年份都看過了。',
+  q:'颱風對臺灣有沒有好處？',a:['有，颱風帶來大量雨水，補充水庫','完全沒有好處','颱風會把水庫的水吹走'],
+  ex:'臺灣的雨很多集中在梅雨和颱風季，<b>颱風雨</b>是水庫重要的進帳。2020 年臺灣 56 年來第一次沒有颱風登陸，水庫集水區雨量很少，2021 年臺中、苗栗等地就實施「供五停二」的<b>限水</b>。颱風會造成災害，也帶來我們需要的水。'},
+ {t:'防颱準備',goal:'從 8 件事裡，選出颱風來之前和颱風天<b>該做的事</b>，不要選危險的。',hint:'按下去會打勾，再按一次取消。選好按「檢查我的選擇」。',init(){show(5);S.sel6=[];S.chk6='';},
+  ok:()=>S.chk6==='ok',got:()=>'防颱準備做好了！',
+  q:'颱風眼經過時，風雨突然停了，應該怎麼做？',a:['繼續待在室內，另一邊的強風很快就會來','趕快出門把事情辦完','到海邊看看'],
+  ex:'颱風眼裡風小雨停，甚至看得到藍天，但颱風眼過去以後，<b>另一邊的眼牆</b>馬上帶來強風豪雨，而且風向相反。所以風雨突然停了，也要繼續待在安全的室內，直到警報解除。'}];
+startGame({key:'typhoon-path-stars',missions:MISS,draw,end:'全部完成！看懂颱風的路徑和預報，就能提早準備；颱風帶來災害，也帶來我們需要的水。',
+ reset(){S.run=false;S.run5=false;},
+ tag:()=>['移動太平洋高壓，看颱風往哪走','颱風 3 天後會在哪裡？','兩個颱風靠近會怎樣？','颱風在哪裡時，南部雨最大？','有颱風和沒颱風的一年','颱風要來了，該做什麼？'][cur],
+ step(dt){const spin=performance.now()/600;TY.forEach(t=>t.rotation.y=spin);ty4.rotation.y=spin;
+  if(cur===0){const[x0,z0]=P2(S.hx,30);HP.position.set(x0,.2,z0);if(S.run){S.t+=dt*40;const n=Math.min(S.tr.length,Math.floor(S.t)+1);setTrack(TL[0],S.tr.slice(0,n));const p=S.tr[n-1];const[a,b]=P2(p[0],p[1]);TY[0].position.set(a,.25,b);if(n>=S.tr.length){S.run=false;const h=hitsTW(S.tr);S.log1[h?'hit':'miss']=cur+1;tone(h?260:520,.25,.08);}}else if(!S.tr.length){const[a,b]=P2(140,18);TY[0].position.set(a,.25,b);}}
+  if(cur===1){const[a,b]=P2(133,17);TY[0].position.set(a,.25,b);ring.visible=disc.visible=!!S.mean;if(S.mean){const[mx,mz]=P2(S.mean[0],S.mean[1]),r=S.R2/KM*U;ring.position.set(mx,.15,mz);disc.position.set(mx,.14,mz);ring.scale.setScalar(r);disc.scale.setScalar(r);setTrack(TL[0],[[133,17],S.mean]);}}
+  if(cur===2){if(S.tr3[0].length){const n=S.run?Math.min(97,Math.floor(S.t)+1):97;if(S.run){S.t+=dt*20;if(S.t>=96){S.run=false;if(S.d3<=1000&&S.rot3>40)S.log3.near=cur+1;if(S.d3>=1500&&S.rot3<10)S.log3.far=cur+1;}}
+    [0,1].forEach(k=>{setTrack(TL[k],S.tr3[k].slice(0,n));const p=S.tr3[k][n-1];const[a,b]=P2(p[0],p[1]);TY[k].position.set(a,.25,b);});}
+   else{const h=S.d3/KM/2;[[136+h,21],[136-h,21]].forEach((p,k)=>{const[a,b]=P2(p[0],p[1]);TY[k].position.set(a,.25,b);});}}
+  if(cur===3){ty4.visible=S.pos4>=0;if(S.pos4>=0){const[,lo,la]=POS4[S.pos4];const[a,b]=P2_4(lo,la);ty4.position.set(a,.3,b);const dx=Q4[0]-lo,dy=Q4[1]-la,d=Math.hypot(dx,dy),tx=-dy/d,ty=dx/d;
+    arrows4.forEach((ar,k)=>{const lo2=Q4[0]-tx*(1.6-k*.4),la2=Q4[1]-ty*(1.6-k*.4);const[ax,az]=P2_4(lo2,la2);ar.position.set(ax,.3,az);ar.rotation.set(0,0,0);ar.lookAt(ax+tx,.3,az-ty);ar.rotateX(Math.PI/2);ar.visible=true;});}else arrows4.forEach(a=>a.visible=false);}
+  if(cur===4){if(S.run5){S.m5=Math.min(12,S.m5+dt*2.4);if(S.m5>=12){S.run5=false;S.log5[S.sc5]=cur+1;ding(true);}}const v=S.hist5.length?S.hist5[Math.floor(S.m5)]:55;const h=Math.max(.02,v/100*1.9);water.scale.y=h;water.position.y=h/2;setLabel(wL,Math.round(v)+'%'+(v<25?' 限水！':''),v<25?'#ff8a8a':'#ffffff');}}});
+function P2_4(lo,la){return P4(lo,la);}
+</script>
+</body></html>
