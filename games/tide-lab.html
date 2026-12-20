@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>潮汐：月亮拉著大海跑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0b1530;--panel:#121f40;--panel2:#1a2a52;--btn:#273b6b;--rule:#36508a;--ink:#eef3ff;--dim:#a8b8df;--glass:rgba(8,14,32,.88);--acc:#ffd36b;--on:#2e2200;--acc2:#7fe0ff;--on2:#042a3a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>潮汐<span>月亮拉著大海跑</span></h1>
+    <p class="sub">海水每天漲兩次、退兩次，是月亮和太陽在拉。從太空俯瞰地球，看海水怎麼被拉成兩個隆起，再算準時間，走過澎湖退潮才出現的「摩西分海」。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>從一次滿潮到下一次滿潮，大約 12 小時 25 分鐘，所以每天的滿潮時間會比前一天晚大約 50 分鐘。</li><li>太陽也會拉海水，但它離我們太遠，造成的潮汐只有月亮的一半左右。</li><li>臺灣西海岸的潮差，從南北兩端往中部變大，苗栗到臺中一帶最大，平均約 4 公尺；東海岸只有 1 公尺左右。</li><li>澎湖奎壁山和赤嶼之間的礫石步道約 300 公尺長，只在退潮時露出來，「發現水淹到腳時，回漲速度很快」。</li><li>這個遊戲是簡化的模型：真實的滿潮時間會因為海岸地形而延後，每天兩次滿潮的高度也不一定一樣。要去海邊，請看中央氣象署的潮汐預報。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+/* time t in hours from 農曆初一 00:00 (new moon). Sun along +x. */
+const SYN=29.53,PLACES=[{n:'臺中港',A:2.3,c:'#ffd36b'},{n:'花蓮港',A:.75,c:'#9be37a'},{n:'澎湖奎壁山',A:1.3,c:'#ff9fb8'}],RS=.46,PATH=-.55;
+const S={t:12,place:0,play:false,arrows:0,highs:[],seen:{},walk:null};
+const mu=t=>TAU*(t/24)/SYN,phi=t=>TAU*(t-12)/24;
+const P=()=>PLACES[S.place],Am=()=>P().A/(1+RS),As=()=>P().A*RS/(1+RS);
+const tide=t=>Am()*Math.cos(2*(phi(t)-mu(t)))+As()*Math.cos(2*phi(t));
+const lunar=t=>Math.floor(t/24)+1,hh=t=>{const h=((t%24)+24)%24;return `${Math.floor(h)}:${String(Math.floor((h%1)*60)).padStart(2,'0')}`;};
+const PHN=['新月','眉月','上弦月','盈凸月','滿月','虧凸月','下弦月','殘月'],phase=t=>PHN[Math.round(((mu(t)/TAU)%1)*8)%8];
+const NUM=["","一","二","三","四","五","六","七","八","九","十"],lname=v=>v<=10?"初"+NUM[v]:v<20?"十"+NUM[v-10]:v===20?"二十":v<30?"廿"+NUM[v-20]:"三十";
+const springK=t=>Math.cos(2*mu(t));/* 1 = 大潮, -1 = 小潮 */
+const range=t=>{const d=Math.floor(t/24)*24;let a=1e9,b=-1e9;for(let k=0;k<=96;k++){const v=tide(d+k/4);a=Math.min(a,v);b=Math.max(b,v);}return b-a;};
+/* ---------- 3D: looking down on the Earth–Moon system ---------- */
+view({pos:[1.2,19,8.5],tgt:[1.2,-.4,.3],need:1.3,fov:42});ctl.maxPolarAngle=1.25;
+key.position.set(30,3,0);key.intensity=1.2;scene.children.filter(o=>o.isHemisphereLight).forEach(o=>o.intensity=.35);
+const earth=group();mesh(sph(2,48,32),mat(0x3f7a4a,{roughness:.9}),0,0,0,earth);
+[[.3,.4,.9],[2.2,-.2,.7],[3.9,.6,.6],[5.1,-.5,.8]].forEach(([a,la,k])=>{const m=mesh(sph(.7*k,16,12),mat(0x8a7a52,{roughness:1}),Math.cos(a)*1.55,la,Math.sin(a)*1.55,earth);m.scale.y=.45;});
+const oG=sph(1,64,32),oBase=oG.attributes.position.array.slice();const ocean=mesh(oG,new THREE.MeshStandardMaterial({color:0x3a9cf0,transparent:true,opacity:.72,roughness:.25}));
+function shapeOcean(){const p=oG.attributes.position.array,m=mu(S.t),k=.55/2.3;for(let i=0;i<p.length;i+=3){const x=oBase[i],y=oBase[i+1],z=oBase[i+2],ang=Math.atan2(-z,x),c2=1-y*y;
+  const r=2.12+k*(Am()*Math.cos(2*(ang-m))+As()*Math.cos(2*ang))*c2;p[i]=x*r;p[i+1]=y*r;p[i+2]=z*r;}oG.attributes.position.needsUpdate=true;oG.computeVertexNormals();}
+const pin=group(earth);mesh(cyl(.035,.035,.9,8),mat(0xffffff),0,.45,0,pin);const flag=mesh(boxg(.42,.24,.02),mat(0xff5a6e),.22,.78,0,pin);pin.position.set(2.05,0,0);pin.rotation.z=-Math.PI/2;
+const pinL=label('臺中港','#ffd36b',.75,scene,0,0,0);
+const moon=mesh(sph(.62,32,20),mat(0xd9d9e0,{roughness:.95}));const moonL=label('月亮','#ffffff',.7,scene,0,0,0);
+const orbit=mesh(new THREE.RingGeometry(6.57,6.63,128),new THREE.MeshBasicMaterial({color:0x3b5694,side:THREE.DoubleSide}));orbit.rotation.x=-Math.PI/2;
+glow('255,220,120',5,scene,12.6,0,0);label('太陽光 ←','#ffd36b',.8,scene,9.8,1.4,-3.8);
+for(let k=-2;k<=2;k++){const a=mesh(cyl(.03,.03,2.2,6),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.5}),10.4,0,k*1.4);a.rotation.z=Math.PI/2;const h=mesh(cone(.12,.3,8),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.6}),9.15,0,k*1.4);h.rotation.z=Math.PI/2;}
+/* pull arrows: 1 = the Moon's pull at near side / centre / far side; 2 = compared with the centre */
+const AR=group();function arrow(len,col){const g2=group(AR),m=new THREE.MeshBasicMaterial({color:col});mesh(cyl(.07,.07,1,8),m,0,.5,0,g2);mesh(cone(.18,.38,10),m,0,1.15,0,g2);g2.userData.len=len;return g2;}
+const arA=[arrow(1.6,0xff8f6b),arrow(1.1,0xffd36b),arrow(.75,0x9be37a)],arB=[arrow(.5,0xff8f6b),arrow(.35,0x9be37a)];
+const arL=[label('',`#ff8f6b`,.62,scene),label('','#ffd36b',.62,scene),label('','#9be37a',.62,scene)];
+function placeArrows(){const m=mu(S.t),u=V3(Math.cos(m),0,-Math.sin(m)),q=new THREE.Quaternion();AR.visible=S.arrows>0;arL.forEach(l=>l.visible=false);if(!S.arrows)return;
+  const set=(g2,pos,dir,len)=>{g2.visible=true;g2.position.copy(pos).add(V3(0,2.4,0));q.setFromUnitVectors(V3(0,1,0),dir);g2.quaternion.copy(q);g2.scale.set(1,len,1);};
+  arA.concat(arB).forEach(g2=>g2.visible=false);
+  if(S.arrows===1){[2.6,0,-2.6].forEach((d,i)=>set(arA[i],u.clone().multiplyScalar(d),u,arA[i].userData.len));['近的一邊：拉最大','地心','遠的一邊：拉最小'].forEach((t2,i)=>{arL[i].visible=true;setLabel(arL[i],t2);arL[i].position.copy(u.clone().multiplyScalar([2.6,0,-2.6][i]+(i===2?-.9:.9))).add(V3(0,3.3,0));});}
+  else{set(arB[0],u.clone().multiplyScalar(2.6),u,1.1);set(arB[1],u.clone().multiplyScalar(-2.6),u.clone().negate(),.8);arL[0].visible=true;setLabel(arL[0],'被拉向月亮');arL[0].position.copy(u.clone().multiplyScalar(4.4)).add(V3(0,3,0));arL[2].visible=true;setLabel(arL[2],'被「留在後面」');arL[2].position.copy(u.clone().multiplyScalar(-4.6)).add(V3(0,3,0));}}
+function place(){const m=mu(S.t);moon.position.set(Math.cos(m)*6.6,0,-Math.sin(m)*6.6);moonL.position.copy(moon.position).add(V3(0,1.1,0));
+  earth.rotation.y=phi(S.t);const w=pin.getWorldPosition(V3());pinL.position.copy(w).multiplyScalar(1.45).add(V3(0,1.1,0));setLabel(pinL,P().n,P().c);flag.material.color.set(P().c);}
+/* ---------- time ---------- */
+let lastH=null,lastT=null;
+function advance(dh){const t0=S.t;S.t=Math.max(0,S.t+dh);if(S.t>SYN*24*2)S.t-=SYN*24;
+  const h1=tide(S.t-.25),h0=tide(S.t-.5),h2=tide(S.t);if(dh>0&&h1>h0&&h1>=h2){const tt=S.t-.25;const mh=myH();if(!mh.length||Math.abs(tt-mh[mh.length-1].t)>6)S.highs.push({t:tt,m:cur,p:S.place});}
+  note();}
+function note(){const k=springK(S.t);if(k>.92)S.seen.spring=cur+1;if(k<-.92)S.seen.neap=cur+1;S.seen['p'+S.place]=cur+1;}
+const myH=()=>S.highs.filter(h=>h.m===cur&&h.p===S.place);
+/* ---------- the causeway walk (mission 6) ---------- */
+const WALKH=1;/* 300 m each way, plus looking around: 1 hour */
+function walkGo(){if(S.walk&&S.walk.on)return;S.walk={on:true,t0:S.t,ok:false,fail:false};S.play=true;}
+function walkStep(){const w=S.walk;if(!w||!w.on)return;if(tide(S.t)>PATH){w.fail=true;w.on=false;S.play=false;tone(150,.4,.1,'square');return;}if(S.t-w.t0>=WALKH){w.ok=true;w.on=false;S.play=false;ding(true);}}
+/* ---------- controls ---------- */
+const cc=card('控制台：潮汐').chips('地點',PLACES.map(p=>p.n),()=>S.place,i=>{S.place=i;S.highs=S.highs.filter(h=>h.p===i||h.m!==cur);note();},{dis:()=>!!(S.walk&&S.walk.on)})
+ .slider({label:'農曆日期',min:1,max:30,step:1,get:()=>lunar(S.t),set:v=>{S.t=(v-1)*24+((S.t%24)+24)%24;S.play=false;note();},fmt:v=>lname(v)+'（'+phase(S.t)+'）',dis:()=>!!(S.walk&&S.walk.on)})
+ .slider({label:'時刻',min:0,max:23.75,step:.25,get:()=>((S.t%24)+24)%24,set:v=>{S.t=Math.floor(S.t/24)*24+v;S.play=false;note();},fmt:v=>hh(v),dis:()=>!!(S.walk&&S.walk.on)})
+ .btns([[()=>S.play?'暫停':'▶ 讓時間跑',()=>{S.play=!S.play;},{go:1,dis:()=>!!(S.walk&&S.walk.on)}]])
+ .chips('月亮的拉力',['不顯示','月亮拉三個地方','和地心比一比'],()=>S.arrows,i=>S.arrows=i)
+ .stats([['現在的潮位',()=>(tide(S.t)>=0?'+':'')+tide(S.t).toFixed(2)+' 公尺'],['正在',()=>tide(S.t+.1)>tide(S.t)?'漲潮 ↑':'退潮 ↓'],['今天的潮差',()=>range(S.t).toFixed(1)+' 公尺'+(springK(S.t)>.85?'（大潮）':springK(S.t)<-.85?'（小潮）':'')],['記錄到的滿潮',()=>myH().slice(-3).map(h=>`${lunar(h.t)} 日 ${hh(h.t)}`).join('、')||'—']])
+ .text('潮位是和平均海面比較的高度。地球和月亮的大小、距離，還有海水隆起的高度，都沒有照比例。');
+card('摩西分海：走步道',()=>cur===5).btns([[()=>S.walk&&S.walk.on?'走在步道上…':'出發走步道（來回約 1 小時）',walkGo,{go:1,dis:()=>!!(S.walk&&S.walk.on)||S.place!==2}]])
+ .stats([['步道的高度',()=>'平均海面下 '+(-PATH).toFixed(2)+' 公尺'],['步道現在',()=>tide(S.t)<PATH?'露出來了':'泡在水裡'],['結果',()=>!S.walk?'—':S.walk.on?'已經走了 '+Math.round((S.t-S.walk.t0)*60)+' 分鐘':S.walk.ok?'平安走回來了！':'海水漲上來，淹到腳了！']])
+ .text(()=>S.place!==2?'先把地點換成「澎湖奎壁山」。':'先用上面的日期和時刻，找一個步道會露出來、而且能撐 1 小時的時間，再按「出發」。');
+/* ---------- data: the tide curve for two days ---------- */
+function draw(){const sm=W<520,wide=!sm&&W>620,L=sm?36:46,R=wide?190:14,Tp=30,B=H-(sm?28:32),d0=Math.floor(S.t/24)*24,span=48,ym=Math.max(1.5,P().A*1.15),Xt=t=>L+(t-d0)/span*(W-L-R),Y=v=>(Tp+B)/2-v/ym*(B-Tp)/2;
+  F(sm?12:14,700);T(`${P().n}的潮位（兩天）`,L,18,'#fff');F(sm?10:11.5);T(`農曆 ${lunar(S.t)} 日・${phase(S.t)}`,W-R-(wide?8:0),18,DIM,'right');
+  line(L,Y(0),W-R,Y(0),'rgba(255,255,255,.25)',1,[3,4]);line(L,Tp,L,B,RULE);line(L,B,W-R,B,RULE);F(sm?9.5:11);
+  for(let v=-Math.floor(ym);v<=Math.floor(ym);v++)T((v>0?'+':'')+v,L-4,Y(v)+4,DIM,'right');
+  for(let h=0;h<=48;h+=6)T(h%24===0?(h?'隔天 0 時':'0 時'):(h%24)+'時',Xt(d0+h),B+13,DIM,'center');line(Xt(d0+24),Tp,Xt(d0+24),B,'rgba(255,255,255,.12)');
+  if(S.place===2){line(L,Y(PATH),W-R,Y(PATH),'#c9a46a',1.6,[6,4]);F(sm?9.5:10.5,700);T('步道高度',L+4,Y(PATH)+13,'#c9a46a');}
+  x.strokeStyle=P().c;x.lineWidth=2.4;x.beginPath();for(let k=0;k<=span*4;k++){const t=d0+k/4,v=tide(t);k?x.lineTo(Xt(t),Y(v)):x.moveTo(Xt(t),Y(v));}x.stroke();
+  myH().forEach(h=>{if(h.t>=d0&&h.t<=d0+span){dot(Xt(h.t),Y(tide(h.t)),4,'#fff');F(9.5,700);T(hh(h.t),Xt(h.t),Y(tide(h.t))-8,'#fff','center');}});
+  line(Xt(S.t),Tp,Xt(S.t),B,'rgba(255,255,255,.6)',1.2);dot(Xt(S.t),Y(tide(S.t)),5.5,'#fff');
+  if(S.walk&&(S.walk.on||S.walk.ok||S.walk.fail)){const a=Xt(S.walk.t0),b=Xt(S.walk.t0+WALKH);x.fillStyle=S.walk.fail?'rgba(255,90,110,.3)':'rgba(155,227,122,.3)';x.fillRect(a,Tp,b-a,B-Tp);}
+  if(wide){/* side view of the shore */const x0=W-R+18,w=R-26,gy=v=>Y(v);F(12,700);T('海邊的樣子',x0,Tp+4,'#fff');
+    x.fillStyle='#6b5a3f';x.beginPath();x.moveTo(x0,B);x.lineTo(x0,gy(-ym*.9));x.lineTo(x0+w*.3,gy(S.place===2?PATH:-ym*.5));x.lineTo(x0+w*.6,gy(S.place===2?PATH:0));x.lineTo(x0+w,gy(ym*.9));x.lineTo(x0+w,B);x.fill();
+    const lv=gy(tide(S.t));x.fillStyle='rgba(47,143,224,.7)';x.fillRect(x0,lv,w,B-lv);line(x0,lv,x0+w,lv,'#7fe0ff',1.5);
+    if(S.place===2){F(10.5);T('步道',x0+w*.42,gy(PATH)+14,'#e8d3a8','center');if(S.walk&&S.walk.on){dot(x0+w*(.35+.25*Math.abs(Math.sin((S.t-S.walk.t0)*Math.PI))),gy(PATH)-8,5,'#ff9fb8');}}}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'一天漲兩次',goal:'選<b>臺中港</b>，按「▶ 讓時間跑」，看一整天的海面怎麼變化。',hint:'看紅旗經過海水隆起的地方時，下面的潮位曲線在哪裡。',init(){Object.assign(S,{place:0,t:12,play:false,arrows:0});},
+  ok:()=>myH().length>=2,got:()=>'記錄到兩次滿潮了！',
+  q:'一天之中，大約有幾次滿潮？',a:['兩次','一次','四次'],
+  ex:'月亮把地球的海水拉成<b>兩個隆起</b>，一個朝向月亮，一個在背面。地球每天自轉一圈，你所在的海邊會經過兩個隆起，所以一天大約有<b>兩次滿潮、兩次乾潮</b>。'},
+ {t:'背面也鼓起來？',goal:'奇怪，背對月亮的那一邊也有隆起。打開<b>「和地心比一比」</b>，看月亮的拉力。',hint:'先看「月亮拉三個地方」，再切換到「和地心比一比」。',init(){Object.assign(S,{place:0,t:12,play:false,arrows:1});},
+  ok:()=>S.arrows===2,got:()=>'看到了：兩邊都被「拉開」了。',
+  q:'背對月亮的那一邊，為什麼海水也會隆起？',a:['月亮拉地心比拉背面的海水更用力，背面的海水被「留在後面」','太陽在背面拉海水','地球自轉太快，把海水甩出去'],
+  ex:'距離越遠，引力越小。月亮拉<b>近的海水最用力</b>、拉地心次之、拉<b>背面的海水最小</b>。和地心比起來，近的海水被拉向月亮，背面的海水被留在後面，兩邊都離地心遠了一點，就變成兩個隆起。'},
+ {t:'每天晚 50 分鐘',goal:'讓時間跑兩天，記錄<b>至少 3 次</b>滿潮的時間，比一比。',hint:'滿潮的時間會顯示在曲線上和「記錄到的滿潮」裡。',init(){Object.assign(S,{place:0,t:12,play:false,arrows:0});},
+  ok:()=>myH().length>=3,got:()=>{const h=myH();const d=(h[h.length-1].t-h[h.length-3].t)-24;return `隔了兩次滿潮，時間晚了大約 ${Math.round(d*60)} 分鐘。`;},
+  q:'明天的滿潮時間，大約會比今天晚多久？',a:['大約 50 分鐘','一模一樣','大約 6 小時'],
+  ex:'地球自轉一圈的時候，月亮也在繞地球，往前走了一小段。地球要再多轉大約 <b>50 分鐘</b>，才能再對準月亮。所以滿潮每天都會延後，大約每 12 小時 25 分鐘來一次。'},
+ {t:'大潮和小潮',goal:'改「農曆日期」，分別看看<b>初一或十五</b>和<b>初八或廿三</b>的潮差。',hint:'看「今天的潮差」，也注意太陽和月亮的方向。',init(){Object.assign(S,{place:0,t:4*24+12,play:false,arrows:0});S.seen={};note();},
+  ok:()=>S.seen.spring===cur+1&&S.seen.neap===cur+1,got:()=>'大潮和小潮都看過了。',
+  q:'潮差最大的「大潮」，發生在什麼月相？',a:['新月和滿月','上弦月和下弦月','只有滿月'],
+  ex:'新月和滿月時，太陽、地球、月亮排成<b>一直線</b>，太陽的拉力和月亮的拉力加在一起，潮差最大，叫<b>大潮</b>。上弦和下弦時，兩個拉力互相垂直，彼此抵消一部分，潮差最小，叫<b>小潮</b>。農曆初一、十五前後去海邊，海水會退得特別遠。'},
+ {t:'臺灣西岸和東岸',goal:'比較<b>臺中港</b>和<b>花蓮港</b>，誰的潮差比較大？',hint:'切換「地點」，看曲線和「今天的潮差」。',init(){Object.assign(S,{place:1,t:12,play:false,arrows:0});S.seen={};note();},
+  ok:()=>S.seen.p0===cur+1&&S.seen.p1===cur+1,got:()=>'兩個港口都看過了。',
+  q:'臺中的潮差比花蓮大很多，主要原因是什麼？',a:['臺灣海峽像漏斗，南北湧進來的海水在中部相遇、堆高','臺中離月亮比較近','臺中的海水比較多'],
+  ex:'月亮拉的是全世界的海，差別在<b>海岸的地形</b>。漲潮時，海水從臺灣海峽的南北兩端流進來，在西岸中部相遇、堆高，所以苗栗到臺中一帶潮差最大，平均約 4 公尺。東海岸面對深深的太平洋，潮差只有 1 公尺左右。'},
+ {t:'走過摩西分海',goal:'把地點換成<b>澎湖奎壁山</b>。步道只在退潮時露出來，找一個好時間，<b>平安走完 1 小時</b>。',hint:'看曲線：步道線下面的時間才走得過去。哪幾天退潮退得最低？',init(){Object.assign(S,{place:2,t:8*24+10,play:false,arrows:0,walk:null});},
+  ok:()=>!!(S.walk&&S.walk.ok),got:()=>'你平安走過了摩西分海！',
+  q:'去潮間帶或摩西分海之前，最重要的是什麼？',a:['先查潮汐預報，退潮時去、漲潮前回來','等到天黑比較涼再去','看今天天氣好不好就夠了'],
+  ex:'步道只在<b>退潮、而且潮差夠大</b>的日子露出來，像初八這種小潮的日子，可能整天都走不過去。海水漲回來很快，所以要先查<b>中央氣象署的潮汐預報</b>，算好時間，在漲潮前回到岸上。'}];
+startGame({key:'tide-stars',missions:MISS,draw,end:'全部完成！下次去海邊，記得先查潮汐，也抬頭看看月亮是什麼形狀。',
+ reset(){S.play=false;S.walk=null;S.highs=S.highs.filter(h=>h.m!==cur);},
+ tag:()=>{if(cur===5&&S.walk){if(S.walk.on)return '走在步道上…注意海水！';if(S.walk.fail)return '<b>海水淹到腳了！</b>趕快回岸上。換個時間再試。';if(S.walk.ok)return '<b>平安走回來了！</b>';}
+  if(S.arrows===1)return '月亮拉<b>近的一邊</b>最用力，拉<b>遠的一邊</b>最小。';if(S.arrows===2)return '和地心比：近的海水被拉向月亮，遠的海水被<b>留在後面</b>。';
+  const k=springK(S.t);return `${P().n}：<b>${tide(S.t+.1)>tide(S.t)?'漲潮中':'退潮中'}</b>，潮位 ${(tide(S.t)>=0?'+':'')+tide(S.t).toFixed(1)} 公尺${k>.85?'・<b>大潮</b>':k<-.85?'・<b>小潮</b>':''}`;},
+ step(dt){if(S.play){const dh=dt*(S.walk&&S.walk.on?.4:4);advance(dh);walkStep();}shapeOcean();place();placeArrows();}});
+</script>
+</body></html>
