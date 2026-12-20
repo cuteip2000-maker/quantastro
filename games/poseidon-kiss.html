@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>海神之吻：馬桶水花實驗室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#0f1d2b;--panel:#16283a;--panel2:#1d3349;--btn:#2a4762;--rule:#3b5d7d;--ink:#eef7ff;--dim:#a9c3da;--glass:rgba(10,22,34,.88);--acc:#ffc95c;--on:#2e1d00;--acc2:#7fe0ff;--on2:#042b3a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>海神之吻<span>馬桶水花實驗室</span></h1>
+    <p class="sub">網路上把「上廁所時水花濺到屁股」戲稱為「海神之吻」。在透明的實驗馬桶裡丟球，用慢動作看水柱怎麼冒出來，再找出擋住它的方法。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>波塞頓是希臘神話的海神。「海神之吻」是網路上的玩笑說法，不是正式的科學名詞。</li><li>2018 年，美國中佛羅里達大學把球丟進鋪著衛生紙的水裡，用高速攝影機拍攝：鋪一張紙，水柱反而更高；鋪三、四張，球穿不過去，水花就被壓住了（論文發表在《Physics of Fluids》）。</li><li>表面怕水的球掉進水裡，容易拖出一個空氣洞；表面容易沾水的球，要掉得非常快才會（2007 年法國的研究，發表在《Nature Physics》）。</li><li>這個遊戲的數字是照研究的<b>趨勢</b>做的簡化模型，不是真的馬桶量測。真實的水花還會受形狀、角度、水深影響。</li><li>沖馬桶時也會噴出很小的水滴，2022 年美國科羅拉多大學用綠色雷射把它們拍了下來。所以上完廁所，記得洗手。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+/* units: 1 scene unit = 10 cm. Seat at SEAT; water surface at SEAT - H/10. */
+const SEAT=4.4,BALLS=[{n:'親水球（玻璃）',c:0x9fe6ff,k:.4,hy:0},{n:'怕水球（防水塗層）',c:0xffb347,k:1.2,hy:1}],PEN=2;
+const S={ball:1,H:30,n:0,run:false,t:0,d:null,rec:[]};
+const rN=()=>{let u=0;for(let i=0;i<6;i++)u+=Math.random();return (u-3)/1.4;};
+const vIn=H=>Math.sqrt(2*9.8*H/100);
+/* one drop, decided at release (the animation just plays it back) */
+function plan(){const B=BALLS[S.ball],pen=S.n<=PEN,cav=pen&&(B.hy||S.n>0);let h;
+  if(!pen)h=S.H*(.03+.02*Math.random());else{const f=cav?(S.n>0&&!B.hy?1.32:1.2):B.k;h=S.H*f*(1+.11*rN());}
+  h=Math.max(.5,h);return {H:S.H,ball:S.ball,n:S.n,pen,cav,h,kiss:h>=S.H,m:cur};}
+/* ---------- 3D: a see-through test toilet, cut in half ---------- */
+view({pos:[1.2,4.6,12.5],tgt:[0,2.3,0],need:1.05,fov:40});
+const prof=[[0,-.2],[.55,-.2],[.75,0],[1.25,.6],[1.62,1.5],[1.9,2.6],[2.08,3.6],[2.2,4.25],[2.38,4.3]];
+const rAt=y=>{for(let i=1;i<prof.length;i++){const[a,b]=prof[i-1],[c,d]=prof[i];if(y<=d)return lerp(a,c,clamp((y-b)/(d-b||1),0,1));}return prof[prof.length-1][0];};
+const lat=new THREE.LatheGeometry(prof.map(([r,y])=>new THREE.Vector2(r,y)),64,Math.PI/2,Math.PI);
+mesh(lat,mat(0xf4f8fb,{side:THREE.DoubleSide,roughness:.25,transparent:true,opacity:.93}));
+const edgeM=mat(0xc9d8e6,{roughness:.3});[[-1],[1]].forEach(([s])=>mesh(tube(prof.map(([r,y])=>[s*r,y,0]),.05,40),edgeM));
+mesh(boxg(5.6,.4,3.2),mat(0x2a3f55,{roughness:.9}),0,-.42,-.6);
+/* seat: a ring at SEAT */
+const seat=mesh(new THREE.TorusGeometry(2.25,.16,12,48),mat(0x7a5cff,{roughness:.4}),0,SEAT,0);seat.rotation.x=Math.PI/2;seat.scale.z=.6;
+const seatL=label('坐墊（屁股在這裡）','#c7b8ff',.8,scene,-2.9,SEAT+.5,0);
+/* water */
+const wM=new THREE.MeshStandardMaterial({color:0x2f9bd6,transparent:true,opacity:.55,roughness:.1,side:THREE.DoubleSide,depthWrite:false});
+const wTop=new THREE.MeshStandardMaterial({color:0x6fd0ff,transparent:true,opacity:.5,roughness:.05,side:THREE.DoubleSide,depthWrite:false});
+let wFace=null,wSurf=null,yw=0;
+function water(){yw=SEAT-S.H/10;[wFace,wSurf].forEach(o=>o&&(scene.remove(o),o.geometry.dispose()));
+  const sh=new THREE.Shape(),ys=[];for(let y=-.2;y<yw;y+=.1)ys.push(y);ys.push(yw);
+  sh.moveTo(-rAt(-.2),-.2);ys.forEach(y=>sh.lineTo(-rAt(y)+.02,y));ys.slice().reverse().forEach(y=>sh.lineTo(rAt(y)-.02,y));
+  wFace=mesh(new THREE.ShapeGeometry(sh),wM,0,0,.01);wSurf=mesh(new THREE.CircleGeometry(rAt(yw)-.02,48,0,Math.PI).rotateX(-Math.PI/2),wTop,0,yw,0);
+  paper();}
+/* toilet paper: n thin sheets on the surface (back half only) */
+const PG=group(),pM=mat(0xfbfbf4,{roughness:.95,side:THREE.DoubleSide});
+function paper(){while(PG.children.length)PG.remove(PG.children[0]);const r=rAt(yw)*1.05;for(let k=0;k<S.n;k++){const p=mesh(boxg(r*1.5,.025,r*.75),pM,0,yw+.02+k*.03,-r*.37,PG);p.rotation.y=(k%2?.18:-.12);}}
+/* ball, cavity, jet, droplets */
+const ball=mesh(sph(.42,32,20),mat(BALLS[1].c,{roughness:.35}),0,SEAT,0);
+const cavM=new THREE.MeshBasicMaterial({color:0xe8f6ff,transparent:true,opacity:.75,depthWrite:false});
+const cav=mesh(sph(1,24,16),cavM,0,0,.05);cav.visible=false;
+const jM=mat(0x8fdcff,{transparent:true,opacity:.85,roughness:.05});
+const jet=mesh(cyl(.08,.2,1,16),jM);jet.visible=false;
+const tip=mesh(sph(.16,16,12),jM);tip.visible=false;
+const drops=[];for(let i=0;i<14;i++){const d=mesh(sph(.06+.04*(i%3),10,8),jM);d.visible=false;drops.push(d);}
+const kissL=label('啾！海神之吻','#ff8fa8',1.25,scene,0,SEAT+1.15,0);kissL.visible=false;
+const hL=label('','#7fe0ff',.75,scene,1.6,SEAT,0);hL.visible=false;
+water();
+/* timeline (slow motion): 0–1 fall, 1–1.8 dive, 1.8–2.1 collapse, 2.1–3.6 jet */
+function drop(){if(S.run)return;S.d=plan();S.run=true;S.t=0;kissL.visible=false;hL.visible=false;tone(520,.12,.06,'sine');}
+function land(){const d=S.d;S.rec.push(d);S.run=false;if(d.kiss){kissL.visible=true;[880,660].forEach((f,i)=>tone(f,.18,.1,'sine',i*.12));}else tone(330,.2,.05,'triangle');}
+function anim(dt){if(!S.run)return;const d=S.d;S.t+=dt*(calm?3:1);const t=S.t,bot=-.2+.42,dive=Math.max(bot,yw-2.2);
+  ball.position.set(0,SEAT,0);cav.visible=false;jet.visible=false;tip.visible=false;drops.forEach(o=>o.visible=false);
+  if(t<1){ball.position.y=SEAT-(S.H/10)*t*t;}
+  else if(!d.pen){ball.position.y=yw+.42+.06-Math.min(.12,(t-1)*.3);PG.position.y=-Math.min(.1,(t-1)*.25);if(t>1.05&&t<1.07)tone(180,.08,.05,'sine');}
+  else{const u=clamp((t-1)/.8,0,1),e=1-(1-u)*(1-u);ball.position.y=lerp(yw,dive,e);PG.position.y=0;
+    if(d.cav&&t<2.1){const top=yw,b=ball.position.y+.25,shrink=t<1.8?1:1-(t-1.8)/.3;cav.visible=true;cav.scale.set(.48*shrink*(t<1.8?1:1),(top-b)/2+.01,.48);cav.position.set(0,(top+b)/2,.05);}
+    /* crown at entry */
+    if(t>1&&t<1.6){const v=(t-1)/.6;drops.forEach((o,i)=>{if(i>7)return;const a=i/8*TAU;o.visible=true;o.position.set(Math.cos(a)*(.45+v*1.1),yw+Math.sin(v*Math.PI)*(.25+S.H/150),Math.sin(a)*(.45+v*1.1)*.6);});}
+    if(t>=2.1){const u2=(t-2.1)/1.5,top=yw+d.h/10*Math.sin(Math.min(1,u2*1.6)*Math.PI/2)*(u2<.62?1:Math.max(0,1-(u2-.62)/.38*.9));const L=Math.max(.05,top-yw);
+      jet.visible=true;jet.scale.set(1,L,1);jet.position.set(0,yw+L/2,0);tip.visible=true;tip.position.set(0,top+.1,0);
+      drops.forEach((o,i)=>{if(i<8)return;const a=i*2.4,s=clamp(u2*2-.4,0,1);o.visible=s>0;o.position.set(Math.cos(a)*s*.5,top+.2+s*.3-(s*s)*.6,Math.sin(a)*s*.3);});
+      if(u2>.35&&!hL.visible){hL.visible=true;setLabel(hL,'水柱 '+d.h.toFixed(0)+' 公分');hL.position.y=Math.min(SEAT+.7,yw+d.h/10);if(d.kiss)kissL.visible=true;}}}
+  if(t>=3.6)land();}
+/* ---------- controls ---------- */
+const mine=()=>S.rec.filter(r=>r.m===cur),last=()=>{const m=mine();return S.run?null:m[m.length-1];};
+card('控制台：丟球').chips('球的表面',BALLS.map(b=>b.n),()=>S.ball,i=>{S.ball=i;ball.material.color.setHex(BALLS[i].c);},{dis:()=>S.run})
+ .slider({label:'落下高度',min:15,max:40,step:5,get:()=>S.H,set:v=>{if(!S.run){S.H=v;water();}},fmt:v=>v+' 公分',dis:()=>S.run})
+ .chips('水面上的衛生紙',['不鋪','1 張','2 張','3 張','4 張'],()=>S.n,i=>{if(!S.run){S.n=i;paper();}},{dis:()=>S.run})
+ .btns([[()=>S.run?'慢動作播放中…':'放手！',drop,{go:1,dis:()=>S.run}]])
+ .stats([['落水速度',()=>vIn(S.H).toFixed(1)+' 公尺/秒'],['空氣洞',()=>!last()?'—':!last().pen?'沒有（球穿不過紙）':last().cav?'有':'幾乎沒有'],['水柱高度',()=>last()?last().h.toFixed(0)+' 公分':'—'],['結果',()=>last()?(last().kiss?'濺到屁股了':'安全'):'—']])
+ .text('落下高度＝坐墊到水面的距離。畫面是慢動作，真實的水柱不到半秒就結束了。');
+card('紀錄',()=>cur===5).btns([['清除這個任務的紀錄',()=>{S.rec=S.rec.filter(r=>r.m!==cur);}]]).text(()=>{const g=groups();return g.length?g.map(x=>`${BALLS[x.ball].n.slice(0,3)}・${x.H} 公分・${x.n?x.n+' 張紙':'不鋪紙'}：<b>${x.c}</b> 次，平均 <b>${x.avg.toFixed(0)}</b> 公分`).join('<br>'):'還沒有紀錄。';});
+function groups(){const m={};mine().forEach(r=>{const k=r.ball+'|'+r.H+'|'+r.n;(m[k]=m[k]||{ball:r.ball,H:r.H,n:r.n,c:0,s:0}).c++;m[k].s+=r.h;});return Object.values(m).map(g=>(g.avg=g.s/g.c,g));}
+function fair(){const g=groups();for(const a of g)if(a.n===0&&a.c>=5)for(const b of g)if(b.n>=3&&b.c>=5&&b.ball===a.ball&&b.H===a.H)return [a,b];return null;}
+/* ---------- data: drop height vs jet height ---------- */
+function draw(){const sm=W<520,L=sm?40:52,R=sm?12:(cur===5?250:24),Tp=30,B=H-(sm?30:34),xm=45,ym=60,X=v=>L+(v-10)/(xm-10)*(W-L-R),Y=v=>B-v/ym*(B-Tp);
+  F(sm?12:14,700);T('每一次的水柱高度',L,18,'#fff');F(sm?10.5:12);T('橫軸：落下高度　直軸：水柱高度（公分）',W-(sm?12:R+6),18,DIM,'right');
+  x.fillStyle='rgba(255,143,168,.13)';x.beginPath();x.moveTo(X(10),Y(10));x.lineTo(X(xm),Y(xm));x.lineTo(X(xm),Y(ym));x.lineTo(X(10),Y(ym));x.fill();
+  line(X(10),Y(10),X(xm),Y(xm),'#ff8fa8',1.6,[5,4]);F(sm?10:11.5,700);T('線的上方＝濺到屁股',X(sm?20:13),Y(sm?52:50),'#ff8fa8');
+  line(L,B,W-R,B,RULE);line(L,Tp,L,B,RULE);F(sm?10:11);for(let v=15;v<=40;v+=5){T(v,X(v),B+13,DIM,'center');}for(let v=0;v<=60;v+=20){T(v,L-5,Y(v)+4,DIM,'right');line(L,Y(v),W-R,Y(v),'rgba(255,255,255,.05)');}
+  const rs=mine();rs.forEach((r,i)=>{const px=X(r.H)+((i*37)%9-4)*1.4,py=Y(Math.min(ym,r.h)),c=r.ball?'#ffb347':'#7fe0ff';if(r.n){x.fillStyle=c;x.fillRect(px-5,py-5,10,10);F(9,700);T(r.n,px,py+3.5,'#102030','center');}else dot(px,py,5,c);});
+  if(!rs.length){F(sm?12:13);T('按「放手！」後，每次的結果會畫在這裡',(L+W-R)/2,(Tp+B)/2,DIM,'center');}
+  {const lx=W-R-(sm?118:178),ly=B-(sm?40:46);F(sm?10:11);dot(lx,ly-4,4,'#ffb347');T('怕水球',lx+8,ly,DIM);dot(lx+(sm?54:64),ly-4,4,'#7fe0ff');T('親水球',lx+(sm?62:72),ly,DIM);x.fillStyle=DIM;x.fillRect(lx-4,ly+8,8,8);T(sm?'方塊＝鋪紙張數':'方塊＝有鋪紙（數字是張數）',lx+8,ly+16,DIM);}
+  if(cur===5&&!sm){const f=fair(),bx=W-R+16;F(13,700);T('公平測試',bx,Tp+6,'#fff');F(12);
+    if(f){T('不鋪紙 平均 '+f[0].avg.toFixed(0)+' 公分',bx,Tp+30,'#ffc95c');T(`鋪 ${f[1].n} 張 平均 `+f[1].avg.toFixed(1)+' 公分',bx,Tp+50,'#9be37a');T('水柱少了 '+(100*(1-f[1].avg/f[0].avg)).toFixed(0)+'%',bx,Tp+76,'#fff');}
+    else{T('同一種球、同一個高度：',bx,Tp+30,DIM);T('不鋪紙 5 次，',bx,Tp+50,DIM);T('鋪 3 張以上 5 次。',bx,Tp+70,DIM);}}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'海神之吻是什麼？',goal:'先用<b>怕水球</b>從 30 公分高放手，看慢動作：讓水柱濺到坐墊一次。',hint:'按「放手！」，注意球後面拖出來的白色空氣洞。',init(){Object.assign(S,{ball:1,H:30,n:0});ball.material.color.setHex(BALLS[1].c);water();},
+  ok:()=>mine().some(r=>r.kiss),got:()=>'啾！水柱衝上坐墊了。',
+  q:'水柱是從哪裡來的？',a:['球後面的空氣洞合起來，把水往上擠','球撞到馬桶底，又彈上來','水的表面像彈簧床，把球彈回去'],
+  ex:'球衝進水裡，後面拖出一個<b>空氣洞</b>。四周的水往中間擠，洞合起來的那一刻，水沒有地方去，只好往上噴成一道水柱。科學家叫它「沃辛頓水柱」，從一百多年前就有人拍照研究。'},
+ {t:'高度和水柱',goal:'用同一種球，試 <b>3 種不同</b>的落下高度，看水柱怎麼變。',hint:'拉「落下高度」滑桿，每換一次就放手一次。看下面的圖。',init(){Object.assign(S,{ball:1,n:0});ball.material.color.setHex(BALLS[1].c);},
+  ok:()=>[0,1].some(b=>new Set(mine().filter(r=>r.ball===b&&r.n===0).map(r=>r.H)).size>=3),got:()=>'三個高度都試過了，看看圖上的點。',
+  q:'落下高度變成兩倍，水柱大約會怎樣？',a:['也差不多變成兩倍高','一樣高','反而變矮'],
+  ex:'掉得越高，落水越快，帶進水裡的能量越多，水柱就越高。研究也發現，水柱的最高高度大約和落下高度<b>成正比</b>。所以把坐墊做高，水柱也跟著變高，躲不掉。'},
+ {t:'怕水球和親水球',goal:'從<b>同一個高度</b>，分別丟一次親水球和怕水球，比較水柱。',hint:'只改「球的表面」，高度不要動。',init(){Object.assign(S,{ball:0,H:30,n:0});ball.material.color.setHex(BALLS[0].c);water();},
+  ok:()=>{const r=mine().filter(r=>r.n===0);return r.some(a=>a.ball===0&&r.some(b=>b.ball===1&&b.H===a.H));},got:()=>'兩種球都丟過了。',
+  q:'親水球的水柱比較矮，主要原因是什麼？',a:['它進水時幾乎不會拖出空氣洞','它比較重','它比較小'],
+  ex:'兩顆球一樣大、從一樣高掉下來，只差在表面。容易沾水的表面，水會緊緊貼著球滑過去，<b>不太會拖出空氣洞</b>；怕水的表面讓水和球分開，就拖出一個大洞。親水球要掉得非常快，快到像從好幾層樓掉下來，才會拖出空氣洞。'},
+ {t:'一張衛生紙',goal:'很多人會先在水面鋪衛生紙。用<b>親水球</b>，鋪 <b>1 張</b>紙再丟一次。',hint:'選「親水球」和「1 張」，高度不用改。',init(){Object.assign(S,{ball:0,H:30,n:0});ball.material.color.setHex(BALLS[0].c);water();},
+  ok:()=>mine().some(r=>r.ball===0&&r.n===1),got:()=>'咦？鋪了紙，水柱反而更高！',
+  q:'鋪一張紙，水柱反而變高，為什麼？',a:['球穿過紙時把空氣拖進水裡，形成空氣洞','紙吸了水變重，把水壓上來','紙讓水變熱了'],
+  ex:'2018 年中佛羅里達大學的實驗就是這樣：一層薄紙讓水和球分開，<b>親水球也拖出了空氣洞</b>，洞合起來時噴出更高的水柱。研究者說：「一點點紙，可能比沒有紙更糟。」'},
+ {t:'鋪滿它！',goal:'找出鋪幾張紙，球就<b>穿不過去</b>，水花也不會濺上來。',hint:'一張一張加上去試試看。',init(){Object.assign(S,{ball:0,H:30,n:1});ball.material.color.setHex(BALLS[0].c);water();},
+  ok:()=>mine().some(r=>!r.pen),got:()=>'球停在紙上了，水花被壓住！',
+  q:'根據這個實驗，衛生紙要怎麼用才能擋住水花？',a:['鋪好幾層，讓東西穿不過去','一張就好，越薄越好','丟一團在旁邊就好'],
+  ex:'研究裡鋪到<b>三、四層</b>，球就穿不破紙，水花被壓住了。真正上廁所時，鋪兩三張墊在水面就夠了，不要一次丟一大堆，免得馬桶堵住。'},
+ {t:'查證新聞：53% 是真的嗎？',goal:'網路影片說「某個 AI 設計的新馬桶，讓高水花少了 53%」。我們先自己做公平測試：同一種球、同一個高度，<b>不鋪紙</b>丟 5 次，<b>鋪 3 張以上</b>也丟 5 次。',hint:'只改「衛生紙」，球和高度都不要動。每次的水柱都不太一樣，所以要多做幾次再取平均。',init(){Object.assign(S,{ball:1,H:30,n:0});ball.material.color.setHex(BALLS[1].c);water();},
+  ok:()=>!!fair(),got:()=>{const f=fair();return `公平測試完成：水柱平均少了 ${(100*(1-f[1].avg/f[0].avg)).toFixed(0)}%。`;},
+  q:'要相信影片裡「少了 53%」，最需要的是什麼？',a:['公開實驗方法和數據，讓別人重做也得到一樣的結果','影片的按讚數很多','說話的 AI 名字聽起來很厲害'],
+  ex:'你剛剛做的就是科學家的方法：<b>只改一個條件</b>、<b>重複很多次</b>、取平均。我們查不到那支影片說的 AI 和實驗出處，所以還不能相信。好的研究會公開方法和數據，讓別人能重做檢查，像衛生紙的實驗就登在期刊上。'}];
+startGame({key:"splash-stars",missions:MISS,draw,end:'全部完成！下次坐上馬桶，你會知道水柱是怎麼來的，也知道怎麼查證網路上的說法。',
+ reset(){S.rec=S.rec.filter(r=>r.m!==cur);S.run=false;kissL.visible=false;hL.visible=false;PG.position.y=0;},
+ tag:()=>{const d=last();if(S.run)return S.t<1?'球往下掉…（慢動作）':S.d.pen?(S.d.cav?'球拖出了一個<b>空氣洞</b>…':'球滑進水裡，<b>幾乎沒有空氣洞</b>。'):'球停在紙上，<b>穿不過去</b>！';
+  if(!d||d.m!==cur)return '選好條件，按<b>「放手！」</b>。拖曳畫面可以旋轉。';return d.kiss?`水柱 <b>${d.h.toFixed(0)} 公分</b>，比落下高度 ${d.H} 公分高：<b>濺到屁股了！</b>`:`水柱 <b>${d.h.toFixed(0)} 公分</b>，沒有超過 ${d.H} 公分：<b>安全</b>。`;},
+ step(dt){anim(dt);}});
+</script>
+</body></html>
