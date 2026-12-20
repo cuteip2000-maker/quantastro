@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>沙漠的沙子從哪裡來</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#1e150c;--panel:#2b1f12;--panel2:#372818;--btn:#4d3822;--rule:#6b5133;--ink:#fff6ea;--dim:#d8c3a2;--glass:rgba(32,22,12,.88);--acc:#ffc861;--on:#3a2500;--acc2:#8fd3ff;--on2:#062a3d}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>沙漠的沙子<span>從哪裡來</span></h1>
+    <p class="sub">一大片沙漠的沙子，原本都是岩石。讓岩石熱脹冷縮裂開、看哪種礦物留下來、讓風把沙子篩選和磨圓，再堆出一座沙丘。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>地質學說的<b>沙</b>，是直徑大約 0.06～2 公釐的顆粒。比它細的是粉砂和黏土（灰塵），比它粗的是礫石。</li><li>沙漠白天很熱、晚上很冷。岩石白天膨脹、晚上收縮，一直反覆，久了就會裂開、剝落，這叫<b>物理風化</b>。</li><li>花崗岩裡有石英、長石、雲母。長石和雲母比較容易被水分解成黏土；石英很硬，又很難被分解，所以很多沙漠的沙子主要是<b>石英</b>。不過也有沙丘含很多長石，要看沙子是從哪種岩石來的。</li><li>風搬沙子主要靠<b>跳躍</b>：沙粒在地面附近一跳一跳往前。細小的灰塵會被吹上高空飄到很遠的地方，撒哈拉沙漠的沙塵可以飄過大西洋。</li><li>沙丘的背風坡（落沙坡）大約 32～34 度，再陡就會崩下來；迎風坡比較平緩。</li><li>這個遊戲是簡化模型。真實的岩石裂開、礦物分解、沙粒磨圓，都要經過非常長的時間，遊戲裡的數字只是讓你比較用的。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+const D2R=Math.PI/180;
+view({pos:[0,5.2,11.5],tgt:[0,1.1,0],need:1.35,fov:40});
+const SKY=new THREE.Color(0xcfe6f5),NIGHT=new THREE.Color(0x1d2744),K0=key.intensity;
+scene.background=SKY.clone();scene.fog=new THREE.Fog(0xcfe6f5,25,60);
+{const gp=new THREE.PlaneGeometry(90,90,1,1);gp.rotateX(-Math.PI/2);mesh(gp,mat(0xa98352,{roughness:1}));}
+const GG=[0,1,2,3,4,5].map(()=>group());
+GG[1].scale.setScalar(1.5);GG[2].scale.setScalar(1.3);
+const showG=i=>{GG.forEach((g,k)=>g.visible=k===i);scene.background.copy(SKY);key.intensity=K0;};
+const S={dT:10,day:0,dmg:0,small:0,run:false,broke:false,rec:[],
+ yrs:0,run2:false, U:3,hops:0,dustGone:0, km:0,rho:0,run4:false,curve:[], t5:0,a5:0,mig:0,run5:false, V:[0,0],pour:-1};
+/* ---------- mission 1: a boulder cracking ---------- */
+const rock=mesh(new THREE.IcosahedronGeometry(1.5,1),mat(0xb8a48c,{flatShading:true,roughness:.95}),0,1.2,0,GG[0]);rock.scale.set(1.35,.85,1.05);
+const cracks=[];{const cm=new THREE.LineBasicMaterial({color:0x2a1d12});for(let k=0;k<18;k++){let u;do{u=new THREE.Vector3(Math.random()*2-1,Math.random()*1.4-.3,Math.random()*2-1).normalize();}while(u.y<-.2);
+  const ax=new THREE.Vector3().crossVectors(u,new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5)).normalize(),pts=[];let v=u.clone();
+  for(let s=0;s<8;s++){pts.push(v.clone().multiplyScalar(1.58));v.applyAxisAngle(ax,.07+Math.random()*.05);v.applyAxisAngle(u,(Math.random()-.5)*.25).normalize();}
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),cm);l.visible=false;rock.add(l);cracks.push(l);}}
+const frags=[];for(let k=0;k<28;k++){const a=Math.random()*TAU,r=2.1+Math.random()*1.5,s=.1+Math.random()*.2;const f=mesh(new THREE.IcosahedronGeometry(s,0),mat(0xa8957d,{flatShading:true,roughness:1}),Math.cos(a)*r,s*.6,Math.sin(a)*r*.7,GG[0]);f.rotation.set(Math.random()*3,Math.random()*3,0);f.visible=false;frags.push(f);}
+const sun=mesh(sph(.35,16,10),new THREE.MeshBasicMaterial({color:0xfff1a8}),0,5,-6,GG[0]);
+const tempOf=(dT,day)=>25+dT/2*Math.sin(TAU*((day%1)-.25));
+/* ---------- mission 2: granite grains ---------- */
+const MIN=[{n:'石英',c:0xf4f4ef,cs:'#f4f4ef',r:.012},{n:'長石',c:0xe59a82,cs:'#e59a82',r:.28},{n:'雲母',c:0x2d2d2d,cs:'#8a8a8a',r:.33}],CLAY=new THREE.Color(0xc79d72);
+const GR=[];for(let ix=0;ix<6;ix++)for(let iz=0;iz<5;iz++)for(let iy=0;iy<5;iy++){const r=Math.random(),ty=r<.3?0:r<.9?1:2;
+  const m=mesh(new THREE.IcosahedronGeometry(.23,0),mat(MIN[ty].c,{flatShading:true,roughness:ty?.75:.2}),(ix-2.5)*.44,.23+iy*.44,(iz-2)*.44,GG[1]);m.rotation.set(Math.random()*3,Math.random()*3,0);
+  GR.push({m,ty,hp:1,ix,iz,iy,k:.6+Math.random()*.8,c0:new THREE.Color(MIN[ty].c)});}
+const INI=[0,1,2].map(t=>GR.filter(g=>g.ty===t).length);
+function resetGranite(){S.yrs=0;S.run2=false;GR.forEach(g=>{g.hp=1;g.m.visible=true;g.m.scale.setScalar(1);g.m.material.color.copy(g.c0);g.m.position.y=.23+g.iy*.44;});}
+const alive=t=>GR.filter(g=>g.hp>0&&(t===undefined||g.ty===t)).length;
+const qPct=()=>{const a=alive();return a?alive(0)/a:0;};
+/* ---------- mission 3: wind sorting ---------- */
+const GRAV=[],SAND=[],ND=150;
+for(let k=0;k<7;k++){const gx=-4+k*1.35+Math.random()*.4,gz=(Math.random()-.5)*2;GRAV.push(mesh(new THREE.IcosahedronGeometry(.2,1),mat(0x8d8a85,{flatShading:true}),gx,.18,gz,GG[2]));}
+for(let k=0;k<40;k++){const m=mesh(sph(.075,8,6),mat(0xd9893a),0,.075,0,GG[2]);SAND.push({m,x:-4.8+Math.random()*9.6,z:(Math.random()-.5)*2.4,st:0,t:0,w:Math.random()*.6,L:0,Hh:0,x0:0});}
+const dG=new THREE.BufferGeometry(),dP=new Float32Array(ND*3),DU=[];for(let k=0;k<ND;k++){DU.push({x:-4.6+Math.random()*9.2,y:.03,z:(Math.random()-.5)*2.4,st:0,vy:0});}
+dG.setAttribute('position',new THREE.BufferAttribute(dP,3));const dust=new THREE.Points(dG,new THREE.PointsMaterial({color:0x8a6a4a,size:.09}));GG[2].add(dust);
+label('風 →','#ffffff',1.3,GG[2],-4.2,2.6,0);
+function resetWind(){S.hops=0;S.dustGone=0;SAND.forEach(s=>{s.st=0;s.x=-4.8+Math.random()*9.6;s.w=Math.random()*.6;});DU.forEach(d=>{d.x=-4.6+Math.random()*9.2;d.y=.03;d.st=0;});}
+/* ---------- mission 4: one magnified grain ---------- */
+const gG=new THREE.IcosahedronGeometry(1,4),gBase=gG.attributes.position.array.slice(),PL=[];
+for(let k=0;k<10;k++)PL.push({n:new THREE.Vector3(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1).normalize(),d:.62+Math.random()*.3});
+const rPoly=gBase.map((_,i)=>0);for(let i=0;i<gBase.length;i+=3){const v=new THREE.Vector3(gBase[i],gBase[i+1],gBase[i+2]).normalize();let r=1.25;PL.forEach(p=>{const c=v.dot(p.n);if(c>.05)r=Math.min(r,p.d/c);});rPoly[i]=r;}
+const grainM=mat(0xf3ead6,{roughness:.15,metalness:0}),grain=mesh(gG,grainM,0,1.7,0,GG[3]);grain.scale.setScalar(1.5);
+label('放大的一顆沙（真實大約 0.3 公釐）','#ffe9c2',1.2,GG[3],0,3.9,0);
+function shapeGrain(){const p=gG.attributes.position.array,sz=1-.25*S.rho;for(let i=0;i<p.length;i+=3){const v=new THREE.Vector3(gBase[i],gBase[i+1],gBase[i+2]).normalize(),r=lerp(rPoly[i],.8,S.rho)*sz;p[i]=v.x*r;p[i+1]=v.y*r;p[i+2]=v.z*r;}
+  gG.attributes.position.needsUpdate=true;gG.computeVertexNormals();grainM.roughness=lerp(.15,.95,S.rho);grainM.color.setHex(S.rho>.5?0xeadcc0:0xf3ead6);}
+shapeGrain();
+/* ---------- mission 5: a dune (shape model) ---------- */
+const HC=3,LWE=HC/Math.tan(12*D2R),LLE=HC/Math.tan(33*D2R),L0=HC/Math.tan(16*D2R),X0=13;
+const sm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const LW=()=>lerp(L0,LWE,S.a5),LL=()=>lerp(L0,LLE,S.a5),xc=()=>X0+S.mig;
+function dh(x){const c=xc();if(x<=c){const u=1-(c-x)/LW();return HC*sm(u);}const v=(x-c)/LL();if(v>=1)return 0;return HC*lerp(sm(1-v),1-v,S.a5);}
+const DN=200,DL=40,duG=new THREE.PlaneGeometry(10,4,DN,6);duG.rotateX(-Math.PI/2);const duM=mat(0xd9913f,{roughness:1});mesh(duG,duM,0,.005,0,GG[4]);
+const DS=.25;/* metres -> scene units */
+function drawDune(){const p=duG.attributes.position.array;for(let i=0;i<p.length;i+=3){const xm=(p[i]+5)/DS;p[i+1]=dh(xm)*DS;}duG.attributes.position.needsUpdate=true;duG.computeVertexNormals();}
+const HOP=[];for(let k=0;k<26;k++)HOP.push({m:mesh(sph(.05,8,6),mat(0xc9792e),0,0,0,GG[4]),x:0,ph:0,z:(Math.random()-.5)*3,t:Math.random()});
+function seedHop(h){h.x=xc()-LW()*(.3+Math.random()*.7);h.ph=0;h.t=0;}HOP.forEach(seedHop);
+label('風 →','#ffffff',1.3,GG[4],-4.2,2.2,0);
+const leeDeg=()=>Math.atan(S.a5>.98?HC/LL():Math.max(...[...Array(20)].map((_,i)=>{const x=xc()+LL()*i/20;return (dh(x)-dh(x+.2))/.2;})))/D2R;
+const windDeg=()=>Math.atan(HC/LW())/D2R;
+drawDune();
+/* ---------- mission 6: two piles ---------- */
+const PILE=[{n:'沙漠的沙',deg:31,x:-2.3,c:0xe3a04f},{n:'河沙',deg:39,x:2.3,c:0x8f7a62}],VMAX=2.4;
+PILE.forEach((p,i)=>{const g=cone(1,1,48);g.translate(0,.5,0);p.m=mesh(g,mat(p.c,{roughness:1}),p.x,0,0,GG[5]);p.m.visible=false;
+  p.s=mesh(cyl(.04,.04,1,8),mat(p.c),p.x,0,0,GG[5]);p.s.visible=false;label(i?'河沙（有稜角）':'沙漠的沙（圓滑）','#fff2d8',1.1,GG[5],p.x,3.3,0);});
+function pileShape(i){const p=PILE[i],V=S.V[i],t=Math.tan(p.deg*D2R),r=Math.cbrt(3*V/(Math.PI*t)),h=r*t;p.m.visible=V>0;if(V>0)p.m.scale.set(r,h,r);return h;}
+/* ---------- controls ---------- */
+card('控制台：日夜溫差',()=>cur===0).slider({label:'日夜溫差',min:5,max:50,step:1,get:()=>S.dT,set:v=>S.dT=v,fmt:v=>v+' °C'})
+ .btns([[()=>S.run?'⏸ 暫停':'▶ 一天一天過',()=>{if(S.dmg<1)S.run=!S.run;},{go:1,dis:()=>S.dmg>=1}],['換一顆新岩石',()=>{S.dmg=0;S.day=0;S.run=false;S.broke=false;}]])
+ .stats([['經過',()=>Math.floor(S.day)+' 天'],['中午／半夜岩石溫度',()=>`${(25+S.dT/2).toFixed(0)}／${(25-S.dT/2).toFixed(0)} °C`],['岩石裂開',()=>Math.round(S.dmg*100)+'%'],['小溫差累計',()=>Math.min(20,Math.floor(S.small))+'／20 天']]);
+card('控制台：風吹雨打',()=>cur===1).btns([[()=>S.run2?'⏸ 暫停':'▶ 讓時間過去',()=>{S.run2=!S.run2;},{go:1}],['換一塊新的花崗岩',resetGranite]])
+ .stats([['經過',()=>Math.floor(S.yrs*10)/10+' 萬年（示意）'],['石英',()=>alive(0)+'／'+INI[0]+' 顆'],['長石',()=>alive(1)+'／'+INI[1]+' 顆'],['雲母',()=>alive(2)+'／'+INI[2]+' 顆']]);
+card('控制台：風速',()=>cur===2).slider({label:'風速',min:0,max:20,step:1,get:()=>S.U,set:v=>S.U=v,fmt:v=>v+' 公尺/秒'}).btns([['重新鋪好地面',resetWind]])
+ .text('灰色大顆的是礫石，橘色的是沙粒，咖啡色小點是灰塵。畫面把顆粒放大了很多。');
+card('控制台：沙粒旅行',()=>cur===3).btns([[()=>S.run4?'⏸ 暫停':'▶ 讓沙粒在風裡跳',()=>{if(S.rho<.995)S.run4=!S.run4;},{go:1}],['換一顆剛裂下來的沙',()=>{S.km=0;S.rho=0;S.curve=[];S.run4=false;shapeGrain();}]]);
+card('控制台：堆沙丘',()=>cur===4).btns([[()=>S.run5?'⏸ 暫停':'▶ 讓風一直吹',()=>{S.run5=!S.run5;},{go:1}],['重新堆一座沙堆',()=>{S.t5=0;S.a5=0;S.mig=0;S.run5=false;drawDune();HOP.forEach(seedHop);}]])
+ .stats([['迎風坡平均坡度',()=>windDeg().toFixed(0)+' 度'],['背風坡坡度',()=>leeDeg().toFixed(0)+' 度'],['沙丘往前移動',()=>S.mig.toFixed(1)+' 公尺']]);
+card('控制台：倒沙子',()=>cur===5).btns([['倒沙漠的沙',()=>{if(S.pour<0&&S.V[0]<VMAX)S.pour=0;},{go:1,dis:()=>S.pour>=0||S.V[0]>=VMAX}],['倒河沙',()=>{if(S.pour<0&&S.V[1]<VMAX)S.pour=1;},{go:1,dis:()=>S.pour>=0||S.V[1]>=VMAX}],['清掉重來',()=>{S.V=[0,0];S.pour=-1;pileShape(0);pileShape(1);}]])
+ .stats([['沙漠沙堆的坡度',()=>S.V[0]>=VMAX?PILE[0].deg+' 度':'—'],['河沙堆的坡度',()=>S.V[1]>=VMAX?PILE[1].deg+' 度':'—']]).text('倒一樣多的沙子，看沙堆能堆多陡。');
+/* ---------- data canvas ---------- */
+function draw(){const sm2=W<520,L=sm2?38:48,R=14,Tp=30,B=H-(sm2?26:30);F(sm2?12:14,700);
+ if(cur===0){T('岩石表面的溫度（最近 3 天）',L,18,'#fff');const Y=v=>B-(v+5)/70*(B-Tp),X=d=>L+(d-(S.day-3))/3*(W-L-R);
+  line(L,Tp,L,B,RULE);F(sm2?9.5:11);[0,20,40,60].forEach(v=>{T(v+'°',L-4,Y(v)+4,DIM,'right');line(L,Y(v),W-R,Y(v),'rgba(255,255,255,.08)',1);});
+  x.strokeStyle='#ffc861';x.lineWidth=2;x.beginPath();for(let i=0;i<=120;i++){const d=S.day-3+i/40;const px=X(d),py=Y(tempOf(S.dT,Math.max(0,d)));i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();
+  F(sm2?10:12,700);T('裂開 '+Math.round(S.dmg*100)+'%',W-R,18,S.dmg>=1?'#ff8a70':DIM,'right');rect(W-R-120,24,120,6,'rgba(255,255,255,.12)');rect(W-R-120,24,120*S.dmg,6,'#ff8a70');return;}
+ if(cur===1){T('花崗岩裡的礦物成分',L,18,'#fff');const bw=W-L-R-10,bh=sm2?26:34;
+  const bar=(y,cnt,tt)=>{F(sm2?11:12.5,700);T(tt,L,y-6,DIM);const tot=cnt.reduce((a,b)=>a+b,0);let x0=L;cnt.forEach((c,i)=>{const w=tot?bw*c/tot:0;rect(x0,y,w,bh,MIN[i].cs);if(w>34){F(sm2?10:11.5,700);T(Math.round(c/tot*100)+'%',x0+w/2,y+bh/2+4,i===2?'#fff':'#2a1d10','center');}x0+=w;});if(!tot){F(12);T('全部分解了',L+4,y+bh/2+4,DIM);}};
+  bar(Tp+22,INI,'一開始');bar(Tp+(sm2?82:96),[0,1,2].map(t=>alive(t)),'現在剩下的顆粒');
+  F(sm2?10:11.5);let lx=L;MIN.forEach(m=>{dot(lx+6,B-2,6,m.cs);T(m.n,lx+16,B+2,DIM);lx+=sm2?62:80;});T('分解掉的變成黏土，被水沖走',W-R,B+2,'#c79d72','right');return;}
+ if(cur===2){T('風把顆粒分成三種',L,18,'#fff');const rows=[['礫石（約 5 公釐）','#b9b6b0',S.U>0?'太重，吹不動':'不動'],['沙粒（約 0.2 公釐）','#ffa24f',S.U>=6?`一跳一跳往前，跳了 ${S.hops} 次`:'風太弱，還吹不動'],['灰塵（小於 0.06 公釐）','#c8a27c',`被吹上天飄走 ${S.dustGone}／${ND}`]],rh=(B-Tp)/3;
+  rows.forEach((r,i)=>{const y=Tp+rh*(i+.55);dot(L+8,y-4,[9,6,3][i],r[1]);F(sm2?11:13,700);T(r[0],L+24,y,r[1]);F(sm2?10.5:12.5);T(r[2],W-R,y,'#fff','right');});return;}
+ if(cur===3){T('沙粒跳得越遠，越圓',L,18,'#fff');const X=k=>L+k/150*(W-L-R),Y=v=>B-v*(B-Tp);
+  line(L,Tp,L,B,RULE);line(L,B,W-R,B,RULE);F(sm2?9.5:11);[0,.5,1].forEach(v=>T(Math.round(v*100)+'%',L-4,Y(v)+4,DIM,'right'));[0,50,100,150].forEach(k=>T(k+' 公里',X(k),B+14,DIM,'center'));
+  x.strokeStyle='#ffc861';x.lineWidth=2.5;x.beginPath();S.curve.forEach((c,i)=>i?x.lineTo(X(c[0]),Y(c[1])):x.moveTo(X(c[0]),Y(c[1])));x.stroke();dot(X(Math.min(150,S.km)),Y(S.rho),5,'#ffc861');
+  F(sm2?10.5:12,700);T('圓滑程度 '+Math.round(S.rho*100)+'%',W-R,Tp+12,'#ffc861','right');return;}
+ if(cur===4){T('沙丘的側面（高度放大 2 倍）',L,18,'#fff');const X=m=>L+m/DL*(W-L-R),Y=v=>B-v*2*(W-L-R)/DL;
+  x.fillStyle='#e8c27e';x.beginPath();x.moveTo(X(0),B);for(let i=0;i<=200;i++){const m=i/200*DL;x.lineTo(X(m),Y(dh(m)));}x.lineTo(X(DL),B);x.fill();
+  F(sm2?10:12,700);T('迎風坡 '+windDeg().toFixed(0)+'°',X(xc()-LW()*.55),Y(HC*.5)-18,'#fff','center');T('背風坡 '+leeDeg().toFixed(0)+'°',X(xc()+LL()*.5)+8,Y(HC*.5)-14,'#ff8a70','left');T('風 →',L+4,Tp+12,'#8fd3ff');return;}
+ if(cur===5){T('兩堆一樣多的沙子',L,18,'#fff');[0,1].forEach(i=>{const p=PILE[i],cx=L+(W-L-R)*(i?.75:.25),t=Math.tan(p.deg*D2R),V=S.V[i],r=V>0?Math.cbrt(3*V/(Math.PI*t)):0,k=Math.min((B-Tp-44)/1.3,(W-L-R)/4/1.75),h=r*t;
+  if(V>0){x.fillStyle=i?'#a89272':'#e8c27e';x.beginPath();x.moveTo(cx-r*k,B);x.lineTo(cx,B-h*k);x.lineTo(cx+r*k,B);x.fill();if(V>=VMAX){F(sm2?11:13,700);T(p.deg+'°',cx+r*k*.62,B-8,'#fff');}}
+  F(sm2?10.5:12,700);T(i?'河沙：有稜角，互相卡住':'沙漠沙：圓滑，容易滑下來',cx,Tp+10,DIM,'center');
+  for(let g=0;g<5;g++){const gx=cx-36+g*18,gy=Tp+30;if(i){x.fillStyle='#a89272';x.beginPath();for(let a=0;a<5;a++){const an=a/5*TAU+g,rr=6+((a*7+g)%3)*1.5;a?x.lineTo(gx+Math.cos(an)*rr,gy+Math.sin(an)*rr):x.moveTo(gx+Math.cos(an)*rr,gy+Math.sin(an)*rr);}x.fill();}else dot(gx,gy,7,'#e8c27e');}});}}
+/* ---------- missions ---------- */
+const MISS=[
+ {t:'岩石裂開了',goal:'先用<b>小於 15°C</b>的日夜溫差過 20 天，再把溫差調到<b>大於 35°C</b>，讓岩石裂開。',hint:'拉「日夜溫差」，按「▶ 一天一天過」。溫差小的時候，岩石幾乎不會裂。',init(){showG(0);S.dT=10;S.day=0;S.dmg=0;S.small=0;S.run=false;S.broke=false;},
+  ok:()=>S.small>=20&&S.broke,got:()=>`溫差 ${S.dT}°C，岩石裂成碎塊了！`,
+  q:'沙漠的岩石為什麼容易裂開？',a:['白天很熱、晚上很冷，岩石一直膨脹又收縮','沙漠的岩石特別軟','沙漠常常有地震'],
+  ex:'沙漠的空氣乾、雲很少，白天太陽直接曬熱岩石，晚上熱量又很快散掉，所以<b>日夜溫差很大</b>。岩石表面白天膨脹、晚上收縮，一直反覆，就會產生裂縫、一片一片剝落，這是<b>物理風化</b>。'},
+ {t:'誰留下來',goal:'花崗岩裡有石英、長石、雲母。讓時間過去，直到剩下的顆粒有 <b>80% 以上</b>是石英。',hint:'按「▶ 讓時間過去」，看哪一種顆粒最先變成黏土消失。',init(){showG(1);resetGranite();},
+  ok:()=>qPct()>=.8&&alive()>0,got:()=>`剩下的顆粒有 ${Math.round(qPct()*100)}% 是石英。`,
+  q:'為什麼很多沙漠的沙子主要是石英？',a:['石英很硬，又很難被分解，最後留了下來','石英是沙漠裡長出來的','石英最輕，會被風吹過來'],
+  ex:'長石和雲母比較容易被水和空氣慢慢分解，變成很細的<b>黏土</b>被沖走；石英很硬，又幾乎不會被分解，所以經過很長的時間和搬運以後，留下來的多半是石英。也有沙丘還含很多長石，表示沙子離它的來源岩石不遠。'},
+ {t:'風的篩子',goal:'調整風速，讓沙粒開始<b>一跳一跳</b>地移動，看看礫石和灰塵怎麼樣。',hint:'風太弱，沙子吹不動。讓沙粒跳 30 次以上、吹走 40 顆以上的灰塵。',init(){showG(2);S.U=3;resetWind();},
+  ok:()=>S.hops>=30&&S.dustGone>=40,got:()=>'沙粒在跳，灰塵飛走了，礫石還在原地。',
+  q:'風主要怎麼搬動沙粒？',a:['讓沙粒在地面附近一跳一跳往前','把沙粒吹到高空飄到很遠','沙粒太重，風完全吹不動'],
+  ex:'風夠強時，沙粒被吹起來，飛一小段又落下，撞起別的沙粒，就這樣<b>一跳一跳</b>往前，這叫<b>跳躍</b>。沙粒落地時也會把細小的灰塵撞起來，灰塵輕，被吹上高空飄到很遠；大顆的礫石留在原地。風就像篩子，把沙子篩選出來。'},
+ {t:'越吹越圓',goal:'一顆剛從岩石裂下來的沙粒有很多稜角。讓它在風裡跳很遠，直到圓滑程度 <b>90% 以上</b>。',hint:'按「▶ 讓沙粒在風裡跳」，看它的形狀和表面。',init(){showG(3);S.km=0;S.rho=0;S.curve=[];S.run4=false;shapeGrain();},
+  ok:()=>S.rho>=.9,got:()=>`跳了 ${Math.round(S.km)} 公里，沙粒變得很圓了。`,
+  q:'沙漠的沙粒為什麼圓圓的、表面霧霧的？',a:['一直互相碰撞摩擦，把稜角磨掉了','太陽把它曬化了','它本來就是圓的'],
+  ex:'沙粒在風裡跳躍時，一直和別的沙粒、地面<b>碰撞摩擦</b>，突出的稜角最先被磨掉，就越來越圓；表面也被撞出很多細小的刮痕，看起來像<b>毛玻璃</b>。'},
+ {t:'堆出沙丘',goal:'讓風一直吹，看沙堆變成什麼形狀。比較<b>迎風坡</b>和<b>背風坡</b>的坡度。',hint:'按「▶ 讓風一直吹」，等背風坡變成 30 度以上。',init(){showG(4);S.t5=0;S.a5=0;S.mig=0;S.run5=false;drawDune();HOP.forEach(seedHop);},
+  ok:()=>S.a5>=.95,got:()=>`迎風坡 ${windDeg().toFixed(0)} 度，背風坡 ${leeDeg().toFixed(0)} 度。`,
+  q:'沙丘的哪一邊比較陡？',a:['背風的那一面','迎風的那一面','兩邊一樣陡'],
+  ex:'風把沙粒沿著<b>平緩的迎風坡</b>一路推上坡頂，越過坡頂後，沙粒掉在背風的那一面。沙子越堆越陡，超過大約 32～34 度就會<b>崩下來</b>，所以背風坡又叫落沙坡。沙子一直從迎風坡搬到背風坡，整座沙丘就會慢慢往下風的方向移動。'},
+ {t:'蓋房子的沙',goal:'倒一樣多的<b>沙漠的沙</b>和<b>河沙</b>，比較兩堆沙能堆多陡。',hint:'兩個按鈕都按一次。',init(){showG(5);S.V=[0,0];S.pour=-1;pileShape(0);pileShape(1);},
+  ok:()=>S.V[0]>=VMAX&&S.V[1]>=VMAX,got:()=>'河沙堆得比較陡。',
+  q:'為什麼蓋房子用的混凝土，通常不用沙漠的沙？',a:['沙漠的沙太圓滑、大小太一樣，顆粒卡不緊','沙漠的沙太燙','沙漠的沙是黑色的'],
+  ex:'有稜角的河沙或打碎的岩石，顆粒會<b>互相卡住</b>，所以能堆得比較陡，拌成混凝土也比較牢固。沙漠的沙被風磨得又圓又滑，大小也差不多，顆粒容易滑動，卡不緊，所以雖然沙漠有很多沙，蓋房子的沙還是常常要另外找。'}];
+startGame({key:'sand-stars',missions:MISS,draw,end:'全部完成！沙漠的沙子是岩石經過裂開、分解、搬運、篩選和磨圓，花了很長很長的時間才變成的。',
+ reset(){S.run=S.run2=S.run4=S.run5=false;S.pour=-1;},
+ tag:()=>{if(cur===0){const T0=tempOf(S.dT,S.day),day=Math.sin(TAU*((S.day%1)-.25))>0;return S.dmg>=1?'<b>岩石裂成碎塊了！</b>':`${day?'☀️ 白天':'🌙 晚上'}・岩石表面 <b>${T0.toFixed(0)}°C</b>`;}
+  if(cur===1)return S.run2?'風吹雨打中…長石和雲母慢慢變成黏土':'按「▶ 讓時間過去」';
+  if(cur===2)return S.U<6?`風速 ${S.U} 公尺/秒：沙子吹不動`:`風速 ${S.U} 公尺/秒：<b>沙粒跳起來了</b>`;
+  if(cur===3)return `圓滑程度 <b>${Math.round(S.rho*100)}%</b>・拖曳可以旋轉看看`;
+  if(cur===4)return S.run5?'沙粒越過坡頂，掉到背風坡…':'按「▶ 讓風一直吹」';
+  return S.pour>=0?'倒沙中…':'選一種沙子倒倒看';},
+ step(dt){
+  if(cur===0){if(S.run){const d=dt*6;S.day+=d;if(S.dT<=15)S.small+=d;S.dmg=Math.min(1,S.dmg+.02*Math.pow(Math.max(0,(S.dT-12)/28),3)*d);if(S.dmg>=1){S.run=false;S.broke=S.dT>=35;ding(true);}}
+   const al=Math.sin(TAU*((S.day%1)-.25)),f=clamp(al*1.5+.5,0,1);sun.position.set(-7*Math.cos(TAU*((S.day%1)-.25)),1+5.5*al,-6);sun.visible=al>-.05;scene.background.copy(NIGHT).lerp(SKY,f);key.intensity=K0*(.25+.75*f);
+   cracks.forEach((c,k)=>c.visible=S.dmg>k/18*.92);frags.forEach((g,k)=>g.visible=S.dmg>.25+k/28*.75);const s=1-.15*S.dmg;rock.scale.set(1.35*s,.85*s,1.05*s);rock.position.y=1.2*s;}
+  if(cur===1){if(S.run2){S.yrs+=dt;GR.forEach(g=>{if(g.hp<=0)return;g.hp-=MIN[g.ty].r*g.k*dt;if(g.hp<=0){g.m.visible=false;return;}if(g.hp<.6){g.m.material.color.copy(g.c0).lerp(CLAY,(.6-g.hp)/.6);g.m.scale.setScalar(.45+g.hp*.9);}});}
+   for(let ix=0;ix<6;ix++)for(let iz=0;iz<5;iz++){let r=0;GR.filter(g=>g.ix===ix&&g.iz===iz&&g.hp>0).sort((a,b)=>a.iy-b.iy).forEach(g=>{const ty=.23+r*.44;g.m.position.y=lerp(g.m.position.y,ty,Math.min(1,dt*4));r++;});}}
+  if(cur===2){const U=S.U,thr=6;SAND.forEach(s=>{if(s.st===0){if(U>=thr){s.w-=dt;if(s.w<=0){s.st=1;s.t=0;s.x0=s.x;s.L=.35+.07*(U-thr)+Math.random()*.15;s.Hh=.2+.035*(U-thr);}}s.m.position.set(s.x,.075,s.z);}
+    else{s.t+=dt/.45;const f=Math.min(1,s.t);s.x=s.x0+s.L*f;s.m.position.set(s.x,.075+s.Hh*4*f*(1-f),s.z);if(f>=1){s.st=0;s.w=.1+Math.random()*.5;S.hops++;if(s.x>4.8)s.x-=9.6;
+     DU.forEach(d=>{if(d.st===0&&Math.abs(d.x-s.x)<.7&&Math.random()<.3){d.st=1;d.vy=.8+Math.random()*.8;}});}}});
+   DU.forEach((d,k)=>{if(d.st===1){d.x+=(U*.12+Math.random()*.2)*dt;d.y+=d.vy*dt;d.vy=Math.max(.15,d.vy-.25*dt);if(d.x>8||d.y>7){d.st=2;S.dustGone++;}}const o=k*3;if(d.st===2){dP[o+1]=-5;}else{dP[o]=d.x;dP[o+1]=d.y;dP[o+2]=d.z;}});dG.attributes.position.needsUpdate=true;}
+  if(cur===3){grain.rotation.y+=dt*.4;if(S.run4){S.km+=dt*10;const r=1-Math.exp(-S.km/50);if(Math.floor(r*100)!==Math.floor(S.rho*100)){S.rho=r;shapeGrain();}S.rho=r;S.curve.push([S.km,S.rho]);grain.position.y=1.7+.5*Math.abs(Math.sin(S.km*.9));grain.rotation.x+=dt*3;if(S.rho>=.995)S.run4=false;}else grain.position.y=1.7;}
+  if(cur===4){if(S.run5){S.t5+=dt;S.a5=1-Math.exp(-S.t5/4);if(S.mig<8)S.mig+=.3*dt;else S.run5=false;drawDune();}
+   HOP.forEach(h=>{const c=xc();if(S.run5){h.t+=dt/(h.ph?.6:.35);if(h.ph===0&&h.t>=1){h.t=0;h.x+=.9;if(h.x>c){h.ph=1;h.t=0;}}}
+    let xm=h.x,y;if(h.ph===0){const f=h.t;xm=h.x+.9*f;y=dh(xm)+(S.run5?.6*4*f*(1-f):0);}else{h.t=Math.min(h.t,1);xm=c+LL()*(.15+.85*h.t);y=dh(xm);if(h.t>=1&&S.run5)seedHop(h);}
+    h.m.position.set(xm*DS-5,y*DS+.05,h.z);h.m.visible=S.run5||h.ph===0;});}
+  if(cur===5){PILE.forEach((p,i)=>{const h=pileShape(i);p.s.visible=S.pour===i;if(S.pour===i){p.s.scale.y=4-h;p.s.position.y=h+(4-h)/2;}});
+   if(S.pour>=0){S.V[S.pour]=Math.min(VMAX,S.V[S.pour]+VMAX/3*dt);if(S.V[S.pour]>=VMAX){S.pour=-1;tone(520,.15,.08);}}}}});
+</script>
+</body></html>
