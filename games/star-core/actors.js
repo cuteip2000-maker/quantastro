@@ -2,6 +2,7 @@
 const smooth=(c,o={})=>mat(c,Object.assign({flatShading:false,roughness:.55},o));
 const WHITE=smooth('#f3f0e8'),DARK=smooth('#2b3048',{roughness:.7}),VISOR=smooth('#1c3566',{roughness:.18,metalness:.2,emissive:'#142a5c',emissiveIntensity:.5});
 function makeHero(cls,color,npc){
+  if(Art.on('hero'))return Art.hero(cls,color,npc);
   const g=new T.Group(),c=smooth(color),lite=glowMat(new T.Color(color).lerp(new T.Color('#fff'),.45)),body=new T.Group();g.add(body);
   const tor=mk(new T.CapsuleGeometry(.33,.34,6,14),WHITE,0,1.02,0,body);tor.scale.z=.86;
   mk(new T.TorusGeometry(.335,.06,8,20),c,0,.86,0,body).rotation.x=Math.PI/2;mk(new T.BoxGeometry(.3,.2,.08),c,0,1.12,.27,body);mk(new T.BoxGeometry(.08,.06,.03),lite,.06,1.14,.32,body);
@@ -37,10 +38,13 @@ function animHero(h,{speed=0,air=false,t,dt,dash=false}){
     else{ax=-2.3+q*1.3;}
   }else if(h.cls==='gun'){h.w.rotation.x=lerp(h.w.rotation.x,.25,.2);}else if(h.cls==='blade')h.w.rotation.x=-.5;
   h.aR.rotation.set(ax,ay,az);
+  if(h.kL){const q=Math.cos(h.ph),hit=h.atk>0; // 膝蓋和手肘
+    h.kL.rotation.x=lerp(k*(.2+.95*Math.max(0,-q))+.03,.9,h.air);h.kR.rotation.x=lerp(k*(.2+.95*Math.max(0,q))+.03,.5,h.air);
+    h.eL.rotation.x=-(.18+k*.8+h.air*.4);h.eR.rotation.x=lerp(h.eR.rotation.x,hit?-.12:-(.3+k*.5+h.air*.2),Math.min(1,dt*18));if(h.cls==='mage'&&!hit)h.w.rotation.x=-h.eR.rotation.x-ax*.8;}
   if(h.orb){h.orb.rotation.y=t*2;h.orb.rotation.z=t;}
   h.jet.visible=air||dash;if(h.jet.visible)h.jet.scale.setScalar(.8+Math.random()*.4);
 }
-function disposeObj(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
+function disposeObj(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose();});}
 
 /* 怪物產生器：身體、眼睛數量、角、腳、顏色全部由種子決定 */
 const EYE=smooth('#fff',{roughness:.2,emissive:'#fff',emissiveIntensity:.25}),PUP=smooth('#140f22',{roughness:.2});
@@ -51,6 +55,7 @@ function makeMonster(seed,zone,spec){
   const o={g,b,legs:[],tent:[],eyes:[],mats:[m1,m2,dk],kind:spec.kind,ph:r()*6,flash:0,c:'#'+c2.getHexString()};
   if(spec.boss)return bossBody(o,zone,spec);
   const k=spec.kind,spikes=2+r()*4|0;
+  if(Art.on('mon')){Art.monster(o,k,hue,c1,r);if(spec.elite){const h=halo(o.c,2.6,.35);h.position.y=1;g.add(h);}g.scale.setScalar(spec.sc);o.h=k===1?2.2:k===2?1.7:1.6;return o;}
   if(k===0){const s=mk(new T.DodecahedronGeometry(.62,r()<.5?0:1),m1,0,.72,0,b);s.scale.set(1.2+r()*.3,.72+r()*.2,1);for(let i=0;i<spikes;i++){const a=(i/(spikes-1||1)-.5)*2;mk(new T.ConeGeometry(.13,.42+r()*.4,5),m2,a*.5,1.18-.18*Math.abs(a),-.12,b).rotation.set(-.35,0,-a*.5);}
     for(let i=0;i<6;i++){const sd=i<3?-1:1,p=new T.Group();p.position.set(sd*.6,.65,(i%3-1)*.42);b.add(p);const l=mk(new T.ConeGeometry(.09,.85,5),dk,sd*.22,-.28,0,p);l.rotation.z=Math.PI+sd*.5;o.legs.push(p);}
     [-1,1].forEach(s=>{const p=new T.Group();p.position.set(s*.62,.62,.6);b.add(p);const w=mk(new T.DodecahedronGeometry(.27,0),m2,0,0,.12,p);w.scale.set(.8,.7,1.3);o.tent.push(p);});o.eyes=eyes(b,1+(r()*3|0),.62,.86,.56);}
@@ -59,19 +64,21 @@ function makeMonster(seed,zone,spec){
   if(k===2){const s=mk(new T.SphereGeometry(.62,14,10),m1,0,.68,0,b);s.scale.set(1,.88+r()*.3,.95);mk(new T.SphereGeometry(.47,12,8),smooth(c2.clone().lerp(new T.Color('#fff'),.45)),0,.56,.2,b);[-1,1].forEach(x=>{const f=mk(new T.SphereGeometry(.24,10,8),dk,x*.4,.14,.16,b);f.scale.set(1,.5,1.5);o.legs.push(f);const e=mk(new T.ConeGeometry(.13,.5+r()*.5,6),m2,x*.33,1.3,-.05,b);e.rotation.z=-x*.4;});o.eyes=eyes(b,1+(r()*3|0),.62,.86,.52,1.1);}
   if(k===3){const s=mk(new T.IcosahedronGeometry(.68,0),m1,0,.78,0,b);const V=[[0,1,0],[.8,.5,0],[-.8,.5,0],[0,.6,-.8],[.6,-.1,-.7],[-.6,-.1,-.7],[.9,-.3,.1],[-.9,-.3,.1]];V.slice(0,4+spikes).forEach(v=>{const d=new T.Vector3(...v).normalize(),q=mk(new T.ConeGeometry(.15,.5,5),m2,d.x*.78,.78+d.y*.78,d.z*.78,b);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);});const hn=mk(new T.ConeGeometry(.2,.8,6),dk,0,.62,.95,b);hn.rotation.x=Math.PI/2;[-1,1].forEach(x=>{const f=mk(new T.CylinderGeometry(.13,.17,.3,6),dk,x*.32,.15,0,b);o.legs.push(f);});o.eyes=eyes(b,2+(r()*2|0),.62,.98,.52);}
   if(spec.elite){const rg=mk(new T.TorusGeometry(.95,.05,6,28),glowMat(c2),0,.12,0,g);rg.rotation.x=Math.PI/2;rg.castShadow=false;const h=halo(c2,3.6,.35);h.position.y=.9;g.add(h);o.ring=rg;}
+  if(TOON())ink(b);
   g.scale.setScalar(spec.sc);o.h=(k===1?2.4:1.75);return o;
 }
 function bossBody(o,zone,spec){
   const B=ZONES[zone].boss,b=o.b,g=o.g,m1=mat(B.c),m2=glowMat(B.g),m3=mat(new T.Color(B.c).lerp(new T.Color('#fff'),.18));o.mats=[m1,m3];o.boss=B.shape;o.c=B.g;o.kind=9;
-  if(B.shape==='golem'){const t=mk(new T.DodecahedronGeometry(.85,0),m1,0,1.6,0,b);t.scale.set(1.25,1,.9);mk(new T.OctahedronGeometry(.3,0),m2,0,1.62,.72,b);const h=mk(new T.DodecahedronGeometry(.45,0),m3,0,2.55,.1,b);h.scale.y=.85;o.eyes=eyes(b,2,.5,2.6,.48,1);
+  const art=Art.on(B.shape);if(art)Art.boss(o,B);
+  else if(B.shape==='golem'){const t=mk(new T.DodecahedronGeometry(.85,0),m1,0,1.6,0,b);t.scale.set(1.25,1,.9);mk(new T.OctahedronGeometry(.3,0),m2,0,1.62,.72,b);const h=mk(new T.DodecahedronGeometry(.45,0),m3,0,2.55,.1,b);h.scale.y=.85;o.eyes=eyes(b,2,.5,2.6,.48,1);
     [-1,1].forEach(s=>{const p=new T.Group();p.position.set(s*1.25,1.9,0);b.add(p);mk(new T.DodecahedronGeometry(.42,0),m3,0,0,0,p);const f=mk(new T.DodecahedronGeometry(.55,0),m1,s*.15,-1.05,.1,p);mk(new T.TorusGeometry(.42,.07,6,16),m2,s*.1,-.52,0,p).rotation.x=Math.PI/2;o.tent.push(p);const l=mk(new T.CylinderGeometry(.35,.45,.8,6),m1,s*.5,.42,0,b);o.legs.push(l);});}
-  if(B.shape==='queen'){const s=mk(new T.SphereGeometry(1,20,10,0,TAU,0,Math.PI*.55),m1,0,2,0,b);s.scale.y=1.05;mk(new T.SphereGeometry(.62,16,10),m2,0,1.8,0,b);for(let i=0;i<8;i++){const a=i/8*TAU,q=mk(new T.OctahedronGeometry(.24,0),mat('#c9f6ff',{roughness:.1,emissive:'#4fc4ff',emissiveIntensity:.5}),Math.cos(a)*.62,2.95,Math.sin(a)*.62,b);q.scale.y=2.4;q.rotation.z=-Math.cos(a)*.3;q.rotation.x=Math.sin(a)*.3;}
+  if(!art&&B.shape==='queen'){const s=mk(new T.SphereGeometry(1,20,10,0,TAU,0,Math.PI*.55),m1,0,2,0,b);s.scale.y=1.05;mk(new T.SphereGeometry(.62,16,10),m2,0,1.8,0,b);for(let i=0;i<8;i++){const a=i/8*TAU,q=mk(new T.OctahedronGeometry(.24,0),mat('#c9f6ff',{roughness:.1,emissive:'#4fc4ff',emissiveIntensity:.5}),Math.cos(a)*.62,2.95,Math.sin(a)*.62,b);q.scale.y=2.4;q.rotation.z=-Math.cos(a)*.3;q.rotation.x=Math.sin(a)*.3;}
     for(let i=0;i<9;i++){const a=i/9*TAU,p=new T.Group();p.position.set(Math.cos(a)*.7,1.85,Math.sin(a)*.7);b.add(p);for(let j=0;j<6;j++)mk(new T.SphereGeometry(.15-j*.017,8,6),j%2?m2:m3,0,-.25-j*.26,0,p);o.tent.push(p);}o.eyes=eyes(b,3,.95,2.25,.86,1);}
-  if(B.shape==='crab'){const s=mk(new T.DodecahedronGeometry(1,1),m1,0,1.05,0,b);s.scale.set(1.45,.72,1.05);[[0,1.55,-.1,.45],[-.6,1.4,-.25,.3],[.65,1.4,-.2,.32]].forEach(q=>{mk(new T.CylinderGeometry(q[3]*.45,q[3],.5,7),m3,q[0],q[1]+.1,q[2],b);mk(new T.CylinderGeometry(q[3]*.42,q[3]*.42,.08,7),m2,q[0],q[1]+.36,q[2],b);});
+  if(!art&&B.shape==='crab'){const s=mk(new T.DodecahedronGeometry(1,1),m1,0,1.05,0,b);s.scale.set(1.45,.72,1.05);[[0,1.55,-.1,.45],[-.6,1.4,-.25,.3],[.65,1.4,-.2,.32]].forEach(q=>{mk(new T.CylinderGeometry(q[3]*.45,q[3],.5,7),m3,q[0],q[1]+.1,q[2],b);mk(new T.CylinderGeometry(q[3]*.42,q[3]*.42,.08,7),m2,q[0],q[1]+.36,q[2],b);});
     for(let i=0;i<6;i++){const sd=i<3?-1:1,p=new T.Group();p.position.set(sd*1.1,.95,(i%3-1)*.6);b.add(p);const l=mk(new T.ConeGeometry(.16,1.4,5),m3,sd*.4,-.4,0,p);l.rotation.z=Math.PI+sd*.6;o.legs.push(p);}
     [-1,1].forEach(s=>{const p=new T.Group();p.position.set(s*1.25,.95,.85);b.add(p);const w=mk(new T.DodecahedronGeometry(.55,0),m3,0,0,.3,p);w.scale.set(.85,.75,1.35);mk(new T.ConeGeometry(.2,.7,5),m2,s*.12,.1,1,p).rotation.x=Math.PI/2;o.tent.push(p);});o.eyes=eyes(b,2,.8,1.4,.92,1.1);}
-  if(B.shape==='eye'){mk(new T.IcosahedronGeometry(1,1),m1,0,1.9,0,b);const e=new T.Group();e.position.set(0,1.9,.55);b.add(e);mk(new T.SphereGeometry(.62,20,14),EYE,0,0,0,e);mk(new T.SphereGeometry(.4,16,12),m2,0,0,.33,e);mk(new T.SphereGeometry(.22,12,10),PUP,0,0,.57,e);o.eyes=[e];[1.5,1.8].forEach((q,i)=>{const p=new T.Group();p.position.y=1.9;b.add(p);const t=mk(new T.TorusGeometry(q,.06,6,40),i?m2:m3,0,0,0,p);t.rotation.x=1.2+i*.6;for(let k=0;k<4;k++){const a=k/4*TAU,bk=mk(new T.BoxGeometry(.4,.5,.12),mat(['#8a5a3a','#3f6f8f','#8f3f5a','#6f8f4a'][k]),Math.cos(a)*q,Math.sin(a)*q,0,t);}(o.rings=o.rings||[]).push(t);});for(let i=0;i<9;i++){const a=i/9*TAU,p=new T.Group();p.position.set(Math.cos(a)*.7,1.3,Math.sin(a)*.7);b.add(p);for(let j=0;j<5;j++)mk(new T.SphereGeometry(.2-j*.03,7,5),m1,0,-.2-j*.27,0,p);o.tent.push(p);}}
-  const h=halo(B.g,5,.4);h.position.y=1.7;g.add(h);g.scale.setScalar(spec.sc);o.h=3.4;return o;
+  if(!art&&B.shape==='eye'){mk(new T.IcosahedronGeometry(1,1),m1,0,1.9,0,b);const e=new T.Group();e.position.set(0,1.9,.55);b.add(e);mk(new T.SphereGeometry(.62,20,14),EYE,0,0,0,e);mk(new T.SphereGeometry(.4,16,12),m2,0,0,.33,e);mk(new T.SphereGeometry(.22,12,10),PUP,0,0,.57,e);o.eyes=[e];[1.5,1.8].forEach((q,i)=>{const p=new T.Group();p.position.y=1.9;b.add(p);const t=mk(new T.TorusGeometry(q,.06,6,40),i?m2:m3,0,0,0,p);t.rotation.x=1.2+i*.6;for(let k=0;k<4;k++){const a=k/4*TAU,bk=mk(new T.BoxGeometry(.4,.5,.12),mat(['#8a5a3a','#3f6f8f','#8f3f5a','#6f8f4a'][k]),Math.cos(a)*q,Math.sin(a)*q,0,t);}(o.rings=o.rings||[]).push(t);});for(let i=0;i<9;i++){const a=i/9*TAU,p=new T.Group();p.position.set(Math.cos(a)*.7,1.3,Math.sin(a)*.7);b.add(p);for(let j=0;j<5;j++)mk(new T.SphereGeometry(.2-j*.03,7,5),m1,0,-.2-j*.27,0,p);o.tent.push(p);}}
+  const h=halo(B.g,art?3:5,art?.16:.4);h.position.y=1.7;g.add(h);g.scale.setScalar(spec.sc);o.h=3.4;return o;
 }
 /* st：wind 是蓄力進度 0~1（沒有蓄力是 -1），sp 是目前速度 */
 function animMonster(o,{t,dt,sp,wind}){

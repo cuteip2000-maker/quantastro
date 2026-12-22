@@ -67,7 +67,7 @@ function rmMon(m){disposeObj(m.o.g);mons.delete(m.id);if(m.dec)m.dec.forEach(d=>
 function kill(m){if(!mons.has(m.id))return;const y=m.y+m.sp.sc;burst(m.x,y,m.z,m.o.c,m.boss?90:22,m.boss?13:6,m.boss?.4:.2,3);ring(m.x,m.y,m.z,m.o.c,m.boss?14:3,.6);sfx.play(m.boss?'boom':'die');if(m.boss)shake=1;
   const mine=m.mine;rmMon(m);if(!mine||!S)return;
   S.kills++;const z=W.id,q=S.q[z]=S.q[z]||{k:0,s:0,b:0};q.k++;gainXp(m.sp.xp);
-  if(m.boss){q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
+  if(m.boss){q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;if(Art.on('eye')){const a=Art.robot();{const d=hyp(me.x-m.x,me.z-m.z)||1,ux=(me.x-m.x)/d,uz=(me.z-m.z)/d;a.position.set(m.x+uz*2+ux,m.y,m.z-ux*2+uz);}a.rotation.y=Math.atan2(me.x-m.x,me.z-m.z);W.group.add(a);}setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
   else{if(m.sp.elite||Math.random()<.17)chest(m.x,m.z,m.sp.elite,m.sp.elite?1:0);if(q.k===need(z).kills)toast('遺忘體清除完成！');}
   checkReady(z);Save.touch();hud();}
 let wasReady=false;
@@ -218,7 +218,7 @@ function menuUI(){const b=openModal('menu');b.append(el('h2','',S.nick+' 的存�
   b.append(el('p','dim',`打倒 ${S.kills} 隻怪物，答對 ${S.right} 題，答錯 ${S.wrong} 題。連線狀態：${Net.mode==='online'?'多人連線中':Net.mode==='tabs'?'同一台電腦的分頁連線':'單人'}。`),el('h2','','操作說明'),controls(),closeBtn());
   if(self.claude){const h=el('div','row');h.style.marginTop='10px';h.append(document.createElement('claude-people'),document.createElement('claude-comment'),document.createElement('claude-share'));b.append(h);}}
 function talk(who,lines,after){talkQ={who,lines:[...lines],after};if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;$('#talk').hidden=false;nextTalk();}
-function nextTalk(){if(!talkQ)return;if(!talkQ.lines.length){const a=talkQ.after;talkQ=null;$('#talk').hidden=true;me.inv=now+1;if(a)a();return;}$('#talkN').textContent=talkQ.who;$('#talkT').textContent=talkQ.lines.shift();$('#talkB').textContent=talkQ.lines.length?'繼續':'知道了';sfx.play('ui');}
+function nextTalk(){if(!talkQ)return;if(!talkQ.lines.length){const a=talkQ.after;talkQ=null;$('#talk').hidden=true;me.inv=now+1;if(a)a();return;}$('#talkN').textContent=talkQ.who;{const f=STAR_IMG['face-'+talkQ.who],p=$('#talkP');p.hidden=!f;if(f&&p.getAttribute('src')!==f)p.src=f;$('#talk').classList.toggle('face',!!f);}$('#talkT').textContent=talkQ.lines.shift();$('#talkB').textContent=talkQ.lines.length?'繼續':'知道了';sfx.play('ui');}
 $('#talkB').onclick=()=>{nextTalk();if(!talkQ)lock();};
 
 /* ---------- 換場景 ---------- */
@@ -340,6 +340,10 @@ function group(box,list,key,make){const d=$(box);d.replaceChildren(...list.map(v
 group('#clsPick',Object.keys(CLASSES).map(id=>({id})),'cls',(b,v)=>{const c=CLASSES[v.id];b.append(el('b','',c.name),el('i','',c.tag),el('span','',c.desc));});
 group('#colPick',COLORS.map(id=>({id})),'color',(b,v)=>{b.style.background=v.id;b.setAttribute('aria-label','顏色 '+(COLORS.indexOf(v.id)+1));});
 group('#grPick',GRADES.map(g=>({id:g[0],n:g[1]})),'grade',(b,v)=>b.textContent=v.n);
+/* 模型下載完，標題畫面馬上換；已經在遊戲裡就重新整理場景上的角色 */
+function restyle(){if(!play){toTitle();return;}disposeObj(me.hero.g);me.hero=makeHero(S.cls,S.color);scene.add(me.hero.g);goZone(W.id,S.cp.z===W.id?S.cp.b||0:0);}
+$('#lookPick').replaceChildren(...STYLES.map(v=>{const b=el('button');b.type='button';b.dataset.id=v.id;b.disabled=!v.img;b.append(el('b','',v.name),el('i','',v.img?v.desc:'準備中'));b.setAttribute('aria-pressed',Style.cur===v.id);
+  b.onclick=()=>{if(Style.cur===v.id)return;Style.set(v.id);Style.save();dropTex();Art.drop();Style.load(restyle);[...$('#lookPick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));toTitle();sfx.start();sfx.play('ui');};return b;}));
 const tab=n=>{$('#tabNew').setAttribute('aria-pressed',n);$('#tabCode').setAttribute('aria-pressed',!n);$('#newForm').hidden=!n;$('#codeForm').hidden=n;};
 $('#howBtn').onclick=helpUI;$('#tabNew').onclick=()=>tab(true);$('#tabCode').onclick=()=>tab(false);
 $('#newForm').onsubmit=e=>{e.preventDefault();const n=cleanNick($('#nick').value),m=$('#newMsg');if([...n].length<2){m.textContent='暱稱要 2 到 8 個字';return;}if(!pick.grade){m.textContent='選一下你現在讀國小、國中還是高中以上，題目會配合難度';return;}m.textContent='';document.activeElement.blur();enter(Save.newCode(),newSave(n,pick.cls,pick.color,pick.grade));};
@@ -351,4 +355,4 @@ $('#codeForm').onsubmit=async e=>{e.preventDefault();const c=normCode($('#code')
   foundS=r.save;const f=$('#found');f.hidden=false;f.textContent=`${foundS.nick}，${CLASSES[foundS.cls].name} ${foundS.lv} 級，在${ZONES[foundS.cp.z].name}。是你嗎？`;b.textContent='是我，繼續冒險';};
 $('#help').innerHTML=touch?'':'<kbd>W A S D</kbd> 走路　<kbd>空白</kbd> 跳<br><kbd>滑鼠</kbd> 轉鏡頭　<kbd>左鍵</kbd> 攻擊<br><kbd>E</kbd> 互動　<kbd>Esc</kbd> 放開滑鼠<br>再按一次 <kbd>Esc</kbd> 看完整操作';
 Save.onState=()=>{};Save.init();Net.init(()=>{});
-size();toTitle();requestAnimationFrame(t=>{last=t;frame(t);});
+Style.load(restyle);size();toTitle();requestAnimationFrame(t=>{last=t;frame(t);});

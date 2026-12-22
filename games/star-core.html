@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Lexend:wght@500;700&display=swap">
-<link rel="stylesheet" href="star-core/style.css?v=9122df29">
+<link rel="stylesheet" href="star-core/style.css?v=7ee85d2f">
 <link rel="stylesheet" href="star-core/site.css?v=a643d26f">
 </head>
 <body class="title">
@@ -21,6 +21,7 @@
   <div class="logo"><h1>星核遠征隊</h1><p>和朋友一起打散吃記憶的黑霧，用答案打開寶箱，把人類的知識找回來。</p><a class="home" href="../island/">回好奇島</a></div>
   <div class="panel card" id="startCard"><p id="wait">正在讀取你的存檔…</p><div id="startIn" hidden><div id="acct" hidden></div>
     <div class="tabs"><button id="tabNew" aria-pressed="true">開始新的冒險</button><button id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <span class="lb">畫面風格</span><div id="lookPick" class="look"></div>
     <div id="contBox" hidden><button class="main" id="contBtn"></button></div>
     <form id="newForm">
       <div id="nickBox"><label for="nick">暱稱</label><input id="nick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名，一起玩的人會看到。</small></div>
@@ -56,7 +57,7 @@
   <div id="help" class="panel"></div>
 </div>
 
-<div id="talk" class="panel" hidden><b id="talkN"></b><p id="talkT"></p><button class="main" id="talkB">繼續</button></div>
+<div id="talk" class="panel" hidden><img id="talkP" alt="" hidden><b id="talkN"></b><p id="talkT"></p><button class="main" id="talkB">繼續</button></div>
 <div id="modal" hidden><div class="panel box" id="box" role="dialog" aria-modal="true"></div></div>
 <div id="fade"><b id="fadeT"></b></div>
 <div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
@@ -66,11 +67,13 @@
 <script src="star-core/three.min.js?v=170c6789"></script>
 <script src="star-core/questions.js?v=0dfedec2"></script>
 <script src="star-core/data.js?v=ed489d19"></script>
+<script src="star-core/art.js?v=7951d879"></script>
 <script>try{if(!document.createElement('canvas').getContext('webgl2'))throw 0;}catch(e){document.getElementById('nogl').hidden=false;}</script>
-<script src="star-core/world.js?v=458bda2a"></script>
-<script src="star-core/actors.js?v=e4d561ef"></script>
+<script src="star-core/world.js?v=7b9fb44e"></script>
+<script src="star-core/models.js?v=4c4afcf2"></script>
+<script src="star-core/actors.js?v=66ed10eb"></script>
 <script src="star-core/net.js?v=ce813b62"></script>
-<script src="star-core/game.js?v=cead1e9b"></script>
+<script src="star-core/game.js?v=7f60ac8e"></script>
 <script src="star-core/site.js?v=fc4a771e"></script>
 </body>
 </html>
