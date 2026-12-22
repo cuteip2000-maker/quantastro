@@ -5,14 +5,26 @@ let S=null;                       // 目前的存檔
 let play=false,modal=null,talkQ=null,now=0,yaw=0,pitch=.42,cdist=8.6,shake=0;
 const me={x:0,y:0,z:0,vx:0,vz:0,vy:0,ry:0,hp:100,mhp:100,en:100,hero:null,ground:true,cd:{},inv:0,dash:0,shield:0,dead:0,combat:-99,atkN:0,a:[0,0,0],hl:[0,0,0,0],e:[0,0]};
 const mons=new Map(),peers=new Map(),chests=[],shots=[],nums=[],keys={};
-const sfx=(()=>{let ac=null,out,on=true,pad;try{on=localStorage.getItem('star-core-mute')!=='1';}catch(e){}
-  function start(){if(ac){if(ac.state==='suspended')ac.resume();return;}try{ac=new(self.AudioContext||self.webkitAudioContext)();}catch(e){return;}out=ac.createGain();out.gain.value=on?.5:0;out.connect(ac.destination);
-    // 很輕的太空背景和弦
-    pad=ac.createGain();pad.gain.value=.05;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=520;pad.connect(out);f.connect(pad);[110,164.8,220,277.2].forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.type=i%2?'triangle':'sawtooth';o.frequency.value=h;g.gain.value=.3;l.frequency.value=.05+i*.023;lg.gain.value=.25;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(f);o.start();l.start();});}
+/* 背景音樂：每種畫面風格一首，換風格時淡出淡入；問答和對話時自動變小聲。
+   檔案頭尾各多錄了半秒的循環內容，所以從 .25 秒處循環不會有接縫 */
+const music=(()=>{let ac=null,cur=null,want='',lv=1,on=true,bad='',badT=0,no=0;const PAD=.5,AT=.25,VOL=.3,L={};
+  for(const n of['sessionStorage','localStorage'])try{const v=self[n].getItem('star-core-music');if(v){on=v!=='0';break;}}catch(e){}
+  const fade=(g,v,t)=>{const n=ac.currentTime;g.gain.cancelScheduledValues(n);g.gain.setTargetAtTime(v,n,t/3);};
+  const drop=()=>{if(!cur)return;const c=cur;cur=null;fade(c.g,0,.8);c.s.stop(ac.currentTime+1.2);};
+  async function sync(){if(!ac)return;const[f,len]=Style.music,u=on&&sfx.on?f:'';if(u===want||(u&&u===bad&&Date.now()-badT<15000))return;want=u;drop();const my=++no;if(!u)return;
+    try{const b=L[u]||await fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();});L[u]=b;if(my!==no)return;const d=await ac.decodeAudioData(b.slice(0));if(my!==no)return; // 下載途中又換了風格或關掉
+      const s=ac.createBufferSource(),g=ac.createGain();s.buffer=d;s.loop=true;s.loopStart=AT;s.loopEnd=AT+len;g.gain.value=0;s.connect(g);g.connect(ac.destination);s.start(0,AT);cur={s,g};fade(g,VOL*lv,1.5);}
+    catch(e){bad=u;badT=Date.now();if(my===no)want='';}} // 下載失敗就安靜地玩，下次操作再試
+  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();}); // 切到別的分頁就停
+  return{start(a){ac=a;sync();},sync,get on(){return on;},get playing(){return cur&&want;},duck(d){const v=d?.45:1;if(v===lv)return;lv=v;if(cur)fade(cur.g,VOL*lv,.5);},
+    toggle(){on=!on;for(const n of['localStorage','sessionStorage'])try{self[n].setItem('star-core-music',on?'1':'0');}catch(e){}sync();}};})();
+const sfx=(()=>{let ac=null,out,on=true;try{on=localStorage.getItem('star-core-mute')!=='1';}catch(e){}
+  function start(){if(ac){if(ac.state==='suspended')ac.resume();music.sync();return;}try{ac=new(self.AudioContext||self.webkitAudioContext)();}catch(e){return;}out=ac.createGain();out.gain.value=on?.5:0;out.connect(ac.destination);
+    music.start(ac);}
   const tone=(f0,f1,d,type='square',v=.12,dl=0)=>{if(!ac||!on)return;const t=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d);};
   const noise=(d,v=.2,fq=900)=>{if(!ac||!on)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='lowpass';f.frequency.value=fq;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(out);s.start();};
   const P={swing:()=>noise(.12,.12,2400),shoot:()=>tone(880,240,.12,'square',.05),orb:()=>tone(300,120,.25,'sine',.16),hit:()=>{noise(.08,.16,1600);tone(220,90,.08,'square',.06);},hurt:()=>tone(180,60,.22,'sawtooth',.12),die:()=>{tone(420,60,.3,'triangle',.16);noise(.2,.1,700);},jump:()=>tone(260,520,.14,'sine',.12),dash:()=>noise(.2,.16,1400),boom:()=>{noise(.5,.35,420);tone(90,30,.5,'sine',.3);},ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.22,'triangle',.16,i*.09)),no:()=>[330,262].forEach((f,i)=>tone(f,f,.25,'triangle',.14,i*.14)),save:()=>[392,587,784].forEach((f,i)=>tone(f,f,.3,'sine',.16,i*.1)),lv:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.3,'square',.06,i*.07)),ui:()=>tone(660,660,.05,'sine',.08)};
-  return{start,play:n=>P[n]&&P[n](),get on(){return on;},toggle(){on=!on;if(out)out.gain.value=on?.5:0;try{localStorage.setItem('star-core-mute',on?'0':'1');}catch(e){}}};})();
+  return{start,play:n=>P[n]&&P[n](),get on(){return on;},toggle(){on=!on;if(out)out.gain.value=on?.5:0;music.sync();try{localStorage.setItem('star-core-mute',on?'0':'1');}catch(e){}}};})();
 
 /* ---------- 數值 ---------- */
 const chip=k=>{const c=S.eq.c;return c&&c.k===k?c.v:0;};
@@ -214,7 +226,7 @@ function controls(){const c=S&&CLASSES[S.cls],s1=c?c.s1.name:'職業技能一',s
   const w=el('div','ctl');for(const[t,L]of G){const d=el('div'),l=el('dl');for(const[k,v]of L)l.append(el('dt','',k),el('dd','',v));d.append(el('h3','',t),l);w.append(d);}return w;}
 function helpUI(){const b=openModal('help');b.append(el('h2','','操作說明'),controls(),closeBtn(play?'':'知道了'));}
 function menuUI(){const b=openModal('menu');b.append(el('h2','',S.nick+' 的存檔'));const code=self.SITE?SITE.code():Save.code;if(code)b.append(el('p','dim','這是你的接續碼，請抄下來。拿到它的人就能用你的存檔，不要給別人。'),el('div','codeb',fmtCode(code)));b.append(el('p','',self.SITE?SITE.note():cloudText()));
-  const r=el('div','row');r.style.margin='14px 0';const cp=el('button','sec','複製接續碼');cp.hidden=!code;cp.onclick=()=>{navigator.clipboard.writeText(fmtCode(code)).then(()=>cp.textContent='已複製',()=>cp.textContent='請手動抄下來');};const so=el('button','sec',sfx.on?'關掉聲音':'打開聲音');so.onclick=()=>{sfx.toggle();so.textContent=sfx.on?'關掉聲音':'打開聲音';};const ex=el('button','sec','存檔並回到標題');ex.onclick=()=>{Save.touch(true);closeModal(true);toTitle();};r.append(cp,so,ex);b.append(r);
+  const r=el('div','row');r.style.margin='14px 0';const cp=el('button','sec','複製接續碼');cp.hidden=!code;cp.onclick=()=>{navigator.clipboard.writeText(fmtCode(code)).then(()=>cp.textContent='已複製',()=>cp.textContent='請手動抄下來');};const so=el('button','sec',sfx.on?'關掉聲音':'打開聲音');so.onclick=()=>{sfx.toggle();show();};const mu=el('button','sec',music.on?'關掉音樂':'打開音樂');mu.onclick=()=>{if(!sfx.on){sfx.toggle();if(!music.on)music.toggle();}else music.toggle();show();};const show=()=>{so.textContent=sfx.on?'關掉聲音':'打開聲音';mu.textContent=music.on&&sfx.on?'關掉音樂':'打開音樂';musBtn();};const ex=el('button','sec','存檔並回到標題');ex.onclick=()=>{Save.touch(true);closeModal(true);toTitle();};r.append(cp,so,mu,ex);show();b.append(r);
   b.append(el('p','dim',`打倒 ${S.kills} 隻怪物，答對 ${S.right} 題，答錯 ${S.wrong} 題。連線狀態：${Net.mode==='online'?'多人連線中':Net.mode==='tabs'?'同一台電腦的分頁連線':'單人'}。`),el('h2','','操作說明'),controls(),closeBtn());
   if(self.claude){const h=el('div','row');h.style.marginTop='10px';h.append(document.createElement('claude-people'),document.createElement('claude-comment'),document.createElement('claude-share'));b.append(h);}}
 function talk(who,lines,after){talkQ={who,lines:[...lines],after};if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;$('#talk').hidden=false;nextTalk();}
@@ -323,7 +335,7 @@ function step(dt){now+=dt;
 function draw(dt){if(play){camTick(dt);hudTick(dt);}else titleCam();const c=play?me:hero0.g.position;sun.position.set(c.x+W.sunDir.x,(c.y||0)+W.sunDir.y,c.z+W.sunDir.z);sun.target.position.set(c.x,c.y||0,c.z);W.dome.position.copy(camera.position);W.sky.position.set(camera.position.x,0,camera.position.z);renderer.render(scene,camera);overlay(dt);}
 function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000;last=t;if(self.PAUSE)return;let dt=clamp(raw,.001,.25);
   if(play&&!document.hidden&&raw<.3&&ql<2){qs+=raw;if(++qn>=80){if(qs/qn>.038){ql++;if(ql===2){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}size();}qs=qn=0;}}
-  for(let r=dt;r>.0005;r-=.05)step(Math.min(r,.05));draw(dt);}
+  for(let r=dt;r>.0005;r-=.05)step(Math.min(r,.05));draw(dt);music.duck(modal||talkQ);}
 /* 分頁在背景時還是要告訴別人「我沒在看」，讓別人接手控制怪物 */
 document.addEventListener('visibilitychange',()=>{if(play&&S){Net.send({v:document.hidden?0:1});if(document.hidden)Save.touch(true);}});
 
@@ -342,8 +354,11 @@ group('#colPick',COLORS.map(id=>({id})),'color',(b,v)=>{b.style.background=v.id;
 group('#grPick',GRADES.map(g=>({id:g[0],n:g[1]})),'grade',(b,v)=>b.textContent=v.n);
 /* 模型下載完，標題畫面馬上換；已經在遊戲裡就重新整理場景上的角色 */
 function restyle(){if(!play){toTitle();return;}disposeObj(me.hero.g);me.hero=makeHero(S.cls,S.color);scene.add(me.hero.g);goZone(W.id,S.cp.z===W.id?S.cp.b||0:0);}
+/* 標題畫面的音樂開關 */
+function musBtn(){$('#musBtn').textContent=music.on&&sfx.on?'關掉音樂':'打開音樂';}
+$('#musBtn').onclick=()=>{const was=music.on&&sfx.on;if(!sfx.on)sfx.toggle();if(music.on===was)music.toggle();sfx.start();musBtn();};musBtn();
 $('#lookPick').replaceChildren(...STYLES.map(v=>{const b=el('button');b.type='button';b.dataset.id=v.id;b.disabled=!v.img;b.append(el('b','',v.name),el('i','',v.img?v.desc:'準備中'));b.setAttribute('aria-pressed',Style.cur===v.id);
-  b.onclick=()=>{if(Style.cur===v.id)return;Style.set(v.id);Style.save();dropTex();Art.drop();Style.load(restyle);[...$('#lookPick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));toTitle();sfx.start();sfx.play('ui');};return b;}));
+  b.onclick=()=>{if(Style.cur===v.id)return;Style.set(v.id);Style.save();dropTex();Art.drop();Style.load(restyle);music.sync();[...$('#lookPick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));toTitle();sfx.start();sfx.play('ui');};return b;}));
 const tab=n=>{$('#tabNew').setAttribute('aria-pressed',n);$('#tabCode').setAttribute('aria-pressed',!n);$('#newForm').hidden=!n;$('#codeForm').hidden=n;};
 $('#howBtn').onclick=helpUI;$('#tabNew').onclick=()=>tab(true);$('#tabCode').onclick=()=>tab(false);
 $('#newForm').onsubmit=e=>{e.preventDefault();const n=cleanNick($('#nick').value),m=$('#newMsg');if([...n].length<2){m.textContent='暱稱要 2 到 8 個字';return;}if(!pick.grade){m.textContent='選一下你現在讀國小、國中還是高中以上，題目會配合難度';return;}m.textContent='';document.activeElement.blur();enter(Save.newCode(),newSave(n,pick.cls,pick.color,pick.grade));};
