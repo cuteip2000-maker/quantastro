@@ -18,12 +18,12 @@
 <div id="hurt"></div>
 
 <section id="start">
-  <div class="logo"><h1>星核遠征隊</h1><p>打散吃記憶的黑霧，用答案打開寶箱，把人類的知識找回來。</p><a class="home" href="../island/">回好奇島</a></div>
+  <div class="logo"><h1>星核遠征隊</h1><p>和朋友一起打散吃記憶的黑霧，用答案打開寶箱，把人類的知識找回來。</p><a class="home" href="../island/">回好奇島</a></div>
   <div class="panel card" id="startCard"><p id="wait">正在讀取你的存檔…</p><div id="startIn" hidden><div id="acct" hidden></div>
     <div class="tabs"><button id="tabNew" aria-pressed="true">開始新的冒險</button><button id="tabCode" aria-pressed="false">我有接續碼</button></div>
     <div id="contBox" hidden><button class="main" id="contBtn"></button></div>
     <form id="newForm">
-      <div id="nickBox"><label for="nick">暱稱</label><input id="nick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名，遊戲裡會顯示。</small></div>
+      <div id="nickBox"><label for="nick">暱稱</label><input id="nick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名，一起玩的人會看到。</small></div>
       <div id="avBox"><span class="lb">好奇島角色</span><div id="avPick" class="avs"></div></div>
       <span class="lb">職業</span><div id="clsPick" class="cls"></div>
       <span class="lb">太空衣顏色</span><div id="colPick" class="cols"></div>
@@ -61,6 +61,7 @@
 <div id="fade"><b id="fadeT"></b></div>
 <div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
 
+<script>window.STAR_WS='wss://star.quantastro.org/ws';</script>
 <script src="../assets/avatars.js"></script>
 <script src="star-core/three.min.js?v=170c6789"></script>
 <script src="star-core/questions.js?v=0dfedec2"></script>
