@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js"></script>
+<title>星核遠征隊</title>
+<meta name="description" content="瀏覽器就能玩的太空 3D 動作 RPG。用好奇島的暱稱和接續碼登入，打隨機產生的怪物，答對太空科學題目打開寶箱。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Lexend:wght@500;700&display=swap">
+<link rel="stylesheet" href="star-core/style.css?v=9122df29">
+<link rel="stylesheet" href="star-core/site.css?v=a643d26f">
+</head>
+<body class="title">
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div id="hurt"></div>
+
+<section id="start">
+  <div class="logo"><h1>星核遠征隊</h1><p>打散吃記憶的黑霧，用答案打開寶箱，把人類的知識找回來。</p><a class="home" href="../island/">回好奇島</a></div>
+  <div class="panel card" id="startCard"><p id="wait">正在讀取你的存檔…</p><div id="startIn" hidden><div id="acct" hidden></div>
+    <div class="tabs"><button id="tabNew" aria-pressed="true">開始新的冒險</button><button id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <div id="contBox" hidden><button class="main" id="contBtn"></button></div>
+    <form id="newForm">
+      <div id="nickBox"><label for="nick">暱稱</label><input id="nick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名，遊戲裡會顯示。</small></div>
+      <div id="avBox"><span class="lb">好奇島角色</span><div id="avPick" class="avs"></div></div>
+      <span class="lb">職業</span><div id="clsPick" class="cls"></div>
+      <span class="lb">太空衣顏色</span><div id="colPick" class="cols"></div>
+      <div id="sgBox"><span class="lb">年級</span><div id="sgPick" class="g10"></div></div>
+      <div id="gr3Box" hidden><span class="lb">你現在讀</span><div id="grPick" class="seg"></div></div>
+      <button class="main" id="newBtn">出發冒險！</button><p class="msg" id="newMsg" role="alert"></p>
+      <div id="moreBox"><button class="sec" id="skipBtn" type="button">先不用，直接玩</button><a class="sec" href="../account/?tab=class">班級登入</a></div>
+    </form>
+    <form id="codeForm" hidden>
+      <label for="code">接續碼</label><input id="code" class="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7P-4QM"><small>就是你在好奇島拿到的那一組。</small>
+      <div id="found" hidden></div>
+      <button class="main" id="codeBtn">找出我的存檔</button><p class="msg" id="codeMsg" role="alert"></p>
+    </form>
+    <button class="sec" id="howBtn" type="button">操作說明</button></div>
+  </div>
+</section>
+
+<div id="hud">
+  <div id="me" class="panel"><div class="lvl" id="lv">1</div><div class="bars"><b id="nm"></b><div class="bar hp"><i id="hpI"></i><span id="hpT"></span></div><div class="bar en"><i id="enI"></i></div><div class="bar xp"><i id="xpI"></i></div></div></div>
+  <div id="party"></div>
+  <div id="right"><canvas id="mini" width="300" height="300"></canvas><div id="quest" class="panel"></div>
+    <div class="tools"><button data-k="m"><kbd>M</kbd>星圖</button><button data-k="b"><kbd>B</kbd>背包</button><button data-k="t"><kbd>T</kbd>說話</button><button data-k="Escape"><kbd>Esc</kbd>選單</button></div></div>
+  <div id="boss" hidden><b id="bossN"></b><div class="bar hp"><i id="bossI"></i></div></div>
+  <div id="toast" aria-live="polite"></div>
+  <div id="prompt" hidden></div>
+  <div id="skills">
+    <button class="sk" data-k="q"><kbd>Q</kbd><b>補給</b><i id="potN"></i><u></u></button><button class="sk" data-k="1"><kbd>1</kbd><b></b><u></u></button><button class="sk" data-k="2"><kbd>2</kbd><b></b><u></u></button><button class="sk" data-k="Shift"><kbd>Shift</kbd><b>衝刺</b><u></u></button><button class="sk jump" data-k=" "><b>跳</b><u></u></button><button class="sk atk" data-k="j"><b>攻擊</b><u></u></button>
+  </div>
+  <div id="stick"><i></i></div>
+  <div id="help" class="panel"></div>
+</div>
+
+<div id="talk" class="panel" hidden><b id="talkN"></b><p id="talkT"></p><button class="main" id="talkB">繼續</button></div>
+<div id="modal" hidden><div class="panel box" id="box" role="dialog" aria-modal="true"></div></div>
+<div id="fade"><b id="fadeT"></b></div>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="../assets/avatars.js"></script>
+<script src="star-core/three.min.js?v=170c6789"></script>
+<script src="star-core/questions.js?v=0dfedec2"></script>
+<script src="star-core/data.js?v=ed489d19"></script>
+<script>try{if(!document.createElement('canvas').getContext('webgl2'))throw 0;}catch(e){document.getElementById('nogl').hidden=false;}</script>
+<script src="star-core/world.js?v=458bda2a"></script>
+<script src="star-core/actors.js?v=e4d561ef"></script>
+<script src="star-core/net.js?v=ce813b62"></script>
+<script src="star-core/game.js?v=cead1e9b"></script>
+<script src="star-core/site.js?v=fc4a771e"></script>
+</body>
+</html>

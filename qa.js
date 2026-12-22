@@ -26,7 +26,11 @@
   var ONE = { 'casimir-mems': 'level', 'pigeon-lv': 'level', 'elastic-clear': 'level', 'euler-stars': 'level' }; // 從 0 開始編號的關卡
   var OTHER = { 'gx-missions': '', 'zg-water': '', 'starship-best': 'flight', 'dzh-best': 'quiz' };
   function tracked(k) { return /-stars$/.test(k) || k in ONE || k in OTHER; }
+  /* 整份的 RPG 存檔（文字）：只同步，不算星星和成就；兩份不同時留比較新的 */
+  var WHOLE = { 'star-core-stars': 1 };
+  function saveTime(raw) { try { var v = JSON.parse(raw); if (typeof v === 'string') v = JSON.parse(v); return Number(v.t) || 0; } catch (e) { return 0; } }
   function flat(key, raw) {
+    if (key in WHOLE) return {};
     var out = {}, v; try { v = JSON.parse(raw); } catch (e) { return out; }
     function put(k, x) { if (x) out[k] = x === true ? 1 : x; }
     if (v === null || typeof v !== 'object') { put(OTHER[key] || 'best', v); return out; }
@@ -137,7 +141,7 @@
       var changed = false, back = [];
       Object.keys(d.saves || {}).forEach(function (k) {
         var local = lget(p + k), remote = d.saves[k];
-        var m = local == null ? remote : JSON.stringify(mergeSave(parseJ(local), parseJ(remote)));
+        var m = local == null ? remote : k in WHOLE ? (saveTime(local) > saveTime(remote) ? local : remote) : JSON.stringify(mergeSave(parseJ(local), parseJ(remote)));
         if (m !== local) { lset(p + k, m); changed = true; }
         if (local != null && m !== remote) back.push(k);
       });
