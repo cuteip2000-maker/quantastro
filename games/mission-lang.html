@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星際任務語</title>
+<meta name="description" content="用中文指令寫程式開太空船：前往、減速、重複，還能創造自己的新指令。五個關卡加自由飛行。">
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="星際任務語：用中文指令寫程式開太空船的小遊戲。玩家在任務書寫下前往、減速、繞行、拍照等指令，按發射後太空船就在星圖上照著飛，寫錯會撞上或飛過頭。五個關卡加自由飛行，深青色太空海報風格。A Chinese-language coding puzzle game with a spaceship, similar to Logo turtle graphics.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#0a3a42;--deep:#072b32;--mid:#125560;--ink:#f4fbf7;--soft:#a9d3cd;--coral:#ff6f52;--paper:#fff;--pen:#12343a;--sun:#ffd469;--title:"Huninn","jf-openhuninn",system-ui,sans-serif;--text:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.6 var(--text);overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;padding:0 16px;background:var(--mid)}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{font-family:var(--title);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1400px;margin-inline:auto;padding-inline:max(16px,2vw)}
+header{padding-block:16px 12px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+h1{font-size:32px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{padding:4px 14px;background:none;color:var(--soft);display:flex;gap:8px;align-items:center}
+nav button[aria-current=true]{background:var(--ink);color:var(--pen)}
+nav svg{width:14px;height:14px}
+.play{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.play{grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr)}}
+.ship{background:var(--deep);border-radius:22px;padding:10px;display:flex;flex-direction:column}
+@media(min-width:1000px){.ship{align-self:start;position:sticky;top:12px}}
+.view{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/10;background:#0d4650}
+canvas#sky{display:block;width:100%;height:100%}
+.dash{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px;padding:10px 8px 4px}
+.dash div{font-size:14px;color:var(--soft);white-space:nowrap}
+.dash b{display:block;font:400 clamp(20px,3vw,28px)/1.15 var(--title);color:var(--ink);font-variant-numeric:tabular-nums}
+#tank{height:6px;border-radius:3px;background:var(--mid);margin:4px 8px;overflow:hidden}#tank i{display:block;height:100%;width:100%;background:var(--coral)}
+#radio{padding:8px;min-height:68px}
+#radio[data-k=bad]{color:#ffc4b5}#radio[data-k=win]{color:var(--sun)}
+#film{display:flex;gap:8px;overflow-x:auto;padding:0 8px}
+#film:empty{display:none}
+#film figure{margin:0;flex:none;background:#fff;color:var(--pen);padding:5px 5px 2px;border-radius:4px;font-size:13px;text-align:center}
+#film canvas{display:block;width:84px;height:84px;border-radius:2px}
+.done{margin-top:10px;background:var(--paper);color:var(--pen);border-radius:16px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.done[hidden]{display:none}
+.done ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px}
+.done li{display:flex;gap:6px;align-items:center}.done svg{width:20px;height:20px}
+.done button{background:var(--coral);color:#2b0c05;font-weight:700}
+.task{background:var(--paper);color:var(--pen);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.task h2{font-size:26px}
+#goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:700}
+#goals li::before{content:"";display:inline-block;width:13px;height:13px;border:2px solid currentColor;border-radius:50%;margin-right:7px;vertical-align:-1px}
+#goals li.ok{color:#0c7a6a}#goals li.ok::before{background:currentColor}
+.ed{position:relative;border:2px solid #b9d5d2;border-radius:12px;overflow:hidden;display:flex;flex:1;min-height:270px;background:#f3f9f8}
+.ed:focus-within{border-color:#0c7a6a}
+#nums{flex:none;width:40px;padding:12px 8px 12px 0;text-align:right;color:#547a7c;overflow:hidden;font:15px/30px var(--text);background:#e2efed}
+#nums i{display:block;font-style:normal}#nums i.on{background:var(--coral);color:#2b0c05;margin:0 -8px 0 0;padding-right:8px}#nums i.err{background:#b3261e;color:#fff;margin:0 -8px 0 0;padding-right:8px}
+.pad{position:relative;flex:1}
+.pad pre,.pad textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;padding:12px;font:17px/30px var(--text);letter-spacing:0;white-space:pre;overflow:auto;tab-size:4}
+.pad pre{overflow:hidden;pointer-events:none;color:var(--pen)}
+.pad textarea{background:none;color:transparent;caret-color:var(--pen);resize:none;outline:0}
+.pad textarea::selection{background:#ff6f5255}
+pre .c{color:#c2381b;font-weight:400}pre .b{color:#0b6f8a}pre .n{color:#7a4b00}pre .d{color:#8a2f7d}pre .r{color:#5d7e80}
+#keys{display:flex;flex-wrap:wrap;gap:6px}
+#keys button{background:#e2efed;padding:0 12px;border-radius:10px}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+#fire{flex:1 1 150px;min-height:54px;background:var(--coral);color:#2b0c05;font:400 22px var(--title);border-radius:14px}
+#speed,.sub button{background:#e2efed}
+#speed{min-width:84px;min-height:54px}
+.sub{display:flex;gap:6px;flex-wrap:wrap}
+#hint{background:#fff1c9;border-radius:12px;padding:10px 14px}
+#hint[hidden]{display:none}#hint pre{margin:6px 0 0;font:15px/1.7 var(--text);white-space:pre-wrap}
+section.more{background:var(--mid);margin-top:36px;padding-block:44px}
+section.more h2{font-size:34px;margin-bottom:8px}
+#dict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 36px;margin-top:20px}
+#dict div{padding:12px 0;border-top:1px solid #ffffff38}
+#dict code{font:18px var(--title);color:var(--sun)}
+#dict p{font-size:15px}
+section.why{background:var(--deep);padding-block:44px 56px}
+.why h2{font-size:34px;margin-bottom:8px}.why p{max-width:62ch}
+.bar{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:16px}
+.bar i{display:block;height:26px;border-radius:0 13px 13px 0;background:var(--coral)}
+</style>
+</head>
+<body>
+<header class="wrap"><h1>星際任務語</h1><nav id="levels" aria-label="關卡"></nav></header>
+<main class="wrap play">
+  <div class="ship" id="stage">
+    <div class="view"><canvas id="sky" role="img" aria-label="星圖"></canvas>
+    </div>
+    <div class="done" id="done" hidden><div><h3 id="dtitle"></h3><ul id="dstars"></ul></div><button id="next">下一關</button></div>
+    <div class="dash"><div><span id="dl">距離</span><b id="hd">0</b></div><div>每秒公里<b id="hv">0</b></div><div>燃料<b id="hf">0</b></div><div>時間（秒）<b id="ht">0</b></div></div>
+    <div id="tank"><i></i></div>
+    <p id="radio" role="status"></p>
+    <div id="film"></div>
+  </div>
+  <div class="task">
+    <h2 id="lname"></h2>
+    <p id="brief"></p>
+    <ul id="goals"></ul>
+    <div class="ed"><div id="nums" aria-hidden="true"></div><div class="pad"><pre id="paint" aria-hidden="true"></pre><textarea id="code" aria-label="任務書程式" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
+    <div id="keys" role="group" aria-label="插入指令"></div>
+    <div class="go"><button id="fire">發射</button><button id="speed" aria-label="播放速度">2 倍速</button></div>
+    <div class="sub"><button id="tip">給我提示</button><button id="reset">還原任務書</button></div>
+    <div id="hint" hidden></div>
+  </div>
+</main>
+<section class="more"><div class="wrap"><h2>指令表</h2><p>空格可有可無，「三張」和「3 張」都看得懂。冒號後面可以直接接一個指令，或換行、往右縮兩格寫好幾個。</p><div id="dict"></div></div></section>
+<section class="why"><div class="wrap"><h2>速度變兩倍，煞車距離變四倍</h2><p>太空沒有空氣幫忙減速，要停下來只能靠引擎往反方向噴。這是這艘船從不同速度停下來需要的距離：</p><div id="bars"></div><p style="margin-top:20px;color:var(--soft)">星球的大小、距離和太空船的速度都為了遊戲縮放過，不是真實比例。繞行也簡化成圓形軌道，繞完會自動停好；只有「木星的彎道」會計算重力。</p></div></section>
+<script>
+// 星際任務語：語法解析＋飛行模擬（不碰畫面，可單獨測試）
+const WORLD = { w: 6400, h: 4000 }, ACC = 400, CRUISE = 800, VMAX = 1600, FUEL_DV = 80, DT = 1 / 60;
+const NEAR = 800, SLOW = 100, ORBIT = 1000;
+const COMMANDS = ['前往', '朝向', '左轉', '右轉', '推進', '減速', '等待', '等到', '當', '重複', '如果', '否則', '定義', '繞行', '拍照', '裝貨', '卸貨', '說'];
+const UNIT = '(?:公里|秒鐘|秒|度|圈|張|次|箱|格|%)?';
+const NUM = '(\\d+(?:\\.\\d+)?|[零〇一二兩三四五六七八九十百千萬半]+)';
+
+class LangError extends Error { constructor(line, msg) { super(msg); this.line = line; } }
+
+function toNum(s) {
+  if (/^\d/.test(s)) return parseFloat(s);
+  if (s === '半') return 0.5;
+  const D = '零一二三四五六七八九', U = { 十: 10, 百: 100, 千: 1000 };
+  let total = 0, sec = 0, d = 0;
+  for (const c of s.replace(/兩/g, '二').replace(/〇/g, '零')) {
+    if (c === '半') total += 0.5;
+    else if (c === '萬') { total += (sec + d || 1) * 10000; sec = d = 0; }
+    else if (U[c]) { sec += (d || 1) * U[c]; d = 0; }
+    else d = D.indexOf(c);
+  }
+  return total + sec + d;
+}
+
+function normal(s) {
+  return s.replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/　/g, ' ').replace(/﹕|︰/g, ':');
+}
+
+function parse(src, bodies) {
+  const names = [...new Set(bodies)].sort((a, b) => b.length - a.length);
+  const nameRe = '(' + names.join('|') + ')';
+  const defs = {}, rows = [];
+  src.split('\n').forEach((raw, i) => {
+    const t = normal(raw.replace(/\t/g, '  ').replace(/　/g, '  ')).replace(/\s*(#|\/\/|※).*$/, '');
+    if (t.trim()) rows.push({ line: i + 1, ind: t.match(/^ */)[0].length, raw: t.trim() });
+  });
+  // 先收集自創指令的名字，這樣寫在後面也能用
+  for (const r of rows) {
+    const m = r.raw.replace(/\s/g, '').match(/^定義([^:]*):/);
+    if (!m) continue;
+    if (!m[1]) throw new LangError(r.line, '「定義」後面要幫新指令取名字，例如「定義 停靠：」。');
+    if (COMMANDS.some(c => m[1].startsWith(c))) throw new LangError(r.line, `「${m[1]}」和內建指令撞名了，換一個名字吧。`);
+    if (defs[m[1]]) throw new LangError(r.line, `「${m[1]}」已經定義過了。`);
+    defs[m[1]] = { body: null };
+  }
+  let p = 0;
+  const block = ind => {
+    const out = [];
+    while (p < rows.length && rows[p].ind >= ind) {
+      const r = rows[p];
+      if (r.ind > ind) throw new LangError(r.line, '這一行縮排太多了。只有接在「：」後面的指令才要往右縮。');
+      p++;
+      const st = statement(r.raw, r, true);
+      if (st.op === '否則') {
+        const prev = out[out.length - 1];
+        if (!prev || prev.op !== '如果' || prev.other) throw new LangError(r.line, '「否則」要緊跟在「如果」的後面。');
+        prev.other = st.body;
+      } else out.push(st);
+    }
+    return out;
+  };
+  const cond = (s, line) => {
+    const m = s.match(new RegExp('^(?:與|和)?(距離|速度|燃料|時間|照片)' + nameRe + '?(?:已經)?(小於|少於|低於|不到|<|大於|多於|超過|高於|>|等於|=)=?' + NUM + UNIT + '(?:時|的時候)?$'));
+    if (!m) {
+      if (/^距離/.test(s)) {
+        const q = s.match(/^距離(.*?)(小於|少於|低於|不到|<|大於|多於|超過|高於|>|等於|=)/);
+        if (q && q[1]) throw new LangError(line, unknownBody(q[1]));
+      }
+      if (new RegExp('(小於|大於)' + NUM + UNIT + '.').test(s)) throw new LangError(line, '條件後面少了冒號「：」。例如「當 距離 小於 1000 公里：減速」。');
+      throw new LangError(line, `看不懂條件「${s}」。可以寫「距離 小於 1000 公里」、「速度 大於 500」、「燃料 小於 20」。`);
+    }
+    return { key: m[1], body: m[2], cmp: /小於|少於|低於|不到|</.test(m[3]) ? '<' : /等於|=/.test(m[3]) ? '=' : '>', n: toNum(m[4]) };
+  };
+  const unknownBody = s => {
+    const near = names.find(n => [...n].some(c => s.includes(c) && c !== '星')) || null;
+    return `這張星圖上沒有「${s}」。` + (near ? `你是不是要寫「${near}」？` : `這裡有：${names.join('、')}。`);
+  };
+  function statement(raw, r, own) {
+    const line = r.line, s = raw.replace(/\s/g, ''), op = COMMANDS.find(c => s.startsWith(c));
+    if (defs[s]) return { op: 'call', name: s, line };
+    const st = { op, line };
+    if (!op) {
+      const head = s.slice(0, 2), alias = { 飛往: '前往', 飛向: '前往', 去火: '前往', 煞車: '減速', 停止: '減速', 加速: '推進', 拍攝: '拍照', 循環: '重複', 等候: '等待', 環繞: '繞行', 重覆: '重複', 假如: '如果', 若是: '如果', 要是: '如果' };
+      const guess = alias[head] || COMMANDS.concat(Object.keys(defs)).find(c => c.length > 1 && [...head].some((x, i) => c[i] === x));
+      throw new LangError(line, `不認識「${s.length > 8 ? s.slice(0, 8) + '…' : s}」。` + (guess ? `你是不是要寫「${guess}」？` : '到下面的指令表找找看，或用「定義」自己創一個。'));
+    }
+    const rest = s.slice(op.length), m = re => rest.match(new RegExp('^' + re + '$'));
+    let g;
+    if (['當', '重複', '如果', '否則', '定義'].includes(op)) {
+      const k = rest.indexOf(':');
+      if (k < 0) {
+        if (op !== '定義' && op !== '重複' && op !== '否則') cond(rest, line);
+        throw new LangError(line, `「${op}」這一行少了冒號「：」。冒號後面才是要做的事。`);
+      }
+      const head = rest.slice(0, k), tail = raw.slice(raw.indexOf(':') + 1).trim();
+      if (op === '當' || op === '如果') st.cond = cond(head, line);
+      if (op === '否則' && head) throw new LangError(line, '「否則」後面直接接冒號就好。');
+      if (op === '重複') {
+        if (head.startsWith('直到')) st.until = cond(head.slice(2), line);
+        else if ((g = head.match(new RegExp('^' + NUM + '(?:次|遍)?$')))) st.n = Math.floor(toNum(g[1]));
+        else throw new LangError(line, '要重複幾次呢？例如「重複 4 次：」。');
+      }
+      if (tail) st.body = [statement(tail, r, false)];
+      else {
+        if (p >= rows.length || rows[p].ind <= r.ind || !own) throw new LangError(line, '冒號後面沒有事情可以做。把指令寫在冒號後面，或寫在下一行並往右縮兩格。');
+        st.body = block(rows[p].ind);
+      }
+      if (op === '定義') defs[head].body = st.body;
+      return st;
+    }
+    const bad = eg => new LangError(line, `「${op}」後面看不懂。可以這樣寫：「${eg}」。`);
+    if (op === '前往') {
+      g = m('(.*?)(?:,|、|用|以)?(?:速度|時速)?' + NUM + '(?:公里)?(?:\\/秒|每秒)?') || m('(.*)');
+      if (!g[1]) throw bad('前往 ' + names[0]);
+      if (!names.includes(g[1])) throw new LangError(line, unknownBody(g[1]));
+      st.body = g[1]; st.v = g[2] ? toNum(g[2]) : CRUISE;
+      if (st.v <= 0 || st.v > VMAX) throw new LangError(line, `速度要在 1 到 ${VMAX} 之間，引擎撐不住別的數字。`);
+    } else if (op === '朝向') {
+      if ((g = m(NUM + '度?'))) st.deg = toNum(g[1]);
+      else if ((g = m(nameRe))) st.body = g[1];
+      else if (/^(後方|後面|反方向)$/.test(rest)) st.back = true;
+      else if (/\d|^$/.test(rest)) throw bad('朝向 90 度');
+      else throw new LangError(line, unknownBody(rest));
+    } else if (op === '左轉' || op === '右轉') {
+      if (!(g = m(NUM + '度?'))) throw bad(op + ' 30 度');
+      st.deg = toNum(g[1]) * (op === '左轉' ? -1 : 1); st.op = '轉';
+    } else if (op === '推進' || op === '等待') {
+      if (!(g = m(NUM + '(?:秒鐘|秒)?'))) throw bad(op + ' 2 秒');
+      st.n = toNum(g[1]);
+    } else if (op === '減速') {
+      if (rest && !(g = m('(?:到)?(?:速度)?' + NUM + '(?:公里)?'))) throw bad('減速 或 減速 到 200');
+      st.v = g ? toNum(g[1]) : 0;
+    } else if (op === '等到') st.cond = cond(rest, line);
+    else if (op === '繞行') {
+      if (!(g = m(nameRe + '?(?:' + NUM + '(圈|度)?)?'))) throw bad('繞行 90 度');
+      st.body = g[1]; st.deg = g[2] ? toNum(g[2]) * (g[3] === '度' ? 1 : 360) : 360;
+    } else if (op === '拍照') {
+      if (!(g = m('(?:' + NUM + '(?:張|次)?)?'))) throw bad('拍照 3 張');
+      st.n = g[1] ? Math.floor(toNum(g[1])) : 1;
+      if (st.n > 20) throw new LangError(line, '底片一次最多拍 20 張。');
+    } else if (op === '裝貨' || op === '卸貨') {
+      if (!(g = m('(?:' + NUM + '箱?)?'))) throw bad(op + ' 1 箱');
+      st.n = g[1] ? Math.floor(toNum(g[1])) : 1;
+    } else if (op === '說') st.text = raw.replace(/^說\s*/, '').replace(/^[「"']|[」"']$/g, '').slice(0, 24) || '……';
+    return st;
+  }
+  if (rows.length) { const base = rows[0].ind; rows.forEach(r => (r.ind = Math.max(0, r.ind - base))); }
+  const main = block(0);
+  if (!main.some(s => s.op !== '定義')) throw new LangError(rows.length ? rows[0].line : 1, rows.length ? '你定義了新指令，但還沒有使用它。' : '任務書是空的。先寫一行「前往 …」試試。');
+  return { main, defs, lines: rows.length };
+}
+
+class Sim {
+  constructor(level, src) {
+    this.lv = level; this.prog = parse(src, level.bodies.map(b => b.name));
+    Object.assign(this, { x: level.start.x, y: level.start.y, vx: 0, vy: 0, head: level.start.head ?? 90, fuel: level.fuel, t: 0, line: 0, thrust: null, photos: [], cargo: 0, drop: {}, events: [], state: 'run', path: [], target: null, brake: null, depth: 0 });
+    this.gen = this.run(this.prog.main); this.done = false; this.tail = 0; this.tick = 0;
+  }
+  get speed() { return Math.hypot(this.vx, this.vy); }
+  body(name) {
+    const all = this.lv.bodies.filter(b => !name || b.name === name);
+    return all.reduce((a, b) => (this.dist(b) < this.dist(a) ? b : a));
+  }
+  dist(b) { return Math.hypot(b.x - this.x, b.y - this.y) - b.r; }
+  aim() { return this.target ? this.body(this.target) : this.body(); }
+  test(c) {
+    const v = { 距離: () => this.dist(c.body ? this.body(c.body) : this.aim()), 速度: () => this.speed, 燃料: () => this.fuel, 時間: () => this.t, 照片: () => this.photos.length }[c.key]();
+    return c.cmp === '<' ? v < c.n : c.cmp === '>' ? v > c.n : Math.abs(v - c.n) < (c.key === '距離' ? 15 : 0.5);
+  }
+  log(text, kind = '') { this.events.push({ type: 'log', text, kind }); }
+  end(state, text) { if (this.state !== 'run') return; this.state = state; this.thrust = null; this.why = text; this.events.push({ type: state, text }); }
+  push(ax, ay, dv) { // 朝 (ax,ay) 方向改變速度 dv，並扣燃料
+    dv = Math.min(dv, ACC * DT, this.fuel * FUEL_DV);
+    if (dv <= 0) { if (!this.dry) { this.dry = true; this.log('燃料用完了，引擎點不著。', 'bad'); } return false; }
+    const l = Math.hypot(ax, ay) || 1;
+    this.vx += ax / l * dv; this.vy += ay / l * dv; this.fuel = Math.max(0, this.fuel - dv / FUEL_DV);
+    this.thrust = Math.atan2(ax, -ay) * 180 / Math.PI; return true;
+  }
+  near(b, what) {
+    if (this.dist(b) > NEAR) { this.log(`${what}失敗：離${b.name}還有 ${Math.round(this.dist(b))} 公里，要在 ${NEAR} 公里以內。`, 'bad'); return false; }
+    if (this.speed > SLOW) { this.log(`${what}失敗：飛太快了（每秒 ${Math.round(this.speed)} 公里），先減速。`, 'bad'); return false; }
+    return true;
+  }
+  *run(list) { for (const s of list) { this.line = s.line; yield* this.exec(s); this.thrust = null; } }
+  *wait(sec) { for (let i = Math.round(sec / DT); i > 0; i--) yield; }
+  *exec(s) {
+    const face = b => Math.atan2(b.x - this.x, this.y - b.y) * 180 / Math.PI;
+    switch (s.op) {
+      case '定義': return;
+      case 'call':
+        if (++this.depth > 50) { this.end('fail', `「${s.name}」一直呼叫自己，停不下來了。`); yield; return; }
+        yield; yield* this.run(this.prog.defs[s.name].body); this.depth--; return;
+      case '前往': {
+        const b = this.body(s.body); this.target = s.body; this.head = face(b);
+        const h = this.head * Math.PI / 180, wx = Math.sin(h) * s.v, wy = -Math.cos(h) * s.v;
+        for (let i = 0; i < 900; i++) {
+          const dx = wx - this.vx, dy = wy - this.vy, d = Math.hypot(dx, dy);
+          if (d < 1 || !this.push(dx, dy, d) || d <= ACC * DT) break;
+          yield;
+        }
+        return;
+      }
+      case '朝向':
+        if (s.body) { this.target = s.body; this.head = face(this.body(s.body)); } else this.head = s.back ? this.head + 180 : s.deg;
+        yield* this.wait(0.3); return;
+      case '轉': this.head += s.deg; yield* this.wait(0.3); return;
+      case '推進': {
+        const h = this.head * Math.PI / 180;
+        for (let i = Math.round(s.n / DT); i > 0; i--) { if (!this.push(Math.sin(h), -Math.cos(h), ACC * DT)) break; yield; }
+        return;
+      }
+      case '減速': {
+        const b = this.aim(); if (this.speed > s.v + 1) this.brake = { d: this.dist(b), v: this.speed, name: b.name };
+        for (let i = 0; i < 900 && this.speed > s.v + 0.5; i++) { if (!this.push(-this.vx, -this.vy, this.speed - s.v) || this.speed <= s.v + 0.5) break; yield; }
+        if (this.speed <= s.v + 1) this.brake = null;
+        if (s.v === 0 && this.speed <= 1) this.vx = this.vy = 0;
+        yield; return;
+      }
+      case '等待': yield* this.wait(s.n); return;
+      case '等到': while (!this.test(s.cond)) yield; return;
+      case '當': while (!this.test(s.cond)) yield; yield* this.run(s.body); return;
+      case '如果': yield; yield* this.run(this.test(s.cond) ? s.body : s.other || []); return;
+      case '重複':
+        if (s.until) while (!this.test(s.until)) { yield; yield* this.run(s.body); }
+        else for (let i = 0; i < s.n; i++) { yield; yield* this.run(s.body); this.line = s.line; }
+        return;
+      case '繞行': {
+        const b = s.body ? this.body(s.body) : this.aim(), d = this.dist(b);
+        this.target = b.name;
+        if (d > ORBIT) { this.log(`進不了軌道：離${b.name} ${Math.round(d)} 公里，要在 ${ORBIT} 公里以內。`, 'bad'); yield; return; }
+        if (this.speed > SLOW) { this.log(`進不了軌道：每秒 ${Math.round(this.speed)} 公里太快了，先減速。`, 'bad'); yield; return; }
+        // 簡化的圓軌道：越遠轉越慢，週期照克卜勒第三定律
+        const R = d + b.r, w = 360 / (5 * (R / 800) ** 1.5), a0 = Math.atan2(this.y - b.y, this.x - b.x) * 180 / Math.PI;
+        this.vx = this.vy = 0; this.orbit = b;
+        for (let a = 0; a < s.deg; ) {
+          a = Math.min(s.deg, a + w * DT);
+          const q = (a0 + a) * Math.PI / 180;
+          this.x = b.x + Math.cos(q) * R; this.y = b.y + Math.sin(q) * R; this.head = a0 + a + 180;
+          this.fuel = Math.max(0, this.fuel - w * DT / 360 * 4); yield;
+        }
+        this.orbit = null; return;
+      }
+      case '拍照':
+        for (let i = 0; i < s.n; i++) {
+          const b = this.aim();
+          if (this.near(b, '拍照')) {
+            const ang = Math.atan2(this.y - b.y, this.x - b.x) * 180 / Math.PI;
+            this.photos.push({ name: b.name, ang }); this.events.push({ type: 'photo', b, ang, n: this.photos.length });
+          } else if (this.dist(b) <= NEAR) this.events.push({ type: 'photo', b, ang: 0, blur: true });
+          yield* this.wait(0.45);
+        }
+        return;
+      case '裝貨': {
+        const b = this.aim();
+        if (b.kind !== 'station') this.log(`${b.name}沒有貨可以裝，要去補給站。`, 'bad');
+        else if (this.near(b, '裝貨')) { this.cargo += s.n; this.events.push({ type: 'cargo', b, n: s.n }); this.log(`裝了 ${s.n} 箱，船上共有 ${this.cargo} 箱。`); }
+        yield* this.wait(0.5); return;
+      }
+      case '卸貨': {
+        const b = this.aim();
+        if (this.near(b, '卸貨')) {
+          const n = Math.min(s.n, this.cargo);
+          if (!n) this.log('船上沒有貨了。', 'bad');
+          else { this.cargo -= n; this.drop[b.name] = (this.drop[b.name] || 0) + n; this.events.push({ type: 'cargo', b, n: -n }); this.log(`在${b.name}卸下 ${n} 箱。`); }
+        }
+        yield* this.wait(0.5); return;
+      }
+      case '說': this.events.push({ type: 'say', text: s.text }); yield* this.wait(1.2); return;
+    }
+  }
+  count(g) {
+    if (g.type === 'cargo') return Math.min(g.n, this.drop[g.body] || 0);
+    const p = this.photos.filter(f => f.name === g.body);
+    if (g.type === 'photo') return Math.min(g.n, p.length);
+    const kept = [];
+    for (const f of p) if (kept.every(k => Math.abs(((f.ang - k + 540) % 360) - 180) >= 70)) kept.push(f.ang);
+    return Math.min(g.n, kept.length);
+  }
+  met() { return this.lv.goals.length > 0 && this.lv.goals.every(g => this.count(g) >= g.n); }
+  step() {
+    if (this.state !== 'run') return;
+    if (!this.done) { this.done = this.gen.next().done; if (this.done) this.thrust = null; }
+    if (this.state !== 'run') return;
+    if (this.done && this.met()) return this.win();
+    if (!this.orbit) {
+      for (const b of this.lv.bodies) if (b.gm) { const dx = b.x - this.x, dy = b.y - this.y, r = Math.hypot(dx, dy); this.vx += b.gm * dx / r ** 3 * DT; this.vy += b.gm * dy / r ** 3 * DT; }
+      this.x += this.vx * DT; this.y += this.vy * DT;
+    }
+    this.t += DT;
+    if (this.tick++ % 4 === 0) this.path.push([this.x, this.y]);
+    const hit = this.lv.bodies.find(b => this.dist(b) <= 0);
+    if (hit) return this.end('crash', this.crashText(hit));
+    if (this.x < -300 || this.y < -300 || this.x > WORLD.w + 300 || this.y > WORLD.h + 300) return this.end('lost', this.lostText());
+    if (this.done && (this.speed < 1 || (this.tail += DT) > 12)) return this.lv.goals.length ? this.end('fail', '程式跑完了，但任務還沒完成。' + this.missing()) : this.end('free', '這趟飛完了，改一改再飛一次吧。');
+    if (this.t > 240) this.end('fail', '飛了 240 秒還沒結束。檢查一下，是不是在等一件不會發生的事？');
+  }
+  win() {
+    const s = this.lv.stars; this.stars = [true, this.lv.fuel - this.fuel <= s.fuel + 0.05, this.prog.lines <= s.lines];
+    this.end('win', this.lv.win);
+  }
+  missing() { return this.lv.goals.filter(g => this.count(g) < g.n).map(g => `${g.text}（${this.count(g)}／${g.n}）`).join('、') + '還差一點。'; }
+  crashText(b) {
+    if (b.kind === 'sun') return '飛進太陽了！表面大約攝氏 5500 度，太空船撐不住。';
+    if (b.gm && b.name !== this.target) return `被${b.name}的重力拉過去，撞上了！離它遠一點，或飛快一點。`;
+    if (this.brake && this.brake.name === b.name) {
+      const need = Math.round(this.brake.v ** 2 / 2 / ACC);
+      return `撞上${b.name}了！時速沒降完：每秒 ${Math.round(this.brake.v)} 公里要 ${need} 公里才停得下來，你只留了 ${Math.max(0, Math.round(this.brake.d))} 公里。`.replace('時速沒降完', '煞車太晚');
+    }
+    return b.name === this.target ? `撞上${b.name}了！太空沒有空氣幫你煞車，不減速就會一直飛。` : `撞上${b.name}了！它擋在路上，換個方向繞過去。`;
+  }
+  lostText() { return '飛出星圖了！' + (this.lv.bodies.some(b => b.gm) ? '重力把航線拉彎了，換個角度再試一次。' : '太空沒有空氣阻力，關掉引擎還是會一直往前飛。'); }
+}
+
+const LEVELS = [
+  {
+    id: 'moon', name: '月球出差', fuel: 100, start: { x: 1250, y: 2750, head: 60 },
+    brief: '飛到月球旁邊，拍 1 張照片。這份任務書有一個數字寫錯了，先發射看看會怎樣。',
+    bodies: [{ name: '地球', kind: 'earth', x: 640, y: 3260, r: 520 }, { name: '月球', kind: 'moon', x: 4900, y: 1250, r: 420 }],
+    goals: [{ type: 'photo', body: '月球', n: 1, text: '拍到月球' }], stars: { fuel: 12, lines: 3 },
+    code: '前往 月球\n當 距離 小於 500 公里：減速\n拍照 1 張',
+    hints: ['看太空船撞上去時的說明：它需要多少公里才停得下來？', '把 500 改成 1000 就能停住。想拿省燃料的星星，就飛慢一點，例如「前往 月球 速度 400」。'],
+    answer: '前往 月球 速度 400\n當 距離 小於 500 公里：減速\n拍照 1 張', win: '拍到了！這是你寫的程式第一次登上太空。'
+  },
+  {
+    id: 'mars', name: '火星全景', fuel: 100, start: { x: 700, y: 3100, head: 60 },
+    brief: '從火星的 4 個方向各拍 1 張。繞行 90 度，就會到火星的另一側。',
+    bodies: [{ name: '火星', kind: 'mars', x: 4100, y: 1950, r: 520 }, { name: '火衛一', kind: 'rock', x: 5700, y: 800, r: 130 }],
+    goals: [{ type: 'sides', body: '火星', n: 4, text: '拍到不同的方向' }], stars: { fuel: 24, lines: 5 },
+    code: '前往 火星\n當 距離 小於 1000 公里：減速\n拍照 1 張\n繞行 90 度',
+    hints: ['同樣的兩行要做 4 遍。有沒有不用抄 4 次的寫法？', '用「重複 4 次：」，把「拍照」和「繞行」寫在下面，前面空兩格。'],
+    answer: '前往 火星\n當 距離 小於 1000 公里：減速\n重複 4 次：\n  拍照 1 張\n  繞行 90 度', win: '火星全景完成！一個「重複」抵過好多行。'
+  },
+  {
+    id: 'cargo', name: '太空快遞', fuel: 100, start: { x: 500, y: 1500, head: 120 },
+    brief: '到補給站裝 2 箱貨，再送到月球和火星，各 1 箱。「停靠」是用「定義」創出來的新指令。',
+    bodies: [{ name: '補給站', kind: 'station', x: 2300, y: 3050, r: 260 }, { name: '月球', kind: 'moon', x: 3300, y: 750, r: 330 }, { name: '火星', kind: 'mars', x: 5400, y: 2750, r: 460 }],
+    goals: [{ type: 'cargo', body: '月球', n: 1, text: '月球收到貨' }, { type: 'cargo', body: '火星', n: 1, text: '火星收到貨' }], stars: { fuel: 40, lines: 10 },
+    code: '定義 停靠：當 距離 小於 1000 公里：減速\n\n前往 補給站\n停靠\n裝貨 2 箱\n前往 月球\n停靠',
+    hints: ['到了月球先「卸貨 1 箱」，再出發去下一站。', '最後三行是「前往 火星」、「停靠」、「卸貨 1 箱」。想省燃料，可以每一段都飛慢一點，煞車距離也要跟著改。'],
+    answer: '定義 停靠：當 距離 小於 600 公里：減速\n前往 補給站 速度 500\n停靠\n裝貨 2 箱\n前往 月球 速度 500\n停靠\n卸貨 1 箱\n前往 火星 速度 500\n停靠\n卸貨 1 箱', win: '兩箱都送到了！你自己創的指令，用了三次。'
+  },
+  {
+    id: 'belt', name: '穿越隕石群', fuel: 100, start: { x: 700, y: 2950, head: 90 },
+    brief: '隕石擋住了直線。先用角度飛到上方的缺口，停下來，再前往穀神星拍 1 張。',
+    bodies: [{ name: '穀神星', kind: 'ceres', x: 5500, y: 2900, r: 330 },
+      ...[[2950, 1560, 190], [3260, 1950, 230], [2900, 2330, 200], [3250, 2690, 220], [2930, 3080, 210], [3270, 3430, 200], [2940, 3800, 230]].map(([x, y, r], i) => ({ name: '隕石', kind: 'rock', x, y, r, seed: i }))],
+    goals: [{ type: 'photo', body: '穀神星', n: 1, text: '拍到穀神星' }], stars: { fuel: 40, lines: 7 },
+    code: '朝向 70 度\n推進 2 秒\n等待 2 秒\n減速\n前往 穀神星\n當 距離 小於 1000 公里：減速\n拍照 1 張',
+    hints: ['0 度朝上，90 度朝右。缺口在右上方，所以角度要介於兩者之間。', '試試 45 度，再把等待時間調長一點，讓船停在缺口正上方。'],
+    answer: '朝向 47 度\n推進 2 秒\n等待 2.4 秒\n減速\n前往 穀神星\n當 距離 小於 1000 公里：減速\n拍照 1 張', win: '穿過去了！先停再轉彎，是因為太空船會沿著原本的方向滑行。'
+  },
+  {
+    id: 'jupiter', name: '木星的彎道', fuel: 60, start: { x: 600, y: 3150, head: 90 },
+    brief: '木星的重力會把航線拉彎，瞄準土星反而飛不到。想辦法抵達土星，拍 1 張。',
+    bodies: [{ name: '木星', kind: 'jupiter', x: 3050, y: 1800, r: 640, gm: 2.8e8 }, { name: '土星', kind: 'saturn', x: 5600, y: 3000, r: 360 }],
+    goals: [{ type: 'photo', body: '土星', n: 1, text: '拍到土星' }], stars: { fuel: 24, lines: 5 },
+    code: '前往 土星\n當 距離 小於 1000 公里：減速\n拍照 1 張',
+    hints: ['航線會被往上拉。如果一開始就往下偏一點呢？虛線會留下你上次的航線，可以對照著調。', '用「朝向」加角度，再「推進 2 秒」。90 度是正右方，比 90 大就會往下偏。', '另一招是半路修正：「前往 土星」之後「等待 2 秒」，再寫一次「前往 土星」。'],
+    answer: '朝向 102 度\n推進 2 秒\n當 距離 土星 小於 1000 公里：減速\n拍照 1 張', win: '到土星了！真正的太空任務也要先算好重力會把船拉到哪裡。'
+  },
+  {
+    id: 'free', name: '自由飛行', fuel: 999, start: { x: 2350, y: 1450, head: 180 },
+    brief: '沒有任務，燃料很多。八顆行星都在這裡，想去哪就去哪。',
+    bodies: [{ name: '太陽', kind: 'sun', x: 250, y: 2000, r: 620 }, { name: '水星', kind: 'moon', x: 1300, y: 2900, r: 110 }, { name: '金星', kind: 'venus', x: 1500, y: 1000, r: 190 }, { name: '地球', kind: 'earth', x: 2250, y: 2250, r: 200 }, { name: '月球', kind: 'moon', x: 2720, y: 2020, r: 70 }, { name: '火星', kind: 'mars', x: 2850, y: 3400, r: 150 }, { name: '木星', kind: 'jupiter', x: 3900, y: 1250, r: 430 }, { name: '土星', kind: 'saturn', x: 4350, y: 3000, r: 320 }, { name: '天王星', kind: 'uranus', x: 5500, y: 1000, r: 250 }, { name: '海王星', kind: 'neptune', x: 5850, y: 2550, r: 240 }],
+    goals: [], stars: { fuel: 999, lines: 99 },
+    code: '定義 觀光：\n  當 距離 小於 600 公里：減速\n  拍照 1 張\n  繞行 半圈\n\n說 出發囉\n前往 木星 速度 600\n觀光\n前往 海王星 速度 600\n觀光\n說 我想回家了',
+    hints: ['試試「前往 太陽」但不要減速。', '可以挑戰一支程式拍完八顆行星。'], answer: '', win: ''
+  }
+];
+if (typeof module !== 'undefined') module.exports = { parse, Sim, LEVELS, LangError, toNum };
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), cv = $('sky'), cx = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const KEY = 'star-mission-lang-1', STARS = 'mission-stars';
+let best = {}; // 每關最多幾顆星 {level1:3,…}，好奇島帳號會同步這一份
+const starsOf = i => Math.max((save.stars[LEVELS[i].id] || []).filter(Boolean).length, best['level' + (i + 1)] | 0);
+let save = { lv: 0, codes: {}, stars: {} };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+let L, sim = null, rate = 2, ghosts = {}, fx = [], say = null, faceNow = 90, errLine = 0, hintN = 0, flash = 0, last = 0, acc = 0, lastLine = -1, W = 0, bg = null;
+const STAR = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.1.8-5.300 4.800 1.500 7L12 17.600 5.700 21.200l1.500-7L1.900 9.400 9 8.600z" fill="${on ? '#f2a900' : 'none'}" stroke="${on ? '#f2a900' : 'currentColor'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+
+/* ---------- 畫圖 ---------- */
+const rnd = seed => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const LOOK = { earth: ['#4db6d6', '#1d7fa8'], moon: ['#e9e4d6', '#b9b3a6'], mars: ['#f0835a', '#c4502f'], ceres: ['#c9c2b4', '#8f887c'], rock: ['#b39a86', '#7c6555'], jupiter: ['#f3d3a6', '#d89c6c'], saturn: ['#f2dc9d', '#d6ac5f'], venus: ['#f7e2a4', '#dfae5a'], uranus: ['#b7ebe6', '#6dc0c4'], neptune: ['#6f9df0', '#3b61c4'], sun: ['#ffe58a', '#ffb13b'], station: ['#eef4f2', '#a9bfc0'] };
+function planet(c, k, R, seed = 1, spin = 0) { // 以 (0,0) 為中心
+  const [a, b] = LOOK[k], r = rnd(seed * 97 + 13);
+  if (k === 'station') return station(c, R);
+  if (k === 'sun') { for (const [m, o] of [[1.5, .1], [1.28, .16], [1.12, .3]]) { c.globalAlpha = o; c.fillStyle = '#ffcf5c'; c.beginPath(); c.arc(0, 0, R * m, 0, 7); c.fill(); } c.globalAlpha = 1; }
+  const ring = front => { c.save(); c.rotate(-.32); c.lineWidth = R * .2; c.strokeStyle = '#e8cf94'; c.beginPath(); c.ellipse(0, 0, R * 1.75, R * .5, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); c.stroke(); c.lineWidth = R * .07; c.strokeStyle = '#b98f52'; c.beginPath(); c.ellipse(0, 0, R * 1.93, R * .57, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); c.stroke(); c.restore(); };
+  if (k === 'saturn') ring(false);
+  c.save(); c.beginPath();
+  if (k === 'rock') { const n = 9; const pts = [...Array(n)].map((_, i) => { const q = i / n * 6.283, m = R * (.86 + r() * .26); return [Math.cos(q) * m, Math.sin(q) * m]; }); pts.forEach((p, i) => { const q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; i ? c.quadraticCurveTo(p[0], p[1], mx, my) : c.moveTo(mx, my); }); c.quadraticCurveTo(pts[0][0], pts[0][1], (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2); c.closePath(); }
+  else c.arc(0, 0, R, 0, 7);
+  c.clip();
+  const g = c.createLinearGradient(-R, -R, R, R); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
+  const blob = (x, y, w, h, col, t = 0) => { c.fillStyle = col; c.beginPath(); c.ellipse(x * R, y * R, w * R, h * R, t, 0, 7); c.fill(); };
+  c.save(); if (spin) c.rotate(spin);
+  if (k === 'earth') { const G = '#7fc77a'; blob(-.45, -.35, .38, .26, G, .5); blob(-.25, .02, .16, .3, G, -.4); blob(-.12, .48, .2, .34, G, .25); blob(.55, -.3, .4, .32, G, -.3); blob(.5, .2, .22, .34, G, .2); blob(0, -.95, .5, .16, '#f4fbf7'); blob(0, .98, .5, .14, '#f4fbf7'); for (const [x, y, w] of [[-.3, -.6, .42], [.25, .1, .36], [-.55, .3, .3]]) { c.globalAlpha = .75; blob(x, y, w, .055, '#fff', -.15); } c.globalAlpha = 1; }
+  if (k === 'moon' || k === 'ceres' || k === 'rock') for (let i = 0; i < 9; i++) { const x = r() * 1.7 - .85, y = r() * 1.7 - .85, s = .07 + r() * .17; blob(x, y, s, s, '#00000022'); blob(x + s * .16, y + s * .16, s * .78, s * .78, '#ffffff1c'); }
+  if (k === 'mars') { blob(-.2, -.05, .6, .15, '#a53d25', .2); blob(.45, .3, .4, .13, '#a53d25', -.3); blob(-.5, .45, .3, .1, '#b7472b', .1); blob(.05, -.96, .42, .15, '#fff1e6'); blob(.35, -.35, .13, .1, '#d96a45'); }
+  if (k === 'jupiter' || k === 'saturn' || k === 'venus' || k === 'uranus' || k === 'neptune') { const J = { jupiter: ['#b8683f', '#e9b98a', '#c67d50', '#f8e6c8', '#a85a37'], saturn: ['#c99a4c', '#f8e9bd', '#c99a4c', '#e6c67c', '#b98a42'], venus: ['#e9c06a', '#fff0c2', '#d9a04c', '#f3d58c', '#d9a04c'], uranus: ['#9adbd8', '#c9f3ee', '#8fd3d2', '#b7ebe6', '#7ac8ca'], neptune: ['#5a87e0', '#83adf6', '#4a73d2', '#6f9df0', '#3f66c6'] }[k]; c.globalAlpha = .75; J.forEach((q, i) => { const y = (-.68 + i * .32) * R, h = R * (i % 2 ? .1 : .15); c.fillStyle = q; c.beginPath(); c.moveTo(-R, y); c.bezierCurveTo(-R * .3, y - R * .06, R * .3, y + R * .06, R, y); c.lineTo(R, y + h); c.bezierCurveTo(R * .3, y + h + R * .06, -R * .3, y + h - R * .06, -R, y + h); c.fill(); }); c.globalAlpha = 1; if (k === 'jupiter') { blob(.38, .36, .24, .14, '#f1c79c'); blob(.38, .36, .19, .1, '#c2452c'); } }
+  if (k === 'sun') { for (let i = 0; i < 6; i++) blob(r() * 1.4 - .7, r() * 1.4 - .7, .1 + r() * .2, .05 + r() * .06, '#ffffff40', r() * 3); }
+  c.restore();
+  if (k !== 'sun') { c.fillStyle = '#062a3266'; c.beginPath(); c.arc(0, 0, R * 1.3, 0, 2 * Math.PI); c.closePath(); c.moveTo(-R * .3 + R * 1.14, -R * .3); c.arc(-R * .3, -R * .3, R * 1.14, 0, 2 * Math.PI, true); c.closePath(); c.fill(); }
+  c.restore();
+  if (k === 'saturn') ring(true);
+}
+function station(c, R) {
+  c.save(); c.rotate(-.25);
+  for (const s of [-1, 1]) { c.fillStyle = '#7f9b9c'; c.fillRect(s > 0 ? R * .3 : -R * .62, -R * .05, R * .32, R * .1); c.fillStyle = '#2a7fa0'; c.fillRect(s > 0 ? R * .55 : -R * 1.25, -R * .36, R * .7, R * .72); c.strokeStyle = '#9fdcec'; c.lineWidth = R * .025; for (let i = 0; i <= 3; i++) { const x = (s > 0 ? .55 : -1.25) + i * .7 / 3; c.beginPath(); c.moveTo(x * R, -R * .36); c.lineTo(x * R, R * .36); c.stroke(); } c.beginPath(); c.moveTo((s > 0 ? .55 : -1.25) * R, 0); c.lineTo((s > 0 ? 1.25 : -.55) * R, 0); c.stroke(); }
+  const g = c.createLinearGradient(-R * .35, 0, R * .35, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#9db6b7'); c.fillStyle = g; c.beginPath(); c.roundRect(-R * .33, -R * .78, R * .66, R * 1.56, R * .2); c.fill();
+  c.fillStyle = '#ff6f52'; c.fillRect(-R * .33, -R * .3, R * .66, R * .14); c.fillRect(-R * .33, R * .2, R * .66, R * .14);
+  c.fillStyle = '#12343a'; for (const y of [-.52, 0, .52]) { c.beginPath(); c.arc(0, y * R, R * .1, 0, 7); c.fill(); }
+  c.restore();
+}
+function rocket(c, s, flame, t) { // 船頭朝上，s = 船長
+  const u = s / 100;
+  c.save(); c.scale(u, u);
+  if (flame !== null) { c.save(); c.rotate(flame * Math.PI / 180); const back = Math.abs(((flame % 360) + 540) % 360 - 180) < 60, f = calm ? 1 : .85 + Math.sin(t * 50) * .15, y0 = back ? 44 : 50; for (const [w, h, q] of [[15, 52, '#ff8a4a'], [8, 32, '#fff0b0']]) { c.fillStyle = q; c.beginPath(); c.moveTo(-w, y0); c.quadraticCurveTo(-w * .7, y0 + h * f * .6, 0, y0 + h * f); c.quadraticCurveTo(w * .7, y0 + h * f * .6, w, y0); c.fill(); } c.restore(); }
+  c.fillStyle = '#c93f26'; c.beginPath(); c.moveTo(-17, 8); c.quadraticCurveTo(-40, 24, -36, 50); c.lineTo(-13, 36); c.moveTo(17, 8); c.quadraticCurveTo(40, 24, 36, 50); c.lineTo(13, 36); c.fill();
+  c.fillStyle = '#35585c'; c.beginPath(); c.roundRect(-11, 34, 22, 12, 3); c.fill();
+  const g = c.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, '#fff'); g.addColorStop(.55, '#f1f4ee'); g.addColorStop(1, '#a9c0bf');
+  c.fillStyle = g; c.beginPath(); c.moveTo(0, -52); c.bezierCurveTo(28, -28, 26, 14, 15, 38); c.lineTo(-15, 38); c.bezierCurveTo(-26, 14, -28, -28, 0, -52); c.fill();
+  c.fillStyle = '#ff6f52'; c.beginPath(); c.moveTo(0, -52); c.quadraticCurveTo(14, -40, 18.500, -24); c.quadraticCurveTo(0, -17, -18.500, -24); c.quadraticCurveTo(-14, -40, 0, -52); c.fill();
+  c.fillStyle = '#35585c'; c.beginPath(); c.arc(0, -3, 12, 0, 7); c.fill(); c.fillStyle = '#7fd6e6'; c.beginPath(); c.arc(0, -3, 8.500, 0, 7); c.fill(); c.fillStyle = '#ffffffb0'; c.beginPath(); c.arc(-3, -6, 3, 0, 7); c.fill();
+  c.restore();
+}
+function backdrop() {
+  const w = cv.width, h = cv.height, k = w / WORLD.w, c = (bg = document.createElement('canvas')).getContext('2d'); bg.width = w; bg.height = h;
+  const g = c.createLinearGradient(0, 0, w * .4, h); g.addColorStop(0, '#0b414b'); g.addColorStop(1, '#14626a'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  [['#0f4d57', .30, .22], ['#125863', .52, .18], ['#186a72', .78, .14]].forEach(([q, y, a]) => { c.fillStyle = q; c.beginPath(); c.moveTo(0, h * (y + a)); c.bezierCurveTo(w * .3, h * (y - a), w * .55, h * (y + a * 1.5), w, h * (y - a * .6)); c.lineTo(w, h * (y + .1)); c.bezierCurveTo(w * .6, h * (y + a * 2.4), w * .3, h * (y + .05), 0, h * (y + a + .16)); c.fill(); });
+  const r = rnd(L.id.length * 331 + 7);
+  for (let i = 0; i < 150; i++) { const s = r(); c.globalAlpha = .35 + r() * .6; c.fillStyle = s > .9 ? '#ffd469' : '#e9fbf6'; c.beginPath(); c.arc(r() * w, r() * h, (s > .93 ? 11 : 3 + s * 5) * k * 1.3, 0, 7); c.fill(); }
+  c.globalAlpha = 1;
+  for (const b of L.bodies) { c.save(); c.translate(b.x * k, b.y * k); planet(c, b.kind, b.r * k, b.seed || 1); c.restore(); }
+}
+function draw(now) {
+  const w = cv.width, k = w / WORLD.w, dpr = w / cv.clientWidth || 1, px = n => n * dpr, t = now / 1000;
+  if (!bg) backdrop();
+  cx.drawImage(bg, 0, 0);
+  const s = sim || { x: L.start.x, y: L.start.y, head: L.start.head, speed: 0, thrust: null, state: 'idle', path: [] };
+  const goalBodies = new Set(L.goals.map(g => g.body));
+  cx.lineWidth = px(1.5); cx.textAlign = 'center';
+  for (const b of L.bodies) {
+    if (goalBodies.has(b.name) || b.kind === 'station') { cx.setLineDash([px(3), px(6)]); cx.strokeStyle = '#ffd46999'; cx.beginPath(); cx.arc(b.x * k, b.y * k, (b.r + NEAR) * k, 0, 7); cx.stroke(); cx.setLineDash([]); }
+    if (b.kind !== 'rock' || b.name !== '隕石') { const small = b.r * k < px(26), y = small ? (b.y + b.r) * k + px(17) : Math.min((b.y + b.r) * k + px(18), cv.height - px(8)); cx.font = `${px(14)}px ${getComputedStyle(document.body).fontFamily}`; cx.lineWidth = px(3); cx.strokeStyle = '#0a3a42'; cx.strokeText(b.name, b.x * k, y); cx.fillStyle = '#f4fbf7'; cx.fillText(b.name, b.x * k, y); }
+  }
+  const trail = (p, col, dash) => { if (p.length < 2) return; cx.beginPath(); p.forEach(([x, y], i) => i ? cx.lineTo(x * k, y * k) : cx.moveTo(x * k, y * k)); cx.strokeStyle = col; cx.lineWidth = px(2.5); cx.lineJoin = 'round'; cx.setLineDash(dash); cx.stroke(); cx.setLineDash([]); };
+  (ghosts[L.id] || []).forEach(p => trail(p, '#f4fbf755', [px(2), px(7)]));
+  trail(s.path, '#ff8f75', []);
+  // 比例尺
+  cx.strokeStyle = cx.fillStyle = '#f4fbf7'; cx.lineWidth = px(2); const sx = w - px(14), sy = px(18); cx.beginPath(); cx.moveTo(sx, sy - px(4)); cx.lineTo(sx, sy); cx.lineTo(sx - 1000 * k, sy); cx.lineTo(sx - 1000 * k, sy - px(4)); cx.stroke(); cx.font = `${px(13)}px ${getComputedStyle(document.body).fontFamily}`; cx.textAlign = 'right'; cx.fillText('1000 公里', sx, sy + px(16));
+  const X = s.x * k, Y = s.y * k, size = Math.max(px(40), 330 * k);
+  if (s.state === 'idle') { // 出發前的角度盤
+    const R = size * .95; cx.strokeStyle = '#f4fbf7aa'; cx.lineWidth = px(1.5); cx.beginPath(); cx.arc(X, Y, R, 0, 7); cx.stroke(); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    for (let a = 0; a < 360; a += 30) { const q = a * Math.PI / 180, i = a % 90 ? .93 : .84; cx.beginPath(); cx.moveTo(X + Math.sin(q) * R, Y - Math.cos(q) * R); cx.lineTo(X + Math.sin(q) * R * i, Y - Math.cos(q) * R * i); cx.stroke(); if (a % 90 === 0) cx.fillText(a, X + Math.sin(q) * (R + px(15)), Y - Math.cos(q) * (R + px(11))); }
+    cx.textBaseline = 'alphabetic';
+  }
+  if (s.state !== 'crash') {
+    const d = ((s.head - faceNow + 540) % 360 + 360) % 360 - 180; faceNow += calm ? d : d * .25;
+    cx.save(); cx.translate(X, Y); cx.rotate(faceNow * Math.PI / 180); rocket(cx, size, s.thrust === null ? null : s.thrust - s.head, t); cx.restore();
+  }
+  fx = fx.filter(f => now - f.t0 < f.ms);
+  for (const f of fx) { const q = (now - f.t0) / f.ms; cx.save(); cx.globalAlpha = 1 - q; cx.translate(f.x * k + f.vx * q * size, f.y * k + f.vy * q * size); if (f.ring) { cx.strokeStyle = f.col; cx.lineWidth = px(4) * (1 - q); cx.beginPath(); cx.arc(0, 0, size * (0.3 + q * 1.3), 0, 7); cx.stroke(); } else { cx.rotate(q * f.w); cx.fillStyle = f.col; cx.beginPath(); cx.moveTo(0, -f.s * size); cx.lineTo(f.s * size, f.s * size); cx.lineTo(-f.s * size, f.s * size * .6); cx.fill(); } cx.restore(); }
+  if (say && now - say.t0 < 1800) { cx.font = `${px(16)}px ${getComputedStyle($('lname')).fontFamily}`; cx.textAlign = 'center'; const tw = cx.measureText(say.text).width + px(24), bx = Math.max(px(6), Math.min(w - tw - px(6), X - tw / 2)), by = Math.max(px(6), Y - size * .75 - px(36)); cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(bx, by, tw, px(34), px(12)); cx.fill(); cx.beginPath(); cx.moveTo(X - px(6), by + px(33)); cx.lineTo(X + px(6), by + px(33)); cx.lineTo(X, by + px(42)); cx.fill(); cx.fillStyle = '#12343a'; cx.fillText(say.text, bx + tw / 2, by + px(23)); }
+  if (now < flash) { cx.fillStyle = `rgba(255,255,255,${calm ? .15 : (flash - now) / 260 * .6})`; cx.fillRect(0, 0, w, cv.height); }
+}
+function develop(e) {
+  const f = document.createElement('figure'), c = document.createElement('canvas'), n = 168; c.width = c.height = n; const x = c.getContext('2d');
+  x.fillStyle = '#082c34'; x.fillRect(0, 0, n, n); const r = rnd(e.n || 3); x.fillStyle = '#fff'; for (let i = 0; i < 16; i++) x.fillRect(r() * n, r() * n, 2, 2);
+  for (const o of e.blur ? [-16, -8, 0, 8, 16] : [0]) { x.save(); x.globalAlpha = e.blur ? .28 : 1; x.translate(n / 2 + o, n * .54); planet(x, e.b.kind, n * (e.b.kind === 'saturn' ? .24 : .36), e.b.seed || 1, ['earth', 'moon', 'mars', 'ceres', 'rock'].includes(e.b.kind) ? e.ang * Math.PI / 180 : 0); x.restore(); }
+  f.append(c, e.blur ? '糊掉了' : e.b.name); $('film').append(f); $('film').scrollLeft = 1e5;
+}
+const radio = (t, k = '') => { $('radio').textContent = t; $('radio').dataset.k = k; };
+
+/* ---------- 編輯器 ---------- */
+const ta = $('code');
+function paint() {
+  const v = ta.value, own = [...v.matchAll(/^\s*定義\s*([^\s:：]+)\s*[:：]/gm)].map(m => m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const names = [...new Set(L.bodies.map(b => b.name))].sort((a, b) => b.length - a.length);
+  const re = new RegExp(`(#.*|※.*|//.*)|(${own.length ? own.join('|') : '(?!)'})|(${names.join('|')})|(${COMMANDS.join('|')}|直到)|([\\d０-９.]+)`, 'g');
+  let out = '', i = 0;
+  for (const m of v.matchAll(re)) { out += esc(v.slice(i, m.index)); out += `<span class="${m[1] ? 'r' : m[2] ? 'd' : m[3] ? 'b' : m[4] ? 'c' : 'n'}">${esc(m[0])}</span>`; i = m.index + m[0].length; }
+  $('paint').innerHTML = out + esc(v.slice(i)) + '\n'; nums(); sync();
+}
+function nums() { const on = sim && sim.state === 'run' ? sim.line : 0; $('nums').innerHTML = ta.value.split('\n').map((_, i) => `<i class="${errLine === i + 1 ? 'err' : on === i + 1 ? 'on' : ''}">${i + 1}</i>`).join(''); }
+const sync = () => { $('paint').scrollTop = $('nums').scrollTop = ta.scrollTop; $('paint').scrollLeft = ta.scrollLeft; };
+function insert(text) { ta.focus({ preventScroll: true }); let ok = false; try { ok = document.execCommand('insertText', false, text); } catch {} if (!ok) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); changed(); } }
+function changed() { errLine = 0; save.codes[L.id] = ta.value; store(); paint(); }
+ta.addEventListener('input', changed); ta.addEventListener('scroll', sync);
+ta.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fire(); }
+  else if (e.key === 'Enter') { e.preventDefault(); const a = ta.value.slice(0, ta.selectionStart).split('\n').pop(); insert('\n' + a.match(/^[ 　]*/)[0] + (/[:：]\s*$/.test(a) ? '  ' : '')); }
+});
+const KEYS = [['前往', () => '前往 ' + (L.goals[0]?.body || '木星')], ['當', () => '當 距離 小於 1000 公里：減速'], ['減速', () => '減速'], ['推進', () => '推進 2 秒'], ['朝向', () => '朝向 90 度'], ['等待', () => '等待 1 秒'], ['繞行', () => '繞行 90 度'], ['拍照', () => '拍照 1 張'], ['重複', () => '重複 3 次：\n  '], ['定義', () => '定義 新招：\n  ']];
+$('keys').innerHTML = KEYS.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('');
+$('keys').addEventListener('pointerdown', e => { if (e.target.dataset.i) e.preventDefault(); });
+$('keys').addEventListener('click', e => {
+  const i = e.target.dataset.i; if (i === undefined || ta.readOnly) return;
+  const v = ta.value, end = v.indexOf('\n', ta.selectionEnd) < 0 ? v.length : v.indexOf('\n', ta.selectionEnd), line = v.slice(v.lastIndexOf('\n', end - 1) + 1, end), ind = line.match(/^[ 　]*/)[0] + (/[:：]\s*$/.test(line) ? '  ' : ''), txt = KEYS[i][1]().replace(/\n/g, '\n' + ind);
+  if (line.trim()) { ta.setSelectionRange(end, end); insert('\n' + ind + txt); } else { ta.setSelectionRange(end, end); insert(txt); }
+});
+
+/* ---------- 遊戲 ---------- */
+function tabs() { $('levels').innerHTML = LEVELS.map((l, i) => { const n = starsOf(i); return `<button data-i="${i}" aria-current="${i === save.lv}">${l.name}${n ? `<span aria-label="${n} 顆星" style="display:flex">${STAR(1).repeat(n)}</span>` : ''}</button>`; }).join(''); }
+function goals() { $('goals').innerHTML = L.goals.map(g => { const n = sim ? sim.count(g) : 0; return `<li class="${n >= g.n ? 'ok' : ''}">${g.text} ${n}／${g.n}</li>`; }).join(''); }
+function open(i) {
+  save.lv = i; L = LEVELS[i]; sim = null; bg = null; fx = []; say = null; errLine = 0; hintN = 0; faceNow = L.start.head; $('done').hidden = true; $('film').replaceChildren(); $('hint').hidden = true; $('tip').textContent = '給我提示';
+  $('lname').textContent = L.name; $('brief').textContent = L.brief; ta.value = save.codes[L.id] ?? L.code; ta.scrollTop = 0;
+  radio(L.goals.length ? '準備好了。黃色虛線圈是拍照、裝貨、卸貨的有效範圍。' : '引擎待命，寫下你想去的地方。'); store(); tabs(); goals(); paint(); buttons(); dash();
+}
+function buttons() { const on = sim && sim.state === 'run'; $('fire').textContent = on ? '中止' : sim ? '再發射一次' : '發射'; ta.readOnly = !!on; }
+function dash() {
+  const s = sim, b = s ? s.aim() : { ...L.bodies.find(b => b.name === L.goals[0]?.body) || L.bodies[0] };
+  const d = s ? s.dist(b) : Math.hypot(b.x - L.start.x, b.y - L.start.y) - b.r;
+  $('dl').textContent = `距離${b.name}`; $('hd').textContent = Math.max(0, Math.round(d)); $('hv').textContent = Math.round(s ? s.speed : 0);
+  const f = s ? s.fuel : L.fuel; $('hf').textContent = Math.round(f); $('ht').textContent = (s ? s.t : 0).toFixed(1); $('tank').firstElementChild.style.width = f / L.fuel * 100 + '%';
+}
+function fire() {
+  if (sim && sim.state === 'run') { sim.state = 'stop'; sim.thrust = null; keep(); radio('任務中止。改好任務書再出發。'); buttons(); nums(); return; }
+  errLine = 0; let s;
+  try { s = new Sim(L, ta.value); } catch (e) {
+    if (!(e instanceof LangError)) throw e;
+    sim = null; errLine = e.line; radio(`第 ${e.line} 行：${e.message}`, 'bad'); nums(); buttons(); goals(); dash(); $('done').hidden = true; ta.scrollTop = Math.max(0, (e.line - 4) * 30); stageView(); return;
+  }
+  sim = s; fx = []; say = null; faceNow = L.start.head; acc = 0; lastLine = -1; $('done').hidden = true; $('film').replaceChildren(); radio('發射！'); buttons(); goals(); nums(); stageView();
+}
+const stageView = () => { const r = $('stage').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) $('stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
+const keep = () => { const g = ghosts[L.id] ||= []; g.push(sim.path); if (g.length > 4) g.shift(); };
+function events(now) {
+  for (const e of sim.events.splice(0)) {
+    if (e.type === 'log') radio(e.text, e.kind);
+    if (e.type === 'say') say = { text: e.text, t0: now };
+    if (e.type === 'photo') { flash = now + 260; develop(e); if (!e.blur) radio(`喀嚓！拍到${e.b.name}，這是第 ${e.n} 張。`); goals(); }
+    if (e.type === 'cargo') { fx.push({ t0: now, ms: 700, x: e.b.x, y: e.b.y, vx: 0, vy: 0, ring: 1, col: '#ffd469' }); goals(); }
+    if (['crash', 'lost', 'fail', 'free', 'win'].includes(e.type)) {
+      keep(); buttons(); nums(); goals(); radio(e.text, e.type === 'win' ? 'win' : e.type === 'free' ? '' : 'bad');
+      if (e.type === 'crash') { fx.push({ t0: now, ms: 900, x: sim.x, y: sim.y, vx: 0, vy: 0, ring: 1, col: '#ffd469' }); const C = ['#ff6f52', '#fff', '#ffd469', '#c93f26']; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, v = 1 + (i % 4) * .5; fx.push({ t0: now, ms: 1300, x: sim.x, y: sim.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: i - 8, s: .07 + (i % 3) * .03, col: C[i % 4] }); } }
+      if (e.type === 'win') win();
+    }
+  }
+}
+function win() {
+  const st = sim.stars, old = save.stars[L.id] || []; save.stars[L.id] = st.map((x, i) => x || !!old[i]); store(); best['level' + (save.lv + 1)] = starsOf(save.lv); try { localStorage.setItem(STARS, JSON.stringify(best)); } catch {} tabs();
+  $('dtitle').textContent = '任務完成'; $('dstars').innerHTML = ['完成任務', `燃料用 ${L.stars.fuel} 以內（用了 ${Math.round((L.fuel - sim.fuel) * 10) / 10}）`, `${L.stars.lines} 行以內（寫了 ${sim.prog.lines} 行）`].map((t, i) => `<li>${STAR(st[i])}${t}</li>`).join(''); $('done').hidden = false;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+  if (sim && sim.state === 'run') {
+    acc += dt * rate; while (acc >= DT && sim.state === 'run') { sim.step(); acc -= DT; if (sim.events.length) events(now); }
+    if (sim.line !== lastLine) { lastLine = sim.line; nums(); sync(); }
+    dash();
+  }
+  if (W) draw(now);
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); });
+$('fire').addEventListener('click', fire);
+$('next').addEventListener('click', () => open((save.lv + 1) % LEVELS.length));
+$('speed').addEventListener('click', () => { rate = { 1: 2, 2: 4, 4: 1 }[rate]; $('speed').textContent = rate + ' 倍速'; });
+$('reset').addEventListener('click', () => { if (ta.readOnly) return; ta.select(); insert(L.code); radio('任務書還原了。按 Ctrl+Z 可以找回剛才寫的。'); });
+$('tip').addEventListener('click', () => {
+  const list = [...L.hints.map(esc), ...(L.answer ? [`參考解答：<pre>${esc(L.answer)}</pre>`] : [])]; if (hintN < list.length) hintN++;
+  $('hint').innerHTML = list[hintN - 1]; $('hint').hidden = false; $('tip').textContent = hintN >= list.length ? '沒有更多提示了' : hintN === L.hints.length ? '看參考解答' : '再給一個提示';
+});
+$('dict').innerHTML = [
+  ['前往 火星', '轉向火星並加速到每秒 800 公里。不會自動停。'], ['前往 火星 速度 400', '用指定的速度飛，比較省燃料。最快 1600。'], ['當 距離 小於 1000 公里：減速', '一直等到條件成立，才做冒號後面的事。'], ['減速', '煞車到完全停止。也可以寫「減速 到 200」。'],
+  ['朝向 45 度', '轉船頭。0 朝上、90 朝右、180 朝下。也能寫「朝向 後方」。'], ['左轉 30 度', '從現在的方向再轉，另一邊是「右轉」。'], ['推進 2 秒', '往船頭的方向噴射，每秒加速 400。'], ['等待 3 秒', '什麼都不做，讓船滑行。'],
+  ['繞行 90 度', '停在 1000 公里內時，繞著星球走。也能寫「繞行 2 圈」。'], ['拍照 3 張', '要在 800 公里內，而且每秒不超過 100 公里。'], ['裝貨 2 箱', '只有補給站有貨。放下來用「卸貨 1 箱」。'], ['說 你好', '太空船會說話。'],
+  ['重複 4 次：', '把下面縮排的指令做 4 遍。'], ['重複 直到 照片 大於 3：', '一直做，直到條件成立。'], ['如果 燃料 小於 20：', '條件成立才做，後面可以再接「否則：」。'], ['定義 停靠：', '創造自己的新指令，之後寫「停靠」就能用。'],
+  ['等到 時間 大於 5', '單純等條件成立。'], ['距離、速度、燃料、時間、照片', '條件裡能用的五種數字。「距離 土星」可以指定星球。'], ['# 筆記', '井字號後面是寫給人看的，太空船會跳過。']
+].map(([a, b]) => `<div><code>${a}</code><p>${b}</p></div>`).join('');
+$('bars').innerHTML = [400, 800, 1200, 1600].map(v => `<div class="bar"><span>每秒 ${v} 公里，需要 <b>${v * v / 2 / ACC} 公里</b></span><i style="width:${v * v / 2 / ACC / 32}%"></i></div>`).join('');
+const ro = new ResizeObserver(() => { const w = cv.clientWidth, d = Math.min(2, devicePixelRatio || 1); if (!w) return; W = cv.width = Math.round(w * d); cv.height = Math.round(W * WORLD.h / WORLD.w); bg = null; });
+const start = d => {
+  try { Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+  try { const b = JSON.parse(localStorage.getItem(STARS) || '{}'); if (b && typeof b === 'object' && !Array.isArray(b)) best = b; } catch {}
+  if (d && d.codes) Object.assign(save, d);
+  if (!LEVELS[save.lv]) save.lv = 0;
+  open(save.lv); ro.observe(cv); requestAnimationFrame(frame);
+};
+const hot = window.claude?.hot; hot?.snapshot?.(() => save);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
