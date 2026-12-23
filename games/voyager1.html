@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script><meta charset="utf-8">
+<base href="voyager1/">
+<title>航海家一號飛行模擬</title>
+<meta name="description" content="從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body class="intro">
+<canvas id="gl" aria-label="航海家一號 3D 飛行畫面"></canvas>
+<svg id="over" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
+<div id="fov" hidden><i id="wac"><b>廣角相機 3.2°</b></i><i id="nac"><b>窄角相機 0.42°</b></i></div>
+
+<header id="top">
+  <div id="clock"><h1>航海家一號</h1><p id="date"></p><p id="phase"></p></div>
+  <nav id="views" aria-label="視角"></nav>
+</header>
+
+<section id="tele" aria-label="飛行數據"><dl></dl></section>
+
+<section id="assist" hidden aria-label="引力彈弓">
+  <h2 id="asT"></h2><svg id="asS" viewBox="0 0 260 190"></svg><p id="asP"></p>
+</section>
+<figure id="photo" hidden><button id="phb" aria-expanded="false" aria-label="放大或縮小實拍照片"><img src="tex/photo1977.jpg" alt="1977 年 9 月 5 日泰坦三號 E 載著航海家一號升空的實拍照片"></button><figcaption>當天實拍，NASA/JPL-Caltech/KSC</figcaption><button id="phx" aria-label="關閉照片">×</button></figure>
+<p id="cap" role="status"></p>
+<section id="cast" aria-label="實況轉播"><div id="castbar"><b>模擬實況</b><select id="shch" aria-label="轉播段落"></select><button id="shx">離開轉播</button></div>
+  <canvas id="stage" role="img" aria-label="兩位主播若星和子航"></canvas></section>
+<p id="sub" aria-live="off"></p>
+<svg id="hand" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l14 11-6.4.8L9.500 20z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+
+<footer id="deck">
+  <div id="jump" class="scroll" aria-label="跳到事件"></div>
+  <div id="chartbox"><canvas id="chart" tabindex="0" role="slider" aria-label="時間軸與速度曲線"></canvas>
+    <div id="range"><button data-r="auto" id="r-auto">本階段</button><button data-r="all" id="r-all">全程</button></div></div>
+  <div id="ctl">
+    <button id="play" aria-label="播放或暫停"></button>
+    <label id="rl" for="rate"><span id="rateT"></span><input id="rate" type="range" min="0" max="1000" value="891"></label>
+    <label class="sw"><input type="checkbox" id="sfx" checked><span>音效</span></label>
+    <label class="sw"><input type="checkbox" id="mus" checked><span>音樂</span></label>
+    <details id="set"><summary>設定</summary><div>
+      <label class="vol" for="vol"><span>音量</span><input id="vol" type="range" min="0" max="100" value="70"></label>
+      <label class="sw"><input type="checkbox" id="con"><span>顯示星座連線</span></label>
+      <label class="sw"><input type="checkbox" id="slow" checked><span>接近時自動放慢</span></label>
+      <label class="sw"><input type="checkbox" id="big" checked><span>俯瞰時放大行星</span></label>
+      <label class="sel">畫質<select id="q"><option value=".75">低</option><option value="1.25" selected>中</option><option value="2">高</option></select></label>
+    </div></details>
+    <button id="live">實況轉播</button>
+    <button id="about">資料來源</button>
+  </div>
+</footer>
+
+<div id="start"><div><h2>從卡納維爾角到土星</h2>
+<p>1977 年 9 月 5 日，航海家一號在佛羅里達升空。你會跟著它離開地球，借木星的速度飛向土星。</p>
+<p>實況轉播約 9 分半鐘，主播若星和子航會邊解說邊操作畫面。你也可以自己飛。</p>
+<p id="load">載入中</p><button id="go2" disabled>看實況轉播</button> <button id="go" disabled>自己操作</button>
+<p class="hint">拖曳轉動畫面，滾輪或雙指縮放。空白鍵暫停，數字鍵 1 到 4 切換視角，左右鍵調整時間流速。這個模擬有聲音。</p></div></div>
+
+<dialog id="src"><h2>哪些是真實資料，哪些是模擬</h2>
+<h3>真實資料</h3><ul id="real"></ul>
+<h3>模擬或簡化的部分</h3><ul id="sim"></ul>
+<button id="close">關閉</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

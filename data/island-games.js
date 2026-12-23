@@ -61,6 +61,12 @@ window.ISLAND_ZONES=[
     "desc": "用摩斯密碼向一光日外的旅行者 1 號致敬",
     "url": "games/voyager-light-day.html",
     "isNew": false
+   },
+   {
+    "title": "航海家一號飛行模擬",
+    "desc": "從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況",
+    "url": "games/voyager1.html",
+    "isNew": true
    }
   ]
  },
