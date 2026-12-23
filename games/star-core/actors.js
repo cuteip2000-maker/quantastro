@@ -2,6 +2,7 @@
 const smooth=(c,o={})=>mat(c,Object.assign({flatShading:false,roughness:.55},o));
 const WHITE=smooth('#f3f0e8'),DARK=smooth('#2b3048',{roughness:.7}),VISOR=smooth('#1c3566',{roughness:.18,metalness:.2,emissive:'#142a5c',emissiveIntensity:.5});
 function makeHero(cls,color,npc){
+  if(Bl.has('hero'))return Bl.hero(cls,color,npc);
   if(Art.on('hero'))return Art.hero(cls,color,npc);
   const g=new T.Group(),c=smooth(color),lite=glowMat(new T.Color(color).lerp(new T.Color('#fff'),.45)),body=new T.Group();g.add(body);
   const tor=mk(new T.CapsuleGeometry(.33,.34,6,14),WHITE,0,1.02,0,body);tor.scale.z=.86;
@@ -42,9 +43,10 @@ function animHero(h,{speed=0,air=false,t,dt,dash=false}){
     h.kL.rotation.x=lerp(k*(.2+.95*Math.max(0,-q))+.03,.9,h.air);h.kR.rotation.x=lerp(k*(.2+.95*Math.max(0,q))+.03,.5,h.air);
     h.eL.rotation.x=-(.18+k*.8+h.air*.4);h.eR.rotation.x=lerp(h.eR.rotation.x,hit?-.12:-(.3+k*.5+h.air*.2),Math.min(1,dt*18));if(h.cls==='mage'&&!hit)h.w.rotation.x=-h.eR.rotation.x-ax*.8;}
   if(h.orb){h.orb.rotation.y=t*2;h.orb.rotation.z=t;}
+  if(h.tick)h.tick(t,dt);
   h.jet.visible=air||dash;if(h.jet.visible)h.jet.scale.setScalar(.8+Math.random()*.4);
 }
-function disposeObj(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.isMesh&&!o.userData.keep)o.geometry.dispose();});}
+function disposeObj(g){if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isMesh&&!o.userData.keep)o.geometry.dispose();});}
 
 /* 怪物產生器：身體、眼睛數量、角、腳、顏色全部由種子決定 */
 const EYE=smooth('#fff',{roughness:.2,emissive:'#fff',emissiveIntensity:.25}),PUP=smooth('#140f22',{roughness:.2});
@@ -55,7 +57,7 @@ function makeMonster(seed,zone,spec){
   const o={g,b,legs:[],tent:[],eyes:[],mats:[m1,m2,dk],kind:spec.kind,ph:r()*6,flash:0,c:'#'+c2.getHexString()};
   if(spec.boss)return bossBody(o,zone,spec);
   const k=spec.kind,spikes=2+r()*4|0;
-  if(Art.on('mon')){Art.monster(o,k,hue,c1,r);if(spec.elite){const h=halo(o.c,2.6,.35);h.position.y=1;g.add(h);}g.scale.setScalar(spec.sc);o.h=k===1?2.2:k===2?1.7:1.6;return o;}
+  const bl=Bl.has(Bl.monName(k));if(bl||Art.on('mon')){(bl?Bl:Art).monster(o,k,hue,c1,r);if(spec.elite){const h=halo(o.c,2.6,.35);h.position.y=1;g.add(h);}g.scale.setScalar(spec.sc);o.h=k===1?2.2:k===2?1.7:1.6;return o;}
   if(k===0){const s=mk(new T.DodecahedronGeometry(.62,r()<.5?0:1),m1,0,.72,0,b);s.scale.set(1.2+r()*.3,.72+r()*.2,1);for(let i=0;i<spikes;i++){const a=(i/(spikes-1||1)-.5)*2;mk(new T.ConeGeometry(.13,.42+r()*.4,5),m2,a*.5,1.18-.18*Math.abs(a),-.12,b).rotation.set(-.35,0,-a*.5);}
     for(let i=0;i<6;i++){const sd=i<3?-1:1,p=new T.Group();p.position.set(sd*.6,.65,(i%3-1)*.42);b.add(p);const l=mk(new T.ConeGeometry(.09,.85,5),dk,sd*.22,-.28,0,p);l.rotation.z=Math.PI+sd*.5;o.legs.push(p);}
     [-1,1].forEach(s=>{const p=new T.Group();p.position.set(s*.62,.62,.6);b.add(p);const w=mk(new T.DodecahedronGeometry(.27,0),m2,0,0,.12,p);w.scale.set(.8,.7,1.3);o.tent.push(p);});o.eyes=eyes(b,1+(r()*3|0),.62,.86,.56);}
@@ -69,7 +71,7 @@ function makeMonster(seed,zone,spec){
 }
 function bossBody(o,zone,spec){
   const B=ZONES[zone].boss,b=o.b,g=o.g,m1=mat(B.c),m2=glowMat(B.g),m3=mat(new T.Color(B.c).lerp(new T.Color('#fff'),.18));o.mats=[m1,m3];o.boss=B.shape;o.c=B.g;o.kind=9;
-  const art=Art.on(B.shape);if(art)Art.boss(o,B);
+  const bl=Bl.has(B.shape),art=bl||Art.on(B.shape);if(bl)Bl.boss(o);else if(art)Art.boss(o,B);
   else if(B.shape==='golem'){const t=mk(new T.DodecahedronGeometry(.85,0),m1,0,1.6,0,b);t.scale.set(1.25,1,.9);mk(new T.OctahedronGeometry(.3,0),m2,0,1.62,.72,b);const h=mk(new T.DodecahedronGeometry(.45,0),m3,0,2.55,.1,b);h.scale.y=.85;o.eyes=eyes(b,2,.5,2.6,.48,1);
     [-1,1].forEach(s=>{const p=new T.Group();p.position.set(s*1.25,1.9,0);b.add(p);mk(new T.DodecahedronGeometry(.42,0),m3,0,0,0,p);const f=mk(new T.DodecahedronGeometry(.55,0),m1,s*.15,-1.05,.1,p);mk(new T.TorusGeometry(.42,.07,6,16),m2,s*.1,-.52,0,p).rotation.x=Math.PI/2;o.tent.push(p);const l=mk(new T.CylinderGeometry(.35,.45,.8,6),m1,s*.5,.42,0,b);o.legs.push(l);});}
   if(!art&&B.shape==='queen'){const s=mk(new T.SphereGeometry(1,20,10,0,TAU,0,Math.PI*.55),m1,0,2,0,b);s.scale.y=1.05;mk(new T.SphereGeometry(.62,16,10),m2,0,1.8,0,b);for(let i=0;i<8;i++){const a=i/8*TAU,q=mk(new T.OctahedronGeometry(.24,0),mat('#c9f6ff',{roughness:.1,emissive:'#4fc4ff',emissiveIntensity:.5}),Math.cos(a)*.62,2.95,Math.sin(a)*.62,b);q.scale.y=2.4;q.rotation.z=-Math.cos(a)*.3;q.rotation.x=Math.sin(a)*.3;}
@@ -82,6 +84,7 @@ function bossBody(o,zone,spec){
 }
 /* st：wind 是蓄力進度 0~1（沒有蓄力是 -1），sp 是目前速度 */
 function animMonster(o,{t,dt,sp,wind}){
+  if(o.bl){o.step({t,dt,sp,wind});return;}
   const p=t*(2+sp*1.6)+o.ph,b=o.b;
   if(o.kind===2){const h=Math.abs(Math.sin(p*1.1))*(sp>.3?1:.12);b.position.y=h*.7;b.scale.set(1-h*.1,1+h*.18-(sp>.3?(1-h)*.14:0),1-h*.1);}
   else if(o.kind===1){b.position.y=Math.sin(t*2+o.ph)*.16;b.scale.setScalar(1);b.rotation.x=Math.min(.3,sp*.06);}

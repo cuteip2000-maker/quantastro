@@ -77,9 +77,9 @@ function addMon(id,seed,lv,boss,x,z,mhp){const sp=monSpec(seed,lv,W.id,boss,1),o
   scene.add(o.g);o.g.position.set(x,m.y,z);mons.set(id,m);burst(x,m.y+1,z,'#2a1d45',18,4,.3,1);if(boss)$('#boss').hidden=false;return m;}
 function rmMon(m){disposeObj(m.o.g);mons.delete(m.id);if(m.dec)m.dec.forEach(d=>FX.list.forEach(f=>{if(f.m===d)f.dead=true;}));if(m.boss)$('#boss').hidden=true;}
 function kill(m){if(!mons.has(m.id))return;const y=m.y+m.sp.sc;burst(m.x,y,m.z,m.o.c,m.boss?90:22,m.boss?13:6,m.boss?.4:.2,3);ring(m.x,m.y,m.z,m.o.c,m.boss?14:3,.6);sfx.play(m.boss?'boom':'die');if(m.boss)shake=1;
-  const mine=m.mine;rmMon(m);if(!mine||!S)return;
+  const mine=m.mine;Bl.fall(m);rmMon(m);if(!mine||!S)return;
   S.kills++;const z=W.id,q=S.q[z]=S.q[z]||{k:0,s:0,b:0};q.k++;gainXp(m.sp.xp);
-  if(m.boss){q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;if(Art.on('eye')){const a=Art.robot();{const d=hyp(me.x-m.x,me.z-m.z)||1,ux=(me.x-m.x)/d,uz=(me.z-m.z)/d;a.position.set(m.x+uz*2+ux,m.y,m.z-ux*2+uz);}a.rotation.y=Math.atan2(me.x-m.x,me.z-m.z);W.group.add(a);}setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
+  if(m.boss){q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;if(Bl.has('atlas')||Art.on('eye')){const a=Bl.has('atlas')?Bl.robot():Art.robot();{const d=hyp(me.x-m.x,me.z-m.z)||1,ux=(me.x-m.x)/d,uz=(me.z-m.z)/d;a.position.set(m.x+uz*2+ux,m.y,m.z-ux*2+uz);}a.rotation.y=Math.atan2(me.x-m.x,me.z-m.z);W.group.add(a);}setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
   else{if(m.sp.elite||Math.random()<.17)chest(m.x,m.z,m.sp.elite,m.sp.elite?1:0);if(q.k===need(z).kills)toast('遺忘體清除完成！');}
   checkReady(z);Save.touch();hud();}
 let wasReady=false;
@@ -127,7 +127,7 @@ function hostTick(dt){
     pushOut(m,m.boss?1:.6);for(const b of W.cfg.beacons){const dx=m.x-b[0],dz=m.z-b[1],d=hyp(dx,dz);if(d<8){m.x=b[0]+dx/d*8;m.z=b[1]+dz/d*8;}}
     if(!m.boss){const dx=m.x-ax,dz=m.z-az,d=hyp(dx,dz);if(d<ar+4){m.x=ax+dx/d*(ar+4);m.z=az+dz/d*(ar+4);}}else{const dx=m.x-ax,dz=m.z-az,d=hyp(dx,dz);if(d>ar-2){m.x=ax+dx/d*(ar-2);m.z=az+dz/d*(ar-2);}}
   }}
-function monTick(dt){for(const m of mons.values()){
+function monTick(dt){Bl.tick(dt);for(const m of mons.values()){
     if(m.w){m.w.t+=dt;if(m.w.t>=m.w.d)strike(m);}
     if(m.leap){const l=m.leap;l.t+=dt;const k=Math.min(1,l.t/l.d);m.x=lerp(l.fx,l.tx,k);m.z=lerp(l.fz,l.tz,k);m.hop=Math.sin(k*Math.PI)*(m.at===3?2.4:.2);if(k>=1){m.leap=null;m.hop=0;m.nx=m.x;m.nz=m.z;m.wx=m.x;m.wz=m.z;pushOut(m,.6);}}
     else if(!amHost){const ox=m.x,oz=m.z,k=Math.min(1,dt*9);m.x=lerp(m.x,m.nx,k);m.z=lerp(m.z,m.nz,k);if(!m.w)m.ry=angLerp(m.ry,m.nr,k);m.v=lerp(m.v,hyp(m.x-ox,m.z-oz)/dt,.2);}
@@ -358,7 +358,7 @@ function restyle(){if(!play){toTitle();return;}disposeObj(me.hero.g);me.hero=mak
 function musBtn(){$('#musBtn').textContent=music.on&&sfx.on?'關掉音樂':'打開音樂';}
 $('#musBtn').onclick=()=>{const was=music.on&&sfx.on;if(!sfx.on)sfx.toggle();if(music.on===was)music.toggle();sfx.start();musBtn();};musBtn();
 $('#lookPick').replaceChildren(...STYLES.map(v=>{const b=el('button');b.type='button';b.dataset.id=v.id;b.disabled=!v.img;b.append(el('b','',v.name),el('i','',v.img?v.desc:'準備中'));b.setAttribute('aria-pressed',Style.cur===v.id);
-  b.onclick=()=>{if(Style.cur===v.id)return;Style.set(v.id);Style.save();dropTex();Art.drop();Style.load(restyle);music.sync();[...$('#lookPick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));toTitle();sfx.start();sfx.play('ui');};return b;}));
+  b.onclick=()=>{if(Style.cur===v.id)return;Style.set(v.id);Style.save();dropTex();Art.drop();Bl.drop();Style.load(restyle);Bl.start(restyle);music.sync();[...$('#lookPick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));toTitle();sfx.start();sfx.play('ui');};return b;}));
 const tab=n=>{$('#tabNew').setAttribute('aria-pressed',n);$('#tabCode').setAttribute('aria-pressed',!n);$('#newForm').hidden=!n;$('#codeForm').hidden=n;};
 $('#howBtn').onclick=helpUI;$('#tabNew').onclick=()=>tab(true);$('#tabCode').onclick=()=>tab(false);
 $('#newForm').onsubmit=e=>{e.preventDefault();const n=cleanNick($('#nick').value),m=$('#newMsg');if([...n].length<2){m.textContent='暱稱要 2 到 8 個字';return;}if(!pick.grade){m.textContent='選一下你現在讀國小、國中還是高中以上，題目會配合難度';return;}m.textContent='';document.activeElement.blur();enter(Save.newCode(),newSave(n,pick.cls,pick.color,pick.grade));};
@@ -370,4 +370,4 @@ $('#codeForm').onsubmit=async e=>{e.preventDefault();const c=normCode($('#code')
   foundS=r.save;const f=$('#found');f.hidden=false;f.textContent=`${foundS.nick}，${CLASSES[foundS.cls].name} ${foundS.lv} 級，在${ZONES[foundS.cp.z].name}。是你嗎？`;b.textContent='是我，繼續冒險';};
 $('#help').innerHTML=touch?'':'<kbd>W A S D</kbd> 走路　<kbd>空白</kbd> 跳<br><kbd>滑鼠</kbd> 轉鏡頭　<kbd>左鍵</kbd> 攻擊<br><kbd>E</kbd> 互動　<kbd>Esc</kbd> 放開滑鼠<br>再按一次 <kbd>Esc</kbd> 看完整操作';
 Save.onState=()=>{};Save.init();Net.init(()=>{});
-Style.load(restyle);size();toTitle();requestAnimationFrame(t=>{last=t;frame(t);});
+Style.load(restyle);Bl.start(restyle);size();toTitle();requestAnimationFrame(t=>{last=t;frame(t);});

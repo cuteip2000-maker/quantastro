@@ -89,7 +89,7 @@ function heightAt(x,z,c=W.cfg){
 
 function clearWorld(){if(!W.group)return;scene.remove(W.group);W.group.traverse(o=>{if(o.isMesh||o.isPoints||o.isInstancedMesh){if(!o.userData.keep)o.geometry.dispose();if(o.dispose)o.dispose();}});}
 function buildWorld(id){
-  clearWorld();const c=ZONES[id],g=new T.Group(),rnd=RNG((c.seed||5)*97);
+  clearWorld();Bl.zone(id);const c=ZONES[id],g=new T.Group(),rnd=RNG((c.seed||5)*97);
   Object.assign(W,{id,group:g,cfg:c,col:[],pools:[],anim:[],beacons:[],shield:null,dots:[]});scene.add(g);
   if(!c._flat){c._flat=[];const fl=c.beacons.map(b=>[b[0],b[1],7]);if(c.arena)fl.push(c.arena);if(!c.flat)c._flat=fl.map(f=>[f[0],f[1],f[2]+1,clamp(rawH(c,f[0],f[1]),-1.5,2.5)]);}
   const lk=lookOf(id)||{};renderer.toneMapping=CLEAN()?T.LinearToneMapping:T.ACESFilmicToneMapping;renderer.toneMappingExposure=CLEAN()?1:1.12;scene.fog.color.set(lk.fog||c.fog);[scene.fog.near,scene.fog.far]=lk.fogD||c.fogD;scene.background=new T.Color(c.sky[1]);
@@ -161,27 +161,31 @@ function platform(g,c,id){
 function beacon(g,x,z,i){
   const y=heightAt(x,z),b=new T.Group();b.position.set(x,y,z);g.add(b);
   const re=hasImg(),w=plate(realC()?'#cfc8bb':'#f4f1ea'),o=plate(realC()?'#c4552a':'#ff6b3a'),cy=glowMat('#59d8ff'),sg=re?28:8;
+  const bl=Bl.has('beacon');if(bl)Bl.stat('beacon','root',null,b);else{
   mk(new T.CylinderGeometry(1.7,2,.35,sg),re?plate('#4a4c50'):w,0,.17,0,b);mk(new T.CylinderGeometry(1.25,1.4,.2,sg),o,0,.42,0,b);
-  mk(new T.CylinderGeometry(.16,.3,2.2,re?20:8),w,0,1.5,0,b);
-  const c=mk(new T.OctahedronGeometry(.62,0),cy,0,3.5,0,b);c.castShadow=false;const r1=mk(new T.TorusGeometry(1.05,.06,6,28),w,0,3.5,0,b),hl=halo('#59d8ff',3.6,.4);hl.position.y=3.5;b.add(hl);
+  mk(new T.CylinderGeometry(.16,.3,2.2,re?20:8),w,0,1.5,0,b);}
+  const c=bl?Bl.stat('beacon','gem',null,b):mk(new T.OctahedronGeometry(.62,0),cy,0,3.5,0,b);c.castShadow=false;const r1=bl?Bl.stat('beacon','ring',null,b):mk(new T.TorusGeometry(1.05,.06,6,28),w,0,3.5,0,b),hl=halo('#59d8ff',3.6,.4);hl.position.y=r1.position.y=3.5;b.add(hl);
   const beam=mk(new T.CylinderGeometry(.35,.5,40,10,1,true),addMat('#59d8ff',.13),0,22,0,b);
-  W.anim.push(t=>{c.rotation.y=t;c.position.y=3.5+Math.sin(t*1.6)*.12;r1.rotation.set(Math.sin(t*.7)*.5+1.57,t*.8,0);beam.material.opacity=.1+.05*Math.sin(t*2);});
+  W.anim.push(t=>{c.rotation.y=t;c.position.y=3.5+Math.sin(t*1.6)*.12;if(bl)r1.rotation.set(Math.sin(t*.7)*.3,t*.8,Math.cos(t*.6)*.2);else r1.rotation.set(Math.sin(t*.7)*.5+1.57,t*.8,0);beam.material.opacity=.1+.05*Math.sin(t*2);});
   W.col.push([x,z,1.3]);W.beacons.push({x,z,y,i});}
 function arena(g,c){
-  const[x,z,r]=c.arena,y=heightAt(x,z),n=14,m=skin(mat(CLEAN()?lookOf(W.id).pillar:hasImg()?{mars:'#8a5140',europa:'#86a9bb',io:'#5e4636',hole:'#5a5078'}[W.id]:c.boss.c),groundTex('rock'),.35),gm=glowMat(c.boss.g);
-  for(let i=0;i<n;i++){const a=i/n*TAU,px=x+Math.cos(a)*(r+1),pz=z+Math.sin(a)*(r+1),h=3+hash2(i,2,5)*2.4,q=mk(hasImg()?rockGeo(3).scale(.85,h*.85,.8):new T.CylinderGeometry(.5,.95,h,5),m,px,heightAt(px,pz)+h/2-.4,pz,g);q.rotation.set((hash2(i,1,1)-.5)*.25,a,(hash2(i,4,1)-.5)*.25);mk(new T.OctahedronGeometry(.3,0),gm,px,heightAt(px,pz)+h+.2,pz,g).castShadow=false;W.col.push([px,pz,.9]);}
+  const[x,z,r]=c.arena,y=heightAt(x,z),n=14,m=skin(mat(CLEAN()?lookOf(W.id).pillar:hasImg()?{mars:'#8a5140',europa:'#86a9bb',io:'#5e4636',hole:'#5a5078'}[W.id]:c.boss.c),groundTex('rock'),.35),gm=glowMat(c.boss.g),bl=Bl.has('rocks'),bm=bl&&stone({mars:'#c4775c',europa:'#a9ccde',io:'#8a6a54',hole:'#8a7fb4'}[W.id]);
+  for(let i=0;i<n;i++){const a=i/n*TAU,px=x+Math.cos(a)*(r+1),pz=z+Math.sin(a)*(r+1),h=3+hash2(i,2,5)*2.4,q=bl?mk(Bl.geo('rocks',i%2?'pillar':'pillarB'),bm,px,heightAt(px,pz)+h/2-.62,pz,g):mk(hasImg()?rockGeo(3).scale(.85,h*.85,.8):new T.CylinderGeometry(.5,.95,h,5),m,px,heightAt(px,pz)+h/2-.4,pz,g);if(bl){q.scale.set(.95,h/2.35,.95);q.userData.keep=true;}q.rotation.set((hash2(i,1,1)-.5)*.25,a+(bl?hash2(i,7,3)*6:0),(hash2(i,4,1)-.5)*.25);mk(new T.OctahedronGeometry(.3,0),gm,px,heightAt(px,pz)+h+.2,pz,g).castShadow=false;W.col.push([px,pz,.9]);}
   const s=mk(new T.SphereGeometry(r+2.4,32,14,0,TAU,0,Math.PI/2),addMat(c.boss.g,.13),x,y-.4,z,g);s.receiveShadow=false;W.shield=s;W.anim.push(t=>{s.material.opacity=.1+.04*Math.sin(t*2.2);});
   const rg=mk(new T.RingGeometry(r-.6,r-.2,64),glowMat(c.boss.g,{transparent:true,opacity:.6}),x,y+.06,z,g);rg.rotation.x=-Math.PI/2;}
 function free(c,x,z,r,extra=4){if(hyp(x,z)>c.r-12)return false;for(const b of c.beacons)if(hyp(x-b[0],z-b[1])<7+extra+r)return false;if(c.arena&&hyp(x-c.arena[0],z-c.arena[1])<c.arena[2]+5+r)return false;for(const k of W.col)if(hyp(x-k[0],z-k[1])<k[2]+r)return false;return true;}
 function scatter(c,rnd,n,r,fn,ex){let k=0,t=0;while(k<n&&t++<n*40){const a=rnd()*TAU,d=Math.sqrt(rnd())*(c.r-10),x=Math.cos(a)*d,z=Math.sin(a)*d;if(free(c,x,z,r,ex))fn(x,z,k++);}}
 const _o=new T.Object3D();
 function inst(g,geo,m,list,shadow=true){const im=new T.InstancedMesh(geo,m,list.length||1);im.count=list.length;list.forEach((l,i)=>{_o.position.set(l[0],l[1],l[2]);_o.rotation.set(l[4]||0,l[5]||0,l[6]||0);const s=l[3];Array.isArray(s)?_o.scale.set(...s):_o.scale.setScalar(s);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);});im.castShadow=shadow;im.receiveShadow=true;im.frustumCulled=false;g.add(im);return im;}
+/* Blender 做的石頭：貼圖是中性灰，乘上各星球的顏色，再疊上原本的岩石紋理 */
+function stone(c,k=1){if(CLEAN()){const m=lit({color:new T.Color(c).multiplyScalar(1.12),map:Bl.tex('rocks','color'),...(Style.toy?{normalMap:Bl.tex('rocks','normal')}:{}),roughness:.6});if(m.normalScale)m.normalScale.set(1,-1);return Style.toy?m:skin(m,groundTex('rock'),.3);}const m=new T.MeshStandardMaterial({color:new T.Color(c).lerp(new T.Color('#b9a89c'),.32).multiplyScalar(k),map:Bl.tex('rocks','color'),normalMap:Bl.tex('rocks','normal'),roughness:.95});m.normalScale.set(1,-1);return skin(m,groundTex('rock'),.3);}
 /* 有稜有角但不規則的石頭 */
 function rockGeo(d=2){const toy=Style.toy&&hasImg(),N=d<2?9:20,M=d<2?6:14,q=toy?new T.SphereGeometry(1,N,M):new T.IcosahedronGeometry(1,d),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.78+.42*vnoise(x*1.9+7,y*1.9+z*1.3+3,5)+(toy?.06:.12*vnoise(x*5+3,z*5+y*4,8)),f=y>.45?.45+(y-.45)*.45:y;p.setXYZ(i,x*k,f*k,z*k);}q.computeVertexNormals();if(toy){const n=q.attributes.normal;for(let r=0;r<=M;r++){const a=r*(N+1),b=a+N,v=[n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)],l=Math.hypot(...v)||1;[a,b].forEach(i=>n.setXYZ(i,v[0]/l,v[1]/l,v[2]/l));}}return q;}
 function rocks(g,c,rnd,cl,n,big){
   if(CLEAN())cl=lookOf(W.id).rock;
   const a=[],b=[];scatter(c,rnd,big,2.2,(x,z)=>{const s=1.2+rnd()*2.2;a.push([x,heightAt(x,z)+s*.25,z,[s*(1+rnd()*.5),s*(.7+rnd()*.7),s],rnd()*.4,rnd()*6,rnd()*.4]);W.col.push([x,z,s*1.12]);});
   scatter(c,rnd,n,.2,(x,z)=>{const s=.15+rnd()*.45;b.push([x,heightAt(x,z)+s*.2,z,s,rnd()*3,rnd()*6,rnd()]);},-3);
+  if(Bl.has('rocks')){const m=stone(cl[0],2.1),k=x=>{x.userData.keep=true;return x;};k(inst(g,Bl.geo('rocks','rockA'),m,a.filter((v,i)=>i%2)));k(inst(g,Bl.geo('rocks','rockB'),m,a.filter((v,i)=>!(i%2))));k(inst(g,Bl.geo('rocks','pebble'),stone(cl[1],2),b));if(TOON())['rockA','rockB'].forEach((n,j)=>k(inst(g,Bl.inkGeo('rocks',n),INK[0],a.filter((v,i)=>i%2!==j),false)));return;}
   inst(g,hasImg()?rockGeo():new T.DodecahedronGeometry(1,0),skin(mat(cl[0]),groundTex('rock'),.3),a);inst(g,hasImg()?rockGeo(1):new T.DodecahedronGeometry(1,0),skin(mat(cl[1]),groundTex('rock'),.6),b);if(TOON())inst(g,rockGeo(),INK[1],a,false);
   // 地平線上的山
   if(hasImg())return; // 天空圖裡已經有遠山
@@ -197,10 +201,11 @@ function decoHub(g,c,rnd){
   mk(new T.CylinderGeometry(4.4,4.7,.3,32),d,0,.15,0,pad);const r=mk(new T.TorusGeometry(3.9,.12,6,48),cy,0,.34,0,pad);r.rotation.x=Math.PI/2;r.castShadow=false;
   const sh=new T.Group();sh.position.y=.6;pad.add(sh);
   const hull=re?plate('#c4beb2',.18):w.clone();hull.flatShading=false;
+  if(Bl.has('ship'))Bl.stat('ship',null,null,sh);else{
   mk(new T.LatheGeometry([[0,0],[1.1,.1],[1.55,1.2],[1.6,2.6],[1.25,4.2],[.6,5.4],[0,5.9]].map(p=>new T.Vector2(...p)),24),hull,0,.5,0,sh);
   mk(new T.LatheGeometry([[.95,4.86],[.6,5.42],[0,5.94]].map(p=>new T.Vector2(...p)),24),o,0,.52,0,sh);
   const wi=mk(new T.SphereGeometry(.55,18,12),mat('#1c2a4a',{roughness:.15,metalness:.4,flatShading:false}),0,3.2,1.2,sh);wi.scale.z=.6;mk(new T.TorusGeometry(.56,.1,8,24),o,0,3.2,1.38,sh);
-  for(let i=0;i<3;i++){const f=new T.Group();f.rotation.y=i/3*TAU+.5;sh.add(f);const q=mk(new T.BoxGeometry(.18,1.9,1.3),o,0,.9,1.9,f);q.rotation.x=-.35;}
+  for(let i=0;i<3;i++){const f=new T.Group();f.rotation.y=i/3*TAU+.5;sh.add(f);const q=mk(new T.BoxGeometry(.18,1.9,1.3),o,0,.9,1.9,f);q.rotation.x=-.35;}}
   const beam=mk(new T.CylinderGeometry(3.9,3.9,9,32,1,true),addMat('#59d8ff',.08),0,4.6,0,pad);W.anim.push(t=>{sh.position.y=.6+Math.sin(t*1.1)*.1;r.material.color.setHSL(.53,1,.6+.15*Math.sin(t*3));beam.material.opacity=.06+.04*Math.sin(t*1.7);});
   W.col.push([0,-15,2.2]);
   // 艙房、溫室、箱子
@@ -211,19 +216,19 @@ function decoHub(g,c,rnd){
   const b2=mk(new T.BoxGeometry(.9,.9,.9),w,13.7,1.8,11.7,g);b2.rotation.y=.4;
   // 艦長
   const cap=makeHero('mage','#2f8fff',true);cap.g.position.set(5.5,0,0);cap.g.rotation.y=-1.2;g.add(cap.g);W.npc={x:5.5,z:0,v:cap};W.col.push([5.5,0,.7]);W.anim.push((t,dt)=>animHero(cap,{speed:0,air:false,t,dt}));
-  if(typeof S!=='undefined'&&S&&S.end&&Art.on('eye')){const a=Art.robot();a.position.set(6.6,0,1.3);a.rotation.y=-1.6;g.add(a);W.anim.push(t=>a.position.y=Math.abs(Math.sin(t*1.7))*.03);} // 結局後阿特拉斯也住進來
+  if(typeof S!=='undefined'&&S&&S.end&&(Bl.has('atlas')||Art.on('eye'))){const a=Bl.has('atlas')?Bl.robot():Art.robot();a.position.set(6.6,0,1.3);a.rotation.y=-1.6;g.add(a);W.anim.push(t=>a.position.y=Math.abs(Math.sin(t*1.7))*.03);} // 結局後阿特拉斯也住進來
 }
 function decoMars(g,c,rnd){rocks(g,c,rnd,['#8e4530','#a65a3c','#8f4c38'],240,34);
   // 撞毀的艙體與舊探測車
   const re=hasImg(),w=plate(realC()?'#cdc4b6':'#ece6da'),o=plate(realC()?'#b9502a':'#ff6b3a'),d=plate(realC()?'#3a3836':'#3b3340');
   const put=(x,z,ry,f)=>{const q=new T.Group();q.position.set(x,heightAt(x,z),z);q.rotation.y=ry;g.add(q);f(q);return q;};
   put(22,-34,.6,q=>{const b=mk(new T.CylinderGeometry(3,3,9,14,1,true,0,5),Object.assign(plate(realC()?'#cdc4b6':'#ece6da',.2),{side:T.DoubleSide}),0,1.6,0,q);b.rotation.z=1.35;for(let i=0;i<4;i++){const r=mk(new T.TorusGeometry(3.05,.16,6,24),o,-3.6+i*2.4,1.6+(i-1.5)*.55,0,q);r.rotation.y=Math.PI/2;r.rotation.x=.0;}});W.col.push([22,-34,4]);
-  put(48,-16,2,q=>{mk(new T.BoxGeometry(2.6,.7,1.7),w,0,1.2,0,q);mk(new T.BoxGeometry(2.9,.08,2.3),mat('#24407a',{roughness:.3}),-.2,1.65,0,q);mk(new T.CylinderGeometry(.08,.08,1.5,6),w,1,2.2,.3,q);mk(new T.BoxGeometry(.6,.35,.35),d,1.05,3,.3,q);[-1,0,1].forEach(i=>[-1,1].forEach(s=>{mk(new T.CylinderGeometry(.42,.42,.35,12),d,i*1.15,.42,s*1.1,q).rotation.x=Math.PI/2;}));});W.col.push([48,-16,2]);
+  put(48,-16,2,q=>{if(Bl.has('rover')){Bl.stat('rover',null,null,q);return;}mk(new T.BoxGeometry(2.6,.7,1.7),w,0,1.2,0,q);mk(new T.BoxGeometry(2.9,.08,2.3),mat('#24407a',{roughness:.3}),-.2,1.65,0,q);mk(new T.CylinderGeometry(.08,.08,1.5,6),w,1,2.2,.3,q);mk(new T.BoxGeometry(.6,.35,.35),d,1.05,3,.3,q);[-1,0,1].forEach(i=>[-1,1].forEach(s=>{mk(new T.CylinderGeometry(.42,.42,.35,12),d,i*1.15,.42,s*1.1,q).rotation.x=Math.PI/2;}));});W.col.push([48,-16,2]);
   const cr=[];scatter(c,rnd,14,2,(x,z)=>{const s=1.4+rnd()*2.4;cr.push([x,heightAt(x,z)-.12*s,z,[s,s*.35,s],-Math.PI/2,0,0]);});cr.forEach(l=>{l[3]=[l[3][0],l[3][2],l[3][1]*2];});inst(g,re?new T.TorusGeometry(1,.26,10,36):new T.TorusGeometry(1,.22,5,14),re?skin(mat(CLEAN()?lookOf('mars').ground[0]:'#a35c42',{flatShading:false}),groundTex('mars'),.2):mat('#c4633f'),cr);
   dust(g,'#ffd2a8',c);}
 function decoEuropa(g,c,rnd){rocks(g,c,rnd,['#8fc3e4','#c9ecfa','#8db9d8'],150,16);
   const a=[],b=[];scatter(c,rnd,30,1.8,(x,z)=>{const n=2+rnd()*3|0;for(let i=0;i<n;i++){const s=.6+rnd()*1.1,h=2+rnd()*5,px=x+(rnd()-.5)*2,pz=z+(rnd()-.5)*2;(rnd()<.35?b:a).push([px,heightAt(px,pz)+h*.32,pz,[s,h*.62,s],(rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5]);}W.col.push([x,z,1.7]);});
-  const K=(CLEAN()&&lookOf('europa').ice)||['#a9e6ff','#1d5c8a','#c9b6ff','#5a3fa8'],ice=skin(mat(K[0],{roughness:.12,metalness:.1,emissive:K[1],emissiveIntensity:.35,flatShading:true}),groundTex('europa'),.3);inst(g,new T.OctahedronGeometry(1,0),ice,a);inst(g,new T.OctahedronGeometry(1,0),mat(K[2],{roughness:.15,emissive:K[3],emissiveIntensity:.4,flatShading:true}),b);
+  const K=(CLEAN()&&lookOf('europa').ice)||['#a9e6ff','#1d5c8a','#c9b6ff','#5a3fa8'],ice=skin(mat(K[0],{roughness:.12,metalness:.1,emissive:K[1],emissiveIntensity:.35,flatShading:true}),groundTex('europa'),.3);const og=Bl.has('rocks')?Bl.geo('rocks','ice'):new T.OctahedronGeometry(1,0);inst(g,og,ice,a).userData.keep=og.type==='BufferGeometry';inst(g,og,mat(K[2],{roughness:.15,emissive:K[3],emissiveIntensity:.4,flatShading:true}),b).userData.keep=og.type==='BufferGeometry';
   // 間歇噴泉
   [[-22,-32],[26,30],[-30,34]].forEach(([x,z],i)=>{const y=heightAt(x,z);mk(new T.TorusGeometry(1.3,.4,6,14),mat('#dff5fd'),x,y+.1,z,g).rotation.x=Math.PI/2;const p=mk(new T.CylinderGeometry(1.3,.4,15,12,1,true),addMat('#d6f6ff',.3),x,y+7.4,z,g);W.anim.push(t=>{const k=Math.max(0,Math.sin(t*.8+i*2));p.scale.set(.5+k*.6,k+.01,.5+k*.6);p.position.y=y+7.4*k;p.material.opacity=k*.3;});});
   dust(g,'#ffffff',c);}
@@ -236,12 +241,13 @@ function decoIo(g,c,rnd){rocks(g,c,rnd,['#5b382c','#8a6a34','#6a3a2c'],200,26);
   dust(g,'#ffb45a',c);}
 function decoHole(g,c,rnd){
   const m=skin(mat(CLEAN()?lookOf('hole').rock[0]:'#4a4370'),groundTex('rock'),.2),e=glowMat('#ff5fa8'),bk=[mat('#8a5a3a'),mat('#3f6f8f'),mat('#8f3f5a'),mat('#6f8f4a')];
+  const ps=Bl.has('rocks')&&stone(CLEAN()?lookOf('hole').rock[0]:'#8a7fb4');
   // 漂浮的書架碎片
   for(let i=0;i<26;i++){const a=rnd()*TAU,d=c.r+6+rnd()*34,y=rnd()*24-6,q=new T.Group();q.position.set(Math.cos(a)*d,y,Math.sin(a)*d);q.rotation.set(rnd(),rnd()*6,rnd());g.add(q);
     if(i%2){mk(new T.BoxGeometry(5,.3,1.5),m,0,0,0,q);mk(new T.BoxGeometry(5,.3,1.5),m,0,2.2,0,q);mk(new T.BoxGeometry(.3,2.5,1.5),m,-2.4,1.1,0,q);mk(new T.BoxGeometry(.3,2.5,1.5),m,2.4,1.1,0,q);for(let k=0;k<9;k++)mk(new T.BoxGeometry(.32,1.2+rnd()*.6,1.1),bk[rnd()*4|0],-1.9+k*.45,1,0,q);}
-    else mk(new T.DodecahedronGeometry(1+rnd()*3,0),m,0,0,0,q);
+    else if(ps){const r=1+rnd()*3,o=mk(Bl.geo('rocks',i%4?'rockA':'rockB'),ps,0,0,0,q);o.scale.setScalar(r);o.userData.keep=true;}else mk(new T.DodecahedronGeometry(1+rnd()*3,0),m,0,0,0,q);
     const v=.1+rnd()*.2;W.anim.push(t=>{q.position.y=y+Math.sin(t*v*2+i)*1.2;q.rotation.y+=.0012;});}
-  scatter({...c,r:c.r+6},rnd,9,1.2,(x,z)=>{const h=1+rnd()*2;mk(new T.CylinderGeometry(.7,.9,h,6),m,x,h/2,z,g);mk(new T.OctahedronGeometry(.25,0),e,x,h+.5,z,g).castShadow=false;W.col.push([x,z,1]);});
+  scatter({...c,r:c.r+6},rnd,9,1.2,(x,z,k)=>{const h=1+rnd()*2;if(Bl.has('rocks')){const q=mk(Bl.geo('rocks',k%2?'pillar':'pillarB'),ps,x,h/2,z,g);q.userData.keep=true;q.scale.set(.75,h/2.2,.75);q.rotation.y=k*2;}else mk(new T.CylinderGeometry(.7,.9,h,6),m,x,h/2,z,g);mk(new T.OctahedronGeometry(.25,0),e,x,h+.5,z,g).castShadow=false;W.col.push([x,z,1]);});
   dust(g,'#ff9ad0',c);}
 function dust(g,cl,c){const n=260,p=new Float32Array(n*3),b=[];for(let i=0;i<n;i++)b.push([Math.random()*60-30,Math.random()*14,Math.random()*60-30,Math.random()*6]);
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(p,3));const q=new T.Points(geo,new T.PointsMaterial({color:cl,size:.11,transparent:true,opacity:.65,depthWrite:false}));q.frustumCulled=false;g.add(q);
@@ -249,11 +255,12 @@ function dust(g,cl,c){const n=260,p=new Float32Array(n*3),b=[];for(let i=0;i<n;i
 
 /* 寶箱：小金庫造型，上面飄著問號 */
 const QTEX=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='900 104px "Lexend","Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#17324a';x.strokeText('?',64,68);x.fillStyle='#fff';x.fillText('?',64,68);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;})();
-function makeChest(big){const g=new T.Group(),re=hasImg(),a=plate(big?(realC()?'#b8652a':'#e0701a'):(realC()?'#2f7381':'#1f9bb0'),.8),b=plate(realC()?'#c9c2b4':'#f4f1ea',.8),y=mat('#ffd15a',{metalness:.3,roughness:.4});
+function makeChest(big){const g=new T.Group(),re=hasImg(),a=plate(big?(realC()?'#b8652a':'#e0701a'):(realC()?'#2f7381':'#1f9bb0'),.8),b=plate(realC()?'#c9c2b4':'#f4f1ea',.8),y=mat('#ffd15a',{metalness:.3,roughness:.4}),bl=Bl.has('chest'),bm=bl&&Bl.shared('chest',{tint:CLEAN()?(big?'#e0701a':'#1f9bb0'):big?'#b8602c':'#2f7a8c',k:1.05}),lid=new T.Group();lid.position.set(0,.8,-.5);g.add(lid);
+  if(bl){Bl.stat('chest','root',bm,g);Bl.stat('chest','lid',bm,lid);}else{
   mk(new T.BoxGeometry(1.5,.75,1),a,0,.42,0,g);[-.62,.62].forEach(x=>mk(new T.BoxGeometry(.18,.82,1.08),b,x,.42,0,g));
-  const lid=new T.Group();lid.position.set(0,.8,-.5);g.add(lid);const l=mk(new T.CylinderGeometry(.5,.5,1.5,12,1,false,0,Math.PI),a,0,0,.5,lid);l.rotation.set(0,0,Math.PI/2);l.rotation.order='ZXY';
+  const l=mk(new T.CylinderGeometry(.5,.5,1.5,12,1,false,0,Math.PI),a,0,0,.5,lid);l.rotation.set(0,0,Math.PI/2);l.rotation.order='ZXY';
   [-.62,.62].forEach(x=>{const q=mk(new T.CylinderGeometry(.54,.54,.18,12,1,false,0,Math.PI),b,x,0,.5,lid);q.rotation.z=Math.PI/2;});
-  mk(new T.BoxGeometry(.34,.4,.12),y,0,.74,.53,g);
+  mk(new T.BoxGeometry(.34,.4,.12),y,0,.74,.53,g);}
   const q=new T.Sprite(new T.SpriteMaterial({map:QTEX,transparent:true,depthWrite:false}));q.scale.setScalar(1);q.position.y=2.1;g.add(q);const h=halo(big?'#ffae4a':'#7ff0ff',3.4,.4);h.position.y=1.2;g.add(h);
   if(big)g.scale.setScalar(1.35);return{g,lid,q,h};}
 
