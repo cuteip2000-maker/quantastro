@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js"></script>
+<title>太空派對闖關</title>
+<meta name="description" content="瀏覽器就能玩的多人 3D 派對闖關遊戲。扮成太空小動物，和同學一起跑、跳、躲障礙，穿過寫著正確答案的門，搶先跳上火箭。用好奇島的暱稱和接續碼登入。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="star-party/style.css?v=dec0ee0f">
+<link rel="stylesheet" href="star-party/site.css?v=ca0bbbdb">
+</head>
+<body class="title">
+<canvas id="c" aria-label="遊戲畫面"></canvas>
+
+<main id="title">
+  <h1>太空派對<br>闖關</h1>
+  <a class="home" href="../island/">回好奇島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="tabs"><button type="button" id="tabNew" aria-pressed="true">開始新的冒險</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名，一起玩的人會看到。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="code">接續碼</label><input id="code" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <span class="lb" id="laA">選角色</span><div class="seg" id="animals" role="group" aria-labelledby="laA"></div>
+    <span class="lb" id="laC">太空衣</span><div class="dots" id="suits" role="group" aria-labelledby="laC"></div>
+    <span class="lb" id="laL">題目難度</span><div class="seg" id="levels" role="group" aria-labelledby="laL"></div>
+    <button class="go" type="submit">自己先玩一局</button>
+    <div class="row"><label for="room">房號</label><input id="room" inputmode="numeric" maxlength="3" autocomplete="off"><button class="go two" id="multi" type="button">和同學一起玩</button></div>
+    <small id="mode" aria-live="polite"></small>
+    <p id="stars"></p>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div id="bar"><i id="barF"></i></div>
+  <div id="stat"><b id="place"></b><span id="clock"></span></div>
+  <div id="tools"><button type="button" id="mute">關聲音</button><button type="button" id="quit">離開</button></div>
+  <div id="ask" hidden><b id="askQ"></b><ol id="askA"></ol></div>
+  <div id="sec" aria-live="polite"><b></b><span></span></div>
+  <div id="big" aria-live="assertive"></div>
+  <div id="lobby" hidden><b id="lobT"></b><p id="lobP"></p><button class="go" id="start" type="button">開始比賽</button></div>
+  <div id="stick"><i></i></div>
+  <div id="btns"><button type="button" id="bDash">撲</button><button type="button" id="bJump">跳</button></div>
+  <div id="keys"><kbd>W A S D</kbd> 或方向鍵移動，<kbd>空白鍵</kbd> 跳，<kbd>Shift</kbd> 往前撲</div>
+</div>
+
+<section id="res" hidden role="dialog" aria-modal="true" aria-labelledby="resT"><div class="card">
+  <h2 id="resT"></h2><p id="resS"></p><div class="cols"><ol id="rank"></ol><div id="recap"></div></div>
+  <div class="row end"><button class="go" id="again" type="button">再玩一局</button><span id="wait"></span><button class="sub" id="home" type="button">回到標題</button></div>
+</div></section>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script>window.PARTY_WS='wss://star.quantastro.org/ws';</script>
+<script src="../assets/avatars.js"></script>
+<script src="star-party/three.min.js?v=170c6789"></script>
+<script src="star-party/questions.js?v=0dfedec2"></script>
+<script src="star-party/course.js?v=6138ea3f"></script>
+<script src="star-party/net.js?v=7a10f1cd"></script>
+<script src="star-party/view.js?v=0f2d0451"></script>
+<script src="star-party/main.js?v=57441a15"></script>
+<script src="star-party/site.js?v=a4828dc7"></script>
+</body>
+</html>
