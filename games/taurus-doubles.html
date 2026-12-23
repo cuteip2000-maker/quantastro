@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>金牛座雙星巡禮</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{--bg:#090811;--panel:#161324;--panel2:#201b35;--btn:#332a55;--rule:#4b4075;--ink:#f6f2ff;--dim:#b8afd4;--glass:rgba(12,9,24,.88);--acc:#ffb870;--on:#3a1d00;--acc2:#9fc6ff;--on2:#08244a}
+/* Layout: 3D lab above a data canvas, mission & control rail on the right; on phones the 3D view stays pinned on top and everything else scrolls under it. Colours come from each game's :root block. */
+:root{--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--f-num:"Chakra Petch","Noto Sans TC",ui-monospace,monospace;--leaf:#9be37a;--rose:#ff8fa8;--gold:#ffd66b;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:100%}
+.stage{display:grid;grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);min-width:0;min-height:0;gap:1px;background:var(--rule)}
+.view{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:12px;top:10px;background:var(--glass);border:1px solid var(--rule);border-radius:10px;padding:6px 12px;font-size:13.5px;pointer-events:none;max-width:min(580px,calc(100% - 24px))}
+.tag b{color:var(--acc)}
+.rail{background:var(--panel);border-left:1px solid var(--rule);overflow-y:auto;padding:16px 18px 28px}
+h1{font-size:24px;margin:0 0 2px;font-weight:900;letter-spacing:.04em}
+h1 span{color:var(--acc)}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+.card{background:var(--panel2);border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:700;letter-spacing:.06em}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.row label{flex:none;min-width:64px;font-size:13.5px;color:var(--dim)}
+.row input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.row output{flex:none;min-width:72px;text-align:right;font-family:var(--f-num);font-size:14px}
+.lab{font-size:13px;color:var(--dim);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--btn);border:1px solid var(--rule);border-radius:999px;padding:5px 13px;font-size:13.5px}
+.chip[aria-pressed="true"]{background:var(--acc2);color:var(--on2);border-color:var(--acc2);font-weight:700}
+.chip.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.chip:disabled{opacity:.4;cursor:default}
+.stats{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:13.5px;margin:10px 0 0}
+.stats dt{color:var(--dim)}
+.stats dd{margin:0;text-align:right;font-family:var(--f-num);font-weight:700}
+.mtabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.mtabs button{background:var(--btn);border:1px solid var(--rule);border-radius:9px;padding:4px 0;font-size:12px;line-height:1.3}
+.mtabs button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.mtabs .st{display:block;color:var(--gold);font-size:11px;letter-spacing:-1px;min-height:14px}
+.mission h3{margin:0 0 4px;font-size:16px}
+.mission p{margin:0 0 8px;font-size:14px}
+.hint{font-size:12.5px;color:var(--dim);margin-top:6px}
+.got{color:var(--leaf);font-weight:700;margin:8px 0 4px}
+.quiz button{display:block;width:100%;text-align:left;background:var(--btn);border:1px solid var(--rule);border-radius:10px;padding:7px 11px;margin:6px 0;font-size:14px}
+.quiz button.ok{border-color:var(--leaf);background:#1f4a35}
+.quiz button.no{border-color:var(--rose);background:#4a2430;opacity:.8}
+.explain{font-size:13.5px;background:var(--bg);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:6px;margin-top:8px}
+.total{font-family:var(--f-num);color:var(--gold);float:right;font-size:14px}
+.guide{font-size:13.5px;margin:0;padding-left:1.2em}
+.guide li{margin:4px 0}
+@media (max-width:900px){
+  .app{display:block;height:auto}
+  .stage{display:contents}
+  .view.s{position:sticky;top:0;z-index:5;height:40vh;min-height:250px;border-bottom:1px solid var(--rule)}
+  .view.d{height:235px;border-bottom:1px solid var(--rule)}
+  .tag{font-size:12px;padding:4px 9px;line-height:1.45}
+  .rail{border-left:0;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+</style></head><body>
+<div class="app">
+  <div class="stage">
+    <div class="view s" id="vS"><canvas id="cvS" aria-label="3D 畫面，可以拖曳旋轉"></canvas><div class="tag" id="tag" aria-live="polite"></div></div>
+    <div class="view d" id="vD"><canvas id="cvD" aria-label="實驗數據圖"></canvas></div>
+  </div>
+  <aside class="rail">
+    <h1>金牛座<span>雙星巡禮</span></h1>
+    <p class="sub">天上很多星星其實是兩顆一組。在金牛座找出幾對不一樣的雙星：有的用眼睛就能分開，有的會定時變暗，還有一對藏著死掉的星星。</p>
+    <div class="card mission"><h2>任務 <span class="total" id="tot"></span></h2><div class="mtabs" id="mTabs"></div><div id="mBody"></div></div>
+    <div id="ctls"></div>
+    <div class="card"><h2>你知道嗎</h2><ul class="guide"><li>第 1、2 關的星星位置、亮度和距離來自歐洲太空總署的<b>依巴谷衛星</b>星表。</li><li>λ 星的週期是 <b>3.953 天</b>。1848 年就有人發現它會定時變暗，它是最早被發現的幾顆食雙星之一。這裡的光變曲線是用真實的星星大小和溫度算出來的模型。</li><li>λ 星其實還有第三顆小星，每 33 天繞一圈，遊戲裡沒有畫出來。</li><li>θ 的兩顆星，每一顆自己又是靠得很近的雙星，所以至少有 4 顆星。</li><li>V471 離我們約 155 光年，它的光度大約 9 到 10 等，要用望遠鏡才看得到。1970 年發表它會變光。</li><li>畢宿五和畢宿星團只是方向相近：畢宿五約 67 光年，畢宿星團約 153 光年。</li></ul></div>
+  </aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ===== shared core (sci-src/core.js) ===== */
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,f)=>a+(b-a)*f,pick=a=>a[Math.floor(Math.random()*a.length)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+/* ---------- 3D ---------- */
+const CSSV=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cvS=$('#cvS'),R=new THREE.WebGLRenderer({canvas:cvS,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new THREE.Scene();scene.background=new THREE.Color(CSSV('--bg'));
+const cam=new THREE.PerspectiveCamera(42,1,0.1,600),ctl=new THREE.OrbitControls(cam,cvS);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=5;ctl.maxDistance=60;ctl.maxPolarAngle=1.5;cvS.style.touchAction='pan-y';
+scene.add(new THREE.HemisphereLight(0xe6f4ff,0x3a4650,.85));const key=new THREE.DirectionalLight(0xfff2dc,.85);key.position.set(7,14,9);scene.add(key);const rimL=new THREE.DirectionalLight(0x9fd4ff,.3);rimL.position.set(-8,5,-9);scene.add(rimL);
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.65,metalness:.05},o));
+function mesh(geo,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;}
+function group(p=scene,x=0,y=0,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;}
+const sph=(r,w=24,h=16)=>new THREE.SphereGeometry(r,w,h),cyl=(a,b,h,n=24)=>new THREE.CylinderGeometry(a,b,h,n),boxg=(x,y,z)=>new THREE.BoxGeometry(x,y,z),cone=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const tube=(pts,r,n=60,closed=false)=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),closed),n,r,10,closed);
+const LABELS=[];
+function label(text,color='#ffffff',k=1,p=scene,x=0,y=0,z=0){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  s.userData={k,text,color,draw(){g.clearRect(0,0,512,96);let f=46;g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;const w=g.measureText(s.userData.text).width;if(w>480){f=Math.floor(f*480/w);g.font=`900 ${f}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;}g.textAlign='center';g.textBaseline='middle';g.lineWidth=11;g.lineJoin='round';g.strokeStyle='rgba(5,10,18,.88)';g.strokeText(s.userData.text,256,48);g.fillStyle=s.userData.color;g.fillText(s.userData.text,256,48);s.material.map.needsUpdate=true;}};
+  s.userData.draw();LABELS.push(s);s.position.set(x,y,z);s.renderOrder=20;p.add(s);return s;}
+function setLabel(s,text,color){if(s.userData.text===text&&(!color||s.userData.color===color))return;s.userData.text=text;if(color)s.userData.color=color;s.userData.draw();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>LABELS.forEach(s=>s.userData.draw()));
+function glowTex(rgb){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),g=x.createRadialGradient(48,48,0,48,48,48);g.addColorStop(0,`rgba(${rgb},.95)`);g.addColorStop(1,`rgba(${rgb},0)`);x.fillStyle=g;x.fillRect(0,0,96,96);return new THREE.CanvasTexture(c);}
+const glow=(rgb,k,p=scene,x=0,y=0,z=0)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),transparent:true,depthWrite:false}));s.scale.set(k,k,1);s.position.set(x,y,z);p.add(s);return s;};
+let VIEW={pos:[0,8,16],tgt:[0,1,0],need:1.5,fov:42};
+function view(v){VIEW=Object.assign({need:1.5,fov:42},v);ctl.target.set(...VIEW.tgt);cam.position.set(...VIEW.pos);fit();}
+function fit(){const el=$('#vS'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<VIEW.need?Math.min(84,2*Math.atan(Math.tan(VIEW.fov*Math.PI/360)*VIEW.need/cam.aspect)*180/Math.PI):VIEW.fov;cam.updateProjectionMatrix();
+  const px=(w<520?145:185)/h;LABELS.forEach(s=>{const k=s.userData.k*px*2*Math.tan(cam.fov*Math.PI/360);s.scale.set(k,k*96/512,1);});}
+/* tap (not drag) on the 3D view; cb gets a raycaster */
+let onTap=null,tapD=null;cvS.addEventListener('pointerdown',e=>tapD=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!tapD||!onTap||Math.hypot(e.clientX-tapD[0],e.clientY-tapD[1])>7)return;const r=cvS.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);onTap(rc);ui();});
+const tapData=(rc,objs,k)=>{const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};const h=rc.intersectObjects(objs,true).find(h=>!h.object.isSprite&&vis(h.object));let o=h&&h.object;while(o&&o.userData[k]===undefined)o=o.parent;return o?o.userData[k]:undefined;};
+/* ---------- data canvas ---------- */
+const cvD=$('#cvD'),x=cvD.getContext('2d');let W=0,H=0;
+function fitD(){const r=$('#vD').getBoundingClientRect(),d=Math.min(2,devicePixelRatio);W=r.width;H=r.height;cvD.width=W*d;cvD.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const F=(s,w=500)=>{x.font=`${w} ${s}px "Chakra Petch","Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const T=(s,a,b,c='#fff',al='left')=>{x.fillStyle=c;x.textAlign=al;x.fillText(s,a,b);};
+const line=(a,b,c,d,col,w=1,dash=[])=>{x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);};
+const rect=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const dot=(a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const DIM=CSSV('--dim'),RULE=CSSV('--rule');
+/* ---------- sound ---------- */
+let ac=null;
+function tone(f,d=.2,v=.1,type='triangle',at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const ding=ok=>ok?[660,880,1320].forEach((f,i)=>tone(f,.3,.16,'triangle',i*.09)):tone(220,.3,.05,'square');
+/* ---------- control cards ---------- */
+const REF=[];let ctlBox=null,uid=0;
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+const setH=(e,h)=>{if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
+function card(title,show){ctlBox=ctlBox||$('#ctls');const c=el('div','card',ctlBox);const h2=el('h2','',c,typeof title==='string'?title:'');if(typeof title!=='string')REF.push(()=>setH(h2,title()));if(show)REF.push(()=>{c.hidden=!show();});
+  const when=(e,f)=>{if(f)REF.push(()=>{e.hidden=!f();});return e;};
+  const api={el:c,
+    slider(o){const r=when(el('div','row',c),o.show),id='s'+(++uid);el('label','',r,o.label).htmlFor=id;const i=el('input','',r);Object.assign(i,{type:'range',id,min:o.min,max:o.max,step:o.step});const out=el('output','',r);i.oninput=()=>{o.set(+i.value);ui();};REF.push(()=>{if(+i.value!==o.get())i.value=o.get();setH(out,o.fmt?o.fmt(o.get()):String(o.get()));if(o.dis)i.disabled=o.dis();});return api;},
+    chips(lab,list,get,set,o={}){if(lab)when(el('div','lab',c,lab),o.show);const b=when(el('div','chips',c),o.show);list.forEach((n,i)=>{const k=el('button','chip',b,typeof n==='string'?n:'');k.onclick=()=>{set(i);ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(get)k.setAttribute('aria-pressed',get()===i);if(o.dis)k.disabled=o.dis(i);});});return api;},
+    btns(list,show){const b=when(el('div','chips',c),show);list.forEach(([n,fn,o={}])=>{const k=el('button','chip'+(o.go?' go':''),b,typeof n==='string'?n:'');k.onclick=()=>{fn();ui();};REF.push(()=>{if(typeof n!=='string')setH(k,n());if(o.on)k.setAttribute('aria-pressed',!!o.on());if(o.dis)k.disabled=!!o.dis();if(o.show)k.hidden=!o.show();});});return api;},
+    stats(list,show){const d=when(el('dl','stats',c),show);list.forEach(([a,f])=>{el('dt','',d,a);const v=el('dd','',d);REF.push(()=>setH(v,String(f())));});return api;},
+    text(f,show){const d=when(el('div','hint',c),show);if(typeof f==='string')d.innerHTML=f;else REF.push(()=>setH(d,f()));return api;}};
+  return api;}
+/* ---------- missions ---------- */
+let MS=[],KEY='',stars=[],cur=0,MSt=[],G={};
+function enter(i){cur=i;MSt[i]={met:false,tries:0,done:false};if(G.reset)G.reset();MS[i].init&&MS[i].init();renderM();ui();}
+function renderM(){
+  [...$('#mTabs').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===cur);b.innerHTML=`${i+1}<span class="st">${'★'.repeat(stars[i])}</span>`;b.setAttribute('aria-label',`任務 ${i+1}：${MS[i].t}，${stars[i]} 顆星`);});
+  $('#tot').textContent=`★ ${stars.reduce((a,b)=>a+b,0)} / ${MS.length*3}`;
+  const m=MS[cur],s=MSt[cur];let h=`<h3>${cur+1}. ${m.t}</h3><p>${m.goal}</p><div class="hint">提示：${m.hint}</div>`;
+  if(s.met){h+=`<div class="got">✓ ${s.gotText}</div><p>${m.q}</p><div class="quiz">`+s.order.map(k=>`<button data-k="${k}" class="${s.done&&k===0?'ok':(s.wrong||[]).includes(k)?'no':''}" ${s.done||(s.wrong||[]).includes(k)?'disabled':''}>${m.a[k]}</button>`).join('')+'</div>';
+    if(s.done)h+=`<div class="explain">${m.ex}</div>`+(cur<MS.length-1?`<button class="chip go" id="mNext" style="margin-top:10px">下一個任務 →</button>`:`<p class="got" style="margin-top:10px">${G.end}</p>`);}
+  $('#mBody').innerHTML=h;
+  $('#mBody').querySelectorAll('.quiz button').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  const n=$('#mNext');if(n)n.onclick=()=>{enter(cur+1);$('.mission').scrollIntoView({block:innerWidth<=900?'center':'start'});};}
+function answer(k){const s=MSt[cur];if(s.done||!s.met)return;s.tries++;
+  if(k===0){s.done=true;stars[cur]=Math.max(stars[cur],s.tries===1?3:s.tries===2?2:1);try{localStorage.setItem(KEY,JSON.stringify(stars));}catch(e){}ding(true);}
+  else{(s.wrong=s.wrong||[]).push(k);ding(false);}renderM();}
+function check(){const m=MS[cur],s=MSt[cur];if(s.met||!m.ok())return;s.met=true;s.gotText=m.got();s.order=[0,1,2].sort(()=>Math.random()-.5);ding(true);renderM();
+  if(innerWidth<=900)setTimeout(()=>{const g=$('#mBody .got');if(g)scrollTo({top:g.getBoundingClientRect().top+scrollY-$('#vS').offsetHeight-14});},1100);}
+function ui(){REF.forEach(f=>f());if(G.tag)setH($('#tag'),G.tag());if(W&&G.draw){x.clearRect(0,0,W,H);x.textBaseline='alphabetic';G.draw();}}
+/* ---------- start & loop ---------- */
+let tp=0,uiT=0;
+function step(t){const dt=clamp((t-tp)/1000,0,.05);tp=t;if(G.step)G.step(dt,t/1000);check();uiT-=dt;if(uiT<=0){uiT=.1;ui();}ctl.update();R.render(scene,cam);}
+function loop(t){requestAnimationFrame(loop);step(t);}
+function startGame(g){G=g;MS=g.missions;KEY=g.key;stars=new Array(MS.length).fill(0);
+  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(c)&&c.length===MS.length)stars=c.map(v=>clamp(v|0,0,3));}catch(e){}
+  cur=stars.findIndex(v=>v===0);if(cur<0)cur=0;MSt=MS.map(()=>({met:false,tries:0,done:false}));
+  MS.forEach((m,i)=>{el('button','',$('#mTabs')).onclick=()=>enter(i);});
+  new ResizeObserver(fit).observe($('#vS'));new ResizeObserver(()=>{fitD();ui();}).observe($('#vD'));
+  fit();fitD();enter(cur);tp=performance.now();requestAnimationFrame(loop);}
+/* ===== game ===== */
+
+/* ST: [hip, ra, dec, V, B-V, distance ly] (Hipparcos) */
+/*DATA*/const ST=[[20789,66.823,22.996,5.53,-0.098,378],[21881,70.561,22.957,4.27,-0.112,398],[21029,67.64,16.194,4.78,0.17,141],[20455,65.733,17.543,3.77,0.983,156],[22157,71.507,11.706,5.35,0.197,235],[21421,68.98,16.51,0.87,1.538,67],[20995,67.536,15.638,5.58,0.324,149],[22845,73.724,10.151,4.64,0.085,116],[20648,66.372,17.928,4.3,0.049,149],[20713,66.586,15.618,4.48,0.262,160],[21036,67.655,13.724,5.4,0.263,147],[21673,69.788,15.8,5.08,0.141,147],[19388,62.291,19.609,5.51,1.077,284],[17771,57.068,11.143,5.08,-0.125,454],[20635,66.342,22.294,4.21,0.136,154],[22957,74.093,13.515,4.06,1.158,186],[20877,67.11,16.36,4.96,1.137,187],[20261,65.151,15.096,5.26,0.225,153],[20186,64.903,21.774,5.34,-0.107,326],[21589,69.539,12.511,4.27,0.122,154],[21402,68.913,10.161,4.25,0.184,156],[19038,61.174,22.082,4.36,1.064,187],[17851,57.297,24.137,5.05,-0.082,382],[17847,57.291,24.054,3.62,-0.07,382],[21735,70.014,12.198,5.45,-0.121,417],[20889,67.154,19.181,3.53,1.014,147],[17954,57.579,25.58,5.24,0.231,184],[20711,66.577,22.814,4.28,0.263,154],[20894,67.165,15.871,3.4,0.179,150],[17776,57.087,23.421,5.44,-0.067,386],[20732,66.652,14.714,4.69,0.979,417],[18724,60.17,12.49,3.41,-0.099,484],[23043,74.343,17.154,5.51,1.304,477],[20430,65.646,25.629,5.38,-0.041,291],[21039,67.662,15.692,5.47,0.258,147],[21273,68.462,14.844,4.65,0.255,158],[20542,66.024,17.444,4.8,0.154,161],[19740,63.485,9.264,4.84,0.799,332],[19009,61.09,24.106,5.46,0.813,1132],[22667,73.133,14.251,4.71,1.773,651],[20522,65.966,9.461,5.1,0.074,396],[19990,64.315,20.579,4.93,0.259,94],[22833,73.695,11.426,5.18,0.121,228],[22044,71.107,11.146,5.39,0.251,149],[20885,67.143,15.962,3.84,0.952,154],[19799,63.651,10.011,5.22,-0.085,391],[20171,64.859,21.142,5.5,-0.069,270],[20901,67.209,13.048,5.02,0.215,159],[22565,72.843,18.84,5.08,0.214,167],[20641,66.354,22.2,5.27,0.25,148],[20219,64.99,14.035,5.58,0.283,149],[20205,64.948,15.628,3.65,0.981,162],[21683,69.819,15.918,4.67,0.147,156]];/*DATA_END*/
+const RAD=Math.PI/180,HP={};ST.forEach(s=>HP[s[0]]=s);
+const S={fi:0,msg:'',hint:0,side:0,sideT:0,cls:[],tg:0,tool:0,sp:{},per:3.4,perL:9,t:0,run:true,inc:20,log:{},p:-120,m:[-100,100],mi:0,life:-1};
+/* ---------- overlay ---------- */
+ctl.enabled=false;const box=$('#vS'),ov=document.createElement('canvas');ov.style.pointerEvents='none';ov.setAttribute('aria-hidden','true');cvS.after(ov);const o=ov.getContext('2d');let w=0,h=0,sm=false;
+const ft=(s,b=700)=>{o.font=`${b} ${s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`;};
+const txt=(t,a,b,c='#fff',al='center')=>{o.textAlign=al;o.textBaseline='middle';o.lineWidth=3.5;o.lineJoin='round';o.strokeStyle='rgba(6,4,14,.85)';o.strokeText(t,a,b);o.fillStyle=c;o.fillText(t,a,b);};
+const ln=(a,b,c,d,col,wd=1.5,da=[])=>{o.strokeStyle=col;o.lineWidth=wd;o.setLineDash(da);o.beginPath();o.moveTo(a,b);o.lineTo(c,d);o.stroke();o.setLineDash([]);};
+const disc=(a,b,r,c)=>{o.fillStyle=c;o.beginPath();o.arc(a,b,Math.max(r,.1),0,7);o.fill();};
+const ring=(a,b,r,c,wd=2)=>{o.strokeStyle=c;o.lineWidth=wd;o.beginPath();o.arc(a,b,r,0,7);o.stroke();};
+const hue=bv=>bv<0?'#b9d0ff':bv<.3?'#e2eaff':bv<.7?'#fff8ea':bv<1.2?'#ffdca4':'#ffb574';
+const glowR=(a,b,r,rgb,al=.6)=>{const g=o.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,`rgba(${rgb},${al})`);g.addColorStop(1,`rgba(${rgb},0)`);o.fillStyle=g;o.fillRect(a-r,b-r,r*2,r*2);};
+/* ---------- 1 star field: north up, east left ---------- */
+const FC=[65.6,17.4],scF=()=>Math.min(w/17.5,h/16);
+const pj=s=>[w/2-(s[1]-FC[0])*Math.cos(17.4*RAD)*scF(),h/2-(s[2]-FC[1])*scF()];
+const Q1=[{ids:[21421],n:'畢宿五',clue:'最亮的橘色星，金牛的眼睛',tx:'它是金牛座最亮的星。'},{ids:[20894,20885],n:'θ 雙星',clue:'畢宿五的右邊一點點，兩顆緊靠在一起',tx:'兩顆相差 5.6 角分，眼睛好的人不用望遠鏡就能分開。'},{ids:[20635,20641],n:'κ 雙星',clue:'V 字的正上方，靠近上面，一亮一暗',tx:'兩顆也相差大約 5.7 角分。'},{ids:[18724],n:'λ 星',clue:'右下角，自己一顆的亮星',tx:'看起來只有一顆，祕密在第 4 關。'}];
+const mid=q=>{const p=q.ids.map(i=>pj(HP[i]));return [p.reduce((a,b)=>a+b[0],0)/p.length,p.reduce((a,b)=>a+b[1],0)/p.length];};
+function draw1(){o.fillStyle='#080a1c';o.fillRect(0,0,w,h);const L=[[21421,20894],[20894,20205],[20205,20455],[20455,20889]];L.forEach(([a,b])=>{const p=pj(HP[a]),q=pj(HP[b]);ln(p[0],p[1],q[0],q[1],'rgba(255,184,112,.35)',1.4);});
+ for(const s of ST){const p=pj(s),r=Math.max(1,(sm?4.6:5.8)-.85*s[3]);if(s[3]<3.6)glowR(p[0],p[1],r*3.6,s[4]>1?'255,190,120':'160,190,255',.4);disc(p[0],p[1],r,hue(s[4]));}
+ ft(sm?12:14);const v=pj(HP[20205]);txt('V 字：金牛的臉',clamp(v[0]+(sm?34:60),60,w-60),v[1]+(sm?14:22),'#cbb8ff');Q1.forEach((q,i)=>{const p=mid(q);if(i<S.fi){ring(p[0],p[1],sm?13:17,'#ffb870',1.6);txt(q.n,p[0],p[1]-(sm?22:28),'#ffb870');}else if(i===S.fi&&S.hint)ring(p[0],p[1],24+6*Math.sin(performance.now()/160),'#ff8fa8',3);});ft(sm?11:12.5,500);txt('北 ↑',w-26,18,'#b8afd4');txt('← 東',28,h-16,'#b8afd4');}
+/* ---------- 2 side view ---------- */
+const PR=[{n:'θ 的兩顆星',ids:[20894,20885],real:1},{n:'κ 的兩顆星',ids:[20635,20641],real:1},{n:'畢宿五和 θ',ids:[21421,20894],real:0}];
+const hy=s=>s[5]>=130&&s[5]<=175;
+function pos2(s){const a=pj(s),k=S.sideT,e=k*k*(3-2*k),X=(sm?46:70)+s[5]/300*(w-(sm?80:120));return [lerp(a[0],X,e),lerp(a[1],h/2+(a[1]-h/2)*.72,e)];}
+function draw2(){o.fillStyle='#080a1c';o.fillRect(0,0,w,h);const e=S.sideT;if(e>.5){o.globalAlpha=(e-.5)*2;for(let d=0;d<=300;d+=50){const X=(sm?46:70)+d/300*(w-(sm?80:120));ln(X,h*.1,X,h*.9,'rgba(255,255,255,.09)',1);ft(sm?10:12,500);if(d&&(!sm||d%100===0))txt(d+(d===300?' 光年':''),X-(d===300?12:0),h*.94,'#b8afd4');}
+  const X0=sm?46:70;disc(X0,h/2,sm?6:8,'#5b9be8');ft(sm?12:14);txt('地球',X0,h/2+20,'#cfe0ff');o.fillStyle='rgba(159,198,255,.08)';const a=X0+130/300*(w-(sm?80:120)),b=X0+175/300*(w-(sm?80:120));o.fillRect(a,h*.1,b-a,h*.8);txt('畢宿星團',(a+b)/2,h*.06,'#9fc6ff');o.globalAlpha=1;}
+ for(const s of ST){if(e>.5&&s[5]>300)continue;const p=pos2(s);disc(p[0],p[1],Math.max(1.1,(sm?4.4:5.6)-.85*s[3]),e>.5&&!hy(s)?'rgba(255,200,150,.7)':hue(s[4]));}
+ const q=PR[S.tg]||PR[0],P=q.ids.map(i=>pos2(HP[i]));ln(...P[0],...P[1],'#ff9db5',1.5,[4,4]);P.forEach(p=>ring(p[0],p[1],sm?9:11,'#ffb870',2));
+ if(e>.6){ft(sm?11:13);q.ids.forEach((i,k)=>txt(HP[i][5]+' 光年',clamp(P[k][0],36,w-40),P[k][1]+(P[k][1]>P[1-k][1]?22:-22),'#ffb870'));}}
+/* ---------- 3 eyepiece ---------- */
+const EP=[{n:'θ 星',sep:338,m:[3.4,3.84],c:['225,235,255','255,214,150'],t:'5.6 角分'},{n:'118 星',sep:4.9,m:[5.8,6.7],c:['200,216,255','214,226,255'],t:'4.9 角秒'},{n:'λ 星',sep:.0007,m:[3.4,5.5],c:['190,210,255','225,235,255'],t:'0.0007 角秒'}];
+const TL=[{n:'眼睛',r:150,fv:1500},{n:'雙筒望遠鏡',r:12,fv:900},{n:'10 公分望遠鏡',r:1.2,fv:16}];
+const split=(i,k)=>EP[i].sep>TL[k].r;
+function draw3(){o.fillStyle='#04040b';o.fillRect(0,0,w,h);const R0=Math.min(w,h)*.42,cx=w/2,cy=h/2+(sm?8:0),e=EP[S.tg],t=TL[S.tool],k=R0/(t.fv/2);const g=o.createRadialGradient(cx,cy,R0*.2,cx,cy,R0);g.addColorStop(0,'#0f1430');g.addColorStop(1,'#080a1c');o.fillStyle=g;o.beginPath();o.arc(cx,cy,R0,0,7);o.fill();o.save();o.clip();
+ for(let i=0;i<14;i++)disc(cx+Math.cos(i*2.4+S.tg*3)*R0*((i*.37)%1),cy+Math.sin(i*2.4+S.tg*3)*R0*((i*.37)%1),1,'rgba(210,220,255,.4)');
+ const wob=calm?0:Math.sin(performance.now()/90)*.6,d=e.sep*k/2,b=Math.max(t.r*k*.62,5);o.globalCompositeOperation='lighter';[[-1,0],[1,1]].forEach(([s,i])=>{const a=cx+s*d*.88+wob,c=cy+s*d*.48,q=b*(i?.86:1);glowR(a,c,q*2.1,e.c[i],i?.62:.85);disc(a,c,q*.42,`rgba(${e.c[i]},.95)`);});o.restore();ring(cx,cy,R0,'#4b4075',3);ft(sm?12:15);txt(`${t.n}看 ${e.n}`,cx,cy+R0-(sm?18:26),'#cbb8ff');}
+/* ---------- 4,5 lambda Tauri in 3D ---------- */
+const AR=21.374,RA=5.69,RB=5.75,PER=3.953,IR=74.7,U4=.25,g4=group();
+const mA=new THREE.MeshBasicMaterial({color:0xbcd2ff}),mB=new THREE.MeshBasicMaterial({color:0xffffff}),stA=mesh(sph(RA*U4,40,28),mA,0,0,0,g4),stB=mesh(sph(RB*U4,40,28),mB,0,0,0,g4);
+{const f=(m,c0,c1)=>{m.customProgramCacheKey=()=>c0;m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vz;').replace('#include <project_vertex>','#include <project_vertex>\nvz=normalize(normalMatrix*normal).z;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vz;').replace('#include <dithering_fragment>',`#include <dithering_fragment>\ngl_FragColor.rgb=mix(vec3(${c1}),vec3(${c0}),pow(clamp(vz,0.,1.),.55));`);};};f(mA,'.86,.93,1.','.32,.5,.98');f(mB,'1.,.95,.84','.72,.52,.38');}
+const orb=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:96},(_,i)=>V3(Math.cos(i/96*TAU)*AR*U4*.785,0,Math.sin(i/96*TAU)*AR*U4*.785))),new THREE.LineBasicMaterial({color:0x6a5da0,transparent:true,opacity:.55}));g4.add(orb);
+function overlap(d,a,b){if(d>=a+b)return 0;if(d<=Math.abs(a-b))return Math.PI*Math.min(a,b)**2;const x=(d*d+a*a-b*b)/(2*d),y=(d*d+b*b-a*a)/(2*d);return a*a*Math.acos(clamp(x/a,-1,1))+b*b*Math.acos(clamp(y/b,-1,1))-.5*Math.sqrt(Math.max(0,(-d+a+b)*(d+a-b)*(d-a+b)*(d+a+b)));}
+const FA=.872,FB=.128;/* share of visible light, from 23000 K and 9570 K at 550 nm */
+function flux(ph,inc){const f=ph*TAU,ci=Math.cos(inc*RAD),d=AR*Math.sqrt(Math.sin(f)**2+(Math.cos(f)*ci)**2),v=overlap(d,RA,RB);return Math.cos(f)>0?1-FA*v/(Math.PI*RA*RA):1-FB*v/(Math.PI*RB*RB);}
+const mag=(ph,inc)=>3.37-2.5*Math.log10(flux(ph,inc));const depth=inc=>mag(0,inc)-3.37;
+function pose4(ph,inc){const f=ph*TAU,d=V3(Math.sin(f),0,Math.cos(f)).multiplyScalar(AR*U4);stB.position.copy(d).multiplyScalar(.785);stA.position.copy(d).multiplyScalar(-.215);g4.rotation.x=(90-inc)*RAD;}
+/* observations: one every 11.4 h (clouds skip some), model + small error */
+const OBS=[];{let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<78;i++){const t=i*.4753+rn()*.12;if(rn()<.12)continue;OBS.push([t,mag((t-1.3)/PER,IR)+(rn()+rn()-1)*.022]);}}
+const phase=t=>((((t-1.3)/S.per+.5)%1)+1)%1-.5;
+/* ---------- 6 V471 Tauri ---------- */
+const V6={RK:.816*695700,RW:.01134*695700,v:312};/* km, km/s */
+const COSB=.777;/* the K star's edge crosses at a slant */const ING=55;
+const f6=t=>{const z=clamp((t+ING/2)/ING,0,1)*2-1;/* -1 clear, 1 covered */const vis=1-(Math.acos(-z)-(-z)*Math.sqrt(1-z*z))/Math.PI;return .12+.88*vis;};
+const LIFE=[['1 兩顆普通的星','一開始是兩顆普通的星，離得比較遠。比較重的那顆燒得比較快。'],['2 變成紅巨星','重的那顆先老，膨脹成很大的紅巨星，把另一顆也包了進去。'],['3 越繞越近','兩顆在氣體裡繞圈，越繞越近，外層的氣體被推出去。'],['4 現在','氣體散掉，剩下小小的白矮星和一顆橘色的星，12.5 小時就繞一圈。']];
+function draw6(){o.fillStyle='#070611';o.fillRect(0,0,w,h);const cx=w/2,cy=h/2;for(let i=0;i<40;i++)disc((i*151.7)%w,(i*83.1)%h,.8,'rgba(210,215,255,.3)');
+ if(S.life>=0){const U=Math.min(w,h),t=performance.now()/1000*(calm?.2:1);const K=[(a,b,r)=>{glowR(a,b,r*2.4,'255,170,90',.45);disc(a,b,r,'#ffb46a');}][0];if(S.life===0){disc(cx-U*.24,cy,U*.085,'#e8f0ff');glowR(cx-U*.24,cy,U*.2,'190,210,255',.5);K(cx+U*.27,cy,U*.05);}
+  if(S.life===1){glowR(cx-U*.08,cy,U*.55,'255,90,50',.55);disc(cx-U*.08,cy,U*.33,'rgba(226,82,48,.85)');K(cx+U*.17,cy,U*.045);}
+  if(S.life===2){glowR(cx,cy,U*.6,'255,110,70',.4);for(let i=0;i<3;i++)ring(cx,cy,U*(.2+.11*((i+t*.25)%3)),`rgba(255,150,110,${.5-.15*((i+t*.25)%3)})`,5);disc(cx+Math.cos(t*3)*U*.05,cy+Math.sin(t*3)*U*.03,U*.02,'#fff');K(cx-Math.cos(t*3)*U*.09,cy-Math.sin(t*3)*U*.054,U*.045);}
+  if(S.life===3){const a=t*1.4;const f=Math.sin(a)<0;const wd=()=>{glowR(cx+Math.cos(a)*U*.25,cy+Math.sin(a)*U*.05,U*.05,'170,200,255',.9);disc(cx+Math.cos(a)*U*.25,cy+Math.sin(a)*U*.05,2.6,'#fff');};if(f)wd();K(cx,cy,U*.085);if(!f)wd();}
+  ft(sm?12:15);txt(LIFE[S.life][0].slice(2),cx,h-(sm?16:26),'#ffb870');return;}
+ /* zoom: the white dwarf next to the K star's edge, to scale */const pr=Math.min(w,h)*.17,km=pr/V6.RW,dist=V6.v*COSB*S.p*ING/65*1.0*km;/* 65 s = model crossing time of the full disc */const x0=cx+pr*0;glowR(x0,cy,pr*2.3,'140,180,255',.55);disc(x0,cy,pr,'#eaf2ff');
+ const z=clamp((S.p+ING/2)/ING,-2.2,3.2),edge=x0-pr+2*pr*z;o.fillStyle='#e98a3e';o.fillRect(-5,-5,Math.max(0,edge+5),h+10);const g=o.createLinearGradient(edge-pr*1.6,0,edge,0);g.addColorStop(0,'rgba(120,50,10,0)');g.addColorStop(1,'rgba(90,30,5,.65)');o.fillStyle=g;o.fillRect(-5,-5,Math.max(0,edge+5),h+10);
+ ft(sm?12:14);if(edge>70)txt('橘色的星',Math.min(edge/2,w/2),sm?58:72,'#fff');if(z<.75)txt('白矮星',x0,cy-pr-16,'#cfe0ff');const er=6371*km,ex=w-er-14,ey=h-er-(sm?26:32);disc(ex,ey,er,'#3f7fd0');txt('地球（比大小）',Math.min(ex,w-54),ey+er+13,'#cfe0ff');}
+/* ---------- taps ---------- */
+let td=null;cvS.addEventListener('pointerdown',e=>td=[e.clientX,e.clientY]);
+cvS.addEventListener('pointerup',e=>{if(!td||Math.hypot(e.clientX-td[0],e.clientY-td[1])>9||cur!==0)return;const r=cvS.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top,q=Q1[S.fi];if(!q)return;const p=mid(q);if(Math.hypot(p[0]-a,p[1]-b)<(sm?22:26)){S.fi++;S.hint=0;S.msg=`答對了！這是<b>${q.n}</b>。${q.tx}`;ding(true);}else{S.msg=`這裡不是${q.n}，再找找看。`;ding(false);}ui();});
+/* ---------- controls ---------- */
+card('照著線索找',()=>cur===0).text(()=>{const q=Q1[S.fi];return q?`<b>請點出：${q.n}</b>（${q.clue}）<br>第 ${S.fi+1} 個，共 4 個`:'全部找到了！';}).btns([['給我提示',()=>{S.hint=1;},{dis:()=>S.fi>=4}]]).text(()=>S.msg||'在星空上點一下。');
+card('換個方向看',()=>cur===1).btns([['從地球看',()=>{S.side=0;},{on:()=>!S.side}],['從旁邊看',()=>{S.side=1;},{on:()=>!!S.side,go:1}]]).chips('看哪一對？',PR.map(p=>p.n),()=>S.tg,i=>{S.tg=i;S.msg='';}).stats(['0','1'].map((_,k)=>[k?'第二顆的距離':'第一顆的距離',()=>S.side?HP[PR[S.tg].ids[k]][5]+' 光年':'？'])).chips('這一對是？',['一家人','剛好排在一起'],()=>S.cls[S.tg]?(PR[S.tg].real?0:1):-1,i=>{if(S.cls[S.tg])return;if(!S.side){S.msg='先按「從旁邊看」，看看距離。';return;}if((i===0)===!!PR[S.tg].real){S.cls[S.tg]=1;S.msg='答對了！';ding(true);}else{S.msg='再比一比兩顆的距離。';ding(false);}}).text(()=>S.msg||'「一家人」是指距離差不多，而且一起移動。');
+card('選星星和工具',()=>cur===2).chips('看哪一對？',EP.map(e=>e.n),()=>S.tg,i=>S.tg=i).chips('用什麼看？',TL.map(t=>t.n),()=>S.tool,i=>S.tool=i).stats([['兩顆的間隔',()=>EP[S.tg].t],['看起來',()=>split(S.tg,S.tool)?'✓ 分成兩顆':'糊成一顆']]).btns([['記錄這次觀測',()=>{const k=S.tg+'-'+S.tool;S.sp[k]=1;tone(520,.1,.05);}]]).text('1 度 = 60 角分，1 角分 = 60 角秒。滿月的直徑大約 30 角分。');
+card('猜猜看週期',()=>cur===3).slider({label:'週期',min:3,max:5,step:.01,get:()=>+S.per.toFixed(2),set:v=>S.per=v,fmt:v=>v.toFixed(2)+' 天'}).btns([['− 0.01',()=>S.per=clamp(S.per-.01,3,5)],['+ 0.01',()=>S.per=clamp(S.per+.01,3,5)],[()=>S.run?'⏸ 停':'▶ 動',()=>S.run=!S.run]]).text('猜一個週期，電腦就把每一圈的資料疊在一起。猜對了，所有的點會排成<b>一條清楚的曲線</b>。');
+card('從哪個方向看？',()=>cur===4).slider({label:'角度',min:0,max:90,step:.5,get:()=>S.inc,set:v=>S.inc=v,fmt:v=>v.toFixed(1)+'°'}).stats([['最多變暗',()=>depth(S.inc)<.003?'不會變暗':depth(S.inc).toFixed(2)+' 等']]).btns([[()=>S.run?'⏸ 停':'▶ 動',()=>S.run=!S.run]]).text('0° 是從正上方看，90° 是從正側面看。望遠鏡量到的真正變暗是大約 <b>0.44 等</b>。');
+card('量變暗的時間',()=>cur===5&&S.life<0).slider({label:'開始變暗',min:-100,max:100,step:1,get:()=>S.m[0],set:v=>{S.m[0]=v;S.p=v;S.mi=0;},fmt:v=>v+' 秒'}).slider({label:'完全遮住',min:-100,max:100,step:1,get:()=>S.m[1],set:v=>{S.m[1]=v;S.p=v;S.mi=1;},fmt:v=>v+' 秒'}).stats([['中間經過',()=>S.m[1]>S.m[0]?S.m[1]-S.m[0]+' 秒':'—'],['移動的速度',()=>'每秒 312 公里'],['時間 × 速度',()=>S.m[1]>S.m[0]?(Math.round((S.m[1]-S.m[0])*3.12)*100).toLocaleString()+' 公里':'—']]).text('橘色星的邊緣是斜斜地掃過，所以白矮星真正的直徑比這個數字小一些。');
+card('這對星的一生',()=>cur===5).chips('',LIFE.map(l=>l[0]),()=>S.life,i=>S.life=S.life===i?-1:i).text(()=>S.life<0?'點一個階段看看（示意圖，沒有照比例）。':LIFE[S.life][1]).btns([['回到測量',()=>S.life=-1,{show:()=>S.life>=0}]]);
+/* ---------- data canvas ---------- */
+const smf=()=>W<520;
+function draw(){const s=smf(),L=s?42:54,Rr=16;F(s?12:14,700);
+ if(cur===0){T('兩顆星的亮度和間隔',14,22,'#fff');const rows=[['畢宿五',[.87],['#ffb574'],''],['θ 雙星',[3.4,3.84],['#e2eaff','#ffdca4'],'5.6 角分'],['κ 雙星',[4.21,5.27],['#e2eaff','#e2eaff'],'5.7 角分'],['λ 星',[3.4],['#b9d0ff'],'？']];const rh=(H-40)/4;rows.forEach((r,i)=>{const y=36+rh*i,ok=i<S.fi;F(s?11:13.5,700);T(ok?r[0]:'？',14,y+rh*.55,ok?'#fff':DIM);if(!ok)return;r[1].forEach((m,k)=>{const R0=(s?11:15)-2*m;dot((s?100:140)+k*(s?34:46),y+rh*.45,Math.max(3,R0),r[2][k]);F(s?9.5:11.5);T(m.toFixed(1)+' 等',(s?100:140)+k*(s?34:46),y+rh*.45+(s?20:26),DIM,'center');});F(s?11:13);T(r[3]?'間隔 '+r[3]:'只有一顆（在眼睛看來）',s?178:260,y+rh*.55,'#ffb870');});return;}
+ if(cur===1){T('每顆星離地球多遠（光年）',14,22,'#fff');const X=d=>L+d/300*(W-L-Rr),B=H-26;rect(X(130),34,X(175)-X(130),B-34,'rgba(159,198,255,.12)');F(s?10:11.5);T('畢宿星團',X(152),46,'#9fc6ff','center');const bins={};ST.forEach(q=>{if(q[5]>300)return;const b=Math.floor(q[5]/10);bins[b]=(bins[b]||0)+1;});const mx=Math.max(...Object.values(bins));Object.entries(bins).forEach(([b,n])=>{const hh=n/mx*(B-66);rect(X(b*10)+1,B-hh,X(10)-X(0)-2,hh,hy([0,0,0,0,0,b*10+5])?'#9fc6ff':'#c79a6c');});line(L,B,W-Rr,B,RULE);for(let d=0;d<=300;d+=50)T(d+'',X(d),H-9,DIM,'center');if(S.side)PR[S.tg].ids.forEach(i=>{const d=HP[i][5];x.fillStyle='#ffb870';x.beginPath();x.moveTo(X(d),B-2);x.lineTo(X(d)-6,B-14);x.lineTo(X(d)+6,B-14);x.fill();});F(s?10.5:12.5);PR.forEach((p,i)=>T((S.cls[i]?'✓ ':'○ ')+p.n,L+6,62+i*(s?17:21),S.cls[i]?'#9be37a':'#fff'));return;}
+ if(cur===2){T('觀測紀錄',14,22,'#fff');const cw=(W-(s?84:120)-14)/3,rh=(H-64)/3,x0=s?84:120;F(s?10.5:13);TL.forEach((t,k)=>T(t.n.replace('10 公分',s?'':'10 公分 '),x0+cw*(k+.5),48,DIM,'center'));EP.forEach((e,i)=>{const y=56+rh*i;F(s?11.5:14,700);T(e.n,14,y+rh*.45,'#fff');F(s?9.5:11.5);T(e.t,14,y+rh*.45+(s?15:19),DIM);TL.forEach((t,k)=>{const on=S.sp[i+'-'+k],a=split(i,k);rect(x0+cw*k+3,y+3,cw-6,rh-6,i===S.tg&&k===S.tool?'rgba(255,184,112,.22)':'rgba(255,255,255,.05)');F(s?11:13.5,700);T(on?(a?'兩顆':'一顆'):'—',x0+cw*(k+.5),y+rh*.58,on?(a?'#9be37a':'#ffb0a0'):DIM,'center');});});return;}
+ const Tp=34;
+ if(cur===3){const h1=H*.36,Y1=m=>Tp+(m-3.28)/.62*(h1-Tp),X1=t=>L+t/38*(W-L-Rr);T('望遠鏡量到的亮度（38 天）',14,20,'#fff');OBS.forEach(q=>dot(X1(q[0]),Y1(q[1]),1.8,'#9fc6ff'));line(L,h1+4,W-Rr,h1+4,RULE);const B=H-22,T2=h1+30,Y=m=>T2+(m-3.28)/.62*(B-T2),X=p=>L+(p+.5)*(W-L-Rr);F(s?11:13,700);const ok=Math.abs(S.per-PER)<=.013;T(`把每 ${S.per.toFixed(2)} 天疊在一起`,14,h1+21,'#ffb870');if(ok){x.strokeStyle='rgba(155,227,122,.6)';x.lineWidth=5;x.beginPath();for(let p=-.5;p<=.5;p+=.005)p>-.5?x.lineTo(X(p),Y(mag(p,IR))):x.moveTo(X(p),Y(mag(p,IR)));x.stroke();}OBS.forEach(q=>dot(X(phase(q[0])),Y(q[1]),s?2:2.6,'#ffd9b0'));F(s?10:11.5);[3.4,3.8].forEach(m=>{T(m+' 等',L-4,Y(m)+4,DIM,'right');line(L,Y(m),W-Rr,Y(m),'rgba(255,255,255,.08)');});T('下面 = 比較暗',W-Rr,h1+20,DIM,'right');T('一圈',W/2,H-7,DIM,'center');return;}
+ if(cur===4){const B=H-26,Y=m=>Tp+10+(m-3.3)/.72*(B-Tp-10),X=p=>L+(p+.25)*(W-L-Rr),ph=(((S.t/PER+.25)%1)+1)%1-.25;T('從這個角度看到的亮度',14,20,'#fff');line(L,Y(3.81),W-Rr,Y(3.81),'#9be37a',1.4,[5,4]);F(s?10:11.5);T('真正量到的最暗',W-Rr,Y(3.81)+14,'#9be37a','right');[3.4,3.6,3.8,4].forEach(m=>{T(m.toFixed(1)+' 等',L-4,Y(m)+4,DIM,'right');line(L,Y(m),W-Rr,Y(m),'rgba(255,255,255,.08)');});x.strokeStyle='#ffb870';x.lineWidth=2.6;x.beginPath();for(let p=-.25;p<=.75;p+=.003)p>-.25?x.lineTo(X(p),Y(mag(p,S.inc))):x.moveTo(X(p),Y(mag(p,S.inc)));x.stroke();dot(X(ph),Y(mag(ph,S.inc)),5,'#fff');T('藍星被遮',X(0),B+16,DIM,'center');T('白星被遮',X(.5),B+16,DIM,'center');F(s?11:13);T((S.log.no?'✓':'○')+' 完全不變暗',L+8,Tp+8,S.log.no?'#9be37a':'#fff');T((S.log.yes?'✓':'○')+' 和真的一樣暗',L+(s?110:150),Tp+8,S.log.yes?'#9be37a':'#fff');return;}
+ if(cur===5){const B=H-26,Y=f=>B-6-f*(B-Tp-26),X=t=>L+(t+100)/200*(W-L-Rr);T('白矮星被遮住時的亮度（紫外光，示意）',14,20,'#fff');line(L,B,W-Rr,B,RULE);F(s?10:11.5);for(let t=-100;t<=100;t+=50)T(t+(t===100?' 秒':''),X(t)-(t===100?8:0),H-9,DIM,'center');T('亮',L-6,Y(1)+4,DIM,'right');T('暗',L-6,Y(.12)+4,DIM,'right');x.strokeStyle='#9fc6ff';x.lineWidth=2.8;x.beginPath();for(let t=-100;t<=100;t++)t>-100?x.lineTo(X(t),Y(f6(t))):x.moveTo(X(t),Y(f6(t)));x.stroke();S.m.forEach((t,i)=>{const c=i?'#ff9db5':'#ffb870';line(X(t),Tp,X(t),B,c,2,[5,4]);dot(X(t),Y(f6(t)),5,c);F(s?10.5:12,700);T(i?'完全遮住':'開始變暗',X(t)+(i?7:-7),i?Tp+26:Tp+8,c,i?'left':'right');});}}
+/* ---------- missions ---------- */
+function base(p={}){Object.assign(S,{fi:0,msg:'',hint:0,side:0,sideT:0,cls:[],tg:0,tool:0,sp:{},log:{},run:true,t:0,life:-1},p);}
+const MISS=[
+ {t:'在金牛的臉上找星星',goal:'依序點出<b>畢宿五、θ 雙星、κ 雙星、λ 星</b>。',hint:'先找 V 字形，最亮的橘色星是金牛的眼睛。線索在「照著線索找」裡。',init(){base();},
+  ok:()=>S.fi>=4,got:()=>'四個目標都找到了！',
+  q:'「雙星」通常是指什麼？',a:['兩顆星互相繞著轉的一組星','兩顆一樣大的星','只有在晚上才出現的兩顆星'],
+  ex:'真正的<b>雙星</b>是兩顆星被彼此的引力拉住，互相繞著轉。像太陽這樣的星星，大約有一半都有同伴。可是有些星星只是<b>看起來</b>很近，下一關就來分辨。'},
+ {t:'真的一對，還是剛好？',goal:'按「從旁邊看」，判斷三對星星是<b>一家人</b>，還是<b>剛好排在一起</b>。',hint:'比一比兩顆星離地球的距離。差幾光年是量測誤差或同一個星團，差幾十光年就不是一對。',init(){base();},
+  ok:()=>S.cls.filter(Boolean).length>=3,got:()=>'三對都分對了！畢宿五其實站在畢宿星團的前面。',
+  q:'畢宿五看起來就在 θ 星旁邊，為什麼它們不是一對？',a:['一近一遠，只是剛好在同一個方向','因為顏色不一樣','因為亮度不一樣'],
+  ex:'畢宿五離我們大約 67 光年，θ 星大約 150 光年，差了一倍多。這種剛好排在一起的叫<b>光學雙星</b>。θ 和 κ 的兩顆都屬於<b>畢宿星團</b>，距離差不多，也一起移動。不過它們隔得很遠，是不是真的互相繞著轉，還不容易確定。'},
+ {t:'誰能把它們分開？',goal:'記錄三次觀測：用<b>眼睛</b>分開 θ 星、用<b>望遠鏡</b>分開 118 星，再用<b>望遠鏡</b>看 λ 星。',hint:'選好星星和工具，再按「記錄這次觀測」。也可以試試其他組合。',init(){base({tg:1,tool:0});},
+  ok:()=>S.sp['0-0']&&S.sp['1-2']&&S.sp['2-2'],got:()=>'θ 用眼睛就行，118 星要用望遠鏡，λ 星用望遠鏡也分不開。',
+  q:'λ 星連望遠鏡都分不開，天文學家怎麼知道它有兩顆？',a:['它的亮度會定時變暗','它比別的星更大顆','它會發出聲音'],
+  ex:'鏡片越大，能分開的角度越小。λ 星的兩顆只隔 <b>0.0007 角秒</b>，一般望遠鏡看起來永遠是一顆。可是它的亮度每隔幾天就會變暗一次，這表示有一顆星<b>擋住</b>了另一顆。這種叫做<b>食雙星</b>。'},
+ {t:'λ 星多久變暗一次？',goal:'調整<b>週期</b>，讓下面的點排成一條清楚的曲線。',hint:'先慢慢拉，看到點開始聚成凹洞，再用 ±0.01 微調。答案在 3.9 天附近。',init(){base({per:3.4,inc:IR});},
+  ok:()=>Math.abs(S.per-PER)<=.013&&S.perL>.8,got:()=>`週期大約 ${S.per.toFixed(2)} 天！每一圈的變暗都疊在一起了。`,
+  q:'曲線上有一個深的凹洞和一個淺的凹洞，為什麼不一樣深？',a:['被擋住的星一顆比較熱、比較亮，一顆比較暗','因為有時候雲比較多','因為有一顆星會變大變小'],
+  ex:'藍色的星大約 23,000 度，另一顆大約 9,600 度，但是兩顆差不多大。擋住<b>又熱又亮的藍星</b>時，少掉很多光，凹洞就深。半圈以後換成比較暗的那顆被擋，凹洞就淺。所以繞一圈會變暗兩次。'},
+ {t:'要從側面才看得到',goal:'換觀看的角度：先找一個<b>完全不變暗</b>的角度，再找到<b>和真的一樣暗</b>（大約 0.44 等）的角度。',hint:'角度太小，兩顆不會互相遮住。太接近 90° 又會遮太多。綠線要剛好碰到最低點。',init(){base({inc:65});},
+  ok:()=>S.log.no&&S.log.yes,got:()=>`大約 ${S.inc.toFixed(0)}°！我們幾乎是從側面看 λ 星。`,
+  q:'為什麼大部分的雙星不會變暗？',a:['從地球看不是側面，兩顆星遮不到對方','因為它們離地球太近','因為它們不會互相繞'],
+  ex:'只有軌道<b>側面剛好對著地球</b>，兩顆星才會輪流擋住對方。天文學家用這個方法算出 λ 星的角度大約是 75°，還能算出兩顆星的大小。找太陽系外的行星，也常用一樣的方法。'},
+ {t:'量量看白矮星有多大',goal:'V471 裡有一顆小小的<b>白矮星</b>，會躲到橘色的星後面。把兩條線對準<b>開始變暗</b>和<b>完全遮住</b>的時間。',hint:'看下面的曲線：一條線放在剛要往下掉的地方，另一條放在剛變平的地方。上面的圖會跟著動。',init(){base({m:[-90,90],p:-90});},
+  ok:()=>Math.abs(S.m[0]+ING/2)<=4&&Math.abs(S.m[1]-ING/2)<=4&&S.life<0,got:()=>`只花了 ${S.m[1]-S.m[0]} 秒！白矮星的大小和地球差不多。`,
+  q:'白矮星是什麼？',a:['像太陽這類的星老了以後，剩下的核心','剛剛出生的小星星','一顆會發光的行星'],
+  ex:'白矮星每次大約 55 秒就被遮住，算出來直徑大約 1 萬 3 千到 1 萬 6 千公里，<b>和地球差不多大</b>（地球是 1 萬 2 千 7 百公里），卻有太陽八成的質量。它是老星星剩下的核心。V471 的兩顆以前離得比較遠，重的那顆變成紅巨星時把同伴包了進去，兩顆才越繞越近。'}];
+startGame({key:'taurus-stars',missions:MISS,end:'六關完成！冬天晚上，試試看用眼睛分開 θ 的兩顆星。',reset:()=>{ctl.enabled=false;g4.visible=cur===3||cur===4;view({pos:[0,0,60],tgt:[0,0,0],need:1.05,fov:13});},draw,
+ tag:()=>{if(cur===0){const q=Q1[S.fi];return q?`請點出：<b>${q.n}</b>`:'<b>金牛座</b>';}if(cur===1)return S.side?'<b>從旁邊看</b>':'<b>從地球看</b>';if(cur===2)return `<b>${split(S.tg,S.tool)?'分成兩顆':'糊成一顆'}</b>`;if(cur===3)return '<b>λ 星</b>　從地球看，放大很多很多倍';if(cur===4)return `<b>${S.inc.toFixed(1)}°</b>　${depth(S.inc)<.003?'不會變暗':'會變暗'}`;return S.life>=0?'<b>V471 的一生</b>':'<b>V471</b>　白矮星被遮住';},
+ step(d){S.sideT=clamp(S.sideT+(S.side?1:-1)*d*(calm?9:1.1),0,1);if(cur===3){S.perL=S.per===S._p?S.perL+d:0;S._p=S.per;}
+  if((cur===3||cur===4)){if(S.run)S.t+=d*.75;pose4(S.t/PER,S.inc);}
+  if(cur===4){S.hold=S.inc===S._i?(S.hold||0)+d:0;S._i=S.inc;if(S.hold>.5){const q=depth(S.inc);if(q<.003)S.log.no=1;else if(Math.abs(q-.44)<=.05)S.log.yes=1;}}
+  w=box.clientWidth;h=box.clientHeight;sm=w<520;const dp=Math.min(2,devicePixelRatio),W2=Math.round(w*dp),H2=Math.round(h*dp);if(ov.width!==W2||ov.height!==H2){ov.width=W2;ov.height=H2;}o.setTransform(dp,0,0,dp,0,0);o.clearRect(0,0,w,h);
+  if(cur===0)draw1();else if(cur===1)draw2();else if(cur===2)draw3();else if(cur===5)draw6();else{const f=((S.t/PER)%1+1)%1;ft(sm?12:15);const c=flux(f,S.inc)<.995;txt(c?(f<.25||f>.75?'前面那顆擋住了藍星 → 變暗':'藍星擋住了前面那顆 → 稍微變暗').replace('前面那顆 →','白星 →').replace('前面那顆','白星'):'兩顆的光都看得到',w/2,h-(sm?16:28),c?'#ffb870':'#b8afd4');}}});
+</script>
+</body></html>
