@@ -91,7 +91,7 @@
       <div class="codebox"><span class="code-big" id="newCode"></span><div class="qr" id="newQr" aria-label="接續碼 QR Code"></div></div>
       <div class="note-box">請<b>抄下來</b>或<b>拍照</b>保存。弄丟了又換了裝置，就找不回來囉。<br>不要給別人：拿到接續碼的人，就能用你的存檔。</div>
       <p class="small muted" id="impNote" hidden></p>
-      <div class="btnrow" style="margin-top:14px"><button class="btn" type="button" data-copy="newCode">複製接續碼</button><a class="btn main" href="../island/">我記好了，去好奇島</a><a class="btn main" href="../games/star-core.html">參加星核遠征隊</a></div>
+      <div class="btnrow" style="margin-top:14px"><button class="btn" type="button" data-copy="newCode">複製接續碼</button><a class="btn main" id="goIsle" href="../island/">我記好了，去好奇島</a><a class="btn main" href="../games/star-core.html">參加星核遠征隊</a></div>
     </div>
   </div>
 
@@ -105,7 +105,7 @@
   <div class="wrap" id="meView" hidden>
     <div class="who-row"><span class="av" id="meAv" hidden></span><div><h1 id="meTitle"></h1><div class="muted" id="meSub"></div></div></div>
     <div class="btnrow" style="margin:0 0 22px">
-      <a class="btn main" href="../island/">去好奇島</a><a class="btn main" href="../games/star-core.html">參加星核遠征隊</a><button class="btn" id="logoutBtn">登出</button>
+      <a class="btn main" href="../island/">去好奇島</a><a class="btn main" href="../game-island/">去遊戲島</a><a class="btn main" href="../games/star-core.html">參加星核遠征隊</a><button class="btn" id="logoutBtn">登出</button>
     </div>
 
     <section class="card block" id="guestBox" hidden>
@@ -148,10 +148,11 @@
 </main>
 <footer><div class="wrap">共用電腦用完請記得登出。我們不收集姓名、Email 或電話。</div></footer>
 
-<script src="../qa.js?v=5fd3d1f4"></script>
+<script src="../qa.js?v=1f59dbdb"></script>
 <script src="../assets/avatars.js?v=f6d933f4"></script>
-<script src="../data/catalog.js?v=2aeeb7c6"></script>
-<script src="../data/island-games.js?v=20e94c3e"></script>
+<script src="../data/catalog.js?v=77606827"></script>
+<script src="../data/island-games.js?v=3283a363"></script>
+<script src="../game-island/data.js?v=238349ad"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -163,7 +164,8 @@ const NEWS={name:'科學新聞星星站',color:'#d4a017',games:(window.SITE_ITEM
 NEWS.games.forEach(g=>{GAMES[g.url.replace(/^games\/|\.html$/g,'')]={...g,zone:NEWS};});
 const ALLZ=NEWS.games.length?ZONES.concat([NEWS]):ZONES;
 const fmt=t=>new Date(t*1000).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-const next=new URLSearchParams(location.search).get('next');
+const next=new URLSearchParams(location.search).get('next'),NEXT={island:'../island/','game-island':'../game-island/'};
+if(next==='game-island'){const a=document.getElementById('goIsle');a.href=NEXT[next];a.textContent='我記好了，去遊戲島';}
 const showCode=c=>c?c.slice(0,3)+'-'+c.slice(3):'';
 const normCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 
@@ -217,7 +219,7 @@ $('resumeForm').addEventListener('submit',async e=>{
   try{
     if(!pv){pv=await QA.resumeGuest(code,false);$('pvAv').innerHTML=QAV.svg(pv.avatar);$('pvName').textContent=pv.nickname;$('pvGrade').textContent=pv.grade;$('preview').hidden=false;$('resumeBtn').textContent='是我，接回存檔';}
     else{const u=await QA.resumeGuest(code,true);history.replaceState(null,'',location.pathname+location.search);
-      if(next==='island'){location.href='../island/';return;}await showMe(u);}
+      if(NEXT[next]){location.href=NEXT[next];return;}await showMe(u);}
   }catch(err){m.textContent=err.message;pv=null;$('preview').hidden=true;$('resumeBtn').textContent='找出我的存檔';}
   finally{$('resumeBtn').disabled=false;}
 });
@@ -231,7 +233,7 @@ $('loginForm').addEventListener('submit',async e=>{
   if(code.length!==6||!seat||pin.length!==4){$('loginMsg').textContent='請填班級代碼（6 碼）、座號和 4 位數密碼';return;}
   $('loginBtn').disabled=true;$('loginBtn').textContent='登入中…';
   try{const u=await QA.loginStudent(code,seat,pin);$('pin').value='';
-    if(next==='island'){location.href='../island/';return;}
+    if(NEXT[next]){location.href=NEXT[next];return;}
     await showMe(u);}
   catch(err){$('loginMsg').textContent=err.message;}
   finally{$('loginBtn').disabled=false;$('loginBtn').textContent='登入';}

@@ -9,6 +9,7 @@
 | `index.html` | 首頁 | 平常不用改 |
 | `data/catalog.js` | **首頁內容清單** | **新增內容主要改這裡** |
 | `island/` | 星星糖好奇島 | 由建置程式產生 |
+| `game-island/` | 遊戲島（闖關、對戰、建造） | 遊戲清單在 `game-island/data.js`，首頁和學習歷程也讀這一份 |
 | `games/` | 互動遊戲 HTML | 放入檔案 |
 | `resources/` | PDF、學習單、簡報 | 放入檔案 |
 | `images/` | 封面圖片 | 放入檔案 |
@@ -61,7 +62,7 @@
 { type:'product', title:'產品名稱', desc:'一句話介紹', url:'https://example.com', image:'images/product.jpg', date:'2026-12-01' },
 ```
 
-可選欄位：`series` 是系列名稱（例如 `series:'科學家故事'`，同系列會自動出現分類按鈕，也能用 `quantastro.org/#series=科學家故事` 直接分享整個系列），`image` 是封面圖，`featured:true` 會放進主打作品，`isNew:true` 會顯示 NEW 並排到前面。
+可選欄位：`series` 是系列名稱（例如 `series:'科學家故事'`，同系列會自動出現分類按鈕，也能用 `quantastro.org/#series=科學家故事` 直接分享整個系列），`image` 是封面圖，`featured:true` 會放進主打作品（最新一期科學新聞、好奇島、遊戲島固定排前三，個別遊戲不會放進去），`isNew:true` 會顯示 NEW 並排到前面。
 
 注意：每一筆結尾要有逗號，文字要用單引號包起來。
 

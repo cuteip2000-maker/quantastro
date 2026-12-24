@@ -1,0 +1,27 @@
+/* 遊戲島的浮島和遊戲。遊戲島、網站首頁、學習歷程都讀這一份。
+   新增遊戲：在對應浮島的 games 加一筆（t 名稱、k 一句玩法、d 介紹、f 是 games/ 裡的檔名）。
+   開放空地：把 soon 拿掉、補上 name 和 games，再到 island.js 的 BUILD 加同名的造型。
+   deg 是浮島在廣場外圍的方向：0 右邊、90 正前方、180 左邊、270 後面；y 是高低。
+   u 是好奇島探索護照用的編號，一旦給了就不要改。 */
+(()=>{
+const ISLES=[
+ {id:'coop',name:'合作冒險',deg:158,y:.6,r:4.7,games:[
+  {t:'星核遠征隊',k:'和同學一起打首領',f:'star-core',u:'MJD1fL5dhVu3KvRkvZr8Ye',
+   d:'選一個職業，和同學去火星、木衛二、木衛一和黑洞打怪物。答對太空科學題就能開寶箱拿裝備。'}]},
+ {id:'make',name:'蓋東西',deg:90,y:-1.3,r:4.3,games:[
+  {t:'星球建造',k:'自己慢慢蓋',f:'star-build',u:'MnfmxWzySuFfh1edteUm8M',
+   d:'採集礦石、冰塊和晶體，把荒涼的小星球蓋成綠色的家，再去參觀同學的星球。'}]},
+ {id:'versus',name:'多人對戰',deg:22,y:.6,r:4.7,games:[
+  {t:'太空派對闖關',k:'最多 40 人同場',f:'star-party',u:'CEkcHVdfGF5y3UwEz7ecnm',
+   d:'扮成太空小動物，躲開掃把、隕石和鐘擺，穿過正確答案的門，搶先跳上火箭。'}]},
+ {id:'s1',soon:true,deg:213,y:1.7,r:3.1},
+ {id:'s2',soon:true,deg:270,y:2.6,r:3.3},
+ {id:'s3',soon:true,deg:327,y:1.5,r:3.1},
+];
+// claude.ai 版連到網站，任何人點了都能玩，也能登入存進度
+const ROOT=/(^|\.)quantastro\.org$|^localhost$/.test(location.hostname)?'../':'https://quantastro.org/';
+window.GAME_ISLE={ISLES,ROOT,href:g=>ROOT+'games/'+g.f+'.html'};
+// 首頁和學習歷程：把遊戲島當成一個主題區
+if(window.ISLAND_ZONES)window.ISLAND_ZONES.push({id:'gameisle',name:'遊戲島',tag:'闖關・對戰・建造',color:'#ffa67a',x:0,z:-.1,
+  games:ISLES.flatMap(z=>z.games||[]).map(g=>({title:g.t,desc:g.d,url:'games/'+g.f+'.html',isNew:true}))});
+})();

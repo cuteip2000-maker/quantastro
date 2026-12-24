@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Lexend:wght@500;700&display=swap">
 <style>
-/* Layout: a sunny low-poly 3D island (drag to spin, click a district) beside a "travel guide" panel listing that district's games; stacks on phones. Day/night follows Taiwan time (UTC+8, approximate sunrise/sunset by season); a clock board near the plaza shows the time. */
+/* Layout: a sunny clay-toy 3D island (drag to spin, click a district) beside a "travel guide" panel listing that district's games; stacks on phones. Day/night follows Taiwan time (UTC+8, approximate sunrise/sunset by season); a clock board near the plaza shows the time. */
 :root{
   --sea:#8fd8ea;
   --sea-deep:#5cbfdc;
@@ -86,6 +86,7 @@ h1 .sugar{color:var(--star)}
   <div class="grid">
     <div class="map" id="map">
       <div class="mapbar">
+        <a class="mbtn" href="../game-island/" target="_blank" rel="noopener" style="text-decoration:none">🎈 去遊戲島</a>
         <button class="mbtn" id="home">🏝️ 看全島</button>
       </div>
       <div class="hint" id="hint">拖曳旋轉・滾輪或雙指縮放</div>
@@ -95,7 +96,7 @@ h1 .sugar{color:var(--star)}
   <p class="foot">「探索護照」只記在這台裝置的瀏覽器裡，點過的遊戲會打勾。每個遊戲是獨立的頁面，要給學生玩，記得每一頁也要從 Share 分享出去。</p>
 </div>
 
-<script>const GAME_FILES={"L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","TphBgcriaUTP8FAKZJ3gjV":"voyager1.html","XrANvYcaRue65DLuRjJFuT":"star-isle.html","8ttK7mvJJPpzXd4jUhFt7N":"geminids.html","OUOu6cbWiFbzHZYe4ZnOBo":"moon-phases.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","XbKDCKi1maAEQT3MxQk2Be":"seasons-tilt.html","X8dPhcXe6xexjfzMfV4rCw":"pluto-russia.html","wwDeMivjjtw1Lj7j7Gw4to":"moon-watch.html","JnjPq6x60Y0E7J3tCMh6Pn":"pleiades.html","7anMO40AiaP966pPIBDAeE":"taurus-doubles.html","aDa79BE3TMqAK5MB2ysZaW":"battery-electrolysis.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","UcmvzHfQu85tZqjfsey8Ue":"submarine-buoyancy.html","k3R2pRqfiGKVioRv7BWwzD":"light-refraction.html","EANZlHweWynaFzVmJGkLLT":"convex-lens.html","gVN6xd0V8bIpB6I2jl6ykQ":"concave-lens.html","ETM2ngE2omqZokD8e2cbaa":"electromagnet.html","HZ1fii8TqVPj651781DqWG":"diy-generator.html","7w0YTW5V7heZZkuiCJZ2ZO":"rainbow.html","xO1wWuBly99MkqvipZovPE":"atom-blocks.html","2SH6ujeNZ2j2BGCUn6sMpC":"schrodinger-cat.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","DuckYardQuantastroOrg1":"duck-yard.html","DuckRaceQuantastroOrg1":"duck-race.html","EkcFCtWJPKVpVKstLZwnUv":"mission-lang.html","DogParkQuantastroOrg1x":"dog-park.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","pVdBKY7Js5IuvcMTbQkTOP":"universe-25.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html","9fmKbHr7Hl1olMPkO4M4Ym":"option-lab.html","pFXq4pFyDWMouKX8jDaDe7":"pendulum-lab.html","BJvXqn8Xb5XxSDuqLEwWbS":"incline-lab.html","r6nHwvQqc6h7RfELYDHegd":"cradle-lab.html","MxBkVJ95QwofTK68WhrmjU":"seesaw-lab.html","NCeY97Bbn3oNXFwfqfsE4b":"tumbler-lab.html","gpzHb0djUBOAKfaxkQVdtk":"spring-lab.html","I1xbIzEufLwxsRuYS3Qj31":"projectile-lab.html","SCholEbh92xE9rY7Mz5YcT":"pulley-lab.html","i3qSVoFf4GAYxmgEuaENnF":"tablecloth-lab.html","WhCqa5ETm5pxKJsBsCGsRT":"coaster-lab.html","FUvO24t1WDW4QAQLP93JQT":"turntable-lab.html","aoAGDY2P3MftliqtXAYmfZ":"resonance-lab.html","Ea7JyP12vbywwJJxluyCWc":"fusion-lab.html","NwHD4TLoV0j492aIkFNCcS":"parachute-lab.html","stPL5fCLpvRP9BZFA4JEuu":"cart-lab.html","OBoz3IMKCfSLnKpYr2leQO":"reaction-lab.html","HIDcW1P4DbO2csncENiTQb":"gas-lab.html","FlyCarLab7qR2xW9mK4tVb":"flycar-lab.html","StuntLab9pK3wQ7xR2mZ5v":"stunt-lab.html","SpectrumLab4nT8vQ2xK7w":"spectrum-lab.html","DqAJ2oX5pCgdcc4XdccFOe":"wind-tunnel.html","re7sdW3lh1TmCZICsPShGh":"poseidon-kiss.html","bLLK917JvPnDxIsL3uRNnB":"quake-lab.html","u4ggIbVcsY0GIsl1B1S3Iv":"typhoon-lab.html","NPH6amdLWl6rDIxeoe9saA":"tsunami-lab.html","nYFwDzSbQHRWA6PZHrXL1x":"tide-lab.html","NxGAU1yu3CjKz1YvMAXYcM":"rogue-wave.html","tuZwQDGNBVHYVHER0DePUW":"desert-sand.html","fM3BI8cxsO4fP6H7a9VagE":"volcano-lab.html","MPHtXwnnVy2QE5gla2QBD1":"typhoon-path.html","uLwYIt3HpERS6Tn1emiamR":"blood-journey.html","XsTMMv3UzHve1m5V96yEzT":"pea-genetics.html","4DhGfJR77BTN6dw2Y3wG99":"math-7a1.html","E7adjZapE6R7D6CPukZAm8":"math-7a2.html","XvEtcQNqKddhEhk7ezBHxz":"math-7a3.html","Kx3JRrrEsWxSbqrzyLVTDf":"math-7b1.html","SLooNt1Z3MqBxyZ1jsVrjV":"math-7b2.html","989yyZJC1T49p47qzgJUH4":"math-7b3.html","CnzexnLQxGW1BccCnEF95x":"math-7b4.html","JEPLEc8Vp6H4U8rqqZtJoE":"math-7b5.html","SAZt4m2S8oZmPqEE4Edauz":"math-7b6.html","3333ycQyiNpXZ7nR5zS2ua":"math-8a1.html","49tua35hoo9S9Mgh475T3t":"math-8a2.html","WkGaNwReD85aRJi65Btbe1":"math-8a3.html","2emrV2s9U8PHekntrPW4uK":"math-8a4.html","6vNa4HNGntznqa3T2o9T47":"math-8a5.html","1zKhmVwAvNnM1KoGFvZMao":"math-8b1.html","FF59xGVVBTeeVL67BUP26a":"math-8b2.html","BADXzGz8pKYWhZyhLhpxFr":"math-8b3.html","1itJ1nSFgsyC8BzMqckVK1":"math-8b4.html","38pA2h6ZREbouo88hj9FXp":"math-9a1.html","78fi15QxX1768rDJnkYpdW":"math-9a2.html","R1PYXUG6RfbmkioTL7mXms":"math-9a3.html","FuBoX4jsLPWroFZo2Se5c6":"math-9b1.html","87SbhQnD1aYfb7yfBuRXTC":"math-9b2.html","SvL2S4i7YPgBrUFYA3Je18":"math-9b3.html","PxDasJxwtFXtxSNhxoYTw6":"math-g01.html","QCh7qXFtD7T8ZfkPgEqZ9c":"math-g02.html","9cSvR6bxDDAPNnZeb8XoDb":"math-g03.html","8cDKiNsn9A6LK49d8ApqQP":"math-g04.html","WkqEqRstGZzni7qxV3fP6p":"math-g05.html","HuYUT4y4CCdy2fjpqgVvkR":"math-g06.html","1hE7VXc1zJJcpYSZeqjgdz":"math-g07.html","DBCGSgcggFYo1fGAHd6kQ1":"math-g08.html","8bbFzSA8ADzB8VUrpXk1B5":"math-g09.html","5vywEMrmMS366ApociiQTz":"math-g10.html","GwHHHCQg1UKL9i3XkU2TzJ":"math-g11.html","6ZHgnEbBdZ3iY9kZ2Rzi8d":"math-g12.html","7TcDiAJTVwnoMnafYihbev":"math-g13.html","GTprXzJ5NaEbwQv61gK2Xu":"math-g14.html","WqZoWLcAnB1RjySbuZkr4F":"sci-n01.html","EphYdRmdjpcm6yesc1T1qH":"sci-n02.html","66iPC7EhmCik4dKvc2zq5X":"sci-n03.html","Vyu5n9Aqg9LrVvY4qD5LrL":"sci-n04.html","SzW9H5riyZTjUiBAHYXqHS":"sci-n05.html","1qvqSWkebgm2ucN5bvsgao":"sci-n06.html","Tqz4bybN5Vr8KJicUpfwWR":"sci-n07.html","F8HSn3XmSCedRPtcA69TaC":"sci-n08.html","K8Qd5hXickWJ3gh5M2kcnL":"sci-n09.html","AA8e1UCDRe3GFwU3gAZK8W":"sci-n10.html","A5oE1PwN2BARaWnLPvH7RU":"sci-n11.html","7nVByex3AZsUVJRXiyBGdV":"sci-n12.html","KZdE2eXpFBLY23xSUs4KRF":"sci-n13.html","7yExCQC8bYo6hpFu6zum8b":"sci-n14.html"};</script>
+<script>const GAME_FILES={"MnfmxWzySuFfh1edteUm8M":"star-build.html","CEkcHVdfGF5y3UwEz7ecnm":"star-party.html","L6bHfDaan5Vfhg2NDGmogZ":"gyroscopes.html","8p8nFHpDCpNAi1PeJvTpPE":"raptor-diamonds.html","UYF7t56f3HGbtk4riHHimw":"iss.html","R9dvPzM3WUkmFzffFvLqjk":"starship-flights.html","TFkwtAXKLZRApKwpk93xzT":"hohmann.html","VX19kF5qU3LyL1S5XrznwG":"lagrange-lab.html","1MsCsSV5qy4WGbMTZB7v8p":"kessler.html","4pF7caMEVHPUY28N2UtEiQ":"zero-g-water.html","X5n3B9sBY1LNLg2v3S3rA9":"voyager-light-day.html","TphBgcriaUTP8FAKZJ3gjV":"voyager1.html","4XPDVoQPcEuEJeSTbKHrza":"voyager2.html","XrANvYcaRue65DLuRjJFuT":"star-isle.html","8ttK7mvJJPpzXd4jUhFt7N":"geminids.html","OUOu6cbWiFbzHZYe4ZnOBo":"moon-phases.html","RPojy1fLKGC4Q5Ye5ppgMW":"variable-stars.html","4BEedKyLW8imWv5S2ukSJe":"visual-binary.html","52no11H6asvsRt4KKpU659":"tidal-locking.html","SJrLT5sg781h84QhuSvoYP":"supernova-ia.html","6tgp3mz8iUXDHCga77jz2J":"tunguska.html","2ieJjqjVRsBkVx1aSrQcGC":"telescope-mount.html","NXogCFSwPsi14uehFHZAFd":"mars-jupiter-taichung.html","BEFc1A1wtVw3opc16hnhVi":"light-pollution.html","EJeEEfM7hUPSgMyR9jLb9d":"olbers.html","NHkfB8M5zd5cRzVqrpNfwS":"rayleigh.html","LRo2PuXPNUqc3MiQZJoUv7":"moon-far-side.html","LijPYf1tBhWkXUGV1GnQSV":"galaxy-collision.html","6EdkS7J86v4hkSmZUvbW2F":"fermi.html","XbKDCKi1maAEQT3MxQk2Be":"seasons-tilt.html","X8dPhcXe6xexjfzMfV4rCw":"pluto-russia.html","wwDeMivjjtw1Lj7j7Gw4to":"moon-watch.html","JnjPq6x60Y0E7J3tCMh6Pn":"pleiades.html","7anMO40AiaP966pPIBDAeE":"taurus-doubles.html","aDa79BE3TMqAK5MB2ysZaW":"battery-electrolysis.html","TPv5KriE3hcSu2w4gwxewf":"metronome-sync.html","QTKMWJqT8wmTEaqkqnwHDM":"ruperts-drop.html","BrZtQYQo6vVWP3WCurTAg2":"skyscraper-limits.html","UZLnKE7ucvgzx39KQjPX7b":"microwave-metal.html","MZYQdYf1hmYXUM9S9zZtZR":"point-discharge.html","6WU6uuc2PN6NeSJGivmFBw":"step-voltage.html","PRZQ3A5Wu4BBuLWLyQse6p":"butterfly-effect.html","Urcj1V1hdHyTJoZuAMAe97":"davinci-tree.html","HjyVixyTp77Jr1gNju3RGD":"elastic-collision.html","B7cT5pBDWTQNBkqsPB3A7v":"dzhanibekov.html","BVKsPmChDuihBu4ycpf7Ak":"brachistochrone.html","JR91BKWw6oe6eJXN51crha":"wheel-paradox.html","A3fPempLGRtccpkWdFnnuV":"pitch-drop.html","UcmvzHfQu85tZqjfsey8Ue":"submarine-buoyancy.html","k3R2pRqfiGKVioRv7BWwzD":"light-refraction.html","EANZlHweWynaFzVmJGkLLT":"convex-lens.html","gVN6xd0V8bIpB6I2jl6ykQ":"concave-lens.html","ETM2ngE2omqZokD8e2cbaa":"electromagnet.html","HZ1fii8TqVPj651781DqWG":"diy-generator.html","7w0YTW5V7heZZkuiCJZ2ZO":"rainbow.html","xO1wWuBly99MkqvipZovPE":"atom-blocks.html","2SH6ujeNZ2j2BGCUn6sMpC":"schrodinger-cat.html","VZsZEP3qm977etwkCzwCDL":"quantum-entanglement.html","J8Gc1NCGpGt7Sm4856XpGj":"double-slit.html","ECuiikaS86uLxZ5FmT5XM2":"casimir.html","GUxwr6esq5TZarmAanjrVU":"muon.html","EL3hRx8rBp2YBhf6hXv8SG":"loschmidt.html","2gjoUock1bc8xhjkhabctp":"space-temperature.html","4ZusoerWr4PHmTyhRmsrGB":"drone-coding.html","Ngp1nGfswhin6jxnzkKz9S":"drone-soccer.html","DuckYardQuantastroOrg1":"duck-yard.html","DuckRaceQuantastroOrg1":"duck-race.html","EkcFCtWJPKVpVKstLZwnUv":"mission-lang.html","DogParkQuantastroOrg1x":"dog-park.html","Cd5YmYDjPjrDAAcrJLoiyd":"spiral-gears.html","pVdBKY7Js5IuvcMTbQkTOP":"universe-25.html","EMPSJaCgJ9ciRDqyTRrP1S":"life-game.html","GfJEyYt9D3EckwCAemikY5":"mertens-hidden.html","NExuvLF5Li7nmYqNaPZzAL":"root7-cube.html","WFN46VGupzvmiuAEgaEPPk":"simpson-paradox.html","FwfBDjHPRXXDoHfuUqAmPp":"seashell-codes.html","KkWa2oTHZxBGhbHQDQuGRs":"fourier-tree.html","GhanWhXo8dyDHCsnjwY4e7":"ant-box.html","EpooryrFqqyXrtdheao9GX":"st-petersburg.html","FkDaRgEkCMVBZ81AN6inBZ":"five-card-trick.html","Ro3HaZcF2pLhcdmcGiyJPZ":"collatz.html","E5pRFP7g3wmwBmMb2Qvxsa":"fourier.html","FM9maZ1wyYJL3yuKnuCDko":"game-theory.html","5CmQ2NdxyXXJaAyjHoD7W4":"pick-theorem.html","VH7Kz17EU6Fn7hTUA5oLhS":"micromouse.html","8UFHuYDc7CDbUxHtwktHwM":"recaman.html","WGMnhjd3idJKTMXdCdqwPQ":"sacks-spiral.html","M6zMYu9wL418rb8UdJEo8b":"platonic-solids.html","1bxTnyV8Sbj9jdW32US5p2":"riemann-hypothesis.html","7gL3DLexoDCrYwzMd5ZUye":"kaprekar-6174.html","MRfxy44ZdKyurxc36LERLt":"pascal-theorem.html","T31Xhp1UHyQurano2cgSn2":"euler-identity.html","69gCEuAgzGrJQyoVHWxizG":"fermat-last.html","8uiwcU8xdZGWtuswJGFo7D":"basel.html","9UCMNgCXMZ7Han6Xuf71vS":"mersenne.html","4eiBgug1fYX2uuoZjf7Bdo":"einstein-tile.html","XcY47KzDMDUXTG6M1aAQqS":"sierpinski.html","YSohaTTZYqVvs1UEsNg8H2":"banach-tarski.html","8MEvRvcRyCFsH8eLTRV3rr":"pigeonhole.html","9fmKbHr7Hl1olMPkO4M4Ym":"option-lab.html","pFXq4pFyDWMouKX8jDaDe7":"pendulum-lab.html","BJvXqn8Xb5XxSDuqLEwWbS":"incline-lab.html","r6nHwvQqc6h7RfELYDHegd":"cradle-lab.html","MxBkVJ95QwofTK68WhrmjU":"seesaw-lab.html","NCeY97Bbn3oNXFwfqfsE4b":"tumbler-lab.html","gpzHb0djUBOAKfaxkQVdtk":"spring-lab.html","I1xbIzEufLwxsRuYS3Qj31":"projectile-lab.html","SCholEbh92xE9rY7Mz5YcT":"pulley-lab.html","i3qSVoFf4GAYxmgEuaENnF":"tablecloth-lab.html","WhCqa5ETm5pxKJsBsCGsRT":"coaster-lab.html","FUvO24t1WDW4QAQLP93JQT":"turntable-lab.html","aoAGDY2P3MftliqtXAYmfZ":"resonance-lab.html","Ea7JyP12vbywwJJxluyCWc":"fusion-lab.html","NwHD4TLoV0j492aIkFNCcS":"parachute-lab.html","stPL5fCLpvRP9BZFA4JEuu":"cart-lab.html","OBoz3IMKCfSLnKpYr2leQO":"reaction-lab.html","HIDcW1P4DbO2csncENiTQb":"gas-lab.html","FlyCarLab7qR2xW9mK4tVb":"flycar-lab.html","StuntLab9pK3wQ7xR2mZ5v":"stunt-lab.html","SpectrumLab4nT8vQ2xK7w":"spectrum-lab.html","DqAJ2oX5pCgdcc4XdccFOe":"wind-tunnel.html","re7sdW3lh1TmCZICsPShGh":"poseidon-kiss.html","bLLK917JvPnDxIsL3uRNnB":"quake-lab.html","u4ggIbVcsY0GIsl1B1S3Iv":"typhoon-lab.html","NPH6amdLWl6rDIxeoe9saA":"tsunami-lab.html","nYFwDzSbQHRWA6PZHrXL1x":"tide-lab.html","NxGAU1yu3CjKz1YvMAXYcM":"rogue-wave.html","tuZwQDGNBVHYVHER0DePUW":"desert-sand.html","fM3BI8cxsO4fP6H7a9VagE":"volcano-lab.html","MPHtXwnnVy2QE5gla2QBD1":"typhoon-path.html","uLwYIt3HpERS6Tn1emiamR":"blood-journey.html","XsTMMv3UzHve1m5V96yEzT":"pea-genetics.html","4DhGfJR77BTN6dw2Y3wG99":"math-7a1.html","E7adjZapE6R7D6CPukZAm8":"math-7a2.html","XvEtcQNqKddhEhk7ezBHxz":"math-7a3.html","Kx3JRrrEsWxSbqrzyLVTDf":"math-7b1.html","SLooNt1Z3MqBxyZ1jsVrjV":"math-7b2.html","989yyZJC1T49p47qzgJUH4":"math-7b3.html","CnzexnLQxGW1BccCnEF95x":"math-7b4.html","JEPLEc8Vp6H4U8rqqZtJoE":"math-7b5.html","SAZt4m2S8oZmPqEE4Edauz":"math-7b6.html","3333ycQyiNpXZ7nR5zS2ua":"math-8a1.html","49tua35hoo9S9Mgh475T3t":"math-8a2.html","WkGaNwReD85aRJi65Btbe1":"math-8a3.html","2emrV2s9U8PHekntrPW4uK":"math-8a4.html","6vNa4HNGntznqa3T2o9T47":"math-8a5.html","1zKhmVwAvNnM1KoGFvZMao":"math-8b1.html","FF59xGVVBTeeVL67BUP26a":"math-8b2.html","BADXzGz8pKYWhZyhLhpxFr":"math-8b3.html","1itJ1nSFgsyC8BzMqckVK1":"math-8b4.html","38pA2h6ZREbouo88hj9FXp":"math-9a1.html","78fi15QxX1768rDJnkYpdW":"math-9a2.html","R1PYXUG6RfbmkioTL7mXms":"math-9a3.html","FuBoX4jsLPWroFZo2Se5c6":"math-9b1.html","87SbhQnD1aYfb7yfBuRXTC":"math-9b2.html","SvL2S4i7YPgBrUFYA3Je18":"math-9b3.html","PxDasJxwtFXtxSNhxoYTw6":"math-g01.html","QCh7qXFtD7T8ZfkPgEqZ9c":"math-g02.html","9cSvR6bxDDAPNnZeb8XoDb":"math-g03.html","8cDKiNsn9A6LK49d8ApqQP":"math-g04.html","WkqEqRstGZzni7qxV3fP6p":"math-g05.html","HuYUT4y4CCdy2fjpqgVvkR":"math-g06.html","1hE7VXc1zJJcpYSZeqjgdz":"math-g07.html","DBCGSgcggFYo1fGAHd6kQ1":"math-g08.html","8bbFzSA8ADzB8VUrpXk1B5":"math-g09.html","5vywEMrmMS366ApociiQTz":"math-g10.html","GwHHHCQg1UKL9i3XkU2TzJ":"math-g11.html","6ZHgnEbBdZ3iY9kZ2Rzi8d":"math-g12.html","7TcDiAJTVwnoMnafYihbev":"math-g13.html","GTprXzJ5NaEbwQv61gK2Xu":"math-g14.html","WqZoWLcAnB1RjySbuZkr4F":"sci-n01.html","EphYdRmdjpcm6yesc1T1qH":"sci-n02.html","66iPC7EhmCik4dKvc2zq5X":"sci-n03.html","Vyu5n9Aqg9LrVvY4qD5LrL":"sci-n04.html","SzW9H5riyZTjUiBAHYXqHS":"sci-n05.html","1qvqSWkebgm2ucN5bvsgao":"sci-n06.html","Tqz4bybN5Vr8KJicUpfwWR":"sci-n07.html","F8HSn3XmSCedRPtcA69TaC":"sci-n08.html","K8Qd5hXickWJ3gh5M2kcnL":"sci-n09.html","AA8e1UCDRe3GFwU3gAZK8W":"sci-n10.html","A5oE1PwN2BARaWnLPvH7RU":"sci-n11.html","7nVByex3AZsUVJRXiyBGdV":"sci-n12.html","KZdE2eXpFBLY23xSUs4KRF":"sci-n13.html","7yExCQC8bYo6hpFu6zum8b":"sci-n14.html"};</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -116,6 +117,7 @@ const ZONES=[
    {t:'失重水球實驗室',u:'4pF7caMEVHPUY28N2UtEiQ',d:'太空站裡的水為什麼變成一顆球'},
    {t:'為旅行者閃一道光',u:'X5n3B9sBY1LNLg2v3S3rA9',d:'用摩斯密碼向一光日外的旅行者 1 號致敬'},
    {t:'航海家一號飛行模擬',u:'TphBgcriaUTP8FAKZJ3gjV',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況',isNew:true},
+   {t:'航海家二號飛行模擬',u:'4XPDVoQPcEuEJeSTbKHrza',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡一路飛掠木星、土星、天王星和海王星，看引力彈弓怎麼加速，也對照它當年拍的照片；可以切換視角、加快時間，還有兩位主播帶你看的 7 分半鐘模擬實況',isNew:true},
   ]},
  {id:'stars',name:'觀星山丘',tag:'天文觀測',color:'#c9b8ff',x:0.4,z:-4.6,
   intro:'山頂的天文台，晚上最熱鬧（台灣時間天黑後來看看）。看行星相會、找被光害偷走的星星，想想夜空為什麼是黑的。',
@@ -341,6 +343,7 @@ const ZONES=[
   ]},
 ];
 const SOON={x:12.5,z:7.5};
+const GAME_ISLE_URL='../game-island/'; // 遊戲島：闖關、對戰、建造類遊戲都放在那邊
 
 /* ============ 探索護照（只存在這台裝置） ============ */
 let seen=new Set();
@@ -348,7 +351,7 @@ try{seen=new Set(JSON.parse(localStorage.getItem('island-seen')||'[]'));}catch(e
 function saveSeen(){try{localStorage.setItem('island-seen',JSON.stringify([...seen]));}catch(e){}}
 const ALL=ZONES.flatMap(z=>z.games);
 /* claude.ai 版：只有這些遊戲在 claude.ai 有公開頁面，其他遊戲改連 quantastro.org（GAME_FILES 在發布 artifact 時加進去；quantastro.org 上的連結是建置時改好的，不受影響） */
-const ON_CLAUDE=new Set(["EkcFCtWJPKVpVKstLZwnUv","TphBgcriaUTP8FAKZJ3gjV","L6bHfDaan5Vfhg2NDGmogZ","8p8nFHpDCpNAi1PeJvTpPE","UYF7t56f3HGbtk4riHHimw","R9dvPzM3WUkmFzffFvLqjk","TFkwtAXKLZRApKwpk93xzT","VX19kF5qU3LyL1S5XrznwG","1MsCsSV5qy4WGbMTZB7v8p","4pF7caMEVHPUY28N2UtEiQ","X5n3B9sBY1LNLg2v3S3rA9","8ttK7mvJJPpzXd4jUhFt7N","RPojy1fLKGC4Q5Ye5ppgMW","4BEedKyLW8imWv5S2ukSJe","52no11H6asvsRt4KKpU659","SJrLT5sg781h84QhuSvoYP","6tgp3mz8iUXDHCga77jz2J","2ieJjqjVRsBkVx1aSrQcGC","NXogCFSwPsi14uehFHZAFd","BEFc1A1wtVw3opc16hnhVi","EJeEEfM7hUPSgMyR9jLb9d","NHkfB8M5zd5cRzVqrpNfwS","LRo2PuXPNUqc3MiQZJoUv7","LijPYf1tBhWkXUGV1GnQSV","6EdkS7J86v4hkSmZUvbW2F","XbKDCKi1maAEQT3MxQk2Be","TPv5KriE3hcSu2w4gwxewf","QTKMWJqT8wmTEaqkqnwHDM","BrZtQYQo6vVWP3WCurTAg2","UZLnKE7ucvgzx39KQjPX7b","MZYQdYf1hmYXUM9S9zZtZR","6WU6uuc2PN6NeSJGivmFBw","PRZQ3A5Wu4BBuLWLyQse6p","Urcj1V1hdHyTJoZuAMAe97","HjyVixyTp77Jr1gNju3RGD","B7cT5pBDWTQNBkqsPB3A7v","BVKsPmChDuihBu4ycpf7Ak","JR91BKWw6oe6eJXN51crha","A3fPempLGRtccpkWdFnnuV","UcmvzHfQu85tZqjfsey8Ue","VZsZEP3qm977etwkCzwCDL","J8Gc1NCGpGt7Sm4856XpGj","ECuiikaS86uLxZ5FmT5XM2","GUxwr6esq5TZarmAanjrVU","EL3hRx8rBp2YBhf6hXv8SG","2gjoUock1bc8xhjkhabctp","4ZusoerWr4PHmTyhRmsrGB","Ngp1nGfswhin6jxnzkKz9S","Cd5YmYDjPjrDAAcrJLoiyd","EMPSJaCgJ9ciRDqyTRrP1S","GfJEyYt9D3EckwCAemikY5","NExuvLF5Li7nmYqNaPZzAL","WFN46VGupzvmiuAEgaEPPk","FwfBDjHPRXXDoHfuUqAmPp","KkWa2oTHZxBGhbHQDQuGRs","GhanWhXo8dyDHCsnjwY4e7","EpooryrFqqyXrtdheao9GX","FkDaRgEkCMVBZ81AN6inBZ","Ro3HaZcF2pLhcdmcGiyJPZ","E5pRFP7g3wmwBmMb2Qvxsa","FM9maZ1wyYJL3yuKnuCDko","5CmQ2NdxyXXJaAyjHoD7W4","VH7Kz17EU6Fn7hTUA5oLhS","8UFHuYDc7CDbUxHtwktHwM","WGMnhjd3idJKTMXdCdqwPQ","1bxTnyV8Sbj9jdW32US5p2","7gL3DLexoDCrYwzMd5ZUye","MRfxy44ZdKyurxc36LERLt","T31Xhp1UHyQurano2cgSn2","69gCEuAgzGrJQyoVHWxizG","8uiwcU8xdZGWtuswJGFo7D","9UCMNgCXMZ7Han6Xuf71vS","4eiBgug1fYX2uuoZjf7Bdo","XcY47KzDMDUXTG6M1aAQqS","YSohaTTZYqVvs1UEsNg8H2","8MEvRvcRyCFsH8eLTRV3rr","4DhGfJR77BTN6dw2Y3wG99","E7adjZapE6R7D6CPukZAm8","XvEtcQNqKddhEhk7ezBHxz","Kx3JRrrEsWxSbqrzyLVTDf","SLooNt1Z3MqBxyZ1jsVrjV","989yyZJC1T49p47qzgJUH4","CnzexnLQxGW1BccCnEF95x","JEPLEc8Vp6H4U8rqqZtJoE","SAZt4m2S8oZmPqEE4Edauz","3333ycQyiNpXZ7nR5zS2ua","49tua35hoo9S9Mgh475T3t","WkGaNwReD85aRJi65Btbe1","2emrV2s9U8PHekntrPW4uK","6vNa4HNGntznqa3T2o9T47","1zKhmVwAvNnM1KoGFvZMao","FF59xGVVBTeeVL67BUP26a","1itJ1nSFgsyC8BzMqckVK1","38pA2h6ZREbouo88hj9FXp","78fi15QxX1768rDJnkYpdW","R1PYXUG6RfbmkioTL7mXms","FuBoX4jsLPWroFZo2Se5c6","87SbhQnD1aYfb7yfBuRXTC","SvL2S4i7YPgBrUFYA3Je18","PxDasJxwtFXtxSNhxoYTw6","QCh7qXFtD7T8ZfkPgEqZ9c","9cSvR6bxDDAPNnZeb8XoDb","8cDKiNsn9A6LK49d8ApqQP","WkqEqRstGZzni7qxV3fP6p","HuYUT4y4CCdy2fjpqgVvkR","1hE7VXc1zJJcpYSZeqjgdz","DBCGSgcggFYo1fGAHd6kQ1","8bbFzSA8ADzB8VUrpXk1B5","5vywEMrmMS366ApociiQTz","GwHHHCQg1UKL9i3XkU2TzJ","6ZHgnEbBdZ3iY9kZ2Rzi8d","7TcDiAJTVwnoMnafYihbev","GTprXzJ5NaEbwQv61gK2Xu","WqZoWLcAnB1RjySbuZkr4F","EphYdRmdjpcm6yesc1T1qH","66iPC7EhmCik4dKvc2zq5X","Vyu5n9Aqg9LrVvY4qD5LrL","SzW9H5riyZTjUiBAHYXqHS","1qvqSWkebgm2ucN5bvsgao","Tqz4bybN5Vr8KJicUpfwWR","F8HSn3XmSCedRPtcA69TaC","K8Qd5hXickWJ3gh5M2kcnL","AA8e1UCDRe3GFwU3gAZK8W","A5oE1PwN2BARaWnLPvH7RU","7nVByex3AZsUVJRXiyBGdV","KZdE2eXpFBLY23xSUs4KRF","7yExCQC8bYo6hpFu6zum8b"]);
+const ON_CLAUDE=new Set(["4XPDVoQPcEuEJeSTbKHrza","EkcFCtWJPKVpVKstLZwnUv","TphBgcriaUTP8FAKZJ3gjV","L6bHfDaan5Vfhg2NDGmogZ","8p8nFHpDCpNAi1PeJvTpPE","UYF7t56f3HGbtk4riHHimw","R9dvPzM3WUkmFzffFvLqjk","TFkwtAXKLZRApKwpk93xzT","VX19kF5qU3LyL1S5XrznwG","1MsCsSV5qy4WGbMTZB7v8p","4pF7caMEVHPUY28N2UtEiQ","X5n3B9sBY1LNLg2v3S3rA9","8ttK7mvJJPpzXd4jUhFt7N","RPojy1fLKGC4Q5Ye5ppgMW","4BEedKyLW8imWv5S2ukSJe","52no11H6asvsRt4KKpU659","SJrLT5sg781h84QhuSvoYP","6tgp3mz8iUXDHCga77jz2J","2ieJjqjVRsBkVx1aSrQcGC","NXogCFSwPsi14uehFHZAFd","BEFc1A1wtVw3opc16hnhVi","EJeEEfM7hUPSgMyR9jLb9d","NHkfB8M5zd5cRzVqrpNfwS","LRo2PuXPNUqc3MiQZJoUv7","LijPYf1tBhWkXUGV1GnQSV","6EdkS7J86v4hkSmZUvbW2F","XbKDCKi1maAEQT3MxQk2Be","TPv5KriE3hcSu2w4gwxewf","QTKMWJqT8wmTEaqkqnwHDM","BrZtQYQo6vVWP3WCurTAg2","UZLnKE7ucvgzx39KQjPX7b","MZYQdYf1hmYXUM9S9zZtZR","6WU6uuc2PN6NeSJGivmFBw","PRZQ3A5Wu4BBuLWLyQse6p","Urcj1V1hdHyTJoZuAMAe97","HjyVixyTp77Jr1gNju3RGD","B7cT5pBDWTQNBkqsPB3A7v","BVKsPmChDuihBu4ycpf7Ak","JR91BKWw6oe6eJXN51crha","A3fPempLGRtccpkWdFnnuV","UcmvzHfQu85tZqjfsey8Ue","VZsZEP3qm977etwkCzwCDL","J8Gc1NCGpGt7Sm4856XpGj","ECuiikaS86uLxZ5FmT5XM2","GUxwr6esq5TZarmAanjrVU","EL3hRx8rBp2YBhf6hXv8SG","2gjoUock1bc8xhjkhabctp","4ZusoerWr4PHmTyhRmsrGB","Ngp1nGfswhin6jxnzkKz9S","Cd5YmYDjPjrDAAcrJLoiyd","EMPSJaCgJ9ciRDqyTRrP1S","GfJEyYt9D3EckwCAemikY5","NExuvLF5Li7nmYqNaPZzAL","WFN46VGupzvmiuAEgaEPPk","FwfBDjHPRXXDoHfuUqAmPp","KkWa2oTHZxBGhbHQDQuGRs","GhanWhXo8dyDHCsnjwY4e7","EpooryrFqqyXrtdheao9GX","FkDaRgEkCMVBZ81AN6inBZ","Ro3HaZcF2pLhcdmcGiyJPZ","E5pRFP7g3wmwBmMb2Qvxsa","FM9maZ1wyYJL3yuKnuCDko","5CmQ2NdxyXXJaAyjHoD7W4","VH7Kz17EU6Fn7hTUA5oLhS","8UFHuYDc7CDbUxHtwktHwM","WGMnhjd3idJKTMXdCdqwPQ","1bxTnyV8Sbj9jdW32US5p2","7gL3DLexoDCrYwzMd5ZUye","MRfxy44ZdKyurxc36LERLt","T31Xhp1UHyQurano2cgSn2","69gCEuAgzGrJQyoVHWxizG","8uiwcU8xdZGWtuswJGFo7D","9UCMNgCXMZ7Han6Xuf71vS","4eiBgug1fYX2uuoZjf7Bdo","XcY47KzDMDUXTG6M1aAQqS","YSohaTTZYqVvs1UEsNg8H2","8MEvRvcRyCFsH8eLTRV3rr","4DhGfJR77BTN6dw2Y3wG99","E7adjZapE6R7D6CPukZAm8","XvEtcQNqKddhEhk7ezBHxz","Kx3JRrrEsWxSbqrzyLVTDf","SLooNt1Z3MqBxyZ1jsVrjV","989yyZJC1T49p47qzgJUH4","CnzexnLQxGW1BccCnEF95x","JEPLEc8Vp6H4U8rqqZtJoE","SAZt4m2S8oZmPqEE4Edauz","3333ycQyiNpXZ7nR5zS2ua","49tua35hoo9S9Mgh475T3t","WkGaNwReD85aRJi65Btbe1","2emrV2s9U8PHekntrPW4uK","6vNa4HNGntznqa3T2o9T47","1zKhmVwAvNnM1KoGFvZMao","FF59xGVVBTeeVL67BUP26a","1itJ1nSFgsyC8BzMqckVK1","38pA2h6ZREbouo88hj9FXp","78fi15QxX1768rDJnkYpdW","R1PYXUG6RfbmkioTL7mXms","FuBoX4jsLPWroFZo2Se5c6","87SbhQnD1aYfb7yfBuRXTC","SvL2S4i7YPgBrUFYA3Je18","PxDasJxwtFXtxSNhxoYTw6","QCh7qXFtD7T8ZfkPgEqZ9c","9cSvR6bxDDAPNnZeb8XoDb","8cDKiNsn9A6LK49d8ApqQP","WkqEqRstGZzni7qxV3fP6p","HuYUT4y4CCdy2fjpqgVvkR","1hE7VXc1zJJcpYSZeqjgdz","DBCGSgcggFYo1fGAHd6kQ1","8bbFzSA8ADzB8VUrpXk1B5","5vywEMrmMS366ApociiQTz","GwHHHCQg1UKL9i3XkU2TzJ","6ZHgnEbBdZ3iY9kZ2Rzi8d","7TcDiAJTVwnoMnafYihbev","GTprXzJ5NaEbwQv61gK2Xu","WqZoWLcAnB1RjySbuZkr4F","EphYdRmdjpcm6yesc1T1qH","66iPC7EhmCik4dKvc2zq5X","Vyu5n9Aqg9LrVvY4qD5LrL","SzW9H5riyZTjUiBAHYXqHS","1qvqSWkebgm2ucN5bvsgao","Tqz4bybN5Vr8KJicUpfwWR","F8HSn3XmSCedRPtcA69TaC","K8Qd5hXickWJ3gh5M2kcnL","AA8e1UCDRe3GFwU3gAZK8W","A5oE1PwN2BARaWnLPvH7RU","7nVByex3AZsUVJRXiyBGdV","KZdE2eXpFBLY23xSUs4KRF","7yExCQC8bYo6hpFu6zum8b"]);
 function fixLinks(root){if(typeof GAME_FILES==='undefined')return;root.querySelectorAll('a.game').forEach(a=>{const u=a.dataset.u,f=GAME_FILES[u];if(f&&!ON_CLAUDE.has(u)&&a.getAttribute('href').startsWith('https://claude.ai/'))a.href='https://quantastro.org/games/'+f;});}
 function updPass(){
   document.getElementById('seenN').textContent=ALL.filter(g=>seen.has(g.u)).length;
@@ -372,7 +375,7 @@ function show(id,opts={}){
     <span class="tag">${z.tag}</span>
     <h2>${z.name}</h2>
     <p class="intro">${z.intro}</p>
-    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
+    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+(z.id==='rocket'?`<a class="soonbox" style="display:block;color:var(--ink)" href="${GAME_ISLE_URL}" target="_blank" rel="noopener">太空派對闖關、星球建造和星核遠征隊都在<b>遊戲島</b>，搭飛船過去 →</a>`:'')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
   fixLinks(guide);
   guide.querySelectorAll('.chip').forEach(b=>b.onclick=()=>show(b.dataset.z,{fly:true}));
   guide.querySelectorAll('.game').forEach(a=>a.addEventListener('click',()=>{seen.add(a.dataset.u);saveSeen();updPass();
@@ -385,7 +388,8 @@ updPass();
 
 /* ============ 3D 小島 ============ */
 function build3D(){
-  const T=THREE, box=document.getElementById('map');
+  THREE.ColorManagement.legacyMode=false; // 顏色照 sRGB 換算，畫面才不會泛白
+  const T=THREE,IMG='img/', box=document.getElementById('map');
   const S=1.35; // 島的放大倍率：各區位置一起放大，建築大小不變，所以區與區之間變寬
   ZONES.forEach(z=>{z.x*=S;z.z*=S;});SOON.x*=S;SOON.z*=S;
   const RX=14,RZ=11.1,GX=12.15,GZ=9.3; // 沙灘、草地的半徑
@@ -397,11 +401,21 @@ function build3D(){
   renderer.outputEncoding=T.sRGBEncoding;
   box.prepend(renderer.domElement);
   const scene=new T.Scene();
-  const DAY={bg:new T.Color('#9fdcef'),fog:new T.Color('#bfe9f5'),sun:new T.Color('#fff4dc'),hemiS:new T.Color('#dff6ff'),hemiG:new T.Color('#8fc46a'),sea:new T.Color('#2fa9df')};
+  const DAY={bg:new T.Color('#4fb9ee'),fog:new T.Color('#8fd6ea'),sun:new T.Color('#fff0d2'),hemiS:new T.Color('#d8f0ff'),hemiG:new T.Color('#c9b78c'),sea:new T.Color('#2aa4e2')};
   const DUSK={bg:new T.Color('#ffab8c'),fog:new T.Color('#ffc6aa'),sun:new T.Color('#ffa565')};
-  const NIGHT={bg:new T.Color('#141a3a'),fog:new T.Color('#1d2550'),sun:new T.Color('#9fb2ff'),hemiS:new T.Color('#3b4a8a'),hemiG:new T.Color('#1b2a3a'),sea:new T.Color('#1d4f7a')};
+  const NIGHT={bg:new T.Color('#18214c'),fog:new T.Color('#2b3a78'),sun:new T.Color('#aebcff'),hemiS:new T.Color('#7f92e0'),hemiG:new T.Color('#46577a'),sea:new T.Color('#215f96')};
   scene.background=DAY.bg.clone();scene.fog=new T.Fog(DAY.fog.clone(),80,190);
   const camera=new T.PerspectiveCamera(40,1,0.1,200);
+  // 天空：Muse 的藍天白雲，照鏡頭方向取圖；晚上和黃昏用顏色蓋上去
+  const skyT=new T.TextureLoader().load(IMG+'sky.webp');skyT.encoding=T.sRGBEncoding;skyT.wrapS=T.RepeatWrapping;skyT.minFilter=T.LinearFilter;skyT.generateMipmaps=false;
+  const skyU={m:{value:skyT},iv:{value:new T.Matrix4()},n:{value:0},dk:{value:0},nc:{value:NIGHT.bg},nf:{value:NIGHT.fog},dc:{value:DUSK.bg}};
+  {const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,fog:false,uniforms:skyU,
+    vertexShader:'varying vec3 d;uniform mat4 iv;void main(){vec4 p=iv*vec4(position.xy,1.,1.);d=p.xyz/p.w-cameraPosition;gl_Position=vec4(position.xy,1.,1.);}',
+    fragmentShader:`varying vec3 d;uniform sampler2D m;uniform float n,dk;uniform vec3 nc,nf,dc;void main(){vec3 v=normalize(d);float e=asin(clamp(v.y,-1.,1.)),a=atan(v.x,-v.z);
+     vec3 c=texture2D(m,vec2(a/6.28318*3.,clamp(e/.95+.02,.004,.996))).rgb;float k=dot(c,vec3(.33)),h=clamp(e/.9,0.,1.);
+     c=mix(c,mix(dc,vec3(1.,.72,.42),1.-h)*(.55+k*.6),dk*.85);c=mix(c,mix(nf,nc*.55,h)*(.8+k*.45),n);gl_FragColor=vec4(c,1.);
+     #include <encodings_fragment>
+    }`}));q.frustumCulled=false;q.renderOrder=-10;q.name='sky';scene.add(q);}
   const HOME={pos:new T.Vector3(0,23,32.5),tgt:new T.Vector3(0,0.5,3.2)};
   camera.position.copy(HOME.pos);
   const controls=new T.OrbitControls(camera,renderer.domElement);
@@ -415,9 +429,9 @@ function build3D(){
   const rim=new T.DirectionalLight('#bcd8ff',.3);rim.position.set(-14,5,-18);scene.add(rim); // 背後的冷色補光，讓建築和樹的暗面有層次
   scene.add(sun);
 
-  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},o));
+  const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.72,metalness:0},o));
   const mesh=(geo,mat,x=0,y=0,z=0,parent=scene)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
-  const INK=M('#27384d');
+  const INK=M('#33435c');
 
   /* sea */
   const seaGeo=new T.PlaneGeometry(220,220,70,70);seaGeo.rotateX(-Math.PI/2);
@@ -443,8 +457,8 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
  float sl=1.-smoothstep(0.,3.4,d+n*.4);
  float dp=smoothstep(2.5,26.,d);
  vec3 base=diffuseColor.rgb;
- vec3 c=mix(base,base*vec3(.42,.6,.98),dp);
- c=mix(c,mix(base,vec3(.16,.74,.74),.78*(1.-uNight*.75)),sl*sl);
+ vec3 c=mix(base,base*vec3(.3,.62,.95),dp);
+ c=mix(c,mix(base,vec3(.045,.52,.6),.85*(1.-uNight*.75)),sl*sl);
  float f=smoothstep(.55,0.,d+n*.25)*.9;
  f+=smoothstep(.82,1.,sin(d*1.6+uT*.9+n*1.2))*smoothstep(4.6,.6,d)*smoothstep(-.2,.5,d)*.8;
  f*=.75+.25*sin(p.x*5.+p.y*4.+uT);
@@ -456,33 +470,82 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
  float g=step(.72,h)*smoothstep(.16,.02,length(fc-o))*tw*tw;
  totalEmissiveRadiance+=vec3(1.,.97,.86)*g*.9*(1.-.8*uNight);}`);};
 
+  const glow=[]; // night-lit materials
+  /* ---------- 黏土造型的共用零件（照 Muse 設計圖） ---------- */
+  const TAU=Math.PI*2,V2=(x,y)=>new T.Vector2(x,y),V3=(x,y,z)=>new T.Vector3(x,y,z);
+  const TL=new T.TextureLoader(),tex=f=>{const t=TL.load(IMG+f+'.webp');t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t;};
+  const grassM=M('#e9ffc4',{map:tex('grass'),roughness:.95}),sandM=M('#fff0da',{map:tex('sand'),roughness:.95});
+  const flat=(g,s)=>{const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)*s,p.getZ(i)*s);return g;}; // 貼圖從正上方鋪下來
+  function soft(g,cos=.45){ // 夾角小的面共用法線，擠出來的形狀邊緣就會圓潤
+    if(g.index)g=g.toNonIndexed();const p=g.attributes.position,n=p.count,F=[],H={},a=V3(),b=V3(),c=V3();
+    for(let i=0;i<n;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1).sub(a);c.fromBufferAttribute(p,i+2).sub(a);const f=b.clone().cross(c),u=f.clone().normalize();
+      for(let j=0;j<3;j++){const k=[p.getX(i+j),p.getY(i+j),p.getZ(i+j)].map(q=>Math.round(q*2e3)).join();(H[k]=H[k]||[]).push([f,u]);F.push([k,u]);}}
+    const N=new Float32Array(n*3),s=V3();F.forEach(([k,u],i)=>{s.set(0,0,0);H[k].forEach(([f,w])=>{if(w.dot(u)>cos)s.add(f);});s.normalize();N.set([s.x,s.y,s.z],i*3);});
+    g.setAttribute('normal',new T.BufferAttribute(N,3));return g;}
+  const rbC={};function RB(w,h,d,r){ // 圓角方塊；太薄的零件用普通方塊
+    const m=Math.min(w,h,d);if(m<.05)return new T.BoxGeometry(w,h,d);r=Math.min(r||.09,m*.42);const k=[w,h,d,r].join();if(rbC[k])return rbC[k];
+    const s=new T.Shape(),a=w/2-r,b=h/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);
+    const g=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelThickness:r,bevelSize:r,bevelSegments:3});g.translate(0,0,-d/2+r);return rbC[k]=soft(g);}
+  const ball=(p,r,m,x,y,z,a=20,b=14)=>mesh(new T.SphereGeometry(r,a,b),m,x,y,z,p);
+  const cyl=(p,a,b,h,m,x,y,z,n=24)=>mesh(new T.CylinderGeometry(a,b,h,n),m,x,y,z,p);
+  const cap=(p,r,l,m,x,y,z)=>mesh(new T.CapsuleGeometry(r,l,5,12),m,x,y,z,p);
+  const tor=(p,R,r,m,x,y,z,arc=TAU)=>mesh(new T.TorusGeometry(R,r,10,36,arc),m,x,y,z,p);
+  const lathe=(p,pts,m,x=0,y=0,z=0,n=36)=>mesh(new T.LatheGeometry(pts.map(a=>V2(...a)),n),m,x,y,z,p);
+  const puck=(p,r,h,m,x,y,z,n=36)=>{const b=Math.min(h*.45,.12);return lathe(p,[[0,0],[r,0],[r,h-b],[r-b*.3,h-b*.3],[r-b,h],[0,h]],m,x,y,z,n);}; // 圓角圓盤
+  const tube=(p,pts,r,m,n=24)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V3(...a))),n,r,8),m,0,0,0,p);
+  const sub=(p,x=0,y=0,z=0,ry=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.y=ry;p.add(g);return g;};
+  const ext=(s,d,b=.04,seg=3)=>{const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:seg,curveSegments:14});g.translate(0,0,-d/2);return soft(g);};
+  const archS=(w,h)=>{const s=new T.Shape(),r=w/2;s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);s.absarc(0,h-r,r,0,Math.PI);s.lineTo(-r,0);return s;};
+  const CR=M('#fbf3e6',{roughness:.55}),PK=M('#f0697f',{roughness:.55}),LI=M('#b978d8',{roughness:.6}),WD=M('#b8692f'),WD2=M('#8f4d22'),GD=M('#ffb81f',{roughness:.45}),GY=M('#a9a7ac'),SL=M('#56688a'),
+    LEAF=['#4aa52a','#3d9430','#5fb82f'].map(c=>M(c)),STONE=['#b9ada3','#a3988f','#cfc3b4'].map(c=>M(c,{flatShading:true}));
+  const winM=()=>{const m=M('#1f9be0',{emissive:'#000000',roughness:.25});glow.push([m,'#5fd0ff']);return m;},lampY=M('#ffd98a',{emissive:'#000000'});glow.push([lampY,'#ffc24a']);
+  function port(p,a,R,y,r){const g=sub(p,0,y,0,a);const o=tor(g,r,r*.24,CR,0,0,R);const w=mesh(new T.SphereGeometry(r*1.02,20,10,0,TAU,0,Math.PI/2),winM(),0,0,R-.02,g);w.rotation.x=Math.PI/2;w.scale.y=.3;return g;} // 圓窗
+  function clump(p,x,y,z,r,top,q=9){ // 一球一球堆起來的樹冠
+    const c=new T.Color(top||'#4aa52a'),ms=[M(c),M(c.clone().offsetHSL(.012,.02,.045)),M(c.clone().offsetHSL(-.01,0,-.035))];ball(p,r*.8,ms[0],x,y,z,14,10);
+    for(let i=0;i<q;i++){const t=(i+.5)/q,ph=Math.acos(1-1.75*t),a=i*2.4+r*9,s=r*(.4+.1*Math.sin(i*5));ball(p,s,ms[i%3],x+Math.sin(ph)*Math.cos(a)*r*.62,y+Math.cos(ph)*r*.62,z+Math.sin(ph)*Math.sin(a)*r*.62,12,9);}}
+  function bush(p,x,y,z,s=.3,c=0){ball(p,s,LEAF[c%3],x,y+s*.5,z,12,9);ball(p,s*.72,LEAF[(c+2)%3],x+s*.8,y+s*.34,z+s*.2,12,9);ball(p,s*.62,LEAF[(c+1)%3],x-s*.7,y+s*.3,z+s*.25,12,9);}
+  function flower(p,x,y,z,c='#ff86a3',s=1){cyl(p,.014,.014,.2*s,LEAF[0],x,y+.1*s,z,5);const m=M(c);for(let i=0;i<5;i++)ball(p,.05*s,m,x+Math.cos(i*TAU/5)*.06*s,y+.21*s,z+Math.sin(i*TAU/5)*.06*s,7,5);ball(p,.042*s,GD,x,y+.235*s,z,7,5);}
+  function stone(p,x,y,z,r=.2,c=0){const m=mesh(new T.DodecahedronGeometry(r,1),STONE[c%3],x,y+r*.3,z,p);m.scale.set(1.2,.72,1);m.rotation.y=x*7+z*3;return m;}
+  function crystal(p,x,y,z,s,c){const m=M(c,{flatShading:true,roughness:.2,emissive:'#000000'});glow.push([m,c]);[[0,0,1,0],[.32,.1,.68,-.35],[-.3,.12,.6,.38]].forEach(([dx,dz,k,t])=>{const g=sub(p,x+dx*s,y,z+dz*s);g.rotation.z=t;cyl(g,.2*s*k,.15*s*k,.8*s*k,m,0,.35*s*k,0,6);mesh(new T.ConeGeometry(.2*s*k,.36*s*k,6),m,0,.93*s*k,0,g);});}
+  function starfish(p,x,y,z,s=.16){const m=mesh(starG(s,.05),M('#f2703f'),x,y,z,p);m.rotation.set(-Math.PI/2,0,x*5);return m;}
+  function starG(r,d){const s=new T.Shape();for(let i=0;i<10;i++){const k=i%2?r*.52:r,a=i/10*TAU+Math.PI/2;s[i?'lineTo':'moveTo'](Math.cos(a)*k,Math.sin(a)*k);}return ext(s,d,r*.13,4);}
+  function heartG(d=.18){const h=new T.Shape();h.moveTo(0,-.5);h.bezierCurveTo(-.75,0,-.6,.55,-.28,.5);h.bezierCurveTo(-.1,.48,0,.32,0,.24);h.bezierCurveTo(0,.32,.1,.48,.28,.5);h.bezierCurveTo(.6,.55,.75,0,0,-.5);return ext(h,d,.1,4);}
+  function leafG(l,w,bend=.5){const s=new T.Shape();s.moveTo(0,0);s.quadraticCurveTo(l*.45,w,l,0);s.quadraticCurveTo(l*.45,-w,0,0);const g=new T.ExtrudeGeometry(s,{depth:.03,bevelThickness:.03,bevelSize:.03,bevelSegments:2,curveSegments:9});g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setY(i,p.getY(i)+x*.35-bend*x*x-Math.abs(p.getZ(i))*.35);}return soft(g,.2);}
+  function islet(g,R,ph){ // 主題小島：沙子底座，上面一片邊緣垂下來的草皮
+    const wob=a=>1+.035*Math.sin(a*3+ph)+.02*Math.sin(a*7+ph*2);
+    const mk=(L,m,s,drip)=>{const q=new T.LatheGeometry(L.map(a=>V2(a[0]*R,a[1])),56),v=q.attributes.position;for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i),z=v.getZ(i),a=Math.atan2(z,x),k=wob(a),d=Math.hypot(x,z);if(d<.01)continue;v.setXYZ(i,x*k,drip&&y<G-.2?y-.1*Math.sin(a*9+ph):y,z*k);}
+      flat(q,s);q.computeVertexNormals();return mesh(q,m,0,0,0,g);};
+    mk([[1.02,-1.2],[1.09,-.3],[1.1,.1],[1.05,.42],[.95,.6],[.8,.64],[0,.64]],sandM,.13);
+    mk([[.88,.5],[.955,.56],[.965,.7],[.93,.84],[.84,G],[.4,G+.005],[0,G+.005]],grassM,.16,1);
+    for(let i=0;i<3;i++){const a=ph+i*2.1+.6;i?stone(g,Math.cos(a)*R*1.0,.52,Math.sin(a)*R*1.0,.15,i):starfish(g,Math.cos(a)*R*1.0,.66,Math.sin(a)*R*1.0,.17);}
+  }
+
   /* island */
   const rAt=(a,k=1)=>k*(1+.07*Math.sin(3*a+1)+.05*Math.sin(5*a+2.2)+.03*Math.sin(8*a));
-  function blob(rx,rz,k){const s=new T.Shape();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,r=rAt(a,k);const x=Math.cos(a)*rx*r,z=Math.sin(a)*rz*r;i?s.lineTo(x,-z):s.moveTo(x,-z);}return s;}
-  const sandG=new T.ExtrudeGeometry(blob(RX,RZ,1),{depth:1.1,bevelEnabled:true,bevelThickness:.5,bevelSize:.8,bevelSegments:3});
-  sandG.rotateX(-Math.PI/2);const sand=mesh(sandG,M('#f3d592'),0,-1.1,0);
-  const grassG=new T.ExtrudeGeometry(blob(GX,GZ,1),{depth:.35,bevelEnabled:true,bevelThickness:.2,bevelSize:.35,bevelSegments:2});
-  grassG.rotateX(-Math.PI/2);const grass=mesh(grassG,M('#93d66b'),0,.35,0);
+  function blob(rx,rz,k){const s=new T.Shape();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,r=rAt(a,k);const x=Math.cos(a)*rx*r,z=Math.sin(a)*rz*r;i?s.lineTo(x,-z):s.moveTo(x,-z);}return s;}
+  let sandG=new T.ExtrudeGeometry(blob(RX,RZ,1),{depth:1,bevelEnabled:true,bevelThickness:.6,bevelSize:.95,bevelSegments:6});
+  sandG.rotateX(-Math.PI/2);sandG=soft(flat(sandG,.115));const sand=mesh(sandG,sandM,0,-1.1,0);
+  let grassG=new T.ExtrudeGeometry(blob(GX,GZ,1),{depth:.2,bevelEnabled:true,bevelThickness:.35,bevelSize:.5,bevelSegments:6});
+  grassG.rotateX(-Math.PI/2);grassG=soft(flat(grassG,.12));const grass=mesh(grassG,grassM,0,.35,0);
   grassG.computeBoundingBox();const G=.35+grassG.boundingBox.max.y; // ground height
   // 淺灘：海面下一圈淺色沙，讓島邊的海水變成藍綠色
   const shelfG=new T.ShapeGeometry(blob(RX*1.24,RZ*1.27,1));shelfG.rotateX(-Math.PI/2);
-  const shelf=new T.Mesh(shelfG,M('#2ec7c2'));shelf.position.y=-.5;scene.add(shelf);
+  const shelf=new T.Mesh(shelfG,M('#1fc4c4'));shelf.position.y=-.5;scene.add(shelf);
   const SB=.5; // 沙灘高度
   ISL.forEach(i=>{if(!i.z)return;const g=new T.CircleGeometry(i.z+2.2,28);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,shelf.material);m.position.set(i.x,-.5,i.y);scene.add(m);});
 
   /* stepping-stone paths */
-  const stoneG=new T.CylinderGeometry(.28,.32,.12,7),stoneM=M('#f4e6c4');
-  ZONES.forEach(z=>{if(onIsle(z))return;const n=Math.floor(Math.hypot(z.x,z.z)/0.9);for(let i=1;i<n-1;i++){const f=i/n;mesh(stoneG,stoneM,z.x*f+Math.sin(i*1.7)*.12,G+.02,z.z*f);}});
+  const stoneG=new T.LatheGeometry([[0,-.06],[.36,-.06],[.36,.02],[.32,.055],[0,.065]].map(a=>V2(...a)),9),stoneM=M('#ecdcbc');
+  ZONES.forEach(z=>{if(onIsle(z))return;const n=Math.floor(Math.hypot(z.x,z.z)/0.9);for(let i=1;i<n-1;i++){const f=i/n,q=mesh(stoneG,stoneM,z.x*f+Math.sin(i*1.7)*.16,G+.01,z.z*f+Math.cos(i*2.3)*.12);q.rotation.y=i*1.9+z.x;q.scale.set(1+.22*Math.sin(i*3+z.x),1,1-.18*Math.sin(i*3+z.x));}});
 
   /* helpers */
-  function tree(p,x,z,s=1,top='#5fae4e'){const g=new T.Group();g.position.set(x,G,z);g.scale.setScalar(s);p.add(g);
-    mesh(new T.CylinderGeometry(.14,.2,.8,6),M('#a0683c'),0,.4,0,g);
-    mesh(new T.IcosahedronGeometry(.75,0),M(top),0,1.25,0,g);
-    mesh(new T.SphereGeometry(.12,6,5),M('#ff8fb1'),.42,1.4,.38,g);return g;}
-  function palm(x,z,rot){const g=new T.Group();g.position.set(x,G-.15,z);g.rotation.y=rot;scene.add(g);
-    for(let i=0;i<5;i++)mesh(new T.CylinderGeometry(.11,.13,.42,6),M('#c48a52'),i*.06,.2+i*.4,0,g).rotation.z=-.08;
-    for(let i=0;i<5;i++){const l=mesh(new T.ConeGeometry(.22,1.6,4),M('#4fa85a'),.3,2.1,0,g);l.rotation.set(0,i/5*Math.PI*2,1.9);l.position.x=.3+Math.cos(i/5*Math.PI*2)*.5;l.position.z=Math.sin(i/5*Math.PI*2)*.5;}
-    return g;}
+  function tree(p,x,z,s=1,top){const g=new T.Group();g.position.set(x,G,z);g.scale.setScalar(s);p.add(g);
+    lathe(g,[[0,0],[.3,0],[.19,.14],[.15,.5],[.17,.95],[0,1]],WD2,0,0,0,10);clump(g,0,1.42,0,.82,top);return g;}
+  const palmL=leafG(1.45,.42,.62);
+  function palm(x,z,rot){const g=new T.Group();g.position.set(x,G-.4,z);g.rotation.y=rot;scene.add(g);const tk=M('#c07a3a');
+    for(let i=0;i<7;i++){const c=mesh(new T.CylinderGeometry(.19-.012*i,.15-.012*i,.36,10),tk,.035*i*i*.45,.16+i*.33,0,g);c.rotation.z=-.05*i;}
+    const hx=.76,hy=2.35;for(let i=0;i<7;i++){const l=mesh(palmL,LEAF[i%3],hx,hy,0,g);l.rotation.y=i/7*TAU+.2;l.scale.setScalar(.92+.12*(i%2));}
+    for(let i=0;i<3;i++)ball(g,.13,M('#7a4522'),hx+Math.cos(i*2.1)*.17,hy-.1,Math.sin(i*2.1)*.17,10,8);return g;}
   function star5(r1,r2,d){const s=new T.Shape();for(let i=0;i<10;i++){const r=i%2?r2:r1,a=i/10*Math.PI*2+Math.PI/2;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
     return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:1});}
   function textTex(txt,bg='#ffffff',fg='#27384d'){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');
@@ -490,232 +553,209 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t;}
 
   const anim=[]; // per-frame callbacks
-  const glow=[]; // night-lit materials
   const picks=[]; // meshes for raycast
   const groups={};
 
   /* ---------- landmarks ---------- */
   const LANDMARK={
     rocket(g){
-      // pier into sea
-      const plank=M('#c58b55');
-      mesh(new T.BoxGeometry(4.2,.18,1.4),plank,1.4,G-.25,0,g);
-      [[3.2,.6],[3.2,-.6],[1.8,.6],[1.8,-.6]].forEach(([x,z])=>mesh(new T.CylinderGeometry(.1,.1,1.4,6),plank,x,G-.8,z,g));
-      mesh(new T.CylinderGeometry(1.3,1.45,.3,10),M('#d7dbe6'),0,G+.15,0,g);
-      const r=new T.Group();r.position.y=G+.3;g.add(r);
-      mesh(new T.CylinderGeometry(.55,.62,2.6,14),M('#ffffff',{flatShading:false}),0,1.6,0,r);
-      mesh(new T.ConeGeometry(.55,1.1,14),M('#ff8fb1',{flatShading:false}),0,3.45,0,r);
-      const win=mesh(new T.CylinderGeometry(.24,.24,.1,14),M('#8fd8ea',{emissive:'#000000'}),0,2.2,.56,r);win.rotation.x=Math.PI/2;glow.push([win.material,'#8fe6ff']);
-      for(let i=0;i<3;i++){const f=mesh(new T.BoxGeometry(.12,.9,.7),M('#ff8fb1'),0,.6,0,r);f.rotation.y=i/3*Math.PI*2;f.translateZ(.62);}
-      const flame=mesh(new T.ConeGeometry(.35,.9,10),new T.MeshBasicMaterial({color:'#ffcf4d',transparent:true,opacity:.9}),0,-.05,0,r);flame.rotation.x=Math.PI;
-      anim.push(t=>{const k=g.userData.hot?1:0;r.position.y=G+.3+(reduce?0:Math.sin(t*1.6)*.06)+k*.25;flame.scale.y=.6+k*.8+Math.sin(t*20)*.1*k;});
-      // little satellite dish
-      const d=new T.Group();d.position.set(-1.6,G,1.1);g.add(d);
-      mesh(new T.CylinderGeometry(.06,.06,.8,6),INK,0,.4,0,d);
-      const dish=mesh(new T.SphereGeometry(.45,12,6,0,Math.PI*2,0,1.1),M('#ffffff',{side:T.DoubleSide}),0,.85,0,d);dish.rotation.x=-.9;
+      // 圓胖火箭站在發射台上，後面的木碼頭伸進海裡
+      puck(g,1.5,.26,GY,0,G,0,28);puck(g,1.2,.08,M('#c3c1c6'),0,G+.26,0,28);
+      [0,1,2,3,4].forEach(i=>mesh(RB(.6,.12,1.35),i%2?WD:M('#c67a3a'),3.85+i*.68,G-.28,0,g));
+      [[4.2,.68],[4.2,-.68],[6.55,.68],[6.55,-.68]].forEach(([x,z])=>{cyl(g,.13,.14,1.7,WD2,x,G-.62,z,10);ball(g,.14,WD,x,G+.24,z,10,7);});
+      const r=sub(g,0,G+.34,0);
+      cyl(r,.34,.42,.24,GY,0,.12,0);
+      lathe(r,[[0,.2],[.46,.2],[.6,.42],[.78,.9],[.88,1.45],[.86,1.95],[.75,2.4],[.66,2.62],[0,2.62]],CR);
+      lathe(r,[[.7,2.56],[.7,2.64],[.6,2.86],[.42,3.1],[.2,3.26],[0,3.31]],PK);
+      tor(r,.8,.055,PK,0,.98,0).rotation.x=Math.PI/2;tor(r,.52,.04,PK,0,.33,0).rotation.x=Math.PI/2;
+      [0,2.1,4.2].forEach(a=>port(r,a,.86,1.72,.27));
+      {const s=new T.Shape();s.moveTo(.62,1);s.bezierCurveTo(1.15,.95,1.42,.4,1.36,-.24);s.bezierCurveTo(1.3,-.36,1.1,-.34,1.05,-.22);s.bezierCurveTo(1,.12,.86,.3,.5,.4);s.lineTo(.62,1);const fg=ext(s,.12,.06);for(let i=0;i<4;i++)mesh(fg,PK,0,0,0,r).rotation.y=i*Math.PI/2+Math.PI/4;}
+      const flame=mesh(new T.ConeGeometry(.3,.7,12),new T.MeshBasicMaterial({color:'#ffcf4d',transparent:true,opacity:.9}),0,-.05,0,r);flame.rotation.x=Math.PI;
+      anim.push(t=>{const k=g.userData.hot?1:0;r.position.y=G+.34+(reduce?0:Math.max(0,Math.sin(t*1.6))*.05)+k*.35;flame.visible=k>0;flame.scale.y=1+Math.sin(t*20)*.15;});
+      // 碟形天線
+      const d=sub(g,-1.7,G,1.2);cyl(d,.07,.12,.62,GY,0,.31,0,12);const h=sub(d,0,.72,0);
+      lathe(h,[[0,0],[.22,.05],[.4,.17],[.48,.32],[.44,.32],[.36,.2],[.2,.1],[0,.05]],M('#fbf3e6',{side:T.DoubleSide}));cyl(h,.025,.025,.36,GY,0,.2,0,6);ball(h,.07,M('#7fcfe8'),0,.4,0,10,8);h.rotation.x=.75;
       anim.push(t=>{d.rotation.y=reduce?0:t*.6;});
-      return 4.4;
+      bush(g,-1.75,G,-.6,.3);flower(g,-1.2,G,1.75);flower(g,.6,G,1.85,'#ffd34d');
+      return 4.7;
     },
     stars(g){
-      const hill=mesh(new T.SphereGeometry(3,14,10),M('#7cc35c'),0,G-.6,0,g);hill.scale.set(1.15,.62,1);
-      const top=G-.6+3*.62-.1;
-      mesh(new T.CylinderGeometry(.95,.95,1.1,14),M('#ffffff'),0,top+.55,0,g);
-      mesh(new T.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),M('#c9b8ff',{flatShading:false}),0,top+1.1,0,g);
-      const scope=mesh(new T.CylinderGeometry(.14,.2,1.4,10),INK,.4,top+1.7,0,g);scope.rotation.z=-.8;
-      const door=mesh(new T.BoxGeometry(.45,.7,.05),M('#ffe08a',{emissive:'#000000'}),0,top+.35,.95,g);glow.push([door.material,'#ffd96a']);
-      const sm=M('#ffcf4d',{emissive:'#ffcf4d',emissiveIntensity:.25});glow.push([sm,'#ffcf4d']);
-      [[-1.8,top+2.2,.4,.45],[1.9,top+2.8,-.3,.35],[.2,top+3.3,.6,.3]].forEach(([x,y,z,s],i)=>{
-        const st=mesh(star5(s,s*.45,.12),sm,x,y,z,g);anim.push(t=>{st.rotation.y=t*(.8+i*.2);st.position.y=y+(reduce?0:Math.sin(t*1.3+i)*.12);});});
-      return top+2.4;
+      const hg=new T.SphereGeometry(3,40,20,0,TAU,0,1.7);hg.scale(1.18,.62,1.03);flat(hg,.16);mesh(hg,grassM,0,G-.6,0,g);
+      const top=G-.6+3*.62-.12,hy=(x,z)=>G-.6+1.86*Math.sqrt(Math.max(0,1-(x/3.54)**2-(z/3.09)**2));
+      for(let i=0;i<8;i++){const z=1.45+i*.23,x=Math.sin(i*.8)*.3+.12*i*.4;const s=puck(g,.17,.07,M('#ecdcbc'),x,hy(x,z)-.02,z,9);s.rotation.x=.12+i*.07;}
+      [[-1.7,.6,.34],[1.75,.5,.3],[-1.3,-1.2,.36],[1.4,-1.3,.3],[2.2,1.1,.26]].forEach(([x,z,s],i)=>bush(g,x,hy(x,z)-.06,z,s,i));[[-.9,1.5],[1.15,1.5],[-1.9,1.3]].forEach(([x,z],i)=>flower(g,x,hy(x,z)-.03,z,['#ff86a3','#ffd34d','#fff'][i]));
+      puck(g,1.28,.16,GY,0,top-.08,0);cyl(g,1.1,1.14,1.15,CR,0,top+.6,0,36);puck(g,1.2,.14,LI,0,top+1.12,0);
+      // 圓頂打開一道縫，望遠鏡從裡面伸出來
+      const B=.75,gap=.36,dy=top+1.24;mesh(new T.SphereGeometry(1.14,36,14,Math.PI-B+gap,TAU-2*gap,0,Math.PI/2),M('#b978d8',{roughness:.6,side:T.DoubleSide}),0,dy,0,g);cyl(g,1.05,1.05,.05,M('#6b3f45'),0,dy,0);
+      [B-gap,B+gap].forEach(a=>{const o=tor(g,1.15,.085,M('#cf97e6'),0,dy,0,Math.PI/2+.12);o.rotation.y=-a;});
+      const ts=sub(g,0,dy+.42,0,-B);cyl(ts,.16,.22,.6,CR,0,-.2,0,14);const tb=sub(ts);tb.rotation.z=-.85;cyl(tb,.2,.17,1.3,CR,0,.55,0,20);cyl(tb,.27,.27,.34,CR,0,1.3,0,20);tor(tb,.23,.05,CR,0,1.47,0).rotation.x=Math.PI/2;const ln=cyl(tb,.22,.22,.03,winM(),0,1.475,0,20);
+      mesh(ext(archS(.66,.98),.1,.04),CR,0,top+.05,1.08,g);const door=mesh(ext(archS(.5,.84),.1,.02),lampY,0,top+.06,1.13,g);const aw=tor(g,.44,.08,PK,0,top+.72,1.16,Math.PI);puck(g,.42,.09,GY,0,top-.04,1.3,20);
+      port(g,-.95,1.1,top+.68,.17);port(g,1.25,1.1,top+.68,.17);
+      cyl(g,.03,.04,.85,WD,-.72,top+.36,1.35,8);ball(g,.11,lampY,-.72,top+.84,1.35,12,9);mesh(new T.ConeGeometry(.15,.12,12),WD,-.72,top+.97,1.35,g);
+      const sm=M('#ffb81f',{emissive:'#ffcf4d',emissiveIntensity:.25,roughness:.4});glow.push([sm,'#ffcf4d']);
+      [[-1.9,top+2.3,.4,.4],[2,top+2.9,-.3,.32],[-.5,top+3.3,.6,.28]].forEach(([x,y,z,s],i)=>{
+        const st=mesh(starG(s,s*.3),sm,x,y,z,g);anim.push(t=>{st.rotation.y=reduce?0:Math.sin(t*(.7+i*.2)+i)*.8;st.position.y=y+(reduce?0:Math.sin(t*1.3+i)*.12);});});
+      return top+2.7;
     },
     forest(g){
-      [[-1.2,-.8,1.15],[.6,-1.3,1.35],[1.4,.3,1],[-.4,.9,.9],[-1.9,.6,.8],[.4,1.9,.75],[2.2,-1.2,.85]].forEach(([x,z,s],i)=>tree(g,x,z,s,i%3?'#5fae4e':'#4f9e48'));
-      // floating spinning wing-nut (Dzhanibekov)
-      const nut=new T.Group();nut.position.set(.1,G+3,0);g.add(nut);
-      mesh(new T.CylinderGeometry(.35,.35,.3,6),M('#ffcf4d',{metalness:.3,roughness:.4}),0,0,0,nut);
-      [-1,1].forEach(s=>{const w=mesh(new T.BoxGeometry(.75,.25,.12),M('#ffcf4d',{metalness:.3,roughness:.4}),s*.65,0,0,nut);});
-      anim.push(t=>{nut.rotation.y=t*2.4;nut.rotation.x=reduce?0:Math.PI*Math.round(Math.sin(t*.6)*0.5+.5)*1+Math.sin(t*.6)*.4;});
-      // mushroom
-      mesh(new T.CylinderGeometry(.08,.1,.35,6),M('#fffaf0'),-.9,G+.17,-2,g);
-      mesh(new T.SphereGeometry(.28,8,5,0,Math.PI*2,0,Math.PI/2),M('#ff6b7a'),-.9,G+.33,-2,g);
-      return 3.8;
+      [[-1.2,-.9,1.15],[.7,-1.3,1.35],[1.75,.2,.95],[-1.95,.65,.85],[2.2,-1.2,.85],[-.2,.5,.8]].forEach(([x,z,s],i)=>tree(g,x,z,s,['#4aa52a','#3f9a30','#5ab52c'][i%3]));
+      // 紅色大蘑菇
+      const mu=sub(g,.55,G,1.75);lathe(mu,[[0,0],[.26,0],[.22,.2],[.2,.5],[0,.55]],M('#f5e3bf'));lathe(mu,[[0,.44],[.36,.42],[.56,.46],[.58,.56],[.48,.76],[.28,.92],[0,.97]],M('#e2352f',{roughness:.45}));
+      [[0,.95,0,.1],[.3,.83,.2,.09],[-.26,.86,.18,.08],[.05,.8,.42,.085],[-.42,.68,-.08,.08],[.46,.66,-.12,.07],[.1,.84,-.34,.09]].forEach(([x,y,z,r])=>ball(mu,r,CR,x,y,z,9,6));
+      const m2=sub(g,-1.05,G,1.75);cyl(m2,.09,.11,.26,M('#f5e3bf'),0,.13,0,12);lathe(m2,[[0,.2],[.22,.2],[.24,.27],[.14,.4],[0,.44]],PK);
+      bush(g,1.5,G,1.35,.26,1);flower(g,-.5,G,2,'#fff');flower(g,1.1,G,2.1,'#ff86a3');stone(g,-1.6,G,1.5,.17);
+      // 浮在空中翻轉的蝶形螺帽（賈尼別科夫效應）
+      const nut=sub(g,.1,G+3.3,0),nm=M('#d99a1c',{metalness:.35,roughness:.35});
+      {const s=new T.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3;s[i?'lineTo':'moveTo'](Math.cos(a)*.4,Math.sin(a)*.4);}const h=new T.Path();h.absarc(0,0,.2,0,TAU);s.holes.push(h);mesh(ext(s,.22,.04),nm,0,0,0,nut);}
+      [-1,1].forEach(s=>{const w=tor(nut,.26,.085,nm,s*.66,.24,0);w.scale.set(1.5,.75,1);w.rotation.z=s*.45;});
+      anim.push(t=>{nut.rotation.z=reduce?0:Math.sin(t*.6)*.25;nut.rotation.y=reduce?.3:t*2.2;nut.rotation.x=reduce?0:Math.PI*(Math.sin(t*.6)>0?1:0)*Math.min(1,Math.abs(Math.sin(t*.6))*3);});
+      return 4.3;
     },
     cave(g){
-      const rock=mesh(new T.DodecahedronGeometry(2.2,1),M('#b8a48e'),0,G+.2,0,g);rock.scale.set(1.25,.85,1);
-      mesh(new T.DodecahedronGeometry(1,0),M('#a8937d'),1.9,G+.2,-1,g);
-      const arch=new T.Mesh(new T.CircleGeometry(.9,16,0,Math.PI),new T.MeshBasicMaterial({color:'#1b2433'}));arch.position.set(0,G+.02,1.98);arch.rotation.x=-.25;g.add(arch);
-      const cols=['#8fe6ff','#ffcf4d','#ff8fb1','#b9ff9a'];
-      cols.forEach((c,i)=>{const m=new T.MeshBasicMaterial({color:c});const o=new T.Mesh(new T.SphereGeometry(.13,10,8),m);g.add(o);
-        anim.push(t=>{const a=t*(1+i*.3)+i*1.6;o.position.set(Math.cos(a)*.6,G+.5+Math.sin(a*1.3)*.3+(i*.1),2.2+Math.sin(a)*.4);});});
-      return 3.2;
+      g.rotation.y=-.4;
+      // 圓岩石：正面壓平挖出洞口
+      const rg=new T.IcosahedronGeometry(2.15,4),v=rg.attributes.position;for(let i=0;i<v.count;i++){let x=v.getX(i),y=v.getY(i),z=v.getZ(i);const k=1+.05*Math.sin(x*2.1+y*1.3)+.04*Math.sin(z*2.7-x*1.1)+.02*Math.sin(y*6+z*5);x*=k*1.22;y*=k*.92;z*=k;if(z>1.42&&Math.abs(x)<1.25&&y<1.5)z=1.42+(z-1.42)*.12;v.setXYZ(i,x,y,z);}
+      const rk=mesh(rg,M('#c2946a',{flatShading:true,roughness:.95}),0,G+.12,0,g);
+      const rim=tor(g,.98,.24,M('#ab7d56',{flatShading:true}),0,G,1.5,Math.PI);rim.scale.set(1.05,1.12,1);
+      const hole=mesh(new T.ExtrudeGeometry(archS(1.9,1.02),{depth:.05,bevelEnabled:false,curveSegments:16}),new T.MeshBasicMaterial({color:'#141a2c'}),0,G,1.56,g);
+      crystal(g,-1.75,G,1.55,1.1,'#a45be0');crystal(g,-1.3,G,1.98,.62,'#ff6f9c');crystal(g,1.7,G,1.6,1,'#22c4b4');crystal(g,2.15,G,1.05,.7,'#ff6f9c');crystal(g,1.25,G,2.05,.5,'#36d3c2');
+      stone(g,2.5,G,.1,.3,1);bush(g,-2.35,G,.9,.26);bush(g,2.35,G,1.7,.24,1);flower(g,-.8,G,2.45);flower(g,.85,G,2.5,'#ffd34d');
+      ['#4aa8ff','#ffd02e','#ff7fb0','#4fe08a'].forEach((c,i)=>{const o=mesh(new T.SphereGeometry(.17,16,12),M(c,{emissive:c,emissiveIntensity:.75,roughness:.3}),0,0,0,g);
+        anim.push(t=>{const a=(reduce?0:t*(.7+i*.2))+i*1.6;o.position.set(Math.cos(a)*.62,G+.68+Math.sin(a*1.3+i)*.3,1.95+Math.sin(a)*.28);});});
+      return 3.1;
     },
     drone(g){
-      // helipad
-      mesh(new T.CylinderGeometry(1.5,1.6,.18,20),M('#5d6b80'),0,G+.09,0,g);
-      mesh(new T.TorusGeometry(1.2,.06,6,28),M('#ffffff'),0,G+.19,0,g).rotation.x=Math.PI/2;
-      const hm=M('#ffd166');[[-.32,0,.14,.9],[.32,0,.14,.9],[0,0,.5,.14]].forEach(([x,z,w,d])=>mesh(new T.BoxGeometry(w,.04,d),hm,x,G+.2,z,g));
-      // soccer ring on a post
-      mesh(new T.CylinderGeometry(.06,.06,1.6,6),INK,-1.9,G+.8,-.9,g);
-      const ring=mesh(new T.TorusGeometry(.5,.09,8,20),M('#ff8fb1',{emissive:'#000000'}),-1.9,G+2.05,-.9,g);ring.rotation.y=.6;glow.push([ring.material,'#ff8fb1']);
-      // hovering quadcopter
-      const q=new T.Group();g.add(q);
-      mesh(new T.BoxGeometry(.6,.2,.6),M('#ffffff'),0,0,0,q);
-      const cam=mesh(new T.SphereGeometry(.1,8,6),M('#8fd8ea',{emissive:'#000000'}),0,-.05,.32,q);glow.push([cam.material,'#8fe6ff']);
-      const props=[];
-      [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{
-        const arm=mesh(new T.BoxGeometry(.9,.06,.08),INK,a*.35,0,b*.35,q);arm.rotation.y=a*b>0?-Math.PI/4:Math.PI/4;
-        mesh(new T.CylinderGeometry(.07,.07,.12,8),INK,a*.62,.06,b*.62,q);
-        const pr=mesh(new T.BoxGeometry(.62,.02,.08),M('#9fd4ff'),a*.62,.14,b*.62,q);props.push(pr);});
-      anim.push(t=>{const k=g.userData.hot?1:0;q.position.y=G+1.5+k*.5+(reduce?0:Math.sin(t*1.8)*.15);
-        q.rotation.y=reduce?0:Math.sin(t*.4)*.5;q.rotation.z=reduce?0:Math.sin(t*1.1)*.06;props.forEach((p,i)=>p.rotation.y=t*(20+k*15)*(i%2?1:-1));});
-      return 2.9;
+      puck(g,1.62,.26,SL,0,G,0);const wl=M('#f2f3f5');tor(g,1.25,.05,wl,0,G+.25,0).rotation.x=Math.PI/2;
+      [[-.32,.16,.95],[.32,.16,.95],[0,.6,.16]].forEach(([x,w,d])=>mesh(new T.BoxGeometry(w,.05,d),GD,x,G+.265,0,g));
+      const rg=sub(g,-1.95,G,-.95,.6);lathe(rg,[[0,0],[.34,0],[.3,.3],[.22,.5],[0,.52]],CR);const ring=tor(rg,.6,.15,M('#f0697f',{emissive:'#000000',roughness:.5}),0,1.2,0);glow.push([ring.material,'#ff5f86']);
+      bush(g,1.75,G,-1.05,.3,1);flower(g,1.7,G,1,'#7cc4ff');flower(g,-1.45,G,1.25);stone(g,1.95,G,.4,.17);
+      const q=sub(g),BL=M('#8fd3e6');
+      ball(q,.36,CR,0,0,0).scale.set(1.1,.5,1.35);ball(q,.24,BL,0,-.08,-.05).scale.set(1.2,.5,1.5);const cam=ball(q,.13,M('#2b3240'),0,-.12,.44,14,10);ball(q,.07,winM(),0,-.12,.54,10,8);
+      const props=[],PM=M('#3c4350');
+      [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const arm=cap(q,.07,.55,CR,a*.42,.03,b*.42);arm.rotation.set(Math.PI/2,0,0);arm.rotation.z=-Math.atan2(a,b);
+        cyl(q,.12,.1,.2,CR,a*.7,.06,b*.7,14);cyl(q,.1,.08,.1,BL,a*.7,-.08,b*.7,12);const pr=sub(q,a*.7,.2,b*.7);[-1,1].forEach(s=>ball(pr,.2,PM,s*.2,0,0,10,6).scale.set(1.1,.12,.32));props.push(pr);});
+      anim.push(t=>{const k=g.userData.hot?1:0;q.position.y=G+1.45+k*.5+(reduce?0:Math.sin(t*1.8)*.15);
+        q.rotation.y=reduce?0:Math.sin(t*.4)*.5;q.rotation.z=reduce?0:Math.sin(t*1.1)*.06;props.forEach((p,i)=>p.rotation.y=(reduce?.6:t*(20+k*15))*(i%2?1:-1));});
+      return 3;
     },
     dogpark(g){
-      // fenced lawn with a little staircase, a ball and a four-legged robot dog that trots in place
-      mesh(new T.CylinderGeometry(1.5,1.6,.14,24),M('#8fd06a'),0,G+.07,0,g);
-      const post=M('#e8c48f');
-      for(let i=0;i<14;i++){const a=i/14*Math.PI*2;mesh(new T.BoxGeometry(.08,.36,.08),post,Math.cos(a)*1.45,G+.3,Math.sin(a)*1.45,g);}
-      const rail=new T.Mesh(new T.TorusGeometry(1.45,.03,4,28),post);rail.rotation.x=Math.PI/2;rail.position.y=G+.38;g.add(rail);
-      [0,1,2].forEach(k=>mesh(new T.BoxGeometry(.32,.12*(k+1),.7),M('#cfc8b8'),-.75+k*.3,G+.14+.06*(k+1),-.55,g));
-      mesh(new T.SphereGeometry(.13,12,8),M('#ff6633'),.85,G+.27,.6,g);
-      const dog=new T.Group();dog.position.set(.15,G+.42,.25);dog.rotation.y=-.5;g.add(dog);
-      const body=M('#2c2f36'),leg=M('#8e949e');
-      mesh(new T.BoxGeometry(.9,.24,.36),body,0,.12,0,dog);
-      mesh(new T.BoxGeometry(.14,.16,.28),body,.5,.14,0,dog);
-      const eye=M('#8fe6ff',{emissive:'#000000'});glow.push([eye,'#8fe6ff']);
-      [-.07,.07].forEach(z=>mesh(new T.BoxGeometry(.02,.05,.05),eye,.575,.17,z,dog));
-      const legs=[];
-      [[.32,.2],[.32,-.2],[-.32,.2],[-.32,-.2]].forEach(([x,z],i)=>{const p=new T.Group();p.position.set(x,.04,z);dog.add(p);
-        mesh(new T.BoxGeometry(.08,.3,.08),leg,0,-.15,0,p);legs.push([p,i===0||i===3?0:Math.PI]);});
-      anim.push(t=>{if(reduce)return;legs.forEach(([p,ph])=>{p.rotation.z=Math.sin(t*5+ph)*.35;});dog.position.y=G+.42+Math.abs(Math.sin(t*5))*.03;});
-      // tall signpost with a bone-shaped sign so the park is easy to spot
-      mesh(new T.CylinderGeometry(.05,.05,2,6),post,-1.15,G+1.1,.55,g);
-      const bone=M('#fff4dc');
-      mesh(new T.BoxGeometry(.7,.16,.08),bone,-1.15,G+2.05,.55,g);
-      [[-.35,.07],[-.35,-.07],[.35,.07],[.35,-.07]].forEach(([x,y])=>mesh(new T.SphereGeometry(.1,8,6),bone,-1.15+x,G+2.05+y,.55,g));
+      const lawn=new T.CylinderGeometry(1.62,1.7,.12,32);flat(lawn,.16);mesh(lawn,grassM,0,G+.05,0,g);
+      const N=13;for(let i=0;i<N;i++){const a=i/N*TAU+.25;if(i===3)continue;const x=Math.cos(a)*1.55,z=Math.sin(a)*1.55;cyl(g,.085,.095,.58,WD,x,G+.38,z,9);ball(g,.085,WD,x,G+.67,z,8,6);
+        if(i!==2){const b=a+TAU/N/2,l=2*1.55*Math.sin(Math.PI/N);[.3,.52].forEach(y=>{const o=cap(g,.045,l-.1,WD,Math.cos(b)*1.51,G+y,Math.sin(b)*1.51);o.rotation.set(0,-b,0);o.rotateX(Math.PI/2);});}}
+      [0,1,2].forEach(k=>mesh(RB(.36,.17*(k+1),.7,.04),M('#d99a5a'),.1+k*.34,G+.11+.085*(k+1),-.85,g));
+      ball(g,.21,M('#ff7a1c',{roughness:.4}),.75,G+.31,.7);flower(g,-.7,G+.1,1,'#fff');
+      // 圓滾滾的機器狗
+      const dog=sub(g,-.1,G+.5,.2,-.55),D=M('#4b5263',{roughness:.45}),D2=M('#6e7688',{roughness:.45}),eye=M('#4db4ff',{emissive:'#2a9dff',emissiveIntensity:.7});
+      const bd=cap(dog,.2,.42,D,0,.16,0);bd.rotation.z=Math.PI/2;ball(dog,.23,D,.24,.18,0);ball(dog,.21,D,-.26,.16,0);
+      const nk=cap(dog,.1,.16,D2,.4,.4,0);nk.rotation.z=-.4;const hd=sub(dog,.5,.62,0);mesh(RB(.4,.34,.36,.14),D,0,0,0,hd);mesh(RB(.24,.17,.22,.07),D2,.26,-.06,0,hd);ball(hd,.045,M('#1d212b'),.39,-.01,0,8,6);
+      [-1,1].forEach(s=>{const e=mesh(new T.ConeGeometry(.085,.24,8),D,-.08,.25,s*.13,hd);e.rotation.x=s*.25;ball(hd,.06,eye,.17,.06,s*.13,10,8);const er=cyl(hd,.09,.09,.06,D2,-.05,0,s*.19,14);er.rotation.x=Math.PI/2;});
+      const tl=cap(dog,.035,.22,D2,-.5,.38,0);tl.rotation.z=.55;const legs=[];
+      [[.28,.17],[.28,-.17],[-.28,.17],[-.28,-.17]].forEach(([x,z],i)=>{const p=sub(dog,x,.08,z);ball(p,.12,D2,0,0,0,12,9);cap(p,.065,.16,D,0,-.18,0);ball(p,.085,D2,.03,-.31,0,10,8).scale.y=.7;legs.push([p,i===0||i===3?0:Math.PI]);});
+      anim.push(t=>{if(reduce)return;legs.forEach(([p,ph])=>{p.rotation.z=Math.sin(t*5+ph)*.35;});dog.position.y=G+.5+Math.abs(Math.sin(t*5))*.03;tl.rotation.x=Math.sin(t*9)*.4;});
+      // 骨頭木牌
+      cyl(g,.06,.07,1.5,WD,-1.2,G+.8,-1,10);const bn=sub(g,-1.2,G+1.7,-1,.25),bone=M('#f0d6a4');cap(bn,.13,.62,bone,0,0,0).rotation.z=Math.PI/2;[[-.42,.1],[-.42,-.1],[.42,.1],[.42,-.1]].forEach(([x,y])=>ball(bn,.16,bone,x,y,0,12,9));
       return 2.5;
     },
     math(g){
-      g.rotation.y=-.55; // its own islet with a giant abacus, set square and pencil
-      const b=mesh(new T.SphereGeometry(3,16,10),M('#f6dfa4'),0,-1.4,0,g);b.scale.set(1.25,.72,1.1);
-      const top=mesh(new T.CylinderGeometry(2.5,2.9,.3,18),M('#a9dc84'),0,G-.15,0,g);
-      const wood=M('#b9773f'),Y=G;
-      [[-1.5,1.1,.2,2.2],[1.5,1.1,.2,2.2],[0,2.2,3.2,.2],[0,.1,3.2,.2]].forEach(([x,y,w,h])=>mesh(new T.BoxGeometry(w,h,.3),wood,x,Y+y,0,g));
-      ['#ff8fb1','#ffcf4d','#8fd8ea','#9fd877'].forEach((c,r)=>{const y=Y+.5+r*.45;const rod=mesh(new T.CylinderGeometry(.03,.03,2.9,6),INK,0,y,0,g);rod.rotation.z=Math.PI/2;const mt=M(c,{emissive:'#000000'});glow.push([mt,c]);for(let i=0;i<6;i++){const bead=mesh(new T.SphereGeometry(.2,10,8),mt,-1.15+i*.42,y,0,g);if(i>3)anim.push(t=>{bead.position.x=-1.15+i*.42+(reduce?0:(Math.sin(t*.8+r)>0?.1:0));});}});
-      const tri=new T.Shape();tri.moveTo(0,0);tri.lineTo(1.5,0);tri.lineTo(0,1.1);tri.lineTo(0,0);
-      const ss=mesh(new T.ExtrudeGeometry(tri,{depth:.1,bevelEnabled:false}),M('#8fd8ea',{transparent:true,opacity:.85}),-2,Y,1.1,g);ss.rotation.y=.5;
-      const pen=new T.Group();pen.position.set(1.9,Y,.9);pen.rotation.z=-.25;g.add(pen);
-      mesh(new T.CylinderGeometry(.16,.16,1.5,6),M('#ffcf4d'),0,1,0,pen);mesh(new T.ConeGeometry(.16,.4,6),M('#f4e6c4'),0,.06,0,pen).rotation.x=Math.PI;mesh(new T.CylinderGeometry(.16,.16,.2,6),M('#ff8fb1'),0,1.85,0,pen);
-      return 3.6;
-    },
-    gifted(g){
-      g.rotation.y=.5; // its own islet: a triangle-number staircase of blocks under a spinning gold star
-      const b=mesh(new T.SphereGeometry(2.3,16,10),M('#f6dfa4'),0,-1.1,0,g);b.scale.set(1.2,.7,1.1);
-      mesh(new T.CylinderGeometry(1.95,2.3,.3,18),M('#a9dc84'),0,G-.15,0,g);
-      const cols=['#ff8fb1','#ffcf4d','#8fd8ea','#9fd877'];
-      cols.forEach((c,i)=>{const mt=M(c);for(let h=0;h<=i;h++)mesh(new T.BoxGeometry(.62,.62,.62),mt,-1.05+i*.7,G+.31+h*.64,-.2,g);});
-      const st=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.22:.55,a=Math.PI/2+i*Math.PI/5;i?st.lineTo(Math.cos(a)*r,Math.sin(a)*r):st.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
-      const sm=M('#ffcf4d',{emissive:'#000000'});glow.push([sm,'#ffb347']);
-      const star=mesh(new T.ExtrudeGeometry(st,{depth:.16,bevelEnabled:false}),sm,0,G+3.3,0,g);
-      anim.push(t=>{star.rotation.y=reduce?0:t*.9;star.position.y=G+3.3+(reduce?0:Math.sin(t*1.2)*.12);});
-      return 3.9;
-    },
-    gnature(g){
-      g.rotation.y=-.25; // its own islet: a big glass flask with a sprout, a tiny sun and an orbiting planet
-      const b=mesh(new T.SphereGeometry(2.3,16,10),M('#f6dfa4'),0,-1.1,0,g);b.scale.set(1.2,.7,1.1);
-      mesh(new T.CylinderGeometry(1.95,2.3,.3,18),M('#a9dc84'),0,G-.15,0,g);
-      const glass=M('#d8f1ff',{transparent:true,opacity:.5,roughness:.1});
-      mesh(new T.CylinderGeometry(.3,1,1.4,18),glass,-.45,G+.7,0,g);
-      mesh(new T.CylinderGeometry(.24,.24,.7,14),glass,-.45,G+1.75,0,g);
-      const liq=M('#7be0a0',{emissive:'#000000'});glow.push([liq,'#7be0a0']);
-      mesh(new T.CylinderGeometry(.62,.97,.62,18),liq,-.45,G+.33,0,g);
-      const bm=M('#ffffff',{transparent:true,opacity:.8}),bub=[0,1,2].map(i=>mesh(new T.SphereGeometry(.08,8,6),bm,-.45,G+.7,0,g));
-      anim.push(t=>bub.forEach((s,i)=>{const f=reduce?.3+i*.2:((t*.5+i/3)%1);s.position.set(-.45+Math.sin(i*2.1+t)*.12*(1-f),G+.55+f*1.7,0);}));
-      const stem=mesh(new T.CylinderGeometry(.04,.05,.8,6),M('#4f9e48'),-.45,G+2.45,0,g);
-      [[-1,.5],[1,-.5]].forEach(([s,r])=>{const lf=mesh(new T.SphereGeometry(.22,10,8),M('#7dd06a'),-.45+s*.2,G+2.75,0,g);lf.scale.set(1,.35,.6);lf.rotation.z=r;});
-      const sunM=M('#ffcf4d',{emissive:'#000000'});glow.push([sunM,'#ffb347']);
-      const sun=mesh(new T.SphereGeometry(.34,16,12),sunM,1.15,G+1.3,.2,g);
-      const pl=mesh(new T.SphereGeometry(.13,12,8),M('#6fa8dc'),1.15,G+1.3,.2,g);
-      anim.push(t=>{const a=reduce?1:t*.8;pl.position.set(1.15+Math.cos(a)*.75,G+1.3+Math.sin(a)*.2,.2+Math.sin(a)*.75);});
-      mesh(new T.CylinderGeometry(.05,.05,1.1,6),INK,1.15,G+.55,.2,g);
+      g.rotation.y=-.55;islet(g,2.95,.4); // 大算盤、三角板、鉛筆
+      const FR=M('#d08a3c'),fr=sub(g,-.25,G,-.35);
+      [[-1.65,1.2,.24,2.4],[1.65,1.2,.24,2.4],[0,2.36,3.5,.24],[0,.28,3.5,.24]].forEach(([x,y,w,h])=>mesh(RB(w,h,.3),FR,x,y,0,fr));[-1.65,1.65].forEach(x=>mesh(RB(.42,.2,.95),M('#e9bd7c'),x,.1,0,fr));
+      ['#f0607c','#2f9ddb','#ffb81f','#4aa82c'].forEach((c,r)=>{const y=2-r*.47;cyl(fr,.03,.03,3.2,M('#e9c58d'),0,y,0,8).rotation.z=Math.PI/2;const mt=M(c,{emissive:'#000000',roughness:.4});glow.push([mt,c]);
+        for(let i=0;i<7;i++){const x=i<4?-1.35+i*.41:.4+(i-4)*.41+(r%2)*.1,b=ball(fr,.205,mt,x,y,0,16,12);if(i===4)anim.push(t=>{b.position.x=x-(reduce?0:(Math.sin(t*.8+r)>.2?.12:0));});}});
+      const ts=new T.Shape();ts.moveTo(-1,0);ts.lineTo(1,0);ts.lineTo(-1,1.5);ts.lineTo(-1,0);const hl=new T.Path();hl.moveTo(-.72,.27);hl.lineTo(-.72,.93);hl.lineTo(.16,.27);hl.lineTo(-.72,.27);ts.holes.push(hl);
+      const ss=mesh(ext(ts,.06,.03),M('#cfeefc',{transparent:true,opacity:.72,roughness:.15}),.1,G+.05,1.35,g);ss.rotation.set(-.5,.15,0);
+      const pn=sub(g,1.95,G+.12,.55);pn.rotation.z=-.22;pn.rotation.x=.08;cyl(pn,.2,.2,.3,PK,0,.14,0,6);cyl(pn,.21,.21,.16,GY,0,.36,0,12);cyl(pn,.2,.2,1.35,GD,0,1.1,0,6);mesh(new T.ConeGeometry(.2,.42,6),M('#f3d3a0'),0,1.98,0,pn);mesh(new T.ConeGeometry(.075,.16,8),M('#2b3240'),0,2.13,0,pn);
+      bush(g,-2,G,-1.2,.36);bush(g,1.7,G,-1.4,.3,1);flower(g,-1.9,G,.8);flower(g,-1.5,G,1.3,'#ffd34d');
       return 3.7;
     },
+    gifted(g){
+      g.rotation.y=.5;islet(g,2.45,1.7); // 積木階梯和金色星星
+      ['#f0607c','#ffb81f','#3a9fd0','#43a32e'].forEach((c,i)=>{const mt=M(c,{roughness:.45});for(let h=0;h<=i;h++)mesh(RB(.7,.66,.74,.08),mt,-1.12+i*.73,G+.34+h*.66,-.2,g);});
+      const sm=M('#ffb81f',{emissive:'#000000',roughness:.35});glow.push([sm,'#ffb347']);const star=mesh(starG(.56,.2),sm,-.35,G+2.75,-.2,g);
+      anim.push(t=>{star.rotation.y=reduce?0:Math.sin(t*.8)*.9;star.position.y=G+2.75+(reduce?0:Math.sin(t*1.2)*.12);});
+      bush(g,-1.6,G,-.95,.4,1);bush(g,1.35,G,-1.3,.3);flower(g,-1.5,G,.8,'#ffd34d');flower(g,1.5,G,.85);flower(g,-.4,G,1.45,'#fff');stone(g,.6,G,1.1,.2);
+      return 3.8;
+    },
+    gnature(g){
+      g.rotation.y=-.25;islet(g,2.45,3.1); // 裝著綠色液體的燒瓶長出嫩芽，旁邊是小太陽和行星
+      const F=sub(g,-.5,G,-.1);puck(F,1.1,.14,GY,0,0,0);const fy=.14;
+      const liq=M('#35c948',{emissive:'#000000',roughness:.3});glow.push([liq,'#35e060']);lathe(F,[[0,.03],[.88,.03],[.94,.12],[.66,.72],[0,.72]],liq,0,fy,0);
+      lathe(F,[[.86,0],[.99,.06],[1.01,.16],[.36,1.42],[.32,1.6],[.32,2.05],[.4,2.12],[.36,2.16]],M('#dff4ff',{transparent:true,opacity:.36,roughness:.05,side:T.DoubleSide}),0,fy,0).castShadow=false;
+      const bm=M('#eaffea',{transparent:true,opacity:.85}),bub=[0,1,2].map(()=>ball(F,.07,bm,0,.9,0,8,6));
+      anim.push(t=>bub.forEach((s,i)=>{const f=reduce?.3+i*.2:((t*.5+i/3)%1);s.position.set(Math.sin(i*2.1+t)*.16*(1-f),fy+.7+f*.9,0);}));
+      const ST=M('#55b52d');tube(F,[[0,fy+.7,0],[.03,fy+1.6,0],[0,fy+2.5,0]],.05,ST,12);tube(F,[[0,fy+2.45,0],[.05,fy+2.85,0],[.2,fy+3,0],[.27,fy+2.87,0],[.17,fy+2.82,0]],.035,ST,16);
+      const lg=leafG(.72,.24,.45);[0,Math.PI].forEach(a=>{const l=mesh(lg,M('#62c433'),0,fy+2.45,0,F);l.rotation.y=a+.15;});
+      const sunM=M('#ffb81f',{emissive:'#000000',roughness:.45});glow.push([sunM,'#ffb347']);cyl(g,.05,.055,1.4,WD,1.25,G+.6,-.3,8);const su=sub(g,1.25,G+1.65,-.3);ball(su,.36,sunM,0,0,0);
+      for(let i=0;i<12;i++){const a=i/12*TAU,c=cap(su,.045,.12,sunM,Math.cos(a)*.49,Math.sin(a)*.49,0);c.rotation.z=a-Math.PI/2;}anim.push(t=>{su.rotation.z=reduce?0:t*.35;});
+      const pl=sub(g,1.45,G+.48,.85),pg=new T.IcosahedronGeometry(.42,5),pv=pg.attributes.position,q=V3();for(let i=0;i<pv.count;i++){q.fromBufferAttribute(pv,i).normalize();let k=1;[[1,.4,.5],[-.6,.5,.7],[.1,-.3,1],[.2,1,.1],[-1,-.2,-.2],[.4,.2,-1]].forEach(c=>{const d=V3(...c).normalize().distanceTo(q);if(d<.38)k-=.3*(1-(d/.38)**2);});q.multiplyScalar(.42*k);pv.setXYZ(i,q.x,q.y,q.z);}
+      mesh(soft(pg,.3),M('#5b9bdc'),0,0,0,pl);anim.push(t=>{pl.rotation.y=reduce?0:t*.5;});
+      bush(g,-1.75,G,.8,.28,1);flower(g,-.9,G,1.45,'#ffd34d');flower(g,.4,G,1.6);flower(g,-1.4,G,-1.3,'#fff');
+      return 4.2;
+    },
     earth(g){
-      g.rotation.y=-1.8; // its own islet: a smoking volcano, a seismograph drum drawing a wiggle, and a spinning typhoon over a mast
-      const b=mesh(new T.SphereGeometry(2.3,16,10),M('#f6dfa4'),0,-1.1,0,g);b.scale.set(1.25,.7,1.15);
-      mesh(new T.CylinderGeometry(2.05,2.4,.3,18),M('#a9dc84'),0,G-.15,0,g);
-      mesh(new T.CylinderGeometry(.42,1.35,1.9,9),M('#8a6a5a'),-.7,G+.95,-.5,g);mesh(new T.CylinderGeometry(.44,.62,.4,9),M('#6e5348'),-.7,G+1.75,-.5,g);
-      const lava=M('#ff7a3c',{emissive:'#ff5a1f',emissiveIntensity:.5});glow.push([lava,'#ff7a3c']);mesh(new T.CylinderGeometry(.34,.34,.06,9),lava,-.7,G+1.95,-.5,g);
-      [[-.28,.3],[.34,.5]].forEach(([x,z])=>{const l=mesh(new T.BoxGeometry(.13,.95,.07),lava,-.7+x,G+1.35,-.5+z,g);l.rotation.x=-.42;l.rotation.z=x>0?.14:-.12;});
-      const smoke=M('#f4f1ee',{transparent:true,opacity:.75}),puffs=[0,1,2].map(()=>mesh(new T.IcosahedronGeometry(.3,0),smoke,-.7,G+2.2,-.5,g));
-      anim.push(t=>puffs.forEach((m,i)=>{const f=reduce?.2+i*.3:((t*.16+i/3)%1);m.position.set(-.7+Math.sin(f*3+i)*.18,G+2.1+f*1.5,-.5);m.scale.setScalar(.5+Math.sin(f*Math.PI)*.8);}));
-      mesh(new T.BoxGeometry(1.15,.16,.8),M('#7fa7d6'),.75,G+.1,.95,g);
-      const drum=mesh(new T.CylinderGeometry(.3,.3,.8,16),M('#ffffff',{flatShading:false}),.75,G+.55,.95,g);drum.rotation.z=Math.PI/2;
-      const red=M('#e2504a');for(let i=0;i<9;i++)mesh(new T.BoxGeometry(.03,.07+.26*Math.abs(Math.sin(i*2.3))*(i>2&&i<7?1:.3),.02),red,.43+i*.08,G+.56,1.255,g);
-      const arm=mesh(new T.BoxGeometry(.04,.62,.04),INK,.75,G+.86,1.2,g);anim.push(t=>{arm.position.x=.75+(reduce?0:Math.sin(t*9)*.09*Math.max(0,Math.sin(t*.7)));});
-      const ty=new T.Group();ty.position.set(1.25,G+2.55,-.65);g.add(ty);mesh(new T.CylinderGeometry(.04,.05,2.3,6),INK,1.25,G+1.15,-.65,g);
-      const tw=M('#ffffff',{flatShading:false,emissive:'#000000'});glow.push([tw,'#bfe9ff']);const eye=mesh(new T.TorusGeometry(.24,.1,8,20),tw,0,0,0,ty);eye.rotation.x=Math.PI/2;
-      for(let k=0;k<3;k++)for(let i=0;i<8;i++){const a=k*2.094+i*.27,r=.32+i*.085;mesh(new T.SphereGeometry(.15-i*.013,8,6),tw,Math.cos(a)*r,0,Math.sin(a)*r,ty);}
-      ty.rotation.x=.35;const spin=new T.Group();while(ty.children.length)spin.add(ty.children[0]);ty.add(spin);anim.push(t=>{spin.rotation.y=reduce?0:t*1.1;});
-      return 3.9;
+      g.rotation.y=-1.8;islet(g,2.55,5.2); // 冒煙的火山、地震儀滾筒、颱風牌
+      const vx=-.75,vz=-.45,vg=new T.CylinderGeometry(.44,1.45,2.1,30,8,true),vv=vg.attributes.position;for(let i=0;i<vv.count;i++){const x=vv.getX(i),z=vv.getZ(i),a=Math.atan2(z,x),f=.5-vv.getY(i)/2.1,k=1+.07*f*Math.sin(a*7)-.16*Math.sin(f*Math.PI)+.035*Math.sin(a*13+f*4);vv.setX(i,x*k);vv.setZ(i,z*k);}vg.computeVertexNormals();
+      mesh(vg,M('#7d4a30',{side:T.DoubleSide}),vx,G+1.03,vz,g);
+      const lava=M('#ff5f1c',{emissive:'#ff4a10',emissiveIntensity:.45});glow.push([lava,'#ff6a2c']);cyl(g,.42,.42,.06,lava,vx,G+1.98,vz,20);tor(g,.43,.09,lava,vx,G+2.05,vz).rotation.x=Math.PI/2;
+      [[.4,.75],[1.35,.5],[2.3,.95],[3.5,.55],[4.6,.7],[5.6,.45]].forEach(([a,l])=>{const p=[];for(let i=0;i<4;i++){const y=i/3*l,r=.46+y*.42;p.push([vx+Math.cos(a+.05*i)*r,G+2.05-y,vz+Math.sin(a+.05*i)*r]);}tube(g,p,.095,lava,10);ball(g,.12,lava,...p[3],10,8);});
+      const smoke=M('#fff4e8',{transparent:true,opacity:.9}),puffs=[0,1,2,3].map(()=>ball(g,.32,smoke,vx,G+2.3,vz,14,10));
+      anim.push(t=>puffs.forEach((m,i)=>{const f=reduce?.1+i*.24:((t*.14+i/4)%1);m.position.set(vx+f*f*.9+Math.sin(f*3+i)*.1,G+2.25+f*1.5,vz);m.scale.setScalar(.35+Math.sin(f*Math.PI)*.9);}));
+      const se=sub(g,.7,G,1);mesh(RB(1.35,.14,.85),GY,0,.24,0,se);[[-.55,-.3],[.55,-.3],[-.55,.3],[.55,.3]].forEach(([x,z])=>cyl(se,.06,.08,.2,GY,x,.1,z,8));
+      const drum=cyl(se,.32,.32,.85,M('#f7e6c4'),0,.68,0,24);drum.rotation.z=Math.PI/2;[-.5,.5].forEach(x=>{cyl(se,.35,.35,.08,GY,x,.68,0,20).rotation.z=Math.PI/2;});
+      {const p=[];for(let i=0;i<=26;i++)p.push([-.36+i*.0277,.7+Math.sin(i*2.1)*(i>7&&i<20?.15:.02),.335]);tube(se,p,.013,M('#33302e'),80);}
+      const arm=mesh(RB(.05,.5,.05),INK,.1,.98,.3,se);anim.push(t=>{arm.position.x=.1+(reduce?0:Math.sin(t*9)*.09*Math.max(0,Math.sin(t*.7)));});
+      const tx=1.45,tz=-.55;cyl(g,.05,.06,1.9,WD,tx,G+.9,tz,8);const ty=sub(g,tx,G+2.3,tz,.9);const tw=M('#eef3f6',{emissive:'#000000'});glow.push([tw,'#8fc8e6']);const dk=cyl(ty,.62,.62,.12,tw,0,0,0,32);dk.rotation.x=Math.PI/2;tor(ty,.6,.075,CR,0,0,0);
+      const sw=sub(ty),SP=M('#6f9fc0');[.09,-.09].forEach(z=>{ball(sw,.09,SP,0,0,z,12,8).scale.z=.4;for(let k=0;k<3;k++){const p=[];for(let i=0;i<8;i++){const a=k*2.094+i*.33,r=.12+i*.052;p.push([Math.cos(a)*r,Math.sin(a)*r,z]);}tube(sw,p,.032,SP,16);}});anim.push(t=>{sw.rotation.z=reduce?0:t*1.1;});
+      bush(g,-1.9,G,.7,.36);bush(g,1.7,G,.45,.24,1);flower(g,-1.3,G,1.35);flower(g,.1,G,1.75,'#ffd34d');stone(g,-.6,G,1.35,.2);
+      return 4.2;
     },
     life(g){
-      g.rotation.y=2.16; // its own islet: a turning DNA helix, a beating heart on a stand and a pea vine
-      const b=mesh(new T.SphereGeometry(2.3,16,10),M('#f6dfa4'),0,-1.1,0,g);b.scale.set(1.2,.7,1.1);
-      mesh(new T.CylinderGeometry(1.95,2.3,.3,18),M('#a9dc84'),0,G-.15,0,g);
-      const dna=new T.Group();dna.position.set(0,G+.15,-.4);g.add(dna);mesh(new T.CylinderGeometry(.75,.85,.18,16),M('#f4e6c4'),0,G+.08,-.4,g);
-      const A1=M('#ff7f95',{flatShading:false,emissive:'#000000'}),A2=M('#6fb7ff',{flatShading:false,emissive:'#000000'}),rung=['#ffcf4d','#9fd877','#c9a8ff','#8fd8ea'].map(c=>M(c));glow.push([A1,'#ff7f95'],[A2,'#6fb7ff']);
-      for(let i=0;i<15;i++){const y=.15+i*.2,a=i*.5,x=Math.cos(a)*.55,z=Math.sin(a)*.55;mesh(new T.SphereGeometry(.14,10,8),A1,x,y,z,dna);mesh(new T.SphereGeometry(.14,10,8),A2,-x,y,-z,dna);if(i%2===0){const r=mesh(new T.CylinderGeometry(.045,.045,1.0,6),rung[(i/2)%4],0,y,0,dna);r.rotation.set(0,-a,Math.PI/2);}}
+      g.rotation.y=2.16;islet(g,2.45,2.3); // 旋轉的 DNA、跳動的愛心、豌豆藤
+      puck(g,.85,.14,GY,-.45,G,-.4);const dna=sub(g,-.45,G+.14,-.4);
+      const A1=M('#f0607c',{emissive:'#000000',roughness:.45}),A2=M('#3f9fdc',{emissive:'#000000',roughness:.45});glow.push([A1,'#ff7f95'],[A2,'#6fb7ff']);
+      [[0,A1],[Math.PI,A2]].forEach(([o,m])=>{const p=[];for(let i=0;i<=16;i++){const a=o+i*.46;p.push([Math.cos(a)*.56,.1+i*.19,Math.sin(a)*.56]);}tube(dna,p,.11,m,70);ball(dna,.11,m,...p[0],10,8);ball(dna,.11,m,...p[16],10,8);});
+      const RC=['#ffb81f','#4aa82c','#f0607c','#3f9fdc'].map(c=>M(c));for(let i=1;i<16;i+=1.5){const a=i*.46,y=.1+i*.19;[0,1].forEach(s=>{const c=cyl(dna,.045,.045,.52,RC[(Math.round(i)+s*2)%4],Math.cos(a)*(s?-.26:.26),y,Math.sin(a)*(s?-.26:.26),8);c.rotation.set(0,-a,Math.PI/2);});}
       anim.push(t=>{dna.rotation.y=reduce?.5:t*.6;});
-      const hs=new T.Shape();hs.moveTo(0,-.5);hs.bezierCurveTo(-.75,0,-.6,.55,-.28,.5);hs.bezierCurveTo(-.1,.48,0,.32,0,.24);hs.bezierCurveTo(0,.32,.1,.48,.28,.5);hs.bezierCurveTo(.6,.55,.75,0,0,-.5);
-      const hm=M('#ff5468',{emissive:'#000000',flatShading:false});glow.push([hm,'#ff5468']);const hg=new T.ExtrudeGeometry(hs,{depth:.22,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3});hg.translate(0,0,-.11);
-      const heart=mesh(hg,hm,-1.2,G+1.35,.75,g);mesh(new T.CylinderGeometry(.05,.07,.85,6),INK,-1.2,G+.42,.75,g);
+      const hm=M('#ef3b36',{emissive:'#000000',roughness:.4});glow.push([hm,'#ff4038']);const hx=.55,hz=1.15,heart=mesh(heartG(),hm,hx,G+1.1,hz,g);cyl(g,.05,.05,.6,LEAF[0],hx,G+.3,hz,8);[.4,2.8].forEach(a=>{mesh(leafG(.5,.2,.5),LEAF[2],hx,G+.22,hz,g).rotation.y=a;});
       anim.push(t=>{const p=(t*1.15)%1;heart.scale.setScalar(1+(reduce?0:.16*Math.exp(-p*7)+.09*Math.exp(-Math.pow((p-.28)*12,2))));});
-      const vine=M('#4f9e48'),leaf=M('#7dd06a'),pod=M('#9bd65b',{flatShading:false});mesh(new T.CylinderGeometry(.035,.045,1.7,6),M('#b9773f'),1.25,G+.85,.7,g);
-      for(let i=0;i<6;i++){const a=i*1.5,l=mesh(new T.SphereGeometry(.2,8,6),i%2?leaf:vine,1.25+Math.cos(a)*.2,G+.35+i*.24,.7+Math.sin(a)*.2,g);l.scale.set(1.1,.35,.75);l.rotation.set(0,-a,.3);}
-      [[.2,.75],[-.18,1.15]].forEach(([x,y])=>{const q=mesh(new T.SphereGeometry(.12,10,8),pod,1.25+x,G+y,.92,g);q.scale.set(.7,2,.5);q.rotation.z=x;});mesh(new T.SphereGeometry(.13,8,6),M('#f3e3ff'),1.25,G+1.8,.7,g);
-      return 3.9;
+      const px=1.45,pz=-.1,ST=M('#58b52c');cyl(g,.05,.055,2.7,M('#c98a45'),px,G+1.3,pz,8);{const p=[];for(let i=0;i<=18;i++){const a=i*.75,r=.09+.12*Math.sin(i*.9)**2;p.push([px+Math.cos(a)*r,G+.05+i*.14,pz+Math.sin(a)*r]);}tube(g,p,.045,ST,60);}
+      const pod=M('#6cc62f',{roughness:.45});[[.42,2.05,.3],[-.42,1.7,-.3],[.4,1.15,.35],[-.36,.95,-.2]].forEach(([x,y,r])=>{const q=sub(g,px+x,G+y,pz+.12);q.rotation.z=r;ball(q,.13,pod,0,0,0,12,10).scale.set(.75,2.3,.7);[-.13,0,.13].forEach(k=>ball(q,.085,pod,.03,k,.05,9,7));});
+      const lf=leafG(.46,.26,.4);[[0,.6,.5],[2,1.05,.9],[4,1.5,.8],[1,1.95,.8],[3,2.35,.7]].forEach(([a,y,s])=>{const l=mesh(lf,ST,px,G+y,pz,g);l.rotation.y=a;l.scale.setScalar(.7+s*.4);});
+      bush(g,-1.75,G,.5,.32,1);flower(g,-.8,G,1.3);flower(g,-1.2,G,1.1,'#ffd34d');flower(g,1.5,G,.95,'#fff');stone(g,-.1,G,1.6,.15);
+      return 4.1;
     },
     lab(g){
-      // white lab building with a light-blue glass dome; a pendulum swings inside, a little seesaw rocks outside
-      mesh(new T.BoxGeometry(2.4,.25,1.9),M('#dfe9f5'),0,G+.12,0,g);
-      mesh(new T.BoxGeometry(2,1.2,1.5),M('#ffffff'),0,G+.85,0,g);
-      const win=M('#8fd8ea',{emissive:'#000000'});glow.push([win,'#8fe6ff']);
-      [-.62,.62].forEach(x=>mesh(new T.BoxGeometry(.4,.34,.04),win,x,G+1.02,.76,g));
-      mesh(new T.BoxGeometry(.42,.62,.05),M('#7fa7d6'),0,G+.56,.77,g);
-      mesh(new T.CylinderGeometry(.8,.84,.12,20),M('#b3d4ff'),0,G+1.51,0,g);
-      const dome=mesh(new T.SphereGeometry(.74,20,12,0,Math.PI*2,0,Math.PI/2),M('#b3d4ff',{flatShading:false,transparent:true,opacity:.5,roughness:.1,metalness:.2}),0,G+1.57,0,g);dome.castShadow=false;
-      const pv=new T.Group();pv.position.set(0,G+2.18,0);g.add(pv);
-      mesh(new T.CylinderGeometry(.015,.015,.52,4),INK,0,-.26,0,pv);
-      const bob=mesh(new T.SphereGeometry(.1,12,8),M('#ffcf4d',{emissive:'#000000'}),0,-.55,0,pv);glow.push([bob.material,'#ffcf4d']);
-      anim.push(t=>{pv.rotation.z=reduce?0:Math.sin(t*2.2)*.45;});
-      const ss=new T.Group();ss.position.set(1.55,G,.95);ss.rotation.y=-.3;g.add(ss);
-      mesh(new T.ConeGeometry(.14,.24,3),M('#7fa7d6'),0,.12,0,ss);
-      const bm=new T.Group();bm.position.y=.25;ss.add(bm);
-      mesh(new T.BoxGeometry(1,.04,.18),M('#e8c48f'),0,0,0,bm);
-      mesh(new T.BoxGeometry(.15,.15,.15),M('#d64545'),-.3,.095,0,bm);
-      mesh(new T.BoxGeometry(.1,.1,.1),M('#4f8fe0'),.45,.07,0,bm);
-      anim.push(t=>{bm.rotation.z=reduce?0:Math.sin(t*.9)*.1;});
-      return 2.6;
+      puck(g,1.75,.14,M('#d8d2c8'),0,G,0).scale.set(1,1,.86);
+      mesh(RB(2.35,1.35,1.75,.16),CR,0,G+.78,0,g);puck(g,1,.14,CR,0,G+1.42,0);
+      const gl=M('#bfe9ff',{transparent:true,opacity:.34,roughness:.05});mesh(new T.SphereGeometry(.9,32,14,0,TAU,0,Math.PI/2),gl,0,G+1.54,0,g).castShadow=false;
+      [0,1].forEach(i=>{tor(g,.9,.045,CR,0,G+1.54,0,Math.PI).rotation.y=i*Math.PI/2+Math.PI/4;});puck(g,.32,.12,CR,0,G+2.4,0,20);tor(g,.92,.06,CR,0,G+1.56,0).rotation.x=Math.PI/2;
+      const pv=sub(g,0,G+2.38,0),gb=M('#f0a818',{emissive:'#000000',roughness:.25,metalness:.35});glow.push([gb,'#ffb52e']);cyl(pv,.025,.025,.5,GD,0,-.25,0,6);ball(pv,.19,gb,0,-.56,0,18,14);tor(pv,.19,.03,GD,0,-.56,0).rotation.x=Math.PI/2;anim.push(t=>{pv.rotation.z=reduce?0:Math.sin(t*2.2)*.45;});
+      mesh(ext(archS(.68,1),.08,.04),CR,0,G+.12,.88,g);mesh(ext(archS(.5,.84),.08,.03),M('#1b87cf',{roughness:.4}),0,G+.13,.93,g);ball(g,.045,GD,.15,G+.5,1.01,8,6);mesh(RB(.95,.12,.34,.05),CR,0,G+1.27,1,g);mesh(RB(.8,.12,.3,.04),GY,0,G+.12,1.12,g);
+      const wm=winM();[-.8,.8].forEach(x=>{mesh(RB(.54,.5,.08,.05),CR,x,G+.86,.87,g);mesh(RB(.42,.38,.08,.04),wm,x,G+.86,.9,g);});[-1,1].forEach(s=>mesh(RB(.08,.42,.6,.04),wm,s*1.17,G+.86,0,g));
+      const ss=sub(g,1.5,G,1.35,-.3);const wd=new T.Shape();wd.moveTo(-.2,0);wd.lineTo(.2,0);wd.lineTo(.07,.34);wd.lineTo(-.07,.34);wd.lineTo(-.2,0);mesh(ext(wd,.16,.03),CR,0,0,0,ss);const bm=sub(ss,0,.36,0);mesh(RB(1.45,.07,.24,.03),M('#dc9440'),0,0,0,bm);puck(bm,.16,.08,PK,-.6,.03,0,16);puck(bm,.16,.08,M('#3a9fd0'),.6,.03,0,16);
+      anim.push(t=>{bm.rotation.z=reduce?.12:Math.sin(t*.9)*.18;});
+      bush(g,-1.65,G,.55,.3);bush(g,1.6,G,-.7,.28,1);flower(g,-1.2,G,1.45,'#ffb347');stone(g,-.75,G,1.55,.17);
+      return 3.3;
     },
     maze(g){
-      mesh(new T.BoxGeometry(4,.15,3.2),M('#eadbb5'),0,G+.07,0,g);
-      const hedge=M('#4f9e48');
-      [[0,-1.5,4,.3],[0,1.5,4,.3],[-1.9,0,.3,3.2],[1.9,.4,.3,2.4],[-.6,-.6,2.4,.3],[.6,.4,2.4,.3],[-.9,1,.3,1]].forEach(([x,z,w,d])=>mesh(new T.BoxGeometry(w,.55,d),hedge,x,G+.42,z,g));
-      // floating Sierpinski tetrahedron
-      const sp=new T.Group();sp.position.set(0,G+2.4,0);g.add(sp);
-      const tg=new T.TetrahedronGeometry(.42,0),tm=M('#ffcf4d',{emissive:'#000000'});glow.push([tm,'#ffb347']);
-      const V=[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]];
-      V.forEach(a=>V.forEach(b=>{const m=new T.Mesh(tg,tm);m.position.set((a[0]+b[0]*.5)*.42,(a[1]+b[1]*.5)*.42,(a[2]+b[2]*.5)*.42);m.castShadow=true;sp.add(m);}));
-      sp.rotation.set(.6,0,.8);
-      anim.push(t=>{sp.rotation.y=t*.5;sp.position.y=G+2.4+(reduce?0:Math.sin(t*1.1)*.15);});
-      return 3.4;
+      const sg=RB(4.45,.18,3.65,.08).clone();flat(sg,.2);mesh(sg,sandM,0,G+.06,0,g);
+      const hg=M('#7ec94f',{map:grassM.map,roughness:1});
+      [[-1.2,-1.55,1.9,.42],[1.2,-1.55,1.9,.42],[-1.15,1.55,2,.42],[1.25,1.55,1.8,.42],[-1.95,0,.42,3.5],[1.95,0,.42,3.5],[-.75,-.8,1.5,.36],[.95,-.75,.36,1.2],[-1.05,.35,.36,1.4],[.1,.1,1.5,.36],[.75,.75,1.4,.36]].forEach(([x,z,w,d])=>{
+        const h=RB(w,.68,d,.15).clone(),u=h.attributes.uv,p=h.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);u.setXY(i,(p.getX(i)+x+y*.6)*.55,(p.getZ(i)+z-y*.6)*.55);}mesh(h,hg,x,G+.46,z,g);});
+      [[-2.1,1.75],[2.1,1.75],[-2.1,-1.75]].forEach(([x,z],i)=>flower(g,x,G+.12,z,['#ff86a3','#fff','#ffd34d'][i]));
+      // 金色的謝爾賓斯基三角錐：小三角錐一層一層疊起來
+      const sp=sub(g,0,G+1.9,0),tm=M('#ffb41c',{emissive:'#000000',flatShading:true,roughness:.35,metalness:.2});glow.push([tm,'#ffa52e']);
+      const V=[0,1,2].map(i=>V3(Math.cos(i*2.094+.52)*.943,-.333,Math.sin(i*2.094+.52)*.943)).concat([V3(0,1,0)]),pos=[],F=[[0,1,2],[0,3,1],[1,3,2],[2,3,0]];
+      const rec=(c,s,n)=>{if(!n){F.forEach(f=>f.forEach(i=>{const q=V[i].clone().multiplyScalar(s).add(c);pos.push(q.x,q.y,q.z);}));return;}V.forEach(v=>rec(c.clone().addScaledVector(v,s/2),s/2,n-1));};rec(V3(0,0,0),1.35,3);
+      const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pos,3));pg.computeVertexNormals();tm.side=T.DoubleSide;mesh(pg,tm,0,0,0,sp);
+      anim.push(t=>{sp.rotation.y=reduce?.3:t*.5;sp.position.y=G+1.9+(reduce?0:Math.sin(t*1.1)*.12);});
+      return 3.7;
     },
   };
 
   ZONES.forEach(z=>{
     const g=new T.Group();g.position.set(z.x,0,z.z);g.userData.zone=z.id;scene.add(g);
-    const fn=LANDMARK[z.id]||(gg=>{mesh(new T.BoxGeometry(1.2,1.2,1.2),M(z.color),0,G+.6,0,gg);return 2;});
+    const fn=LANDMARK[z.id]||(gg=>{mesh(RB(1.2,1.2,1.2),M(z.color),0,G+.6,0,gg);return 2;});
     z.h=fn(g);groups[z.id]=g;
     g.traverse(o=>{if(o.isMesh){o.userData.zone=z.id;picks.push(o);}});
   });
@@ -724,30 +764,40 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
 
   /* decorations */
   // center fountain / plaza
-  mesh(new T.CylinderGeometry(1,1.1,.25,14),M('#f4e6c4'),0,G+.1,0);
-  const fountain=mesh(new T.CylinderGeometry(.5,.6,.5,14),M('#8fd8ea',{flatShading:false}),0,G+.4,0);
+  puck(scene,1.25,.16,M('#ecdcbc'),0,G,0);lathe(scene,[[.95,.1],[1,.36],[.92,.42],[.82,.36],[.8,.2]],CR,0,G,0);cyl(scene,.84,.84,.05,M('#4cc3ee',{roughness:.1}),0,G+.3,0);cyl(scene,.12,.18,.6,CR,0,G+.5,0,14);lathe(scene,[[0,.62],[.2,.66],[.42,.84],[.36,.86],[0,.78]],CR,0,G,0);
+  cyl(scene,.33,.33,.04,M('#4cc3ee',{roughness:.1}),0,G+.84,0);
   const jet=mesh(new T.SphereGeometry(.22,10,8),M('#dff6ff',{transparent:true,opacity:.85}),0,G+.9,0);
   anim.push(t=>{jet.position.y=G+.85+(reduce?0:Math.abs(Math.sin(t*2))*.35);});
   // candy signpost at plaza
-  const post=mesh(new T.CylinderGeometry(.06,.06,1.6,8),M('#ff8fb1'),-1.4,G+.8,.6);
+  const post=mesh(new T.CylinderGeometry(.06,.06,1.6,8),M('#f0697f'),-1.4,G+.8,.6);
   // soon islet
   const soon=new T.Group();soon.position.set(SOON.x,0,SOON.z);scene.add(soon);
-  const isl=mesh(new T.SphereGeometry(1.8,12,8),M('#f6dfa4'),0,-.9,0,soon);isl.scale.set(1.3,.5,1);
-  mesh(new T.CylinderGeometry(.07,.07,1.6,6),M('#a0683c'),0,.5,0,soon);
+  {const q=new T.SphereGeometry(1.8,32,16);q.scale(1.35,.62,1.05);flat(q,.13);mesh(q,sandM,0,-.72,0,soon);}
+  mesh(new T.CylinderGeometry(.07,.07,1.6,6),M('#b8692f'),0,.5,0,soon);
   const sign=mesh(new T.BoxGeometry(1.5,.75,.08),new T.MeshStandardMaterial({map:textTex('施工中')}),0,1.15,.05,soon);
-  [[.6,.0,.5],[-.7,0,-.3]].forEach(([x,y,z],i)=>{const c=mesh(new T.ConeGeometry(.16,.4,8),M(i?'#ff8fb1':'#ffa24d'),x,.15,z,soon);});
+  [[.6,.0,.5],[-.7,0,-.3]].forEach(([x,y,z],i)=>{const c=mesh(new T.ConeGeometry(.16,.4,8),M(i?'#f0697f':'#ffa24d'),x,.15,z,soon);});
   soon.rotation.y=-.6;
   // sailboat
   const boat=new T.Group();scene.add(boat);
-  mesh(new T.BoxGeometry(1.4,.35,.6),M('#ff8fb1'),0,.15,0,boat);
+  mesh(RB(1.4,.35,.6),M('#f0697f'),0,.15,0,boat);
   const sail=new T.Shape();sail.moveTo(0,0);sail.lineTo(0,1.4);sail.lineTo(.9,0);sail.lineTo(0,0);
   const sm2=mesh(new T.ShapeGeometry(sail),new T.MeshStandardMaterial({color:'#ffffff',side:T.DoubleSide}),-.2,.35,0,boat);
   mesh(new T.CylinderGeometry(.04,.04,1.5,5),INK,-.2,1.05,0,boat);
   anim.push(t=>{const a=(reduce?1:t*.07)+2;boat.position.set(Math.cos(a)*29,.05+Math.sin(t*1.5)*.06,Math.sin(a)*26);boat.rotation.y=-a;boat.rotation.z=Math.sin(t*1.3)*.05;});
+  // 往遊戲島的飛船：停在觀星山丘後面的海上，點一下就出發
+  const ship=new T.Group();ship.position.set(6.2,.9,-16);ship.rotation.y=-.35;scene.add(ship);groups.gameisle=ship;
+  {const og=M('#ff8a5c',{flatShading:false}),cr=M('#fff4dc',{flatShading:false}),tl=M('#2fa39b',{flatShading:false});
+   mesh(new T.SphereGeometry(1,20,14),cr,0,1.9,0,ship).scale.set(2,.95,1);[-.85,0,.85].forEach(x=>{const r=mesh(new T.TorusGeometry(.97*Math.sqrt(1-(x/2)**2),.08,8,28),tl,x,1.9,0,ship);r.rotation.y=Math.PI/2;});
+   mesh(new T.SphereGeometry(1,18,12,0,Math.PI*2,Math.PI/2,Math.PI/2),og,0,.15,0,ship).scale.set(1.35,.75,.7);mesh(new T.CylinderGeometry(1,1,.1,20),cr,0,.17,0,ship).scale.set(1.36,1,.71);
+   [[-.8,.35],[.8,.35],[-.8,-.35],[.8,-.35]].forEach(([x,z])=>mesh(new T.CylinderGeometry(.03,.03,1.1,5),INK,x,.7,z,ship));
+   [0,1,2].forEach(i=>{const f=new T.Group();f.position.set(-1.8,1.9,0);f.rotation.x=i*Math.PI*2/3;ship.add(f);mesh(RB(.65,.6,.08),og,0,.5,0,f);});
+   const lm=M('#fff1b8',{emissive:'#000000'});glow.push([lm,'#ffd77a']);for(let i=0;i<4;i++)mesh(new T.SphereGeometry(.1,8,6),lm,-.75+i*.5,-.08,.62,ship);
+   ship.traverse(o=>{if(o.isMesh){o.userData.zone='gameisle';picks.push(o);}});
+   anim.push(t=>{ship.position.y=.9+(reduce?0:Math.sin(t*.9)*.25);ship.scale.setScalar(ship.userData.hot?1.25:1.15);});}
   // clouds
-  const cloudM=new T.MeshStandardMaterial({color:'#ffffff',flatShading:true,roughness:1,transparent:true,opacity:.95});
+  const cloudM=new T.MeshStandardMaterial({color:'#ffffff',roughness:1,transparent:true,opacity:.97,emissive:'#9fb8d8',emissiveIntensity:.22});
   const clouds=[[-21,17,-21],[17,18,-24],[3,21,-32],[-32,16,5],[34,17,-5],[-10,20,-38],[26,19,14],[-28,18,-12]].map(([x,y,z],i)=>{const c=new T.Group();c.position.set(x,y,z);scene.add(c);
-    [[0,0,0,1.2],[1.1,-.2,.2,.9],[-1.1,-.25,0,.85],[.4,.5,-.2,.8]].forEach(([a,b,d,s])=>{const m=new T.Mesh(new T.IcosahedronGeometry(s,0),cloudM);m.position.set(a,b,d);c.add(m);});
+    [[0,.1,0,1.2],[1.15,-.2,.2,.9],[-1.15,-.25,0,.85],[.5,.45,-.2,.9],[1.9,-.4,0,.6],[-1.85,-.42,.1,.5],[.3,-.3,.75,.75],[-.5,-.35,.6,.7]].forEach(([a,b,d,s])=>{const m=new T.Mesh(new T.SphereGeometry(s,16,12),cloudM);m.position.set(a,b,d);c.add(m);});
     anim.push(t=>{c.position.x=x+(reduce?0:Math.sin(t*.05+i)*2.5);});return c;});
   // night stars
   const sp=new Float32Array(600*3);for(let i=0;i<600;i++){const th=Math.random()*Math.PI*2,ph=Math.random()*1.25,R=90;sp[i*3]=R*Math.sin(ph)*Math.cos(th);sp[i*3+1]=R*Math.cos(ph)*.8+5;sp[i*3+2]=R*Math.sin(ph)*Math.sin(th);}
@@ -756,13 +806,13 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   const moon=new T.Mesh(new T.SphereGeometry(2,16,12),new T.MeshBasicMaterial({color:'#fff6d6',transparent:true,opacity:0,fog:false}));moon.position.set(-30,30,-50);scene.add(moon);
 
   /* ---------- 美化：花草樹木、池塘、海灘、燈塔、路燈、小動物 ---------- */
-  const CLK=[1.1,7.1],POND=[1.7,-2.7];let hourNow=12;
+  const CLK=[-1.15,7.2],POND=[1.7,-2.7];let hourNow=12;
   let seed=20261209;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
   const MAIN=ZONES.filter(z=>!onIsle(z));
   // 建築底部的柔和陰影（假的環境陰影）：一張漸層貼圖，幾乎不花效能
   {const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d'),gr=cx.createRadialGradient(64,64,6,64,64,64);
    gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gr;cx.fillRect(0,0,128,128);
-   const aoM=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),color:'#1f4a2c',transparent:true,opacity:.3,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+   const aoM=new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),color:'#1f4a2c',transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
    MAIN.forEach(z=>{const r=z.id==='stars'?4.6:z.id==='maze'?3.3:2.7,g=new T.CircleGeometry(r,24);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,aoM);m.position.set(z.x,G+.03,z.z);m.renderOrder=1;scene.add(m);});}
   const segD=(x,z,bx,bz)=>{const l=bx*bx+bz*bz,t=Math.max(0,Math.min(1,(x*bx+z*bz)/l));return Math.hypot(x-bx*t,z-bz*t);};
   const keep=[[0,0,1.9],[CLK[0],CLK[1],2.5],[POND[0],POND[1],1.5],[-1.4,.6,.5]];
@@ -775,34 +825,29 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   const bpos=(deg,f)=>{const a=deg*Math.PI/180,r=rAt(a);return[Math.cos(a)*RX*r*f,Math.sin(a)*RZ*r*f];};
   const quiet=m=>{m.castShadow=false;return m;};
 
-  // 草地上的淺色草斑
-  {const pm=new T.MeshStandardMaterial({color:'#b5e88c',roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-   for(let i=0;i<11;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*.72,c=new T.Mesh(new T.CircleGeometry(1.1+rnd()*1.5,9),i%3?pm:new T.MeshStandardMaterial({color:'#8fce68',roughness:1,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-     c.rotation.x=-Math.PI/2;c.rotation.z=rnd()*3;c.position.set(Math.cos(a)*GX*d,G+.004,Math.sin(a)*GZ*d);c.receiveShadow=true;scene.add(c);}}
-
   // 池塘：荷葉、小花和一隻繞圈游的小黃鴨
   {const p=new T.Group();p.position.set(POND[0],G,POND[1]);scene.add(p);
    quiet(mesh(new T.CylinderGeometry(1.05,1.05,.05,22),M('#62c8e2',{flatShading:false,roughness:.15,metalness:.1}),0,.03,0,p));
-   const st=M('#d9d2c4');for(let i=0;i<11;i++){const a=i/11*6.28+.2,r=.16+rnd()*.1;mesh(new T.DodecahedronGeometry(r,0),st,Math.cos(a)*1.1,.07,Math.sin(a)*1.1,p).rotation.y=rnd()*3;}
+   for(let i=0;i<11;i++){const a=i/11*6.28+.2,r=.17+rnd()*.1;mesh(new T.DodecahedronGeometry(r,1),STONE[i%3],Math.cos(a)*1.1,.07,Math.sin(a)*1.1,p).rotation.y=rnd()*3;}
    const pad=M('#57b25c');[[.45,.35],[-.5,-.2],[.1,-.6]].forEach(([x,z],i)=>{quiet(mesh(new T.CylinderGeometry(.2,.2,.02,8),pad,x,.07,z,p));if(i<2)quiet(mesh(new T.IcosahedronGeometry(.07,0),M('#ff9ec4'),x+.04,.13,z,p));});
    const duck=new T.Group();p.add(duck);const dy=M('#ffd84d',{flatShading:false});
    mesh(new T.SphereGeometry(.14,10,8),dy,0,.14,0,duck).scale.set(1.25,.8,.9);mesh(new T.SphereGeometry(.09,10,8),dy,.13,.28,0,duck);mesh(new T.ConeGeometry(.035,.09,6),M('#ff8a3d'),.24,.27,0,duck).rotation.z=-Math.PI/2;
    anim.push(t=>{const a=reduce?1:t*.5;duck.position.set(Math.cos(a)*.5,Math.sin(t*3)*.008,Math.sin(a)*.5);duck.rotation.y=-a-Math.PI/2;});}
 
   // 樹：圓樹、松樹、櫻花樹
-  const pineM=[M('#3f9a5c'),M('#35875a')],trunkM=M('#8a5a34');
+  const pineM=[M('#2f8f4a'),M('#278043')],trunkM=M('#8a5a34');
   function pine(x,z,s){const g=new T.Group();g.position.set(x,G,z);g.scale.setScalar(s);scene.add(g);
     mesh(new T.CylinderGeometry(.1,.14,.5,6),trunkM,0,.25,0,g);
-    [[.62,.9,.78],[.5,.8,1.28],[.36,.7,1.75]].forEach(([r,h,y],i)=>mesh(new T.ConeGeometry(r,h,7),pineM[i%2],0,y,0,g));}
-  scatter(20,.75,(x,z,i)=>{const s=.75+rnd()*.5;if(i%4===1)pine(x,z,s*1.05);else tree(scene,x,z,s,i%4===3?'#ffb7d0':i%2?'#6dbb5c':'#58ad55').rotation.y=rnd()*6;});
+    [[.68,.8,.42],[.55,.72,.9],[.4,.7,1.34]].forEach(([r,h,y],i)=>lathe(g,[[0,0],[r*.8,.02],[r,.1],[r*.9,.2],[r*.42,h*.62],[.06,h],[0,h+.02]],pineM[i%2],0,y,0,18));}
+  scatter(20,.75,(x,z,i)=>{const s=.75+rnd()*.5;if(i%4===1)pine(x,z,s*1.05);else tree(scene,x,z,s,i%4===3?'#ff9ec0':i%2?'#5cb832':'#46a32c').rotation.y=rnd()*6;});
   // 矮樹叢
-  {const bm=[M('#4f9e48'),M('#66b85a')];scatter(16,.45,(x,z,i)=>{const b=mesh(new T.IcosahedronGeometry(.34+rnd()*.14,0),bm[i%2],x,G+.2,z);b.scale.set(1.25,.75,1.1);b.rotation.y=rnd()*3;});}
+  {scatter(16,.45,(x,z,i)=>{bush(scene,x,G-.03,z,.27+rnd()*.12,i);rnd();});}
   // 小花和草叢（用 InstancedMesh，數量多也不吃效能）
-  {const dm=new T.Object3D(),fg=new T.IcosahedronGeometry(.085,0);
-   ['#ff8fb1','#ffd34d','#ffffff','#c9a8ff','#ff7a6b'].forEach(c=>{const n=42,im=new T.InstancedMesh(fg,M(c),n);let k=0;
+  {const dm=new T.Object3D(),fg=new T.SphereGeometry(.09,8,6);
+   ['#f0697f','#ffd34d','#ffffff','#c9a8ff','#ff7a6b'].forEach(c=>{const n=42,im=new T.InstancedMesh(fg,M(c),n);let k=0;
      scatter(14,.1,(x,z)=>{for(let j=0;j<3;j++){dm.position.set(x+(rnd()-.5)*.55,G+.07,z+(rnd()-.5)*.55);dm.scale.setScalar(.8+rnd()*.6);dm.updateMatrix();im.setMatrixAt(k++,dm.matrix);}},false);
      im.count=k;im.receiveShadow=true;scene.add(im);});
-   const tg=new T.ConeGeometry(.06,.3,4),tm=new T.InstancedMesh(tg,M('#74c05c'),240);let k=0;
+   const tg=new T.ConeGeometry(.06,.3,4),tm=new T.InstancedMesh(tg,M('#4fae2f'),240);let k=0;
    scatter(80,.05,(x,z)=>{for(let j=0;j<3;j++){dm.position.set(x+(rnd()-.5)*.25,G+.14,z+(rnd()-.5)*.25);dm.rotation.set((rnd()-.5)*.5,rnd()*3,(rnd()-.5)*.5);dm.scale.setScalar(.7+rnd()*.7);dm.updateMatrix();tm.setMatrixAt(k++,dm.matrix);}},false);
    tm.count=k;scene.add(tm);}
 
@@ -815,21 +860,21 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
    anim.push(()=>{haloM.opacity=night*.32;});}
 
   // 海灘：椰子樹、石頭、海星、陽傘、沙堡、海灘球
-  [22,48,80,112,150,175,203,236,264,296,345].forEach((d,i)=>{const[x,z]=bpos(d,.93);palm(x,z,rnd()*6).scale.setScalar(.9+rnd()*.35);});
-  {const rm=[M('#b9b2a6'),M('#a39b8e')];for(let i=0;i<18;i++){const[x,z]=bpos(rnd()*360,.95+rnd()*.1),r=.14+rnd()*.24;const k=quiet(mesh(new T.DodecahedronGeometry(r,0),rm[i%2],x,SB+r*.3,z));k.scale.y=.7;k.rotation.set(rnd(),rnd()*3,rnd());}
-   const sf=M('#ff8a7a');[35,98,131,188,250].forEach(d=>{const[x,z]=bpos(d,.97);const m=quiet(mesh(star5(.17,.07,.03),sf,x,SB+.05,z));m.rotation.set(-Math.PI/2,0,rnd()*3);});
-   [[66,'#ff8fb1','#8fd8ea'],[124,'#ffcf4d','#ff8fb1'],[94,'#8fd8ea','#ffe08a']].forEach(([d,c1,c2])=>{const[x,z]=bpos(d,.95),u=new T.Group();u.position.set(x,SB,z);u.rotation.z=.12;u.rotation.y=rnd()*3;scene.add(u);
+  [20,55,80,150,175,203,236,264,296,345].forEach((d,i)=>{const[x,z]=bpos(d,.93);palm(x,z,rnd()*6).scale.setScalar(.9+rnd()*.35);});
+  {for(let i=0;i<18;i++){const[x,z]=bpos(rnd()*360,.95+rnd()*.1),r=.14+rnd()*.24;const k=quiet(mesh(new T.DodecahedronGeometry(r,1),STONE[i%3],x,SB+r*.3,z));k.scale.y=.7;k.rotation.set(rnd(),rnd()*3,rnd());}
+   const sf=M('#ff8a7a');[35,98,131,188,250].forEach(d=>{const[x,z]=bpos(d,.97);const m=quiet(mesh(starG(.2,.05),sf,x,SB+.07,z));m.rotation.set(-Math.PI/2,0,rnd()*3);});
+   [[66,'#f0697f','#8fd8ea'],[124,'#ffcf4d','#f0697f'],[94,'#8fd8ea','#ffe08a']].forEach(([d,c1,c2])=>{const[x,z]=bpos(d,.95),u=new T.Group();u.position.set(x,SB,z);u.rotation.z=.12;u.rotation.y=rnd()*3;scene.add(u);
      mesh(new T.CylinderGeometry(.03,.03,1.3,6),M('#ffffff'),0,.65,0,u);
      for(let i=0;i<8;i++)quiet(mesh(new T.ConeGeometry(.75,.34,3,1,true,i*Math.PI/4,Math.PI/4),M(i%2?c1:'#ffffff',{side:T.DoubleSide}),0,1.3,0,u));
-     quiet(mesh(new T.BoxGeometry(.5,.03,.95),M(c2),.55,.04,.1,u));});
+     quiet(mesh(RB(.5,.03,.95),M(c2),.55,.04,.1,u));});
    const sc=M('#efd392'),[cx,cz]=bpos(108,.96),cs=new T.Group();cs.position.set(cx,SB,cz);scene.add(cs);
-   mesh(new T.BoxGeometry(.5,.26,.5),sc,0,.13,0,cs);[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(([x,z])=>{mesh(new T.CylinderGeometry(.1,.11,.42,8),sc,x,.21,z,cs);mesh(new T.ConeGeometry(.12,.16,8),M('#ff8fb1'),x,.5,z,cs);});
-   const[bx,bz]=bpos(76,.97);const ball=mesh(new T.SphereGeometry(.2,12,10),M('#ffffff',{flatShading:false}),bx,SB+.2,bz);mesh(new T.SphereGeometry(.205,12,4,0,6.3,1.1,.9),M('#ff6b7a',{flatShading:false}),bx,SB+.2,bz);}
+   mesh(RB(.5,.26,.5),sc,0,.13,0,cs);[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(([x,z])=>{mesh(new T.CylinderGeometry(.1,.11,.42,8),sc,x,.21,z,cs);mesh(new T.ConeGeometry(.12,.16,8),M('#f0697f'),x,.5,z,cs);});
+   const[bx,bz]=bpos(76,.97);const ball=mesh(new T.SphereGeometry(.2,12,10),M('#ffffff',{flatShading:false}),bx,SB+.2,bz);mesh(new T.SphereGeometry(.205,12,4,0,6.3,1.1,.9),M('#ef5560',{flatShading:false}),bx,SB+.2,bz);}
 
   // 燈塔：晚上光束會旋轉
   {const[lx,lz]=bpos(322,.97),L=new T.Group();L.position.set(lx,SB,lz);scene.add(L);
-   const rk=mesh(new T.DodecahedronGeometry(1,0),M('#a8a093'),0,.05,0,L);rk.scale.set(1.25,.45,1.2);
-   const W=M('#ffffff',{flatShading:false}),R=M('#ff6b7a',{flatShading:false});
+   const rk=mesh(new T.DodecahedronGeometry(1,0),STONE[1],0,.05,0,L);rk.scale.set(1.25,.45,1.2);
+   const W=M('#ffffff',{flatShading:false}),R=M('#ef5560',{flatShading:false});
    for(let i=0;i<4;i++){const r0=.52-i*.05,r1=r0-.05;mesh(new T.CylinderGeometry(r1,r0,.68,14),i%2?R:W,0,.75+i*.68,0,L);}
    mesh(new T.CylinderGeometry(.5,.5,.08,14),INK,0,3.15,0,L);
    const lm=M('#fff1b8',{emissive:'#000000',flatShading:false});glow.push([lm,'#ffe27a']);mesh(new T.CylinderGeometry(.27,.27,.42,10),lm,0,3.4,0,L);
@@ -840,19 +885,19 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
    anim.push(t=>{pv.rotation.y=reduce?.6:t*.7;bm.opacity=night*.2;});}
 
   // 通往外島的浮木踏板
-  {const wd=M('#c58b55');[...ZONES.filter(onIsle),SOON].forEach((z,j)=>{const d=Math.hypot(z.x,z.z),ux=z.x/d,uz=z.z/d,d0=1/Math.hypot(ux/(RX+.9),uz/(RZ+.9))+.7,d1=d-(z===SOON?2.6:3.5);
+  {const wd=M('#b8692f');[...ZONES.filter(onIsle),SOON].forEach((z,j)=>{const d=Math.hypot(z.x,z.z),ux=z.x/d,uz=z.z/d,d0=1/Math.hypot(ux/(RX+.9),uz/(RZ+.9))+.7,d1=d-(z===SOON?2.6:3.5);
      for(let q=d0,i=0;q<d1;q+=1.15,i++){const m=quiet(mesh(new T.CylinderGeometry(.34,.3,.14,8),wd,ux*q+Math.sin(i*2.1+j)*.15,.2,uz*q+Math.cos(i*1.7+j)*.15));const ph=i*.9+j;anim.push(t=>{m.position.y=.2+(reduce?0:Math.sin(t*1.2+ph)*.04);});}});}
 
   // 遠方的海蝕柱
   [[-27,-17,1.5],[29,-21,1.9],[-33,9,1.2],[25,24,1.1]].forEach(([x,z,s])=>{const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=rnd()*6;scene.add(g);
-    const a=mesh(new T.DodecahedronGeometry(1.2,0),M('#a89f93'),0,.5,0,g);a.scale.set(1,1.5,.9);mesh(new T.DodecahedronGeometry(.7,0),M('#b8b0a4'),1.1,.1,.3,g);
-    mesh(new T.IcosahedronGeometry(.55,0),M('#6dbb5c'),0,2.3,0,g).scale.y=.5;g.traverse(quiet);});
+    const a=mesh(new T.DodecahedronGeometry(1.2,1),STONE[2],0,.5,0,g);a.scale.set(1,1.5,.9);mesh(new T.DodecahedronGeometry(.7,1),STONE[0],1.1,.1,.3,g);
+    bush(g,0,1.95,0,.6);g.traverse(quiet);});
 
   // 熱氣球
   {const b=new T.Group();scene.add(b);
-   for(let i=0;i<8;i++)quiet(mesh(new T.SphereGeometry(1.5,3,10,i*Math.PI/4,Math.PI/4),M(i%2?'#ff8fb1':'#fff4dc',{flatShading:false}),0,0,0,b)).scale.y=1.15;
+   for(let i=0;i<8;i++)quiet(mesh(new T.SphereGeometry(1.5,3,10,i*Math.PI/4,Math.PI/4),M(i%2?'#f0697f':'#fff4dc',{flatShading:false}),0,0,0,b)).scale.y=1.15;
    mesh(new T.CylinderGeometry(.5,.3,.5,10,1,true),M('#ffcf4d',{side:T.DoubleSide}),0,-1.75,0,b);
-   mesh(new T.BoxGeometry(.5,.38,.5),M('#b9773f'),0,-2.75,0,b);
+   mesh(RB(.5,.38,.5),M('#b9773f'),0,-2.75,0,b);
    [[.22,.22],[-.22,.22],[.22,-.22],[-.22,-.22]].forEach(([x,z])=>mesh(new T.CylinderGeometry(.012,.012,.8,4),INK,x,-2.25,z,b));
    const fl=M('#ffb347',{emissive:'#ff9a2e',emissiveIntensity:.3});glow.push([fl,'#ff9a2e']);mesh(new T.SphereGeometry(.12,8,6),fl,0,-2.05,0,b);
    b.traverse(quiet);
@@ -860,8 +905,8 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
 
   // 海鷗（白天飛，晚上回家）
   {const wm=M('#ffffff'),gs=[];for(let i=0;i<5;i++){const g=new T.Group();scene.add(g);
-     mesh(new T.BoxGeometry(.3,.06,.08),wm,0,0,0,g);
-     const w=[1,-1].map(s=>{const p=new T.Group();g.add(p);quiet(mesh(new T.BoxGeometry(.12,.02,.5),wm,0,0,s*.25,p));return[p,s];});gs.push([g,w,i]);}
+     mesh(RB(.3,.06,.08),wm,0,0,0,g);
+     const w=[1,-1].map(s=>{const p=new T.Group();g.add(p);quiet(mesh(RB(.12,.02,.5),wm,0,0,s*.25,p));return[p,s];});gs.push([g,w,i]);}
    anim.push(t=>{gs.forEach(([g,w,i])=>{g.visible=night<.6;if(!g.visible)return;const a=(reduce?i:t*(.22+i*.02)+i*1.3)*(i%2?1:-1),r=10+i*2.3;
      g.position.set(Math.cos(a)*r,8.5+i*.7+Math.sin(t*.7+i)*.4,Math.sin(a)*r*.8);g.rotation.y=-a-(i%2?Math.PI/2:-Math.PI/2)+Math.PI/2;
      w.forEach(([p,s])=>p.rotation.x=s*(reduce?.2:Math.sin(t*7+i)*.55));});});}
@@ -883,7 +928,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   {const sm=new T.MeshBasicMaterial({color:'#fff2b0',transparent:true,fog:false}),sd=new T.Mesh(new T.SphereGeometry(2.8,16,12),sm);scene.add(sd);
    const c1=new T.Color('#fff2b0'),c2=new T.Color('#ff9a5c');
    anim.push(()=>{const a=(hourNow-6)/12*Math.PI,up=Math.sin(a);sd.position.set(-Math.cos(a)*78,up*44+3,-52);sm.opacity=Math.max(0,1-night*1.15);sm.color.copy(c1).lerp(c2,Math.min(1,Math.max(0,1-up*2.2)));});
-   const mm=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,fog:false}),ms=new T.Mesh(new T.BoxGeometry(3,.06,.06),mm);ms.rotation.z=-.46;scene.add(ms);
+   const mm=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:0,fog:false}),ms=new T.Mesh(RB(3,.06,.06),mm);ms.rotation.z=-.46;scene.add(ms);
    anim.push(t=>{const c=t/9,k=Math.floor(c),u=(c-k)*9/1.1;if(reduce||night<.6||u>1){mm.opacity=0;return;}
      const x0=-45+((k*37)%80);ms.position.set(x0+u*22,40-((k*13)%12)-u*11,-70);mm.opacity=Math.sin(Math.PI*u)*night;});}
 
@@ -893,6 +938,8 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     b.onclick=()=>show(z.id,{fly:true,scroll:true});box.appendChild(b);return{el:b,p:new T.Vector3(z.x,z.h+.3,z.z)};});
   const sl=document.createElement('div');sl.className='lbl soon';sl.textContent='下一座小島';box.appendChild(sl);
   labels.push({el:sl,p:new T.Vector3(SOON.x,2.4,SOON.z)});
+  const gl=document.createElement('a');gl.className='lbl';gl.href=GAME_ISLE_URL;gl.target='_blank';gl.rel='noopener';gl.style.cssText='background:#ff8a5c;color:#fff;text-decoration:none';gl.textContent='去遊戲島';box.appendChild(gl);
+  labels.push({el:gl,p:new T.Vector3(6.2,4.7,-16)});
 
   /* picking */
   const ray=new T.Raycaster(),mv=new T.Vector2();let hot=null,downAt=null;
@@ -901,14 +948,15 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const z=pick(e);if(z!==hot){if(hot)groups[hot].userData.hot=false;hot=z;if(z)groups[z].userData.hot=true;renderer.domElement.style.cursor=z?'pointer':'grab';}});
   renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];stopAuto();});
   renderer.domElement.addEventListener('pointerup',e=>{if(!downAt)return;const moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]);downAt=null;
-    if(moved<6){const z=pick(e);if(z)show(z,{fly:true,scroll:true});}});
+    if(moved<6){const z=pick(e);if(z==='gameisle')gl.click();else if(z)show(z,{fly:true,scroll:true});}});
   let autoT=0;function stopAuto(){controls.autoRotate=false;clearTimeout(autoT);autoT=setTimeout(()=>{if(!reduce)controls.autoRotate=true;},12000);document.getElementById('hint').hidden=true;}
 
   /* camera fly */
   let fly=null;
   function flyTo(tgt,pos){fly={t0:performance.now(),ft:controls.target.clone(),fp:camera.position.clone(),tt:tgt,tp:pos};}
   onZone=z=>{stopAuto();const tgt=new T.Vector3(z.x*.8,1.5,z.z*.8);
-    const dir=new T.Vector3(z.x,0,z.z).normalize();if(!isFinite(dir.x))dir.set(0,0,1);
+    const dir=new T.Vector3(z.x,0,z.z).normalize();if(!isFinite(dir.x))dir.set(0,0,1);if(z.id==='stars')dir.set(.12,0,1).normalize(); // 天文台從正面看，門和望遠鏡都在這一側
+   
     const side=new T.Vector3(-dir.z,0,dir.x).multiplyScalar(2.5);
     const pos=tgt.clone().add(dir.clone().multiplyScalar(12)).add(side).add(new T.Vector3(0,10,0));
     flyTo(tgt,pos);};
@@ -933,21 +981,21 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   const WEEK='日一二三四五六';let clockKey='';
   function drawClock(d){const hh=String(d.getUTCHours()).padStart(2,'0'),mm=String(d.getUTCMinutes()).padStart(2,'0');
     const key=hh+mm+d.getUTCDate();if(key===clockKey)return;clockKey=key;const x=clockX;
-    x.fillStyle='#fffaf0';x.fillRect(0,0,512,300);x.strokeStyle='#ff8fb1';x.lineWidth=16;x.strokeRect(8,8,496,284);
+    x.fillStyle='#fffaf0';x.fillRect(0,0,512,300);x.strokeStyle='#f0697f';x.lineWidth=16;x.strokeRect(8,8,496,284);
     x.fillStyle='#27384d';x.textAlign='center';x.textBaseline='middle';
     x.font='bold 40px "Noto Sans TC",sans-serif';x.fillText((night>.5?'🌙':'☀️')+' 台灣現在時間',256,62);
     x.font='bold 120px "Noto Sans TC",sans-serif';x.fillText(hh+':'+mm,256,162);
     x.font='bold 36px "Noto Sans TC",sans-serif';x.fillStyle='#5a6b80';
     x.fillText(`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 星期${WEEK[d.getUTCDay()]}`,256,252);
     clockTex.needsUpdate=true;}
-  const clock3=new T.Group();clock3.position.set(CLK[0],G,CLK[1]);clock3.scale.setScalar(1.8);scene.add(clock3);
-  [-.85,.85].forEach(x=>mesh(new T.CylinderGeometry(.07,.08,1.9,8),M('#a0683c'),x,.95,0,clock3));
-  mesh(new T.BoxGeometry(2.1,1.3,.1),M('#ff8fb1'),0,1.75,-.04,clock3);
+  const clock3=new T.Group();clock3.position.set(CLK[0],G,CLK[1]);clock3.scale.setScalar(1.6);scene.add(clock3);
+  [-.85,.85].forEach(x=>mesh(new T.CylinderGeometry(.07,.08,1.9,8),M('#b8692f'),x,.95,0,clock3));
+  mesh(RB(2.1,1.3,.1),M('#f0697f'),0,1.75,-.04,clock3);
   const clockMat=new T.MeshStandardMaterial({map:clockTex,emissive:'#ffffff',emissiveMap:clockTex,emissiveIntensity:.1,roughness:.9});
   const face=new T.Mesh(new T.PlaneGeometry(1.95,1.14),clockMat);face.position.set(0,1.75,.02);clock3.add(face);
   const back=face.clone();back.rotation.y=Math.PI;back.position.z=-.1;clock3.add(back);
   let clockLast=0;
-  anim.push(t=>{if(t-clockLast<1&&clockKey)return;clockLast=t;const d=twNow();night=nightAt(d);hourNow=d.getUTCHours()+d.getUTCMinutes()/60;clockMat.emissiveIntensity=.12+.6*night;drawClock(d);});
+  const clockAnim=t=>{if(t-clockLast<1&&clockKey)return;clockLast=t;const d=twNow();night=nightAt(d);hourNow=d.getUTCHours()+d.getUTCMinutes()/60;clockMat.emissiveIntensity=.12+.6*night;drawClock(d);};anim.push(clockAnim);
 
   /* resize */
   function fit(){const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
@@ -959,6 +1007,35 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   new ResizeObserver(fit).observe(box);fit();
 
   /* loop */
+  /* ---------- 把不會動的零件併成少數幾個模型，平板才跑得動 ----------
+     先讓動畫跑幾個時間點，位置有變的就是會動的零件，各自成一組；同一組裡材質種類相同的併在一起，顏色寫進頂點。 */
+  function bake(){
+    const sig=o=>{o.updateMatrix();return o.visible+o.matrix.elements.map(v=>v.toFixed(4)).join();},all=[];scene.traverse(o=>all.push(o));
+    const s0=all.map(()=>new Set()),n0=night,h0=hourNow,hots=Object.values(groups);
+    [[0,0,9],[1.3,0,12],[2.9,1,20],[4.1,1,2],[.55,0,15],[7.7,0,12]].forEach(([t,n,h],i)=>{night=n;hourNow=h;hots.forEach(g=>g.userData.hot=i%2===1);anim.forEach(f=>{if(f!==clockAnim)f(t);});all.forEach((o,j)=>s0[j].add(sig(o)));});
+    night=n0;hourNow=h0;hots.forEach(g=>g.userData.hot=false);
+    const moves=new Set(all.filter((o,j)=>s0[j].size>1||!o.visible));hots.forEach(g=>moves.add(g));anim.forEach(f=>f(0));
+    const shared={},gone=new Set();
+    (function walk(root){
+      root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),sets={},kids=[];
+      (function col(o){o.children.forEach(c=>{if(moves.has(c)){kids.push(c);if(!c.isMesh)return;return;}
+        if(c.isMesh&&!c.isInstancedMesh&&c!==sea&&c.material.isMeshStandardMaterial&&!c.children.length){const m=c.material,solo=m.transparent||m.emissive.getHex()||m.map||m.emissiveMap||glow.some(g=>g[0]===m)||m===cloudM||m.polygonOffset;
+          const k=(solo?m.uuid:[m.roughness,m.metalness,m.flatShading,m.side].join())+c.castShadow+c.receiveShadow;(sets[k]=sets[k]||{m,solo,a:[]}).a.push(c);}
+        col(c);});})(root);
+      Object.entries(sets).forEach(([k,{m,solo,a}])=>{if(solo&&a.length<2)return;
+        let n=0;const gs=a.map(c=>{const g=c.geometry.index?c.geometry.toNonIndexed():c.geometry;n+=g.attributes.position.count;return g;});
+        const P=new Float32Array(n*3),N=new Float32Array(n*3),U=m.map?new Float32Array(n*2):null,C=solo?null:new Float32Array(n*3),mt=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3();let q=0;
+        a.forEach((c,i)=>{const g=gs[i],p=g.attributes.position,nn=g.attributes.normal,flip=mt.multiplyMatrices(inv,c.matrixWorld).determinant()<0;nm.getNormalMatrix(mt);
+          for(let j=0;j<p.count;j++){const e=flip?j-j%3+(2-j%3):j,w=q+j;v.fromBufferAttribute(p,e).applyMatrix4(mt);P.set([v.x,v.y,v.z],w*3);v.fromBufferAttribute(nn,e).applyMatrix3(nm).normalize();N.set([v.x,v.y,v.z],w*3);if(U)U.set([g.attributes.uv.getX(e),g.attributes.uv.getY(e)],w*2);if(C)C.set([c.material.color.r,c.material.color.g,c.material.color.b],w*3);}
+          q+=p.count;});
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));if(U)g.setAttribute('uv',new T.BufferAttribute(U,2));if(C)g.setAttribute('color',new T.BufferAttribute(C,3));
+        const sk=[m.roughness,m.metalness,m.flatShading,m.side].join(),mm=solo?m:(shared[sk]=shared[sk]||new T.MeshStandardMaterial({vertexColors:true,roughness:m.roughness,metalness:m.metalness,flatShading:m.flatShading,side:m.side}));
+        const o=new T.Mesh(g,mm);o.castShadow=a[0].castShadow;o.receiveShadow=a[0].receiveShadow;o.userData.zone=a[0].userData.zone;a.forEach(c=>{c.parent.remove(c);gone.add(c);});root.add(o);if(o.userData.zone)picks.push(o);});
+      kids.forEach(walk);
+    })(scene);
+    for(let i=picks.length;i--;)if(gone.has(picks[i]))picks.splice(i,1);
+  }
+
   const clock=new T.Clock(),v=new T.Vector3(),pos=seaGeo.attributes.position;
   // 跑不動就自動降級：連續量 90 格，平均低於約 24 fps 就降一級（先降解析度，再降陰影）。分頁沒在看或被瀏覽器限速時不算。
   let ql=0,qN=0,qS=0,qLast=0;
@@ -976,16 +1053,16 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     ZONES.forEach(z=>{const g=groups[z.id],k=g.userData.hot?1.06:1;g.scale.lerp(v.set(k,k,k),.15);});
     // night lerp
     scene.background.copy(DAY.bg).lerp(NIGHT.bg,night);scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,night);
-    sun.color.copy(DAY.sun).lerp(NIGHT.sun,night);sun.intensity=1-.66*night;rim.intensity=.3-.2*night;
-    hemi.color.copy(DAY.hemiS).lerp(NIGHT.hemiS,night);hemi.groundColor.copy(DAY.hemiG).lerp(NIGHT.hemiG,night);hemi.intensity=.54-.14*night;
+    sun.color.copy(DAY.sun).lerp(NIGHT.sun,night);sun.intensity=1.08-.72*night;rim.intensity=.3-.1*night;
+    hemi.color.copy(DAY.hemiS).lerp(NIGHT.hemiS,night);hemi.groundColor.copy(DAY.hemiG).lerp(NIGHT.hemiG,night);hemi.intensity=.62-.1*night;
     seaMat.color.copy(DAY.sea).lerp(NIGHT.sea,night);
-    {const tw=4*night*(1-night);if(tw>.01){scene.background.lerp(DUSK.bg,tw*.92);scene.fog.color.lerp(DUSK.fog,tw*.92);sun.color.lerp(DUSK.sun,tw*.8);hemi.color.lerp(DUSK.fog,tw*.35);seaMat.color.lerp(DUSK.sun,tw*.16);}}
+    {const tw=4*night*(1-night);if(tw>.01){scene.background.lerp(DUSK.bg,tw*.92);scene.fog.color.lerp(DUSK.fog,tw*.92);sun.color.lerp(DUSK.sun,tw*.8);hemi.color.lerp(DUSK.fog,tw*.35);seaMat.color.lerp(DUSK.sun,tw*.3);}}
     starMat.opacity=night;moon.material.opacity=night;cloudM.opacity=.95-.6*night;
-    glow.forEach(([m,c])=>{m.emissive.set(c);m.emissiveIntensity=night*1.2+(m===glow[0]?0:0);});
+    glow.forEach(([m,c])=>{m.emissive.set(c);m.emissiveIntensity=night*.85+(m===glow[0]?0:0);});
     // fly
     if(fly){const f=Math.min(1,(performance.now()-fly.t0)/1100),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;
       controls.target.lerpVectors(fly.ft,fly.tt,e);camera.position.lerpVectors(fly.fp,fly.tp,e);if(f>=1)fly=null;}
-    controls.update();
+    controls.update();camera.updateMatrixWorld();skyU.iv.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);skyU.n.value=night;skyU.dk.value=4*night*(1-night);
     renderer.render(scene,camera);
     // labels
     const w=box.clientWidth,h=box.clientHeight;
@@ -993,6 +1070,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
       l.el.style.visibility=vis?'visible':'hidden';l.el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`;});
     requestAnimationFrame(frame);
   }
+  bake();
   requestAnimationFrame(frame);
   return true;
 }
@@ -1004,4 +1082,4 @@ show(location.hash.slice(1)||'rocket');
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 </script>
 
-<script src="../qa.js?v=5fd3d1f4"></script><script src="../assets/avatars.js?v=f6d933f4"></script><script src="../island-account.js?v=efe92970"></script>
+<script src="../qa.js?v=1f59dbdb"></script><script src="../assets/avatars.js?v=f6d933f4"></script><script src="../island-account.js?v=efe92970"></script>
