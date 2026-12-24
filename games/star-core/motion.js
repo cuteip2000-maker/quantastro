@@ -1,0 +1,62 @@
+/* 把 Kimodo 的真人動作疊在遊戲主角身上。用法：把 animHero(h,a) 換成 Mo.tick(h,a)；勝利時呼叫 Mo.play(h,'win')。普通版的主角會直接用原本的動作 */
+const Mo=(()=>{
+  const I16=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return new Int16Array(u.buffer);};
+  const NB=MOTION.bones.length,PAR=[-1,0,1,1,3,4,0,6,7,1,9,10,0,12,13],UP=[1,2,3,4,5,9,10,11],raw={},cache={},V=(x,y,z)=>new T.Vector3(x,y,z);
+  for(const k in MOTION.clips){const c=MOTION.clips[k];raw[k]={n:c.n,loop:c.loop,stride:c.stride,q:I16(c.q),p:I16(c.p)};}
+  /* 骨頭長短、張開角度每種風格都不一樣，所以第一次用到時才換算 */
+  function fit(k,m){const id=m.st+k,D=m.D;if(cache[id])return cache[id];const R=raw[k],B=n=>V(...D.b.find(b=>b[0]===n)[2]),A=[],bn=MOTION.bones;
+    for(let i=0;i<NB;i++){const n=bn[i],s=n.endsWith('L')?-1:1,a=new T.Quaternion(),to=(x,y,d)=>a.setFromUnitVectors(B(y).sub(B(x)).normalize(),d);
+      if(/^(arm|fore|hand)/.test(n)){const q=n.slice(-1);n[0]==='a'?to('arm'+q,'fore'+q,V(s,0,0)):to('fore'+q,'hand'+q,V(s,0,0));}
+      else if(/^(thigh|shin)/.test(n)){const q=n.slice(-1),d=(n[0]==='t'?B('shin'+q).sub(B('thigh'+q)):B('foot'+q).sub(B('shin'+q))).normalize();a.setFromUnitVectors(d,V(s*(d.x*s)*.35,-1,0).normalize());} // 模型本來站得比較開，留一點，腿才不會夾在一起
+      A.push(a);}
+    const q=new Float32Array(R.n*NB*4),p=new Float32Array(R.n*3),G=[],t=new T.Quaternion(),hipY=B('hips').y,b=i=>B(bn[i]);
+    for(let i=0;i<NB;i++)G.push(new T.Quaternion());const pos=[],foot=[];let low=9;
+    for(let f=0;f<R.n;f++){for(let i=0;i<NB;i++){const o=(f*NB+i)*4;G[i].set(R.q[o]/32767,R.q[o+1]/32767,R.q[o+2]/32767,R.q[o+3]/32767).normalize().multiply(A[i]);
+        t.copy(G[i]);if(PAR[i]>=0)t.premultiply(G[PAR[i]].clone().invert());t.toArray(q,o);
+        pos[i]=PAR[i]<0?V(R.p[f*3]/8192*hipY,R.p[f*3+1]/8192*hipY,R.p[f*3+2]/8192*hipY):b(i).sub(b(PAR[i])).applyQuaternion(G[PAR[i]]).add(pos[PAR[i]]);}
+      /* 腳底高度：腳踝加上腳尖、腳跟 */
+      let m=9;foot[f]=[];for(const i of[8,14]){const h=b(i).y;for(const z of[-.09,.2]){const e=V(0,-h,z*hipY/1.25).applyQuaternion(G[i]).add(pos[i]);foot[f].push(e);m=Math.min(m,e.y);}}
+      low=Math.min(low,m);p[f*3]=pos[0].x;p[f*3+1]=pos[0].y;p[f*3+2]=pos[0].z;p['m'+f]=m;}
+    for(let f=0;f<R.n;f++)p[f*3+1]-=R.loop?low:Math.min(p['m'+f],Math.max(low,0)); // 腳不陷進地面
+    /* 步幅：量著地那隻腳往後退多快，移動速度照這個配，腳才不會滑 */
+    let stride=R.stride*hipY;if(R.loop){const d=[];for(let f=0;f<R.n;f++){const a=foot[f],c=foot[(f+1)%R.n],j=a.reduce((x,e,i)=>e.y<a[x].y?i:x,0);if(a[j].y-low<.035)d.push(a[j].z-c[j].z);}d.sort((x,y)=>x-y);if(d.length>4)stride=d[d.length>>1]*R.n;}
+    return cache[id]={n:R.n,loop:R.loop,stride,dur:R.n/MOTION.fps,q,p,hipY};}
+  const ZAX=new T.Vector3(0,0,1),qa=new T.Quaternion(),qb=new T.Quaternion(),va=new T.Vector3(),LOW=[0,6,7,8,12,13,14],PF={real:'',anime:'an-',cute:'cu-'};
+  function init(h){const b={};let mesh;h.body.traverse(o=>{if(o.isSkinnedMesh&&!mesh&&!o.userData.noInkOnly)mesh=o;});const D=BL[PF[Style.cur]+'hero'];
+    D.b.forEach((x,i)=>b[x[0]]=mesh.skeleton.bones[i]);const m=h.mo={D,st:Style.cur,toy:Style.toy,L:MOTION.bones.map(n=>b[n]),on:true,ph:0,one:null,n:h.atkN,er:0,atk:0,kick:0};
+    m.fix=m.L.map((o,i)=>/^arm/.test(MOTION.bones[i])?o.quaternion.clone().invert():null);m.tg=m.L.map((o,i)=>m.fix[i]?o.parent:o);
+    m.rest=m.tg.map(o=>o.quaternion.clone());m.hp=b.hips.position.clone();m.w0=h.w.parent;m.wq=h.w.quaternion.clone();m.now=m.tg.map(o=>o.quaternion.clone());m.nhp=m.hp.clone();}
+  function lay(m,c,t,w,set){if(w<=.001)return;let f=t*MOTION.fps;if(c.loop)f=((f%c.n)+c.n)%c.n;else f=clamp(f,0,c.n-1);const a=f|0,b=c.loop?(a+1)%c.n:Math.min(a+1,c.n-1),k=f-a;
+    for(const i of set||m.L.keys()){qa.fromArray(c.q,(a*NB+i)*4);qa.slerp(qb.fromArray(c.q,(b*NB+i)*4),k);if(m.toy&&(i===3||i===9)){const y=va.copy(m.L[i+1].position).normalize().applyQuaternion(qa).y;qa.premultiply(qb.setFromAxisAngle(ZAX,(i===3?1:-1)*.32*clamp(y*1.6,-1,1)));}
+      if(m.fix[i])qa.multiply(m.fix[i]);m.tg[i].quaternion.slerp(qa,w);} // 可愛版身體圓，手臂往外張一點，舉高時也是往外
+    if(!set||set===LOW){const P=m.L[0].position,g=j=>lerp(c.p[a*3+j],c.p[b*3+j],k);P.set(lerp(P.x,g(0),w),lerp(P.y,g(1),w),lerp(P.z,g(2),w));}}
+  /* rate 播放速度；in、out 淡入淡出秒數；hold 播完停住幾秒；t0 從第幾秒開始（攻擊在遊戲裡是按下去就算，所以直接從快揮出去的那一刻開始） */
+  const ONE={cast:{rate:2,in:.05,out:.22,hold:-.22,t0:.05},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
+  function play(h,k){if(!h.bl)return;if(!h.mo)init(h);const m=h.mo,c=ONE[k];
+    m.one={k,t:c.t0||0,e:0,...c,from:m.one&&{q:m.now.map(q=>q.clone()),p:m.nhp.clone(),w:h.w.quaternion.clone()}};} // 連續出招時從現在的姿勢接過去
+  function tick(h,a){if(!h.bl)return animHero(h,a);if(!h.mo)init(h);const m=h.mo,{dt}=a,cls=h.cls;
+    m.tg.forEach((o,i)=>o.quaternion.copy(m.rest[i]));m.L[0].position.copy(m.hp);h.eR.rotation.x=m.er;const lastW=qb.copy(h.w.quaternion).clone();h.w.quaternion.copy(m.wq);
+    if(h.atkN!==m.n){m.n=h.atkN;if(h.atk>0){play(h,cls==='mage'?'cast':cls==='gun'?'aim':h.atkN%2?'slA':'slB');m.kick=1;}}
+    const wasAtk=h.atk;h.atk=0;animHero(h,a);m.er=h.eR.rotation.x;m.wq.copy(h.w.quaternion);h.atk=Math.max(0,wasAtk-dt); // 攻擊的計時照舊，姿勢改用新的
+    const g=1-h.air,sp=h.sp,wk=clamp(sp/1.2,0,1)*g,r=clamp((sp-2.6)/1.8,0,1);
+    const cw=fit('walk',m),cr=fit('run',m),len=lerp(cw.stride,cr.stride,r);m.ph=(m.ph+dt*sp/Math.max(.5,len))%1;
+    h.body.rotation.x*=1-wk*(a.dash?0:1);h.body.position.y*=1-wk;
+    lay(m,cw,m.ph*cw.dur,wk*(1-r));lay(m,cr,m.ph*cr.dur,r>0?wk*(r/(1-(1-wk)*(1-r)||1)):0);
+    let act=0,cheer=0;const o=m.one;m.kick*=Math.exp(-dt*11);
+    if(o){o.t+=dt*o.rate;o.e+=dt;const c=fit(o.k,m),end=(c.dur-(o.t0||0))/o.rate+o.hold+o.out,sm=x=>x*x*(3-2*x),k=sm(clamp(o.e/o.in,0,1)),w=sm(clamp((end-o.e)/o.out,0,1)),low=w*g*(1-wk);
+      const win=o.k==='win',up=win?low:w;act=win?0:o.from?w:w*k;cheer=win?low*k:0;
+      if(o.from){m.tg.forEach((b,i)=>b.quaternion.slerp(o.from.q[i],LOW.includes(i)?low:up));m.L[0].position.lerp(o.from.p,low);}
+      lay(m,c,o.t,k*up,UP);lay(m,c,o.t,k*low,LOW);if(o.e>=end||(win&&wk>.5))m.one=null;}
+    m.tg.forEach((b,i)=>m.now[i].copy(b.quaternion));m.nhp.copy(m.L[0].position);
+    if(cls==='gun'&&m.kick>.01){for(const i of[4,10])m.tg[i].quaternion.premultiply(qa.setFromAxisAngle(va.set(1,0,0),-.3*m.kick*act));}
+    /* 武器的方向另外算，不跟著手腕亂甩 */
+    const wW=cls==='mage'?1:Math.max(wk,act,cheer);if(wW>.001){h.body.updateWorldMatrix(true,true);h.body.getWorldQuaternion(qa).invert();m.w0.getWorldQuaternion(qb).premultiply(qa).invert();
+      const want=new T.Quaternion(),H=m.w0.getWorldPosition(new T.Vector3()).sub(m.L[1].getWorldPosition(va)).applyQuaternion(qa),up=cheer*clamp(H.y/m.hp.y*3,0,1); // 歡呼時手舉高，武器就朝天
+      if(cls==='mage')want.setFromEuler(new T.Euler(lerp(.12+.1*Math.sin(m.ph*TAU)*wk,castTilt(o,m),act),0,(m.toy?-.55:-.1)*(1-act*.6)));
+      else if(cls==='gun')want.setFromEuler(new T.Euler(lerp(lerp(.45,-.04-.3*m.kick,act),-1.35,up),0,0));
+      else{H.y*=.35;H.normalize();want.setFromUnitVectors(ZAX,H.lerp(va.set(.25,.35,.9),1-act).lerp(va.set(.15,1,.2),up).normalize());} // 光刃順著手臂往外伸
+      h.w.quaternion.slerp(qb.multiply(want),wW);if(o&&o.from&&o.e<o.in)h.w.quaternion.slerp(lastW,1-o.e/o.in);}
+  }
+  const castTilt=(o,m)=>{if(!o||o.k!=='cast')return .1;const p=o.t/fit('cast',m).dur;return p<.18?lerp(-.35,1.05,p/.18):lerp(1.05,.1,clamp((p-.4)/.6,0,1));};
+  return{tick,play,fit,raw};
+})();

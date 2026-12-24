@@ -10,7 +10,7 @@ const Bl=(()=>{
   const tex=(n,k)=>{const id=pf()+n+k;if(texs[id])return texs[id];const t=texs[id]=new T.TextureLoader().load(`star-core/img/bl-${pf()}${n}-${k}.webp?v=b8c1dd62`,()=>{t.ok=1;t.cb&&t.cb();},undefined,()=>{t.ok=1;t.cb&&t.cb();});if(k==='color')t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t;};
   const wait={};
   function load(name,cb){if(!on())return;const p=pf(),k=p+name;if(st[k]===2){cb&&cb();return;}(wait[k]=wait[k]||[]).push(cb);if(st[k]===1)return;st[k]=1;
-    const s=document.createElement('script');s.src=`star-core/bl-${k}.js?v=4a2de61b`;s.onerror=()=>{st[k]=0;wait[k]=[];s.remove();};
+    const s=document.createElement('script');s.src=`star-core/bl-${k}.js?v=cf0cb323`;s.onerror=()=>{st[k]=0;wait[k]=[];s.remove();};
     s.onload=()=>{if(pf()!==p||!on()){st[k]=0;wait[k]=[];return;} // 下載途中換了風格：下次選回來再準備貼圖
       const L=PACK[name].flatMap(n=>TX().map(q=>tex(n,q)));let n=L.length;const one=()=>{if(--n)return;st[k]=2;wait[k].splice(0).forEach(f=>f&&f());};L.forEach(t=>{if(t.ok)one();else t.cb=one;});};document.head.append(s);}
   /* 主角、小怪物、場景都到齊才一起換上，畫面不會一直跳 */

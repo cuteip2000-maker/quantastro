@@ -76,10 +76,12 @@ function readMons(p){if(!Array.isArray(p.o))return;const ids=new Set(),d=new Set
 function addMon(id,seed,lv,boss,x,z,mhp){const sp=monSpec(seed,lv,W.id,boss,1),o=makeMonster(seed,W.id,sp),m={id,seed,lv,boss,sp,o,x,z,y:heightAt(x,z),ry:Math.random()*6,hp:mhp||sp.hp,mhp:mhp||sp.hp,k:0,at:1,tx:x,tz:z,nx:x,nz:z,nr:0,cd:1+Math.random(),v:0,rad:(boss?.95:.75)*sp.sc,born:now,wx:x,wz:z};
   scene.add(o.g);o.g.position.set(x,m.y,z);mons.set(id,m);burst(x,m.y+1,z,'#2a1d45',18,4,.3,1);if(boss)$('#boss').hidden=false;return m;}
 function rmMon(m){disposeObj(m.o.g);mons.delete(m.id);if(m.dec)m.dec.forEach(d=>FX.list.forEach(f=>{if(f.m===d)f.dead=true;}));if(m.boss)$('#boss').hidden=true;}
+/* 打敗首領：附近的隊友一起歡呼，移動就會停下來 */
+function cheer(){const w=W.id;setTimeout(()=>{if(!play||W.id!==w)return;if(!me.dead)Mo.play(me.hero,'win');for(const o of peers.values())if(o.hp>0)Mo.play(o.hero,'win');},700);}
 function kill(m){if(!mons.has(m.id))return;const y=m.y+m.sp.sc;burst(m.x,y,m.z,m.o.c,m.boss?90:22,m.boss?13:6,m.boss?.4:.2,3);ring(m.x,m.y,m.z,m.o.c,m.boss?14:3,.6);sfx.play(m.boss?'boom':'die');if(m.boss)shake=1;
   const mine=m.mine;Bl.fall(m);rmMon(m);if(!mine||!S)return;
   S.kills++;const z=W.id,q=S.q[z]=S.q[z]||{k:0,s:0,b:0};q.k++;gainXp(m.sp.xp);
-  if(m.boss){q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;if(Bl.has('atlas')||Art.on('eye')){const a=Bl.has('atlas')?Bl.robot():Art.robot();{const d=hyp(me.x-m.x,me.z-m.z)||1,ux=(me.x-m.x)/d,uz=(me.z-m.z)/d;a.position.set(m.x+uz*2+ux,m.y,m.z-ux*2+uz);}a.rotation.y=Math.atan2(me.x-m.x,me.z-m.z);W.group.add(a);}setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
+  if(m.boss){cheer();q.b++;const first=q.b===1;toast(m.sp.name+'被打敗了！',true);chest(m.x,m.z,true,2);if(z==='hole'&&!S.end){S.end=1;if(Bl.has('atlas')||Art.on('eye')){const a=Bl.has('atlas')?Bl.robot():Art.robot();{const d=hyp(me.x-m.x,me.z-m.z)||1,ux=(me.x-m.x)/d,uz=(me.z-m.z)/d;a.position.set(m.x+uz*2+ux,m.y,m.z-ux*2+uz);}a.rotation.y=Math.atan2(me.x-m.x,me.z-m.z);W.group.add(a);}setTimeout(()=>talk('阿特拉斯',STORY.end),2600);}else if(first){const n=ZORDER[ZORDER.indexOf(z)+1];setTimeout(()=>talk('艦長海拉',['你拿到「'+W.cfg.core+'」了！做得好。','新的航線打開了：'+ZONES[n].name+'。按星圖就能出發。別忘了先打開首領留下的寶箱。']),1800);}}
   else{if(m.sp.elite||Math.random()<.17)chest(m.x,m.z,m.sp.elite,m.sp.elite?1:0);if(q.k===need(z).kills)toast('遺忘體清除完成！');}
   checkReady(z);Save.touch();hud();}
 let wasReady=false;
@@ -286,9 +288,9 @@ function meTick(dt){const s=stats(),ok=canAct();let ix=0,iz=0;if(ok){ix=(keys.d?
   me.en=Math.min(100,me.en+dt*7*(1+chip('regen')/100));if(now-me.combat>6&&!me.dead)me.hp=Math.min(me.mhp,me.hp+me.mhp*.03*dt);
   for(const p of W.pools)if(hyp(me.x-p[0],me.z-p[1])<p[2]&&me.ground){if(now>me.inv){hurt(14+W.cfg.lv[0]*2);me.vy=7;me.ground=false;}}
   if(ok&&(held||keys.j))attack();
-  const h=me.hero;h.g.position.set(me.x,me.y,me.z);h.g.rotation.set(me.dead?-1.4*Math.min(1,(now-me.dead)*3):0,me.ry,0);h.bub.visible=me.shield>now||!!modal;animHero(h,{speed:me.dead?0:hyp(me.vx,me.vz),air:!me.ground,t:now,dt,dash:me.dash>0});
+  const h=me.hero;h.g.position.set(me.x,me.y,me.z);h.g.rotation.set(me.dead?-1.4*Math.min(1,(now-me.dead)*3):0,me.ry,0);h.bub.visible=me.shield>now||!!modal;Mo.tick(h,{speed:me.dead?0:hyp(me.vx,me.vz),air:!me.ground,t:now,dt,dash:me.dash>0});
   if(me.ground&&hyp(me.vx,me.vz)>5&&Math.random()<dt*9&&!W.cfg.flat)burst(me.x,me.y+.1,me.z,W.cfg.ground[1],1,1.2,.13,1);}
-function peerTick(dt){for(const o of peers.values()){const k=Math.min(1,dt*11);o.x=lerp(o.x,o.nx,k);o.y=lerp(o.y,o.ny,k);o.z=lerp(o.z,o.nz,k);o.ry=angLerp(o.ry,o.nr,k);const h=o.hero;h.g.position.set(o.x,o.y,o.z);h.g.rotation.set(o.hp<=0?-1.4:0,o.ry,0);h.bub.visible=o.sh||o.busy;animHero(h,{speed:o.sp,air:o.air,t:now,dt});}}
+function peerTick(dt){for(const o of peers.values()){const k=Math.min(1,dt*11);o.x=lerp(o.x,o.nx,k);o.y=lerp(o.y,o.ny,k);o.z=lerp(o.z,o.nz,k);o.ry=angLerp(o.ry,o.nr,k);const h=o.hero;h.g.position.set(o.x,o.y,o.z);h.g.rotation.set(o.hp<=0?-1.4:0,o.ry,0);h.bub.visible=o.sh||o.busy;Mo.tick(h,{speed:o.sp,air:o.air,t:now,dt});}}
 let camX=0,camD=8.6;
 function camTick(dt){shake=Math.max(0,shake-dt*2.2);let far=0;for(const m of mons.values())if(m.boss&&hyp(m.x-me.x,m.z-me.z)<24)far=5.5;camX=lerp(camX,far,Math.min(1,dt*2));const cp=Math.cos(pitch),tx=me.x,ty=me.y+1.75,tz=me.z;let d=cdist+camX;
   for(let q=2;q<d;q+=.6){const px=tx-Math.sin(yaw)*cp*q,pz=tz-Math.cos(yaw)*cp*q,py=ty+Math.sin(pitch)*q;if(W.col.some(c=>c[2]>1.4&&hyp(px-c[0],pz-c[1])<c[2]+.35&&py<heightAt(c[0],c[1])+c[2]*1.35)){d=q-.5;break;}}camD=lerp(camD,d,d<camD?Math.min(1,dt*14):Math.min(1,dt*4));d=camD;let x=tx-Math.sin(yaw)*cp*d,y=ty+Math.sin(pitch)*d,z=tz-Math.cos(yaw)*cp*d;y=Math.max(y,heightAt(x,z)+.7);
@@ -342,7 +344,7 @@ document.addEventListener('visibilitychange',()=>{if(play&&S){Net.send({v:docume
 /* ---------- 標題畫面 ---------- */
 const pick={cls:'blade',color:COLORS[0],grade:null};let hero0=null,t0mon=[];
 function hero(){const y=hero0?hero0.g.rotation.y:0;if(hero0)disposeObj(hero0.g);hero0=makeHero(pick.cls,pick.color);hero0.g.position.set(6,heightAt(6,-46),-46);hero0.g.rotation.y=y;scene.add(hero0.g);}
-function titleTick(dt){animHero(hero0,{speed:0,air:false,t:now,dt});hero0.g.rotation.y=Math.PI+.35+Math.sin(now*.5)*.18;t0mon.forEach((m,i)=>animMonster(m,{t:now+i,dt,sp:.5,wind:-1}));}
+function titleTick(dt){Mo.tick(hero0,{speed:0,air:false,t:now,dt});hero0.g.rotation.y=Math.PI+.35+Math.sin(now*.5)*.18;t0mon.forEach((m,i)=>animMonster(m,{t:now+i,dt,sp:.5,wind:-1}));}
 function titleCam(){const p=hero0.g.position,wide=VW>820;if(wide){camera.position.set(p.x-.6+Math.sin(now*.2)*.25,p.y+1.5,p.z-5.6);camera.lookAt(p.x-1.7,p.y+1.75,p.z);}else{camera.position.set(p.x,p.y+1.7,p.z-7.5);camera.lookAt(p.x,p.y-1.2,p.z);}}
 function toTitle(){play=false;S=null;Save.cur=null;Net.enter(null);wipeActors();if(me.hero)disposeObj(me.hero.g);me.hero=null;document.body.classList.add('title');$('#talk').hidden=true;talkQ=null;buildWorld('mars');if(W.shield)W.shield.visible=true;hero();
   t0mon.forEach(m=>disposeObj(m.g));t0mon=[[9.4,-39.5,21],[2.2,-37,5],[13,-33,48],[5.6,-31,1234]].map(([x,z,s])=>{const o=makeMonster(s,'mars',monSpec(s,2,'mars'));o.g.position.set(x,heightAt(x,z),z);o.g.rotation.y=Math.PI+.2;scene.add(o.g);return o;});showLast();}
