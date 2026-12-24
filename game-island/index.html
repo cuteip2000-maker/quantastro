@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>遊戲島</title>
-<meta name="description" content="遊戲島：浮在黃昏雲海上的 3D 太空遊樂園，星核遠征隊、太空派對闖關、星球建造都在這裡。用好奇島的存檔或班級帳號登入。">
+<meta name="description" content="遊戲島：浮在雲海上的 3D 太空遊樂園，天空跟著台灣時間變化，星核遠征隊、太空派對闖關、星球建造都在這裡。用好奇島的存檔或班級帳號登入。">
 <meta property="og:title" content="遊戲島">
 <meta property="og:image" content="https://quantastro.org/images/game-island.jpg">
 <link rel="icon" href="data:,">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
 <style>
-/* 黃昏雲海上的太空遊樂園。畫面固定是黃昏，不跟著深淺色切換 */
+/* 雲海上的太空遊樂園。天空跟著台灣時間變化，不跟著深淺色切換 */
 :root{color-scheme:light;--ink:#12454a;--teal:#0f5c60;--cream:#fff4df;--peach:#ffb488;--coral:#e2553a;--gold:#ffc53d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -24,7 +24,8 @@ button{cursor:pointer}
 #map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 header{position:fixed;z-index:3;top:max(18px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 h1{margin:0;font-size:clamp(38px,6vw,68px);line-height:1;font-weight:900;color:var(--cream);letter-spacing:.03em;text-shadow:0 4px 0 #0b4a4e,0 10px 26px #0b4a4e55}
-header p{margin:10px 0 0;color:#fff;font-weight:700;text-shadow:0 1px 6px #0b4a4ecc}
+header p{margin:12px 0 0;width:fit-content;padding:3px 12px;border-radius:10px;background:#0b4a4eb8;color:#fff;font-weight:700}
+#now{display:none}
 nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:auto}
 .pill{min-height:44px;display:inline-flex;align-items:center;border:0;border-radius:999px;padding:6px 18px;background:var(--cream);font-weight:700;text-decoration:none;box-shadow:0 4px 0 #0b4a4e66}
 .pill:hover{background:#fff}
@@ -54,7 +55,7 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:
 #nogl{position:fixed;inset:35% 20px auto;text-align:center;font-weight:700;color:var(--ink)}
 @media(max-width:700px){
   header{top:max(14px,env(safe-area-inset-top));left:16px;right:16px}
-  header p{font-size:14px;margin-top:7px;max-width:15em}
+  header p{font-size:14px;margin-top:9px;max-width:16em}#now{display:block}
   nav{flex-direction:column;align-items:flex-end;flex:none}.pill{padding:4px 14px;font-size:15px}
   .lbl{font-size:14px;padding:3px 10px 4px}.lbl.soon{font-size:13px}.lbl.boat{font-size:13px}
   .tk{flex:0 0 min(84vw,340px);grid-template-columns:104px minmax(0,1fr)}.tk::before{left:103px}.tk img{width:104px}
@@ -67,7 +68,7 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:
 <body>
 <div id="map"></div>
 <header>
-  <div><h1>遊戲島</h1><p>點一座小浮島，或下面的票券，就能進場</p></div>
+  <div><h1>遊戲島</h1><p>點一座小浮島，或下面的票券，就能進場</p><p id="now"></p></div>
   <nav><a class="pill" id="me" href="../account/?tab=new&amp;next=game-island" hidden>登入，存下進度</a><button class="pill" id="home" type="button">看全島</button><a class="pill" id="back" target="_blank" rel="noopener">搭船去好奇島</a></nav>
 </header>
 <main id="dock" aria-label="遊戲票券"></main>
@@ -76,6 +77,6 @@ nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;pointer-events:
 <script src="../qa.js?v=1f59dbdb"></script>
 <script src="../data/island-games.js?v=3283a363"></script>
 <script src="data.js?v=238349ad"></script>
-<script src="island.js?v=d346fccb"></script>
+<script src="island.js?v=4b68feed"></script>
 </body>
 </html>

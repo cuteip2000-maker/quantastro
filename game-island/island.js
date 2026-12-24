@@ -50,7 +50,7 @@ function build(){
   const anim=[],picks=[],isles={},statics=[],dyn=o=>{o.userData.dyn=1;return o;}; // dyn：會動的東西，不併進靜態模型
   const mats={};
   const M=(c,o={})=>{const k=c+JSON.stringify(o,(q,v)=>v&&v.isTexture?v.uuid:v);return mats[k]||(mats[k]=new T.MeshStandardMaterial({color:c,roughness:.72,...o}));};
-  const G=(c,i=1)=>M(c,{emissive:c,emissiveIntensity:i});
+  const glowM=new Map(),G=(c,i=1)=>{const m=M(c,{emissive:c,emissiveIntensity:i});glowM.set(m,i);return m;}; // 會發光的材質，白天調暗
   const add=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o;};
   const grp=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g;};
   const ball=(p,r,m,x,y,z)=>add(p,new T.SphereGeometry(r,22,16),m,x,y,z);
@@ -63,24 +63,99 @@ function build(){
     const g=new T.ExtrudeGeometry(s,{depth:d,bevelThickness:r*.14,bevelSize:r*.14,bevelSegments:4});g.translate(0,0,-d/2);return g;}
   function canvasTex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;}
 
-  /* 天空：上面藍綠、地平線蜜桃橘，太陽在左邊 */
-  /* 天空：Muse 的黃昏雲海鋪在畫面最後面，轉動時左右移動、上下只移一點，所以從哪個角度看都有天空 */
+  /* ---------- 台灣時間、太陽和月亮 ----------
+     太陽和月亮的位置用日期、時間和台灣的經緯度估算；網址加 ?time=20:30 可以看那個時刻的樣子 */
+  const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{const k=cl((x-a)/(b-a));return k*k*(3-2*k);};
+  let testT=(new URLSearchParams(location.search).get('time')||'').match(/^(\d{1,2}):(\d{2})$/);
+  function twNow(){const d=new Date(Date.now()+8*3600e3);if(testT)d.setUTCHours(+testT[1],+testT[2],0);return d;}
+  function body(H,dec){const la=23.8*Math.PI/180,H0=Math.acos(-Math.tan(la)*Math.tan(dec));H=Math.atan2(Math.sin(H),Math.cos(H));
+    return{x:Math.sin(cl(H/H0,-1.15,1.15)*Math.PI/2),e:Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(H))*180/Math.PI};} // x：-1 東（左）→ 1 西（右）；e：仰角（度）
+  const E={day:0,night:0,dusk:1,sun:{x:0,e:0},moon:{x:0,e:0},ph:0,lit:0,heat:0};
+  function env(d){const doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5,h=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;
+    const dc=q=>-23.44*Math.PI/180*Math.cos(TAU*(doy+10)/365.25+q),B=TAU*(doy-81)/364,H=(h+1/15+(9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B))/60-12)*Math.PI/12;
+    E.sun=body(H,dc(0));E.ph=(((d.getTime()-8*3600e3)/864e5+2440587.5-2451550.1)/29.530588%1+1)%1;E.moon=body(H-E.ph*TAU,dc(E.ph*TAU));E.lit=(1-Math.cos(E.ph*TAU))/2;
+    const e=E.sun.e;E.day=ss(3,16,e);E.night=1-ss(-9,-1.5,e);E.dusk=1-E.day-E.night;E.heat=ss(8,45,e);}
+  const mixC=(o,a,b,c)=>{const f=k=>a[k]*E.day+b[k]*E.dusk+c[k]*E.night;return o.setRGB(f('r'),f('g'),f('b'));},C3=(...a)=>a.map(c=>new T.Color(c));
+  // 天空和雲直接用螢幕上看到的顏色計算，不經過燈光
+  const hx=c=>new T.Vector3(...[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255));
+
+  /* 天空：Muse 的黃昏雲海鋪在畫面最後面，白天和晚上由程式換色。
+     轉動的是島，天空、雲、太陽和月亮都留在原位；上下轉時跟著移一點 */
   const TL=new T.TextureLoader(),tex=(f,r=1)=>{const t=TL.load('img/'+f+'.webp');t.encoding=T.sRGBEncoding;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(r,r);t.anisotropy=8;return t;};
   const skyT=TL.load('img/sky.webp');skyT.wrapS=T.MirroredRepeatWrapping;skyT.minFilter=T.LinearFilter;
-  const sky={m:{value:skyT},o:{value:new T.Vector2()},k:{value:new T.Vector2(1,1)}};
+  const sky={m:{value:skyT},o:{value:new T.Vector2(.5,.5)},k:{value:new T.Vector2(1,1)},w:{value:new T.Vector3()},t:{value:0},asp:{value:1},hz:{value:.4},
+    sp:{value:new T.Vector3()},mp:{value:new T.Vector3()},ml:{value:new T.Vector3()},px:{value:800}};
   {const m=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,fog:false,uniforms:sky,
     vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
-    fragmentShader:'varying vec2 v;uniform sampler2D m;uniform vec2 o,k;void main(){gl_FragColor=vec4(texture2D(m,vec2((v.x-.5)*k.x+o.x,clamp((v.y-.5)*k.y+o.y,.004,.996))).rgb,1.);}'}));
+    fragmentShader:`varying vec2 v;uniform sampler2D m;uniform vec2 o,k;uniform vec3 w,sp,mp,ml;uniform float t,asp,hz,px;
+     float H(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+     void main(){vec2 u=vec2((v.x-.5)*k.x+o.x,clamp((v.y-.5)*k.y+o.y,.004,.996)),q=vec2((v.x-.5)*asp,v.y);
+      vec3 c=texture2D(m,u).rgb;float L=dot(c,vec3(.3,.45,.25)),sea=smoothstep(.45,.37,u.y+(L-.75)*.12),h=clamp((v.y-hz)/(1.-hz),0.,1.);
+      vec3 dy=mix(mix(vec3(.84,.95,.99),vec3(.2,.6,.92),pow(h,.62)),mix(vec3(.56,.72,.9),vec3(1.),smoothstep(.56,.84,L)),sea);
+      vec3 ni=mix(mix(vec3(.2,.27,.54),vec3(.035,.06,.19),pow(h,.6)),mix(vec3(.07,.1,.27),vec3(.36,.42,.7),smoothstep(.55,.9,L)),sea);
+      vec3 r=dy*w.x+c*w.y+ni*w.z;
+      // 星星：格子裡隨機放，慢慢閃
+      vec2 g=q*24.,i=floor(g);float s=H(i);vec2 z=(g-i-.2-.6*vec2(H(i+7.),H(i+19.)))/24.*px;
+      r+=vec3(.95,.96,1.)*step(.45,s)*smoothstep(1.9+s,.4,length(z)*1000./px)*(.45+.55*sin(t*(.6+s*1.6)+s*50.))*w.z*smoothstep(.02,.3,h)*(.35+.65*H(i+3.));
+      // 太陽：低的時候偏橘，落到雲海後面
+      vec3 sc=mix(vec3(1.,.66,.34),vec3(1.,.97,.84),w.x);float d=distance(q,sp.xy),b=1.-sea;
+      r=mix(r,sc,sp.z*(.55*exp(-d*7.)+.2*exp(-d*2.2))*(1.-.5*sea));r=mix(r,mix(vec3(1.,.88,.6),vec3(1.,.99,.9),w.x),sp.z*smoothstep(.047,.043,d)*b);
+      // 月亮：依當天的月相
+      vec2 e=(q-mp.xy)/.036;float l=length(e);if(mp.z>.0){vec3 n=vec3(e,sqrt(max(0.,1.-l*l)));float f=smoothstep(-.04,.12,dot(n,ml)),cr=1.-.13*smoothstep(.5,.2,distance(e,vec2(-.25,.2)))-.1*smoothstep(.34,.12,distance(e,vec2(.32,-.25)))-.08*smoothstep(.25,.1,distance(e,vec2(.25,.42)));
+       r+=vec3(.5,.58,.85)*exp(-l*.55)*.4*mp.z*w.z*(.3+.7*max(0.,ml.z*.5+.5));r=mix(r,vec3(1.,.97,.86)*cr,smoothstep(1.03,.97,l)*(f+.05*w.z)*mp.z*b);}
+      gl_FragColor=vec4(r,1.);}`}));
    m.frustumCulled=false;m.renderOrder=-10;S.add(m);}
 
-  S.add(new T.HemisphereLight('#cfeeff','#ff9d78',.62));
-  const sun=new T.DirectionalLight('#ffd9a0',1.18);sun.position.set(-28,24,17);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  const hemi=new T.HemisphereLight('#cfeeff','#ff9d78',.62);S.add(hemi);
+  const sun=new T.DirectionalLight('#ffd9a0',1.18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
   Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:90});sun.shadow.bias=-.0006;sun.shadow.normalBias=.04;S.add(sun);
   const rim=new T.DirectionalLight('#ff8f6b',.35);rim.position.set(20,2,-20);S.add(rim);
 
-  /* 島下面飄的雲 */
-  {const m=new T.SpriteMaterial({map:TL.load('img/cloud.webp',t=>{t.encoding=T.sRGBEncoding;}),transparent:true,depthWrite:false,fog:false,opacity:.95});
-   [[-20,-11,6,17],[-7,-13,13,20],[9,-12,12,17],[22,-11,5,18],[0,-14,2,26],[-25,-5,-12,11],[26,-5,-13,12],[-13,-10,-10,16],[14,-10,-10,17]].forEach(([x,y,z,s],i)=>{const o=new T.Sprite(m);o.scale.set(s,s*.363,1);S.add(o);anim.push(t=>{o.position.set(x+Math.sin(t*.06+i*2)*2.2,y,z);});});}
+  /* 飄動的雲：每朵的大小、高度、速度、方向和壽命都是隨機的，散掉後換一朵新的。
+     太陽越高，地面越熱、對流越旺，雲就越多、越大、飄得越快；晚上變少也變慢。受光面朝著太陽或月亮 */
+  const NB=20,NF=5,cU={m:{value:TL.load('img/puff.webp')},asp:{value:1},lp:{value:new T.Vector2()},lo:{value:hx('#d98a8c')},hi:{value:hx('#ffe2b0')},gl:{value:hx('#ffb070')},ga:{value:0}};
+  const R1=(a,b)=>a+(b-a)*Math.random();let asp=1.6,hz=.4;
+  function cloudLayer(n,front){
+    const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.25,0,.5,-.25,0,.5,.25,0,-.5,.25,0],3));g.setIndex([0,1,2,0,2,3]);
+    const a=new T.InstancedBufferAttribute(new Float32Array(n*4),4),b=new T.InstancedBufferAttribute(new Float32Array(n*3),3);g.setAttribute('a',a);g.setAttribute('b',b);
+    // 後面的雲要在島之前畫，所以放在不透明的那一批，另外開混色
+    const m=new T.Mesh(g,new T.ShaderMaterial({transparent:front,blending:T.CustomBlending,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,depthTest:false,depthWrite:false,fog:false,uniforms:cU,
+      vertexShader:'attribute vec4 a;attribute vec3 b;uniform float asp;varying vec2 u,q;varying vec3 f;void main(){q=a.xy+position.xy*a.z;f=vec3(a.w,b.y,b.z);vec2 p=position.xy*vec2(1.,2.)+.5;if(b.y<0.)p.x=1.-p.x;u=(vec2(mod(b.x,2.),floor(b.x/2.))+clamp(p,.004,.996))*.5;gl_Position=vec4(q.x/asp*2.,q.y*2.-1.,0.,1.);}',
+      fragmentShader:'varying vec2 u,q;varying vec3 f;uniform sampler2D m;uniform vec2 lp;uniform vec3 lo,hi,gl;uniform float ga;void main(){vec4 c=texture2D(m,u);vec3 n=c.rgb*2.-1.;n.x*=f.y;vec2 d=lp-q;float l=dot(normalize(n+vec3(0.,0.,.35)),normalize(vec3(d*1.3,.55)));vec3 r=mix(lo,hi,smoothstep(-.35,.95,l));r=mix(r,gl,ga*exp(-length(d)*3.2)*.6);r=mix(r,hi,f.z);gl_FragColor=vec4(r,c.a*f.x);}'}));
+    m.frustumCulled=false;m.renderOrder=front?5:-9;S.add(m);
+    const L=[...Array(n)].map((_,i)=>({i,on:0}));
+    const born=(c,first)=>{const w=asp/2;c.d=front?1:Math.pow(Math.random(),.8);c.s=front?R1(.5,.85):(.11+.3*c.d)*R1(.7,1.25)*(.8+.45*E.heat);c.y=front?R1(-.43,-.37):.035+.46*c.d*R1(.85,1.1);
+      c.v=(front?R1(.004,.012):(.0025+.0125*c.d)*R1(.6,1.5))*(Math.random()<.18?-1:1);c.life=R1(50,140);c.age=first?R1(8,c.life*.8):0;c.x=R1(-w-c.s*.3,w+c.s*.3);c.cell=(Math.random()*4)|0;c.fl=Math.random()<.5?-1:1;c.ph=R1(0,6);c.al=front?R1(.85,.97):R1(.8,1)*(.62+.38*c.d);};
+    L.forEach(c=>born(c,true));
+    return(dt,t,sh,fade)=>{const w=asp/2,want=front?n:cl(Math.round((6+7*E.heat+2*E.dusk)*cl(asp/1.5,.55,1.2)),3,n),sp=.45+.95*E.heat+.3*E.dusk,gust=1+.35*Math.sin(t*.05)+.2*Math.sin(t*.13+2);
+      L.sort((p,q)=>p.d-q.d);
+      L.forEach((c,i)=>{c.age+=dt;c.x+=c.v*sp*gust*dt;const out=Math.abs(c.x)>w+c.s*.55;if(c.age>c.life||out)born(c,false);
+        const go=c.i<want?1:0;c.on+=cl(go-c.on,-dt/6,dt/6);if(dt===0||c.on0===undefined){c.on=go;c.on0=1;}
+        const k=cl(c.age/9)*cl((c.life-c.age)/9),gr=1+.05*Math.sin(t*.11+c.ph)*(.4+E.heat);
+        a.setXYZW(i,c.x,hz+c.y+.006*Math.sin(t*.17+c.ph),c.s*gr*(.86+.14*k),k*c.on*c.al*fade);b.setXYZ(i,c.cell,c.fl,front?0:(1-c.d)*.35);});
+      a.needsUpdate=b.needsUpdate=true;};}
+  const cBack=cloudLayer(NB,false),cFront=cloudLayer(NF,true);
+
+  /* 每秒看一次時間；天空、燈光、雲和燈泡的亮度都跟著變 */
+  const P={fog:C3('#c4e8f6','#ffb893','#232d5e'),hs:C3('#e2f3ff','#cfeeff','#8496e6'),hg:C3('#b9c7a0','#ff9d78','#3c3f78'),sun:C3('#fff4dd','#ffd09a','#a9b9ff'),rim:C3('#bcd8ff','#ff8f6b','#5f6fd0')};
+  const pal={lo:['#9dbbe0','#d98a8c','#18204a'].map(hx),hi:['#ffffff','#ffe6bd','#6675b4'].map(hx),gl:['#fffbe6','#ffb070','#9aa8e8'].map(hx)};
+  const lite=new T.Vector3(),qU={value:1};let envT=-1e9,onTime=()=>{};
+  function daylight(dt){const n=performance.now();if(n-envT>1000){envT=n;const d=twNow();env(d);onTime(d);
+      const{day:D,dusk:K,night:N}=E,mx=a=>a[0]*D+a[1]*K+a[2]*N;
+      mixC(S.fog.color,...P.fog);mixC(hemi.color,...P.hs);mixC(hemi.groundColor,...P.hg);hemi.intensity=mx([.74,.62,.6]);mixC(sun.color,...P.sun);mixC(rim.color,...P.rim);rim.intensity=mx([.25,.35,.3]);
+      const si=ss(-5,5,E.sun.e),mu=ss(0,14,E.moon.e),mi=E.night*(.28+.34*E.lit*mu),bySun=si>.02,b=bySun?E.sun:E.moon,up=cl(b.e/50);
+      sun.intensity=bySun?.12+1.08*si:Math.max(.12,mi);if(bySun||mu>.01)lite.set(b.x*27,11+20*up,17);else lite.set(-22,26,17);
+      for(const k in pal)cU[k].value.set(0,0,0).addScaledVector(pal[k][0],D).addScaledVector(pal[k][1],K).addScaledVector(pal[k][2],N);cU.ga.value=si;
+      const lamp=mx([.34,1,1.15]);glowM.forEach((i,m)=>m.emissiveIntensity=i*lamp);qU.value=mx([.12,1,1.25]);sky.w.value.set(D,K,N);}
+    // 太陽和月亮在畫面上的位置：東邊（左）升起、西邊（右）落下
+    asp=cam.aspect;const oy=cl(.5+(v0.y+.36)*.35,.43,.57);sky.k.value.set(.86*asp/2.83,.86);sky.o.value.set(.5+clock*.0011,oy);hz=.5+(.415-oy)/.86;
+    const at=b=>[b.x*asp*.43,hz+(b.e<0?b.e*.012:(.9-hz)*Math.pow(cl(b.e/52),.75))],A=at(E.sun),M=at(E.moon);
+    sky.asp.value=cU.asp.value=asp;sky.hz.value=hz;sky.t.value=clock;sky.sp.value.set(...A,ss(-5,-1,E.sun.e));sky.mp.value.set(...M,ss(-2,3,E.moon.e)*(.5*E.day+.8*E.dusk+E.night));sky.ml.value.set(Math.sin(E.ph*TAU),0,-Math.cos(E.ph*TAU));
+    if(E.sun.e>-6)cU.lp.value.set(...A);else if(E.moon.e>0)cU.lp.value.set(...M);else cU.lp.value.set(-.3,1.1);
+    // 光從畫面上的太陽那邊來，所以轉動島的時候影子會跟著掃過去
+    const y=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);sun.position.copy(lite).applyAxisAngle(UP,y);rim.position.set(-Math.sign(lite.x||1)*20,2,-20).applyAxisAngle(UP,y);
+    cBack(dt,clock,0,1);cFront(dt,clock,0,ss(.5,.85,cam.position.distanceTo(ctl.target)/home.p.distanceTo(home.t)));}
+  const UP=new T.Vector3(0,1,0),v0=new T.Vector3();
 
   /* 燈的光暈：全部放在同一組點裡 */
   const halo=[],hal=(o,s)=>{const e=new T.Object3D();e.userData.halo=s;o.add(e);};const lamp=(p,x,y,z,r=.13,s=1.5)=>{const b=ball(p,r,G('#ffd070',1.1),x,y,z);b.castShadow=false;hal(b,s);return b;};
@@ -145,6 +220,17 @@ function build(){
      const y=Math.cos(a-.2)*5.45,w=Math.sin(a-.2)*5.45,b=grp(p,y,.1,w);b.rotation.y=-a+Math.PI/2;box(b,1,.09,.36,wood,0,.36,0,.03);box(b,1,.34,.08,wood,0,.62,.17,.03);[-.38,.38].forEach(q=>box(b,.09,.36,.3,wood2,q,.18,0,.02));}}
   function post(p,x,y,z,h=1.55){const w=box(p,.17,h,.17,wood2,x,y+h/2,z,.04);box(p,.32,.08,.32,wood,x,y+h,z,.03);lamp(p,x,y+h+.2,z,.15,2.1);const c=add(p,new T.ConeGeometry(.24,.2,4),wood,x,y+h+.46,z);c.rotation.y=.785;return w;}
 
+  /* 時間看板：顯示台灣現在的時間 */
+  {const c=document.createElement('canvas');c.width=512;c.height=300;const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;const fm=new T.MeshStandardMaterial({map:t,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.2,roughness:.9});
+   const g=grp(plaza,-3.4,.1,3.55);g.rotation.y=-.1;g.scale.setScalar(1.35);[-.95,.95].forEach(a=>{box(g,.17,2.7,.17,wood2,a,1.35,0,.05);ball(g,.13,org,a,2.78,0);});box(g,2.6,1.6,.2,teal,0,1.9,0,.09);
+   [0,Math.PI].forEach(a=>{const q=dyn(grp(g));q.rotation.y=a;const f=add(q,new T.PlaneGeometry(2.36,1.38),fm,0,1.9,.106);f.castShadow=false;});
+   const F='"Chiron GoRound TC","Noto Sans TC",sans-serif';let key='';
+   const paint=(d,force)=>{const h=String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'),dt=`${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日 星期${'日一二三四五六'[d.getUTCDay()]}`;if(!force&&key===h+dt)return;key=h+dt;
+     x.fillStyle='#fff4df';x.fillRect(0,0,512,300);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#0f5c60';x.font='900 42px '+F;x.fillText('台灣現在時間',256,52);x.fillStyle='#e2553a';x.font='900 150px '+F;x.fillText(h,256,158);x.fillStyle='#35595a';x.font='700 38px '+F;x.fillText(dt,256,256);t.needsUpdate=true;
+     $('#now').textContent=`台灣時間 ${h}`;};
+   onTime=d=>{paint(d);fm.emissiveIntensity=.1+.3*E.dusk+.5*E.night;};
+   if(document.fonts)Promise.all(['900','700'].map(w=>document.fonts.load(w+' 40px '+F,'台灣現在時間月日星期一二三四五六0123456789:'))).then(()=>paint(twNow(),true)).catch(()=>{});}
+
   /* 吊橋：木板、欄杆繩、燈泡、橋頭燈柱 */
   {const pl=[],o=new T.Object3D(),br=grp(S);
    ISLES.forEach((z,q)=>{const a=OPEN[q],ux=Math.cos(a),uz=Math.sin(a),d0=6.3,d1=ISLE_R-z.r+.5,n=Math.round((d1-d0)/.3),y=k=>.1+(z.y)*k-.75*Math.sin(k*Math.PI)*Math.min(1,(d1-d0)/5);
@@ -186,7 +272,7 @@ function build(){
       const arms=[-1,1].map(s=>{const a=grp(b,s*1.2,2.45,0);clay(a,.55,red,0,0,0);clay(a,.42,red,s*.14,-.75,.1,1,1.4,1);const f=clay(a,.38,red,s*.02,-1.35,.62,1,.9,1.6);f.rotation.x=.25;clay(a,.34,red,-s*.12,-1.3,1.15,1.1,.9,1);return a;});
       [-1,1].forEach(s=>{clay(g,.62,red,s*.72,.62,.85,1,.95,1.35);clay(g,.5,red,s*.78,.42,1.62,.95,1.1,.9);});
       const c=add(b,star(.62,.16),G('#ffb43a',.6),0,1.85,.88);hal(c,2.2);
-      anim.push(t=>{b.position.y=Math.sin(t*1.2)*.05;hd.rotation.y=Math.sin(t*.5)*.25;arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.2+i)*.03);c.material.emissiveIntensity=.55+Math.sin(t*2.4)*.25;});
+      anim.push(t=>{b.position.y=Math.sin(t*1.2)*.05;hd.rotation.y=Math.sin(t*.5)*.25;arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.2+i)*.03);c.material.emissiveIntensity=(.55+Math.sin(t*2.4)*.25)*(1-.5*E.day);});
       // 拱門
       const ar=grp(p,1.75,.15,-.35),X=a=>Math.cos(a),R0=2.15,H=1.35;ar.scale.setScalar(.68);ar.rotation.y=-.22;
       const tube=(r,w,m,z0,d)=>{const s=new T.Shape(),i=new T.Path();s.moveTo(-r-w,0);s.lineTo(-r-w,H);s.absarc(0,H,r+w,Math.PI,0,true);s.lineTo(r+w,0);s.lineTo(r,0);s.lineTo(r,H);s.absarc(0,H,r,0,Math.PI);s.lineTo(-r,0);const e=new T.ExtrudeGeometry(s,{depth:d,bevelThickness:.09,bevelSize:.09,bevelSegments:4,curveSegments:28});return add(ar,e,m,0,0,z0);};
@@ -291,16 +377,16 @@ function build(){
   S.traverse(o=>{if(o.userData.halo)halo.push(o);});
   const hp=new Float32Array(halo.length*3),hs=new Float32Array(halo.length*1),hg=new T.BufferGeometry(),hw=new T.Vector3(),hU={h:{value:800}};halo.forEach((o,i)=>hs[i]=o.userData.halo);
   hg.setAttribute('position',new T.BufferAttribute(hp,3));hg.setAttribute('s',new T.BufferAttribute(hs,1));
-  {const m=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:hU,
+  {const m=new T.Points(hg,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{...hU,q:qU},
     vertexShader:'attribute float s;uniform float h;void main(){vec4 p=modelViewMatrix*vec4(position,1.);p.z+=.35;gl_Position=projectionMatrix*p;gl_PointSize=min(h*s*1.54/-p.z,400.);}',
-    fragmentShader:'void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.4);gl_FragColor=vec4(vec3(1.,.66,.26)*a*.62,1.);}'}));m.frustumCulled=false;S.add(m);}
+    fragmentShader:'uniform float q;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.4);gl_FragColor=vec4(vec3(1.,.66,.26)*a*.62*q,1.);}'}));m.frustumCulled=false;S.add(m);}
   anim.push(()=>{halo.forEach((o,i)=>{o.getWorldPosition(hw);hw.toArray(hp,i*3);});hg.attributes.position.needsUpdate=true;});
 
 
   /* 飄浮的小光點 */
   {const n=90,p=new Float32Array(n*3),b=[];for(let i=0;i<n;i++)b.push([(rnd()-.5)*44,-5+rnd()*15,(rnd()-.5)*40,rnd()*6]);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
    const c=canvasTex(32,32,x=>{const q=x.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'#fff');q.addColorStop(1,'#fff0');x.fillStyle=q;x.fillRect(0,0,32,32);});
-   S.add(new T.Points(g,new T.PointsMaterial({color:'#ffe9a8',map:c,size:.42,transparent:true,depthWrite:false,blending:T.AdditiveBlending})));anim.push(t=>{b.forEach(([x,y,z,k],i)=>p.set([x+Math.sin(t*.4+k)*.8,y+Math.sin(t*.6+k*2)*.6,z],i*3));g.attributes.position.needsUpdate=true;});}
+   const pm=new T.PointsMaterial({color:'#ffe9a8',map:c,size:.42,transparent:true,depthWrite:false,blending:T.AdditiveBlending});S.add(new T.Points(g,pm));anim.push(t=>{pm.opacity=1-.75*E.day;b.forEach(([x,y,z,k],i)=>p.set([x+Math.sin(t*.4+k)*.8,y+Math.sin(t*.6+k*2)*.6,z],i*3));g.attributes.position.needsUpdate=true;});}
 
   /* ---------- 鏡頭 ---------- */
   const ctl=new T.OrbitControls(cam,R.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:11,maxDistance:170,minPolarAngle:.5,maxPolarAngle:1.5,autoRotate:false});
@@ -331,12 +417,11 @@ function build(){
     ISLES.forEach(z=>{const g=isles[z.id],k=hot===z.id?1.05:1;g.scale.setScalar(g.scale.x+(k-g.scale.x)*.15);});
     if(mv){const k=Math.min(1,(performance.now()-mv.s)/1100),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(mv.p0,mv.p,e);ctl.target.lerpVectors(mv.t0,mv.t,e);if(k>=1)mv=null;}
     ctl.update();
-    // 天空跟著鏡頭轉：轉一圈剛好是四張圖（左右鏡射相接）
-    const dir=v.copy(ctl.target).sub(cam.position).normalize(),k=.86;sky.k.value.set(k*cam.aspect/2.83,k);sky.o.value.set(Math.atan2(dir.x,-dir.z)/Math.PI*2+.5,Math.max(k/2,Math.min(1-k/2,.5+(dir.y+.36)*.35)));
+    v0.copy(ctl.target).sub(cam.position).normalize();daylight(reduce?0:dt);
     R.render(S,cam);
     labs.forEach(([e,p])=>{v.copy(p).project(cam);const ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;e.style.visibility=ok?'':'hidden';if(ok)e.style.transform=`translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-100%)`;});}
   function loop(n){if(window.__stop)return;const dt=n-t0;t0=n;draw(Math.min(.1,dt/1000));if(ql<2&&dt<250&&!document.hidden){qs+=dt;if(++qn>=90){if(qs/qn>42){ql++;if(ql===1)R.setPixelRatio(1);else{R.setPixelRatio(.75);sun.castShadow=false;}size();}qn=qs=0;}}requestAnimationFrame(loop);}
-  addEventListener('resize',size);size();window.__isl={draw,R,cam,ctl,go:()=>{if(mv)mv.s=-1e9;}};requestAnimationFrame(loop);return true;
+  addEventListener('resize',size);size();window.__isl={E,time:s=>{testT=s.match(/(\d+):(\d+)/);envT=-1e9;},draw,R,cam,ctl,go:()=>{if(mv)mv.s=-1e9;}};requestAnimationFrame(loop);return true;
 }
 let ok=false;try{ok=!!window.THREE&&build();}catch(e){console.error(e);}
 if(!ok){const n=document.createElement('p');n.id='nogl';n.textContent='這台裝置沒辦法顯示 3D 小島，請直接點下面的票券進場。';document.body.append(n);}
