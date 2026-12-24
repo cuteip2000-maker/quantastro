@@ -68,13 +68,13 @@ const Mo=(()=>{
   const cutK=o=>{const x=clamp((o.t*MOTION.fps-7)/13,0,1);return x*x*(3-2*x);};
   /* 刀光：記住光刃剛剛掃過的位置，連成一片會淡掉的光 */
   const tA=new T.Vector3(),tB=new T.Vector3();
-  function trail(h,m,o){if(typeof FX==='undefined'||!h.g.parent)return;const u=cutK(o),N=60;if(u<=.02&&!o.tr)return;
+  function trail(h,m,o){if(typeof FX==='undefined'||!h.g.parent)return;const u=cutK(o),N=90;if(u<=.02&&!o.tr)return;
     if(!o.tr){const g=new T.BufferGeometry(),ix=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(N*6),3));
       for(let i=0;i<N-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);const mt=addMat('#ffffff',.62);mt.vertexColors=true;const q=new T.Mesh(g,mt);q.frustumCulled=false;scene.add(q);
       const c=new T.Color(h.color),tr=o.tr={q,pt:[]};FX.list.push({m:q,t:0,d:.5,f:e=>{const L=tr.pt,p=g.attributes.position,k=g.attributes.color;for(let i=0;i<N;i++){const s=L[Math.min(i,L.length-1)];if(!s)break;const w=clamp(1-(e.t-s.e)/.17,0,1),b=w*w*Math.min(1,i/4);
           p.setXYZ(i*2,s.a.x,s.a.y,s.a.z);p.setXYZ(i*2+1,s.b.x,s.b.y,s.b.z);k.setXYZ(i*2,c.r*b*.12,c.g*b*.12,c.b*b*.12);k.setXYZ(i*2+1,lerp(c.r,1,.45)*b,lerp(c.g,1,.45)*b,lerp(c.b,1,.45)*b);}p.needsUpdate=k.needsUpdate=true;tr.e=e.t;}});}
     if(u>=1&&o.tr.end)return;if(u>=1)o.tr.end=1;h.w.updateWorldMatrix(true,false);const z=m.toy?[.35,1]:[.5,1.4],L=o.tr.pt,l=L[L.length-1],e=o.tr.e||0;h.w.localToWorld(tA.set(0,0,z[0]));h.w.localToWorld(tB.set(0,0,z[1]));
-    const n=l?5:1,d0=l&&l.b.clone().sub(l.a),d1=tB.clone().sub(tA),len=d1.length();for(let i=1;i<=n&&L.length<N;i++){const k=i/n,a=l?l.a.clone().lerp(tA,k):tA.clone(),d=l?d0.clone().lerp(d1,k).setLength(len):d1;L.push({a,b:a.clone().add(d),e:l?lerp(l.e,e,k):e});}}
+    const d0=l&&l.b.clone().sub(l.a),d1=tB.clone().sub(tA),len=d1.length(),n=l?Math.max(1,Math.ceil(d0.angleTo(d1)/.09)):1;for(let i=1;i<=n&&L.length<N;i++){const k=i/n,a=l?l.a.clone().lerp(tA,k):tA.clone(),d=l?d0.clone().lerp(d1,k).setLength(len):d1;L.push({a,b:a.clone().add(d),e:l?lerp(l.e,e,k):e});}}
   /* 雙手施法：左手握到法杖靠下面那一段。先彎手肘讓距離剛好，再把整隻手臂轉過去 */
   const P3=[0,1,2,3,4,5].map(()=>new T.Vector3()),qw=new T.Quaternion(),qp=new T.Quaternion();
   const turn=(o,q)=>{o.parent.getWorldQuaternion(qp);o.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));o.updateWorldMatrix(false,true);};
