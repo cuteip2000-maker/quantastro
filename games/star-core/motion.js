@@ -31,7 +31,7 @@ const Mo=(()=>{
       if(m.fix[i])qa.multiply(m.fix[i]);m.tg[i].quaternion.slerp(qa,w);} // 可愛版身體圓，手臂往外張一點，舉高時也是往外
     if(!set||set===LOW){const P=m.L[0].position,g=j=>lerp(c.p[a*3+j],c.p[b*3+j],k);P.set(lerp(P.x,g(0),w),lerp(P.y,g(1),w),lerp(P.z,g(2),w));}}
   /* rate 播放速度；in、out 淡入淡出秒數；hold 播完停住幾秒；t0 從第幾秒開始（攻擊在遊戲裡是按下去就算，所以直接從快揮出去的那一刻開始） */
-  const ONE={cast:{rate:2.2,in:.07,out:.22,hold:-.2,t0:.03},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
+  const ONE={cast:{rate:2.2,in:.08,out:.22,hold:-.07},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
   function play(h,k){if(!h.bl)return;if(!h.mo)init(h);const m=h.mo,c=ONE[k];
     m.one={k,t:c.t0||0,e:0,...c,from:m.one&&{q:m.now.map(q=>q.clone()),p:m.nhp.clone(),w:h.w.quaternion.clone()}};} // 連續出招時從現在的姿勢接過去
   function tick(h,a){if(!h.bl)return animHero(h,a);if(!h.mo)init(h);const m=h.mo,{dt}=a,cls=h.cls;
@@ -56,9 +56,21 @@ const Mo=(()=>{
       else if(cls==='gun')want.setFromEuler(new T.Euler(lerp(lerp(.45,-.04-.3*m.kick,act),-1.35,up),0,0));
       else{H.y*=.35;H.normalize();want.setFromUnitVectors(ZAX,H.lerp(va.set(.25,.35,.9),1-act).lerp(va.set(.15,1,.2),up).normalize());} // 光刃順著手臂往外伸
       h.w.quaternion.slerp(qb.multiply(want),wW);if(o&&o.from&&o.e<o.in)h.w.quaternion.slerp(lastW,1-o.e/o.in);}
+    if(o&&o.k==='cast')hold2(h,m,act);
     if(h.cape)cloth(h,m,o,dt);
   }
   /* 法杖的前後傾斜（弧度）跟著手走：往後拉、刺向前方、停一下、收回 */
+  /* 雙手施法：左手握到法杖靠下面那一段。先彎手肘讓距離剛好，再把整隻手臂轉過去 */
+  const P3=[0,1,2,3,4,5].map(()=>new T.Vector3()),qw=new T.Quaternion(),qp=new T.Quaternion();
+  const turn=(o,q)=>{o.parent.getWorldQuaternion(qp);o.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));o.updateWorldMatrix(false,true);};
+  function hold2(h,m,k){if(k<.01)return;const[S,E,H,G,A,B]=P3,arm=m.tg[3],fore=m.tg[4],hand=m.L[5],q0=[arm.quaternion.clone(),fore.quaternion.clone()];h.g.updateWorldMatrix(true,true);
+    if(!m.palm){m.palm=m.L[11].worldToLocal(m.w0.getWorldPosition(new T.Vector3()));m.palm.x*=-1;} // 右手握把的位置，左右對調就是左手的
+    G.set(0,-(m.toy?.17:.34),0);h.w.localToWorld(G);
+    for(let i=0;i<3;i++){m.L[3].getWorldPosition(S);m.L[4].getWorldPosition(E);hand.localToWorld(H.copy(m.palm));
+      const a=S.distanceTo(E),b=E.distanceTo(H),d=clamp(S.distanceTo(G),Math.abs(a-b)*1.05,(a+b)*.995),want=Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1)),now=A.copy(S).sub(E).angleTo(B.copy(H).sub(E));
+      A.cross(B);if(A.lengthSq()<1e-8)A.set(1,0,0).applyQuaternion(h.g.getWorldQuaternion(qw));turn(fore,qw.setFromAxisAngle(A.normalize(),want-now));
+      hand.localToWorld(H.copy(m.palm));turn(arm,qw.setFromUnitVectors(A.copy(H).sub(S).normalize(),B.copy(G).sub(S).normalize()));}
+    m.gap=hand.localToWorld(H.copy(m.palm)).distanceTo(G);[arm,fore].forEach((o,i)=>{const q=o.quaternion.clone();o.quaternion.copy(q0[i]).slerp(q,k);});}
   /* 斗篷：身體往前衝、轉身時會落後甩動，施法刺出去那一下往後揚起，再彈回來慢慢停住 */
   const cq=new T.Quaternion(),cv=new T.Vector3(),SEG=[.5,.27,.2,.16];
   function cloth(h,m,o,dt){if(!(dt>0))return;const b=h.cape.b,ch=m.L[1];h.g.updateWorldMatrix(true,true);h.g.worldToLocal(ch.getWorldPosition(cv));cv.divideScalar(m.hp.y);
@@ -67,6 +79,6 @@ const Mo=(()=>{
     let gust=0;if(o&&o.k==='cast'){const f=o.t*MOTION.fps;gust=.75*(1-.4*clamp(h.sp/5,0,1))*clamp((f-4)/4,0,1)*(1-clamp((f-12)/10,0,1));}
     const n=Math.max(1,Math.ceil(dt*90)),d=dt/n;for(let i=0;i<n;i++){let x=Math.max(-.1,vz*.22+Math.abs(w)*.03+gust),z=clamp(w*.05,-.3,.3);for(const a of C.a){a[1]+=((x-a[0])*150-a[1]*13)*d;a[0]+=a[1]*d;a[3]+=((z-a[2])*110-a[3]*11)*d;a[2]+=a[3]*d;x=a[0];z=a[2];}}
     for(let c=0;c<3;c++)for(let q=0;q<4;q++){const B=b['c'+c+q],x=clamp(C.a[q][0]*(1+(c-1)*C.a[q][2]*.8),-.12,1.2);B.rotation.x+=x*SEG[q];B.rotation.z+=C.a[q][2]*SEG[q]+(c-1)*Math.max(0,x)*SEG[q]*.32;}}
-  const castTilt=o=>{if(!o||o.k!=='cast')return .1;const f=o.t*MOTION.fps,e=(a,b)=>{const x=clamp((f-a)/(b-a),0,1);return x*x*(3-2*x);};return lerp(lerp(-.4,1.15,e(4,11)),.1,e(23,34));};
+  const castTilt=o=>{if(!o||o.k!=='cast')return .1;const f=o.t*MOTION.fps,e=(a,b)=>{const x=clamp((f-a)/(b-a),0,1);return x*x*(3-2*x);};return lerp(lerp(-.35,1.2,e(4,12)),.1,e(21,31));};
   return{tick,play,fit,raw};
 })();

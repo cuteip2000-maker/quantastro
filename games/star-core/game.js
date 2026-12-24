@@ -149,7 +149,7 @@ function shotTick(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=d
     if(s.tg&&mons.has(s.tg.id)){const m=s.tg,dx=m.x-s.x,dy=m.y+m.sp.sc-s.y,dz=m.z-s.z,d=hyp(dx,dy,dz)||1,v=hyp(s.vx,s.vy,s.vz),k=Math.min(1,dt*9);s.vx=lerp(s.vx,dx/d*v,k);s.vy=lerp(s.vy,dy/d*v,k);s.vz=lerp(s.vz,dz/d*v,k);}
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.g.position.set(s.x,s.y,s.z);
     /* 法師的重力球：先跟著杖頭長大，法杖刺出去才離開，再接回真正的路線（打中的判定不變） */
-    if(s.orb&&s.t<.34&&s.orb.bl&&s.orb.orb&&s.orb.g.parent){const u=clamp((s.t-.13)/.2,0,1);s.g.scale.setScalar(clamp(s.t/.13,.05,1));if(u<1)s.g.position.lerp(s.orb.orb.getWorldPosition(new T.Vector3()),1-u*u*(3-2*u));}
+    if(s.orb&&s.t<.38&&s.orb.bl&&s.orb.orb&&s.orb.g.parent){const u=clamp((s.t-.17)/.2,0,1);s.g.scale.setScalar(clamp(s.t/.17,.05,1));if(u<1)s.g.position.lerp(s.orb.orb.getWorldPosition(new T.Vector3()),1-u*u*(3-2*u));}
     if(s.y<heightAt(s.x,s.z)-.1)end=true;
     if(s.own!=='mon')for(const m of mons.values())if(hyp(m.x-s.x,m.z-s.z)<m.rad+s.r&&s.y<m.y+m.o.h*m.sp.sc+.6){if(s.own==='me'){if(s.aoe){for(const n of mons.values())if(hyp(n.x-s.x,n.z-s.z)<s.aoe+n.rad)hitMon(n,s.mul,3);}else hitMon(m,s.mul,2);}end=true;break;}
     if(s.own==='mon'&&!me.dead&&hyp(me.x-s.x,me.y+1-s.y,me.z-s.z)<s.r+.6){hurt(s.dmg);end=true;}
