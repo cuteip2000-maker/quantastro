@@ -56,8 +56,17 @@ const Mo=(()=>{
       else if(cls==='gun')want.setFromEuler(new T.Euler(lerp(lerp(.45,-.04-.3*m.kick,act),-1.35,up),0,0));
       else{H.y*=.35;H.normalize();want.setFromUnitVectors(ZAX,H.lerp(va.set(.25,.35,.9),1-act).lerp(va.set(.15,1,.2),up).normalize());} // 光刃順著手臂往外伸
       h.w.quaternion.slerp(qb.multiply(want),wW);if(o&&o.from&&o.e<o.in)h.w.quaternion.slerp(lastW,1-o.e/o.in);}
+    if(h.cape)cloth(h,m,o,dt);
   }
   /* 法杖的前後傾斜（弧度）跟著手走：往後拉、刺向前方、停一下、收回 */
+  /* 斗篷：身體往前衝、轉身時會落後甩動，施法刺出去那一下往後揚起，再彈回來慢慢停住 */
+  const cq=new T.Quaternion(),cv=new T.Vector3(),SEG=[.5,.27,.2,.16];
+  function cloth(h,m,o,dt){if(!(dt>0))return;const b=h.cape.b,ch=m.L[1];h.g.updateWorldMatrix(true,true);h.g.worldToLocal(ch.getWorldPosition(cv));cv.divideScalar(m.hp.y);
+    ch.getWorldQuaternion(cq);const e=va.set(0,0,1).applyQuaternion(cq),yaw=Math.atan2(e.x,e.z),C=m.cl||(m.cl={z:cv.z,yaw,a:SEG.map(()=>[0,0,0,0])});
+    const vz=clamp((cv.z-C.z)/dt,-3,3);let w=yaw-C.yaw;w=clamp((w-TAU*Math.round(w/TAU))/dt,-9,9);C.z=cv.z;C.yaw=yaw;
+    let gust=0;if(o&&o.k==='cast'){const f=o.t*MOTION.fps;gust=.75*(1-.4*clamp(h.sp/5,0,1))*clamp((f-4)/4,0,1)*(1-clamp((f-12)/10,0,1));}
+    const n=Math.max(1,Math.ceil(dt*90)),d=dt/n;for(let i=0;i<n;i++){let x=Math.max(-.1,vz*.22+Math.abs(w)*.03+gust),z=clamp(w*.05,-.3,.3);for(const a of C.a){a[1]+=((x-a[0])*150-a[1]*13)*d;a[0]+=a[1]*d;a[3]+=((z-a[2])*110-a[3]*11)*d;a[2]+=a[3]*d;x=a[0];z=a[2];}}
+    for(let c=0;c<3;c++)for(let q=0;q<4;q++){const B=b['c'+c+q],x=clamp(C.a[q][0]*(1+(c-1)*C.a[q][2]*.8),-.12,1.2);B.rotation.x+=x*SEG[q];B.rotation.z+=C.a[q][2]*SEG[q]+(c-1)*Math.max(0,x)*SEG[q]*.32;}}
   const castTilt=o=>{if(!o||o.k!=='cast')return .1;const f=o.t*MOTION.fps,e=(a,b)=>{const x=clamp((f-a)/(b-a),0,1);return x*x*(3-2*x);};return lerp(lerp(-.4,1.15,e(4,11)),.1,e(23,34));};
   return{tick,play,fit,raw};
 })();
