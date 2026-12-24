@@ -86,6 +86,7 @@ h1 .sugar{color:var(--star)}
   <div class="grid">
     <div class="map" id="map">
       <div class="mapbar">
+        <a class="mbtn" href="../game-island/" target="_blank" rel="noopener" style="text-decoration:none">🎈 去遊戲島</a>
         <button class="mbtn" id="home">🏝️ 看全島</button>
       </div>
       <div class="hint" id="hint">拖曳旋轉・滾輪或雙指縮放</div>
@@ -117,8 +118,6 @@ const ZONES=[
    {t:'為旅行者閃一道光',u:'X5n3B9sBY1LNLg2v3S3rA9',d:'用摩斯密碼向一光日外的旅行者 1 號致敬'},
    {t:'航海家一號飛行模擬',u:'TphBgcriaUTP8FAKZJ3gjV',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況',isNew:true},
    {t:'航海家二號飛行模擬',u:'4XPDVoQPcEuEJeSTbKHrza',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡一路飛掠木星、土星、天王星和海王星，看引力彈弓怎麼加速，也對照它當年拍的照片；可以切換視角、加快時間，還有兩位主播帶你看的 7 分半鐘模擬實況',isNew:true},
-   {t:'太空派對闖關',u:'CEkcHVdfGF5y3UwEz7ecnm',d:'扮成太空小動物，和同學或電腦對手一起跑、跳、躲旋轉掃把、隕石和鐘擺，穿過寫著正確答案的門，搶先跳上火箭；每局賽道和題目都不一樣',isNew:true},
-   {t:'星球建造',u:'MnfmxWzySuFfh1edteUm8M',d:'扮成太空小動物，在小小的圓星球上採集礦石、冰塊和晶體，蓋太陽能板、溫室和居住艙，把荒涼的石頭變成綠色星球；還要擋住大隕石和搗蛋怪獸，再搭火箭參觀同學的星球',isNew:true},
   ]},
  {id:'stars',name:'觀星山丘',tag:'天文觀測',color:'#c9b8ff',x:0.4,z:-4.6,
   intro:'山頂的天文台，晚上最熱鬧（台灣時間天黑後來看看）。看行星相會、找被光害偷走的星星，想想夜空為什麼是黑的。',
@@ -344,6 +343,7 @@ const ZONES=[
   ]},
 ];
 const SOON={x:12.5,z:7.5};
+const GAME_ISLE_URL='../game-island/'; // 遊戲島：闖關、對戰、建造類遊戲都放在那邊
 
 /* ============ 探索護照（只存在這台裝置） ============ */
 let seen=new Set();
@@ -375,7 +375,7 @@ function show(id,opts={}){
     <span class="tag">${z.tag}</span>
     <h2>${z.name}</h2>
     <p class="intro">${z.intro}</p>
-    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
+    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+(z.id==='rocket'?`<a class="soonbox" style="display:block;color:var(--ink)" href="${GAME_ISLE_URL}" target="_blank" rel="noopener">太空派對闖關、星球建造和星核遠征隊都在<b>遊戲島</b>，搭飛船過去 →</a>`:'')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
   fixLinks(guide);
   guide.querySelectorAll('.chip').forEach(b=>b.onclick=()=>show(b.dataset.z,{fly:true}));
   guide.querySelectorAll('.game').forEach(a=>a.addEventListener('click',()=>{seen.add(a.dataset.u);saveSeen();updPass();
@@ -747,6 +747,16 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   const sm2=mesh(new T.ShapeGeometry(sail),new T.MeshStandardMaterial({color:'#ffffff',side:T.DoubleSide}),-.2,.35,0,boat);
   mesh(new T.CylinderGeometry(.04,.04,1.5,5),INK,-.2,1.05,0,boat);
   anim.push(t=>{const a=(reduce?1:t*.07)+2;boat.position.set(Math.cos(a)*29,.05+Math.sin(t*1.5)*.06,Math.sin(a)*26);boat.rotation.y=-a;boat.rotation.z=Math.sin(t*1.3)*.05;});
+  // 往遊戲島的飛船：停在觀星山丘後面的海上，點一下就出發
+  const ship=new T.Group();ship.position.set(6.2,.9,-16);ship.rotation.y=-.35;scene.add(ship);groups.gameisle=ship;
+  {const og=M('#ff8a5c',{flatShading:false}),cr=M('#fff4dc',{flatShading:false}),tl=M('#2fa39b',{flatShading:false});
+   mesh(new T.SphereGeometry(1,20,14),cr,0,1.9,0,ship).scale.set(2,.95,1);[-.85,0,.85].forEach(x=>{const r=mesh(new T.TorusGeometry(.97*Math.sqrt(1-(x/2)**2),.08,8,28),tl,x,1.9,0,ship);r.rotation.y=Math.PI/2;});
+   mesh(new T.SphereGeometry(1,18,12,0,Math.PI*2,Math.PI/2,Math.PI/2),og,0,.15,0,ship).scale.set(1.35,.75,.7);mesh(new T.CylinderGeometry(1,1,.1,20),cr,0,.17,0,ship).scale.set(1.36,1,.71);
+   [[-.8,.35],[.8,.35],[-.8,-.35],[.8,-.35]].forEach(([x,z])=>mesh(new T.CylinderGeometry(.03,.03,1.1,5),INK,x,.7,z,ship));
+   [0,1,2].forEach(i=>{const f=new T.Group();f.position.set(-1.8,1.9,0);f.rotation.x=i*Math.PI*2/3;ship.add(f);mesh(new T.BoxGeometry(.65,.6,.08),og,0,.5,0,f);});
+   const lm=M('#fff1b8',{emissive:'#000000'});glow.push([lm,'#ffd77a']);for(let i=0;i<4;i++)mesh(new T.SphereGeometry(.1,8,6),lm,-.75+i*.5,-.08,.62,ship);
+   ship.traverse(o=>{if(o.isMesh){o.userData.zone='gameisle';picks.push(o);}});
+   anim.push(t=>{ship.position.y=.9+(reduce?0:Math.sin(t*.9)*.25);ship.scale.setScalar(ship.userData.hot?1.25:1.15);});}
   // clouds
   const cloudM=new T.MeshStandardMaterial({color:'#ffffff',flatShading:true,roughness:1,transparent:true,opacity:.95});
   const clouds=[[-21,17,-21],[17,18,-24],[3,21,-32],[-32,16,5],[34,17,-5],[-10,20,-38],[26,19,14],[-28,18,-12]].map(([x,y,z],i)=>{const c=new T.Group();c.position.set(x,y,z);scene.add(c);
@@ -896,6 +906,8 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     b.onclick=()=>show(z.id,{fly:true,scroll:true});box.appendChild(b);return{el:b,p:new T.Vector3(z.x,z.h+.3,z.z)};});
   const sl=document.createElement('div');sl.className='lbl soon';sl.textContent='下一座小島';box.appendChild(sl);
   labels.push({el:sl,p:new T.Vector3(SOON.x,2.4,SOON.z)});
+  const gl=document.createElement('a');gl.className='lbl';gl.href=GAME_ISLE_URL;gl.target='_blank';gl.rel='noopener';gl.style.cssText='background:#ff8a5c;color:#fff;text-decoration:none';gl.textContent='去遊戲島';box.appendChild(gl);
+  labels.push({el:gl,p:new T.Vector3(6.2,4.7,-16)});
 
   /* picking */
   const ray=new T.Raycaster(),mv=new T.Vector2();let hot=null,downAt=null;
@@ -904,7 +916,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const z=pick(e);if(z!==hot){if(hot)groups[hot].userData.hot=false;hot=z;if(z)groups[z].userData.hot=true;renderer.domElement.style.cursor=z?'pointer':'grab';}});
   renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];stopAuto();});
   renderer.domElement.addEventListener('pointerup',e=>{if(!downAt)return;const moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]);downAt=null;
-    if(moved<6){const z=pick(e);if(z)show(z,{fly:true,scroll:true});}});
+    if(moved<6){const z=pick(e);if(z==='gameisle')gl.click();else if(z)show(z,{fly:true,scroll:true});}});
   let autoT=0;function stopAuto(){controls.autoRotate=false;clearTimeout(autoT);autoT=setTimeout(()=>{if(!reduce)controls.autoRotate=true;},12000);document.getElementById('hint').hidden=true;}
 
   /* camera fly */
