@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=48092a0b"></script>
+<title>星球建造</title>
+<meta name="description" content="瀏覽器就能玩的 3D 星球建造遊戲。扮成太空小動物，在小小的圓星球上採集資源、蓋太陽能板和溫室，把荒涼的石頭變成綠色星球。用好奇島的暱稱和接續碼登入。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="star-build/style.css?v=2da82657">
+<link rel="stylesheet" href="star-build/site.css?v=952433d3">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="遊戲畫面"></canvas>
+<img id="cover" src="star-build/img/cover.webp?v=305f127e" alt="">
+
+<main id="title">
+  <h1>星球建造</h1>
+  <a class="home" href="../island/">回好奇島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="tabs"><button type="button" id="tabNew" aria-pressed="true">開始新的冒險</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>會顯示在你的星球上，請不要用真實姓名。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="gCode">接續碼</label><input id="gCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <div hidden><label for="nick">暱稱</label><input id="nick" maxlength="8" autocomplete="off">
+    <small id="nickMsg" aria-live="polite">2 到 8 個字，會顯示在你的星球上，請不要用真實姓名。</small></div>
+    <span class="lb" id="l1">選角色</span><div class="seg" id="animals" role="group" aria-labelledby="l1"></div>
+    <span class="lb" id="l2">太空衣</span><div class="dots" id="suits" role="group" aria-labelledby="l2"></div>
+    <div id="newOnly"><span class="lb" id="l3">選一顆荒涼的星球</span><div class="seg" id="kinds" role="group" aria-labelledby="l3"></div></div>
+    <span class="lb" id="l4">題目難度</span><div class="seg" id="levels" role="group" aria-labelledby="l4"></div>
+    <button class="go" type="submit" id="play">登陸星球</button>
+    <small id="star"></small>
+    <button class="link" type="button" id="reset" hidden>放棄這顆星球，重新開始</button>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div id="res"></div>
+  <section id="mis"><b id="misT"></b><span id="misH"></span><div class="bar"><i id="misB"></i></div></section>
+  <div id="life"><span id="lifeT"></span><div class="bar"><i id="lifeB"></i></div><span id="info"></span></div>
+  <div id="tools"><button type="button" id="visit">拜訪</button><button type="button" id="mute">靜音</button><button type="button" id="quit">離開</button></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="focus" hidden>點一下畫面，就能用鍵盤走路</div>
+  <div id="stick"><i></i></div>
+  <div id="acts"><p id="err"></p><div id="place" hidden><button type="button" id="turn">轉方向</button><button type="button" id="cancel">不蓋了</button></div>
+    <button type="button" id="build">蓋東西</button><button type="button" id="jump">跳</button><button type="button" id="act">採集</button></div>
+  <div id="keys"></div>
+</div>
+
+<section class="sheet" id="shop" hidden role="dialog" aria-modal="true" aria-labelledby="shopT"><div class="card wide"><header><h2 id="shopT">蓋東西</h2><button class="x" type="button">關閉</button></header><div id="items"></div></div></section>
+<section class="sheet" id="trip" hidden role="dialog" aria-modal="true" aria-labelledby="tripT"><div class="card"><header><h2 id="tripT">拜訪別的星球</h2><button class="x" type="button">關閉</button></header>
+  <div id="stars"></div>
+  <form id="codeF"><label for="code">貼上同學的星球碼</label><div class="row"><input id="code" autocomplete="off" spellcheck="false"><button class="go" type="submit">出發</button></div><small id="codeM" aria-live="polite"></small></form>
+  <label for="mine">我的星球碼，傳給同學就能來參觀</label><div class="row"><input id="mine" readonly><button class="go alt" type="button" id="copy">複製</button></div></div></section>
+<section class="sheet" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="quizQ"><div class="card"><h2 id="quizQ"></h2><div id="quizA"></div><p id="quizE" aria-live="polite"></p><button class="go" type="button" id="quizX" hidden>繼續</button></div></section>
+<section class="sheet" id="look" hidden role="dialog" aria-modal="true" aria-labelledby="lookT"><div class="card small"><header><h2 id="lookT"></h2><button class="x" type="button">關閉</button></header><p id="lookD"></p><p id="lookS"></p><button class="go alt" type="button" id="lookX">拆掉，拿回材料</button></div></section>
+<div id="fade"><b></b></div>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="../assets/avatars.js"></script>
+<script src="star-build/three.min.js?v=170c6789"></script>
+<script src="star-build/questions.js?v=0dfedec2"></script>
+<script src="star-build/data.js?v=450fbd93"></script>
+<script src="star-build/chars.js?v=e6cdd5c7"></script>
+<script src="star-build/tex.js?v=b94d35f1"></script>
+<script src="star-build/nodes.js?v=c161e31b"></script>
+<script src="star-build/models.js?v=f2041073"></script>
+<script src="star-build/world.js?v=e014e9d8"></script>
+<script src="star-build/raid.js?v=ecdaac87"></script>
+<script>window.MAIN_JS='star-build/main.js?v=a598453f';</script>
+<script src="star-build/site.js?v=c3168da3"></script>
+</body>
+</html>
