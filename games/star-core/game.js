@@ -157,7 +157,7 @@ function shotTick(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=d
 /* 攻擊的畫面效果；自己放的（p===me）才會造成傷害 */
 function atkFx(p,type,ry){const mine=p===me,cls=mine?S.cls:p.cls,c=mine?S.color:p.color,y=p.y,fx=Math.sin(ry),fz=Math.cos(ry),n=mine?me.atkN:p.a||0;p.ry=ry;if(!mine)p.nr=ry;
   const own=mine?'me':'peer',bul=(a,sp,o)=>shot({x:p.x+fx*.7,y:y+1.15,z:p.z+fz*.7,vx:Math.sin(a)*sp,vy:0,vz:Math.cos(a)*sp,life:.95,own,c,r:.3,...o});
-  if(type===0){if(cls==='blade'){slash(p.x,y,p.z,ry,c,3.1,n%2?1:-1);if(mine)sfx.play('swing');}
+  if(type===0){if(cls==='blade'){if(!(p.hero&&p.hero.bl))slash(p.x,y,p.z,ry,c,3.1,n%2?1:-1);if(mine)sfx.play('swing');}
     if(cls==='gun'){bul(ry,32,{mul:1,tg:mine?p.tg:null});if(mine)sfx.play('shoot');}
     if(cls==='mage'){bul(ry,20,{mul:1.15,aoe:2.4,r:.42,orb:p.hero,tg:mine?p.tg:null});if(mine)sfx.play('orb');}}
   if(type===1){if(cls==='blade'){slash(p.x,y-.2,p.z,ry,c,5,1,true);ring(p.x,y,p.z,c,5,.4);sfx.play('dash');}

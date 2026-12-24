@@ -31,7 +31,7 @@ const Mo=(()=>{
       if(m.fix[i])qa.multiply(m.fix[i]);m.tg[i].quaternion.slerp(qa,w);} // 可愛版身體圓，手臂往外張一點，舉高時也是往外
     if(!set||set===LOW){const P=m.L[0].position,g=j=>lerp(c.p[a*3+j],c.p[b*3+j],k);P.set(lerp(P.x,g(0),w),lerp(P.y,g(1),w),lerp(P.z,g(2),w));}}
   /* rate 播放速度；in、out 淡入淡出秒數；hold 播完停住幾秒；t0 從第幾秒開始（攻擊在遊戲裡是按下去就算，所以直接從快揮出去的那一刻開始） */
-  const ONE={cast:{rate:2.2,in:.08,out:.22,hold:-.07},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
+  const ONE={cast:{rate:2.2,in:.08,out:.22,hold:-.07},slA:{rate:2.7,in:.07,out:.24,hold:.04,t0:.1},slB:{rate:2.7,in:.07,out:.24,hold:.04,t0:.1},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
   function play(h,k){if(!h.bl)return;if(!h.mo)init(h);const m=h.mo,c=ONE[k];
     m.one={k,t:c.t0||0,e:0,...c,from:m.one&&{q:m.now.map(q=>q.clone()),p:m.nhp.clone(),w:h.w.quaternion.clone()}};} // 連續出招時從現在的姿勢接過去
   function tick(h,a){if(!h.bl)return animHero(h,a);if(!h.mo)init(h);const m=h.mo,{dt}=a,cls=h.cls;
@@ -47,6 +47,8 @@ const Mo=(()=>{
       const win=o.k==='win',up=win?low:w;act=win?0:o.from?w:w*k;cheer=win?low*k:0;
       if(o.from){m.tg.forEach((b,i)=>b.quaternion.slerp(o.from.q[i],LOW.includes(i)?low:up));m.L[0].position.lerp(o.from.p,low);}
       lay(m,c,o.t,k*up,UP);lay(m,c,o.t,k*low,LOW);if(o.e>=end||(win&&wk>.5))m.one=null;}
+    const cut=o&&(o.k==='slA'?1:o.k==='slB'?-1:0);if(cut&&act>.001){const u=cutK(o),z=cut*lerp(-.3,.3,u)*act,y=cut*lerp(-.45,.5,u)*act; // 上身跟著轉、往前壓，砍出斜的一刀
+      m.tg[1].quaternion.premultiply(qa.setFromEuler(new T.Euler(-.5*u*act,y,z)));m.tg[2].quaternion.premultiply(qa.setFromEuler(new T.Euler(-.4*u*act,-y*.75,-z*.8)));}
     m.tg.forEach((b,i)=>m.now[i].copy(b.quaternion));m.nhp.copy(m.L[0].position);
     if(cls==='gun'&&m.kick>.01){for(const i of[4,10])m.tg[i].quaternion.premultiply(qa.setFromAxisAngle(va.set(1,0,0),-.3*m.kick*act));}
     /* 武器的方向另外算，不跟著手腕亂甩 */
@@ -54,18 +56,31 @@ const Mo=(()=>{
       const want=new T.Quaternion(),H=m.w0.getWorldPosition(new T.Vector3()).sub(m.L[1].getWorldPosition(va)).applyQuaternion(qa),up=cheer*clamp(H.y/m.hp.y*3,0,1); // 歡呼時手舉高，武器就朝天
       if(cls==='mage')want.setFromEuler(new T.Euler(lerp(.12+.1*Math.sin(m.ph*TAU)*wk,castTilt(o),act),0,(m.toy?-.55:-.1)*(1-act*.6)));
       else if(cls==='gun')want.setFromEuler(new T.Euler(lerp(lerp(.45,-.04-.3*m.kick,act),-1.35,up),0,0));
+      else if(cut){const a=lerp(2.25,-.55,cutK(o)),s=Math.sin(a);want.setFromUnitVectors(ZAX,va.set(.25,.35,.9).normalize().lerp(new T.Vector3(cut*(s*.62+lerp(.1,-.4,cutK(o))),s*.78,Math.cos(a)),act).normalize());}
       else{H.y*=.35;H.normalize();want.setFromUnitVectors(ZAX,H.lerp(va.set(.25,.35,.9),1-act).lerp(va.set(.15,1,.2),up).normalize());} // 光刃順著手臂往外伸
       h.w.quaternion.slerp(qb.multiply(want),wW);if(o&&o.from&&o.e<o.in)h.w.quaternion.slerp(lastW,1-o.e/o.in);}
-    if(o&&o.k==='cast')hold2(h,m,act);
+    if(o&&(o.k==='cast'||cut))hold2(h,m,act,cut);
+    if(cut)trail(h,m,o);
     if(h.cape)cloth(h,m,o,dt);
   }
   /* 法杖的前後傾斜（弧度）跟著手走：往後拉、刺向前方、停一下、收回 */
+  /* 砍下去的進度 0→1：舉過肩膀停一下，再很快砍到底 */
+  const cutK=o=>{const x=clamp((o.t*MOTION.fps-7)/13,0,1);return x*x*(3-2*x);};
+  /* 刀光：記住光刃剛剛掃過的位置，連成一片會淡掉的光 */
+  const tA=new T.Vector3(),tB=new T.Vector3();
+  function trail(h,m,o){if(typeof FX==='undefined'||!h.g.parent)return;const u=cutK(o),N=60;if(u<=.02&&!o.tr)return;
+    if(!o.tr){const g=new T.BufferGeometry(),ix=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(N*6),3));
+      for(let i=0;i<N-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);g.setIndex(ix);const mt=addMat('#ffffff',.62);mt.vertexColors=true;const q=new T.Mesh(g,mt);q.frustumCulled=false;scene.add(q);
+      const c=new T.Color(h.color),tr=o.tr={q,pt:[]};FX.list.push({m:q,t:0,d:.5,f:e=>{const L=tr.pt,p=g.attributes.position,k=g.attributes.color;for(let i=0;i<N;i++){const s=L[Math.min(i,L.length-1)];if(!s)break;const w=clamp(1-(e.t-s.e)/.17,0,1),b=w*w*Math.min(1,i/4);
+          p.setXYZ(i*2,s.a.x,s.a.y,s.a.z);p.setXYZ(i*2+1,s.b.x,s.b.y,s.b.z);k.setXYZ(i*2,c.r*b*.12,c.g*b*.12,c.b*b*.12);k.setXYZ(i*2+1,lerp(c.r,1,.45)*b,lerp(c.g,1,.45)*b,lerp(c.b,1,.45)*b);}p.needsUpdate=k.needsUpdate=true;tr.e=e.t;}});}
+    if(u>=1&&o.tr.end)return;if(u>=1)o.tr.end=1;h.w.updateWorldMatrix(true,false);const z=m.toy?[.35,1]:[.5,1.4],L=o.tr.pt,l=L[L.length-1],e=o.tr.e||0;h.w.localToWorld(tA.set(0,0,z[0]));h.w.localToWorld(tB.set(0,0,z[1]));
+    const n=l?5:1,d0=l&&l.b.clone().sub(l.a),d1=tB.clone().sub(tA),len=d1.length();for(let i=1;i<=n&&L.length<N;i++){const k=i/n,a=l?l.a.clone().lerp(tA,k):tA.clone(),d=l?d0.clone().lerp(d1,k).setLength(len):d1;L.push({a,b:a.clone().add(d),e:l?lerp(l.e,e,k):e});}}
   /* 雙手施法：左手握到法杖靠下面那一段。先彎手肘讓距離剛好，再把整隻手臂轉過去 */
   const P3=[0,1,2,3,4,5].map(()=>new T.Vector3()),qw=new T.Quaternion(),qp=new T.Quaternion();
   const turn=(o,q)=>{o.parent.getWorldQuaternion(qp);o.quaternion.premultiply(qp.clone().invert().multiply(q).multiply(qp));o.updateWorldMatrix(false,true);};
-  function hold2(h,m,k){if(k<.01)return;const[S,E,H,G,A,B]=P3,arm=m.tg[3],fore=m.tg[4],hand=m.L[5],q0=[arm.quaternion.clone(),fore.quaternion.clone()];h.g.updateWorldMatrix(true,true);
+  function hold2(h,m,k,cut){if(k<.01)return;const[S,E,H,G,A,B]=P3,arm=m.tg[3],fore=m.tg[4],hand=m.L[5],q0=[arm.quaternion.clone(),fore.quaternion.clone()];h.g.updateWorldMatrix(true,true);
     if(!m.palm){m.palm=m.L[11].worldToLocal(m.w0.getWorldPosition(new T.Vector3()));m.palm.x*=-1;} // 右手握把的位置，左右對調就是左手的
-    G.set(0,-(m.toy?.17:.34),0);h.w.localToWorld(G);
+    cut?G.set(0,0,-(m.toy?.12:.1)):G.set(0,-(m.toy?.17:.34),0);h.w.localToWorld(G);
     for(let i=0;i<3;i++){m.L[3].getWorldPosition(S);m.L[4].getWorldPosition(E);hand.localToWorld(H.copy(m.palm));
       const a=S.distanceTo(E),b=E.distanceTo(H),d=clamp(S.distanceTo(G),Math.abs(a-b)*1.05,(a+b)*.995),want=Math.acos(clamp((a*a+b*b-d*d)/(2*a*b),-1,1)),now=A.copy(S).sub(E).angleTo(B.copy(H).sub(E));
       A.cross(B);if(A.lengthSq()<1e-8)A.set(1,0,0).applyQuaternion(h.g.getWorldQuaternion(qw));turn(fore,qw.setFromAxisAngle(A.normalize(),want-now));
