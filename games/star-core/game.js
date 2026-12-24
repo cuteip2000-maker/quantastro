@@ -148,6 +148,8 @@ function shot(o){const g=new T.Group(),c=mk(new T.SphereGeometry(o.r*.6,8,6),glo
 function shotTick(dt){for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.t+=dt;let end=s.t>s.life;
     if(s.tg&&mons.has(s.tg.id)){const m=s.tg,dx=m.x-s.x,dy=m.y+m.sp.sc-s.y,dz=m.z-s.z,d=hyp(dx,dy,dz)||1,v=hyp(s.vx,s.vy,s.vz),k=Math.min(1,dt*9);s.vx=lerp(s.vx,dx/d*v,k);s.vy=lerp(s.vy,dy/d*v,k);s.vz=lerp(s.vz,dz/d*v,k);}
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;s.g.position.set(s.x,s.y,s.z);
+    /* 法師的重力球：先跟著杖頭長大，法杖刺出去才離開，再接回真正的路線（打中的判定不變） */
+    if(s.orb&&s.t<.34&&s.orb.bl&&s.orb.orb&&s.orb.g.parent){const u=clamp((s.t-.13)/.2,0,1);s.g.scale.setScalar(clamp(s.t/.13,.05,1));if(u<1)s.g.position.lerp(s.orb.orb.getWorldPosition(new T.Vector3()),1-u*u*(3-2*u));}
     if(s.y<heightAt(s.x,s.z)-.1)end=true;
     if(s.own!=='mon')for(const m of mons.values())if(hyp(m.x-s.x,m.z-s.z)<m.rad+s.r&&s.y<m.y+m.o.h*m.sp.sc+.6){if(s.own==='me'){if(s.aoe){for(const n of mons.values())if(hyp(n.x-s.x,n.z-s.z)<s.aoe+n.rad)hitMon(n,s.mul,3);}else hitMon(m,s.mul,2);}end=true;break;}
     if(s.own==='mon'&&!me.dead&&hyp(me.x-s.x,me.y+1-s.y,me.z-s.z)<s.r+.6){hurt(s.dmg);end=true;}
@@ -157,7 +159,7 @@ function atkFx(p,type,ry){const mine=p===me,cls=mine?S.cls:p.cls,c=mine?S.color:
   const own=mine?'me':'peer',bul=(a,sp,o)=>shot({x:p.x+fx*.7,y:y+1.15,z:p.z+fz*.7,vx:Math.sin(a)*sp,vy:0,vz:Math.cos(a)*sp,life:.95,own,c,r:.3,...o});
   if(type===0){if(cls==='blade'){slash(p.x,y,p.z,ry,c,3.1,n%2?1:-1);if(mine)sfx.play('swing');}
     if(cls==='gun'){bul(ry,32,{mul:1,tg:mine?p.tg:null});if(mine)sfx.play('shoot');}
-    if(cls==='mage'){bul(ry,20,{mul:1.15,aoe:2.4,r:.42,tg:mine?p.tg:null});if(mine)sfx.play('orb');}}
+    if(cls==='mage'){bul(ry,20,{mul:1.15,aoe:2.4,r:.42,orb:p.hero,tg:mine?p.tg:null});if(mine)sfx.play('orb');}}
   if(type===1){if(cls==='blade'){slash(p.x,y-.2,p.z,ry,c,5,1,true);ring(p.x,y,p.z,c,5,.4);sfx.play('dash');}
     if(cls==='gun'){for(let i=0;i<7;i++)bul(ry+(i-3)*.13,30,{mul:.85});sfx.play('shoot');}
     if(cls==='mage'){ring(p.x+fx*7,y,p.z+fz*7,c,6.5,.7);pillar(p.x+fx*7,y,p.z+fz*7,c,1.4,.7,9);sfx.play('orb');}}

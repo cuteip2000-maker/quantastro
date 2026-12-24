@@ -31,7 +31,7 @@ const Mo=(()=>{
       if(m.fix[i])qa.multiply(m.fix[i]);m.tg[i].quaternion.slerp(qa,w);} // 可愛版身體圓，手臂往外張一點，舉高時也是往外
     if(!set||set===LOW){const P=m.L[0].position,g=j=>lerp(c.p[a*3+j],c.p[b*3+j],k);P.set(lerp(P.x,g(0),w),lerp(P.y,g(1),w),lerp(P.z,g(2),w));}}
   /* rate 播放速度；in、out 淡入淡出秒數；hold 播完停住幾秒；t0 從第幾秒開始（攻擊在遊戲裡是按下去就算，所以直接從快揮出去的那一刻開始） */
-  const ONE={cast:{rate:2,in:.05,out:.22,hold:-.22,t0:.05},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
+  const ONE={cast:{rate:2.2,in:.07,out:.22,hold:-.2,t0:.03},slA:{rate:1.8,in:.04,out:.24,hold:.05},slB:{rate:1.8,in:.04,out:.24,hold:.05},aim:{rate:1,in:.06,out:.25,hold:.15},win:{rate:1,in:.18,out:.35,hold:-.35}};
   function play(h,k){if(!h.bl)return;if(!h.mo)init(h);const m=h.mo,c=ONE[k];
     m.one={k,t:c.t0||0,e:0,...c,from:m.one&&{q:m.now.map(q=>q.clone()),p:m.nhp.clone(),w:h.w.quaternion.clone()}};} // 連續出招時從現在的姿勢接過去
   function tick(h,a){if(!h.bl)return animHero(h,a);if(!h.mo)init(h);const m=h.mo,{dt}=a,cls=h.cls;
@@ -52,11 +52,12 @@ const Mo=(()=>{
     /* 武器的方向另外算，不跟著手腕亂甩 */
     const wW=cls==='mage'?1:Math.max(wk,act,cheer);if(wW>.001){h.body.updateWorldMatrix(true,true);h.body.getWorldQuaternion(qa).invert();m.w0.getWorldQuaternion(qb).premultiply(qa).invert();
       const want=new T.Quaternion(),H=m.w0.getWorldPosition(new T.Vector3()).sub(m.L[1].getWorldPosition(va)).applyQuaternion(qa),up=cheer*clamp(H.y/m.hp.y*3,0,1); // 歡呼時手舉高，武器就朝天
-      if(cls==='mage')want.setFromEuler(new T.Euler(lerp(.12+.1*Math.sin(m.ph*TAU)*wk,castTilt(o,m),act),0,(m.toy?-.55:-.1)*(1-act*.6)));
+      if(cls==='mage')want.setFromEuler(new T.Euler(lerp(.12+.1*Math.sin(m.ph*TAU)*wk,castTilt(o),act),0,(m.toy?-.55:-.1)*(1-act*.6)));
       else if(cls==='gun')want.setFromEuler(new T.Euler(lerp(lerp(.45,-.04-.3*m.kick,act),-1.35,up),0,0));
       else{H.y*=.35;H.normalize();want.setFromUnitVectors(ZAX,H.lerp(va.set(.25,.35,.9),1-act).lerp(va.set(.15,1,.2),up).normalize());} // 光刃順著手臂往外伸
       h.w.quaternion.slerp(qb.multiply(want),wW);if(o&&o.from&&o.e<o.in)h.w.quaternion.slerp(lastW,1-o.e/o.in);}
   }
-  const castTilt=(o,m)=>{if(!o||o.k!=='cast')return .1;const p=o.t/fit('cast',m).dur;return p<.18?lerp(-.35,1.05,p/.18):lerp(1.05,.1,clamp((p-.4)/.6,0,1));};
+  /* 法杖的前後傾斜（弧度）跟著手走：往後拉、刺向前方、停一下、收回 */
+  const castTilt=o=>{if(!o||o.k!=='cast')return .1;const f=o.t*MOTION.fps,e=(a,b)=>{const x=clamp((f-a)/(b-a),0,1);return x*x*(3-2*x);};return lerp(lerp(-.4,1.15,e(4,11)),.1,e(23,34));};
   return{tick,play,fit,raw};
 })();
