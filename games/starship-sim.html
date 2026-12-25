@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script><meta charset="utf-8">
+<base href="starship-sim/">
+<title>星艦歷次試飛模擬</title>
+<meta name="description" content="第 1 到第 16 次試飛都能看：從倒數、噴水、升空、熱分離，到發射塔用手臂接住火箭。用公開飛行資料重建，可以切換視角、快轉、看速度和高度曲線，還有兩位主播帶你看的 6 分半鐘模擬實況。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body class="intro">
+<canvas id="gl" aria-label="星艦 3D 飛行畫面"></canvas><div id="labels" aria-hidden="true"></div>
+<header id="top">
+  <div id="clock"><h1><span id="ttl"></span><button id="other">換一次</button></h1><p id="veh"></p><p id="date"></p><p id="phase"></p></div>
+  <div id="cams"><nav id="views" aria-label="視角"></nav><nav id="tg" aria-label="跟著哪一節"><button data-k="b">助推器</button><button data-k="s">星艦</button></nav></div>
+</header>
+<section id="tele" aria-label="飛行數據"><dl></dl></section>
+<section id="rings" aria-label="引擎狀態"><div id="eb"></div><div id="es"></div></section>
+<p id="cap" role="status"></p>
+<section id="cast" aria-label="實況轉播"><div id="castbar"><b>模擬實況</b><select id="shch" aria-label="轉播段落"></select><button id="shx">離開轉播</button></div>
+  <canvas id="stage" role="img" aria-label="兩位主播若星和子航"></canvas></section>
+<p id="sub" aria-live="off"></p>
+<svg id="hand" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l14 11-6.4.8L9.500 20z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<footer id="deck">
+  <div id="jump" class="scroll" aria-label="跳到事件"></div>
+  <div id="chartbox"><canvas id="chart" tabindex="0" role="slider" aria-label="時間軸，可拖曳"></canvas>
+    <div id="range"><button data-q="v" aria-pressed="true">速度</button><button data-q="h" aria-pressed="false">高度</button><button data-r="1" aria-pressed="false">全程</button></div></div>
+  <div id="ctl">
+    <button id="play" aria-label="播放或暫停"></button>
+    <label id="rl" for="rate"><span id="rateT"></span><input id="rate" type="range" min="0" max="1000" value="0"></label>
+    <label class="sw"><input type="checkbox" id="auto" checked><span>自動運鏡</span></label>
+    <label class="sw"><input type="checkbox" id="sfx" checked><span>音效</span></label>
+    <label class="sw"><input type="checkbox" id="mus" checked><span>音樂</span></label>
+    <details id="set"><summary>設定</summary><div>
+      <label class="vol" for="vol"><span>音量</span><input id="vol" type="range" min="0" max="100" value="70"></label>
+      <label class="sw"><input type="checkbox" id="slow" checked><span>滑行時自動快轉</span></label>
+      <label class="sw"><input type="checkbox" id="con"><span>顯示星座連線</span></label>
+      <label class="sel">畫質<select id="q"><option value=".75">低</option><option value="1.25" selected>中</option><option value="2">高</option></select></label>
+    </div></details>
+    <button id="live">實況轉播</button>
+    <button id="about">資料來源</button>
+  </div>
+</footer>
+<div id="start"><div>
+<h2>星艦 16 次試飛</h2>
+<p>從 2023 年第一次升空解體，到 2026 年 12 月兩節都被發射塔接住。可以聽若星和子航的實況轉播，也可以自己選一次試飛，從倒數開始看。</p>
+<div id="act"><button id="go2" disabled>看實況轉播</button><button id="go" disabled>自己看第 16 次試飛</button><button id="back" hidden>回到剛才的飛行</button><button id="about2">資料來源</button></div>
+<p id="load" role="status">載入中</p>
+<div id="pick" inert></div>
+<p class="hint">拖曳轉動畫面，滾輪或雙指縮放。空白鍵暫停，數字鍵 1 到 4 切換視角，B 和 S 切換助推器和星艦，左右鍵調整速度。這個模擬有聲音。</p></div></div>
+<dialog id="src"><h2>哪些是真實資料，哪些是模擬</h2><h3>真實資料</h3><ul id="real"></ul><h3>重建、推算或簡化的部分</h3><ul id="sim"></ul><button id="close">關閉</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
