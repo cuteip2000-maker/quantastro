@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><script src="../qa.js"></script>
+<meta charset="utf-8">
+<title>觀星語</title>
+<meta name="description" content="用中文寫腳本指揮真實星空的小型程式語言與遊戲。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=LXGW+WenKai+Mono+TC&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0b0a16;--red:#4a0f1b;--red2:#64182a;--deep:#2e0911;--rose:#f3c9c4;--ink:#fff1ea;--hot:#ff6f61;--star:#cfe0ff;
+--hand:"LXGW WenKai TC","Noto Serif TC","PMingLiU",serif;--ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--code:"LXGW WenKai Mono TC","Noto Sans Mono CJK TC",monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:16px/1.6 var(--ui);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:500 15px/1.2 var(--ui);color:var(--ink);background:var(--red2);border:0;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#7d2236}
+:focus-visible{outline:2px solid var(--star);outline-offset:2px}
+button[aria-pressed=true],.main{background:var(--ink);color:var(--red)}
+button[aria-pressed=true]:hover,.main:hover{background:#fff}
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,34vw);height:max(100%,620px)}
+.stage{position:relative;overflow:hidden;background:var(--night)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+canvas:active{cursor:grabbing}
+.hud{position:absolute;left:20px;top:16px;pointer-events:none;text-shadow:0 1px 6px #000}
+h1{font:700 34px/1.05 var(--hand)}
+#clock{font:400 17px/1.5 var(--hand);font-variant-numeric:tabular-nums;margin-top:6px;white-space:nowrap}
+#card{position:absolute;right:16px;top:16px;width:min(270px,46%);background:#1b0a12e8;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+#card h3{font:700 22px/1.2 var(--hand)}
+#card p+p{margin-top:4px}#card button{margin-top:10px;width:100%}
+#say{position:absolute;left:0;right:0;bottom:24%;margin:auto;width:fit-content;max-width:min(86%,640px);font:400 clamp(20px,2.5vw,29px)/1.45 var(--hand);text-align:center;text-shadow:0 0 14px #000,0 1px 3px #000;pointer-events:none;text-wrap:balance}
+#card{max-height:calc(100% - 32px);overflow:auto}
+#card .pic{display:block;position:relative;width:calc(100% + 28px);height:150px;margin:-12px -14px 10px;padding:0;border-radius:12px 12px 0 0;overflow:hidden;background:#000}
+.pic img,.pic canvas{position:static;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.pic span{position:absolute;right:8px;bottom:8px;background:#1b0a12d9;border-radius:6px;padding:5px 9px;font-size:13px}
+.cr{font-size:13px;color:var(--rose);overflow-wrap:anywhere}.cr a{color:inherit}
+dialog{border:0;padding:0;background:#15070d;color:var(--ink);border-radius:14px;width:min(94vw,860px);max-height:94dvh;overflow:auto}
+dialog::backdrop{background:#050309d9}
+#pic{background:#000;display:grid;place-items:center;min-height:200px}#pic img,#pic canvas{position:static;cursor:auto;display:block;width:auto;height:auto;max-width:100%;max-height:62dvh}
+#cap{padding:16px 20px 0}#cap h2{font:700 28px/1.2 var(--hand)}#cap p{margin-top:6px}
+dialog .row{padding:16px 20px 20px}dialog .row .main{margin-left:auto}
+.ph0{position:sticky;top:0;z-index:1;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#15070d;padding:16px 20px 12px}.ph0 h2{font:700 24px/1.2 var(--hand)}.ph0 p{margin-top:4px;color:var(--rose);overflow-wrap:anywhere}.ph0 button{flex:none}#pickbox{padding:4px 20px 24px}#pickbox #q{margin-left:0;width:100%}#pickbox h3{font:700 19px/1.3 var(--hand);margin:18px 0 8px}
+[hidden]{display:none!important}
+#load{position:absolute;inset:auto 0 45%;text-align:center;font:400 20px var(--hand)}
+.desk{background:var(--red);display:flex;flex-direction:column;padding:14px 16px 16px;gap:10px;overflow:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:thin;scrollbar-color:var(--red2) transparent}
+.scroll>*{flex:none}
+.tabs button{flex:1}
+#brief{background:var(--deep);border-radius:10px;padding:12px 14px;font-size:15px}
+#brief h2{font:700 20px/1.3 var(--hand)}
+#brief .row{margin-top:8px}#brief .row button{min-height:44px}
+#hint{margin-top:8px;color:var(--rose)}
+.ed{position:relative;flex:1 1 230px;min-height:230px;background:var(--deep);border-radius:10px;overflow:auto;font:17px/30px var(--code)}
+.ed .in{position:relative;min-width:100%;width:max-content;min-height:100%}
+.ed pre,.ed textarea{margin:0;padding:10px 16px 40px 46px;font:inherit;letter-spacing:0;white-space:pre;tab-size:2;border:0}
+.ed pre{pointer-events:none;position:relative;counter-reset:l;min-height:100%}
+.ed textarea{position:absolute;inset:0;width:100%;height:100%;background:none;color:transparent;caret-color:var(--ink);resize:none;overflow:hidden;outline:0}
+.ed textarea::selection{background:#ff6f6155}
+.ed:focus-within{box-shadow:0 0 0 2px var(--rose)}
+.ln{display:block;min-height:30px;position:relative;counter-increment:l}
+.ln::before{content:counter(l);position:absolute;left:-46px;width:34px;text-align:right;color:#b9807f;font-size:14px}
+.ln.on::after{content:"";position:absolute;inset:0 -16px 0 -46px;background:#fff1ea22}
+.ln.bad{text-decoration:underline wavy var(--hot);text-underline-offset:5px}.ln.bad::before{color:var(--hot);font-weight:700}
+.v{color:#ffb3a7}.n{color:var(--star)}.q{color:#ffe9b8}.c{color:#b98585}.d{color:#fff}
+#msg{min-height:50px;font-size:15px;line-height:1.5;display:flex;gap:10px;align-items:center}
+#msg span{flex:1}#msg.err span{color:#ffc0b6}#msg.win span{font:700 19px/1.4 var(--hand)}
+#go{flex:1;font-size:17px;font-weight:700}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px);background:#15070d}
+.band>*{max-width:1240px;margin-inline:auto}
+.band h2{font:700 32px/1.15 var(--hand)}
+.band h2+p{margin-top:8px;margin-bottom:22px;color:var(--rose)}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:4px 28px}
+.ref button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #64182a;padding:12px 4px;font-weight:400;font-size:14px;line-height:1.5;color:var(--rose)}
+.ref button:hover{background:#4a0f1b}
+.ref code{display:block;font:17px/1.5 var(--code);color:var(--ink);white-space:pre-wrap}
+.cat{background:var(--red)}
+.cat h3{font:700 19px/1.3 var(--hand);margin:18px auto 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:0 12px;font-weight:400}
+#q{width:min(100%,360px);min-height:46px;border:0;border-radius:8px;padding:0 14px;font:16px var(--ui);background:var(--deep);color:var(--ink);display:block;margin-left:max(0px,calc(50% - 620px))}
+#q::placeholder{color:#cf9d99}
+.src{font-size:14px;color:var(--rose);padding-block:26px}
+@media(max-width:899px){.app{display:block;height:auto}.stage{height:min(66vh,92vw);min-height:350px}.desk{overflow:visible}h1{font-size:28px}#clock{font-size:15px;}.hud{left:16px}}
+@media(max-width:480px){#card{padding:10px 12px;font-size:13px;width:44%;right:10px;top:10px}#card h3{font-size:18px}#card.ph{inset:auto 10px 10px;width:auto;max-height:124px;padding:8px 10px 8px 128px}#card.ph{min-height:108px}#card.ph .pic canvas{object-position:14%}#card.ph .pic canvas+span{display:none}#card.ph .pic{position:absolute;left:0;top:0;width:118px;height:100%;min-height:108px;margin:0;border-radius:0}#card.ph p:not(.cr,.dp):nth-of-type(n+2){display:none}#card.ph:not([hidden])~#say{bottom:auto;top:100px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="stage" aria-label="星空">
+    <canvas id="sky" tabindex="0" role="img" aria-label="會跟著腳本轉動的星空，可以拖曳、縮放，點星星看名字"></canvas>
+    <div class="hud"><h1>觀星語</h1><p id="clock"></p></div>
+    <div id="card" hidden></div>
+    <p id="say" aria-live="polite" hidden></p>
+    <p id="load">正在點亮星星…</p>
+  </section>
+  <section class="desk" aria-label="節目腳本">
+    <div class="row tabs" id="tabs"></div>
+    <div class="scroll" id="shows"></div>
+    <div id="brief"></div>
+    <div class="ed" id="ed"><div class="in"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="觀星語腳本"></textarea></div></div>
+    <button id="book">星星名冊：挑名字加進腳本</button>
+    <div class="scroll" id="keys" aria-label="插入指令"></div>
+    <div id="msg" role="status"><span></span></div>
+    <div class="row"><button id="go" class="main">播放節目</button><button id="speed">速度 1×</button><button id="copy">複製</button><button id="reset">重設</button></div>
+  </section>
+</main>
+<section class="band"><h2>觀星語的句子</h2><p>一行寫一句，也可以用逗號把幾句接在一起。點一下就會加進你的腳本。</p><div class="ref" id="ref"></div></section>
+<section class="band cat"><h2>星星名冊</h2><p>這些名字都可以寫進腳本。點一下就會加進腳本。</p><input id="q" type="search" placeholder="搜尋名字，例如 天蠍、M13、星系" aria-label="搜尋名字"><div id="cat"></div></section>
+<dialog id="photo" aria-label="真實照片"><div id="pic"></div><div id="cap"></div><div class="row"><button id="prev">上一個</button><button id="next">下一個</button><button id="shut" class="main">關閉</button></div></dialog>
+<dialog id="pick" aria-label="星星名冊"><div class="ph0"><div><h2>星星名冊</h2><p id="pickline" aria-live="polite"></p></div><button id="pickshut" class="main">完成</button></div><div id="pickbox"></div></dialog>
+<footer class="band src"><p>畫面有 5,044 顆真實恆星，星表、星座連線、梅西爾星表與銀河輪廓取自 d3-celestial（BSD 授權）。行星位置用 JPL 近似軌道根數計算，月亮位置誤差約在 0.3 度內。距離都是約略值。月亮、行星和梅西爾天體在星空裡放大後的樣子與大小是示意。</p><p>雙星目錄的 1 到 80 號來自「目視雙星」的全年清單，81 和 82 號來自「金牛座雙星巡禮」。角距和方位角用美國海軍天文台的華盛頓雙星表（WDS）核對，取最近一次測量。星空裡兩顆星的間隔放大過，顏色依目錄的描述或光譜型。設備與難易度是估算，仰角以台中計算，沒有算入光害和當晚的大氣狀況。</p><p>梅西爾天體的照片是真實拍攝，多數來自美國 NOIRLab（CC BY 4.0），M56 和 M62 來自 NASA 與 ESA 的哈伯太空望遠鏡，資料卡裡只縮小了尺寸，放大星空時看到的還把邊緣淡化，方向和大小沒有逐張對準。有些照片用特殊濾鏡拍攝，顏色和肉眼看到的不同。</p></footer>
+<script>window.SKY_BASE = 'stargazing-lang/';</script>
+<script src="stargazing-lang/sky-data.js"></script>
+<script src="stargazing-lang/messier.js"></script>
+<script src="stargazing-lang/photos.js"></script>
+<script src="stargazing-lang/doubles.js"></script>
+<script src="stargazing-lang/astro.js"></script>
+<script src="stargazing-lang/lang.js"></script>
+<script src="stargazing-lang/shows.js"></script>
+<script src="stargazing-lang/app.js"></script>
+</body>
+</html>
