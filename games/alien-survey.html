@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=83ac2b70"></script>
+<title>外星生物調查隊</title>
+<meta name="description" content="瀏覽器就能玩的 3D 外星生物調查遊戲。開六輪探測車降落在兩顆陌生星球，找出 10 種外星生物，拍照、答題，完成一本圖鑑。用好奇島的暱稱和接續碼登入。">
+<meta property="og:title" content="外星生物調查隊">
+<meta property="og:image" content="https://quantastro.org/images/alien-survey.jpg">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="alien-survey/style.css?v=fb5536a3">
+<link rel="stylesheet" href="alien-survey/site.css?v=aadf6f0a">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="遊戲畫面"></canvas>
+
+<main id="title">
+  <h1>外星生物<br>調查隊</h1>
+  <a class="home" href="../game-island/">回遊戲島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="tabs"><button type="button" id="tabNew" aria-pressed="true">開始新的冒險</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="gCode">接續碼</label><input id="gCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <span class="lb" id="l1">誰來開車</span><div class="seg" id="animals" role="group" aria-labelledby="l1"></div>
+    <span class="lb" id="l2">降落在哪顆星球</span><div id="planets" role="group" aria-labelledby="l2"></div>
+    <button class="go" type="submit" id="play">出發調查</button>
+    <button class="link" type="button" id="reset" hidden>清空圖鑑，重新開始</button>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <section id="mis"><b id="misT"></b><span id="misH"></span></section>
+  <div id="env"></div>
+  <div id="tools"><button type="button" id="book">圖鑑 <b id="cnt"></b></button><button type="button" id="mute">靜音</button><button type="button" id="quit">離開</button></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="focus" hidden>點一下畫面，就能用鍵盤開車</div>
+  <div id="stick"><i></i></div>
+  <div id="keys"></div>
+  <div id="finder" hidden><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><b id="aim"></b></div>
+  <div id="box" hidden></div>
+  <div id="acts">
+    <button type="button" id="lamp">車燈</button><button type="button" id="lure">光糖</button><button type="button" id="jump">跳</button><button type="button" id="scan">掃描</button><button type="button" id="shoot">拍照</button>
+  </div>
+  <div id="cams" hidden><button type="button" id="zin" aria-label="放大">＋</button><button type="button" id="zout" aria-label="縮小">－</button><button type="button" id="back">收起相機</button><button type="button" id="snap" aria-label="按快門"><i></i></button></div>
+</div>
+<div id="flash"></div>
+
+<section class="sheet" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="resT"><div class="card two">
+  <figure><img id="resP" alt="你拍的照片"><figcaption id="resS"></figcaption></figure>
+  <div class="col"><h2 id="resT"></h2><p id="resL"></p><div id="resQ"><b id="resQQ"></b><div id="resA"></div></div><p id="resE" aria-live="polite"></p><button class="go" type="button" id="resX">繼續調查</button></div></div></section>
+<section class="sheet" id="dex" hidden role="dialog" aria-modal="true" aria-labelledby="dexT"><div class="card wide"><header><h2 id="dexT">生物圖鑑</h2><button class="x" type="button">關閉</button></header>
+  <div class="seg" id="dexP" role="group" aria-label="星球"></div><div id="dexE"></div><div id="dexL"></div><small>這些生物是想像出來的，牠們用到的科學道理是真的。</small></div></section>
+<section class="sheet" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneT"><div class="card wide"><h2 id="doneT"></h2><div id="doneL"></div><p id="doneD"></p><div class="row"><button class="go" type="button" id="doneN"></button><button class="x" type="button">留在這裡</button></div></div></section>
+<div id="fade"><b></b></div>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="../assets/avatars.js?v=9eec43ed"></script>
+<script src="alien-survey/three.min.js?v=170c6789"></script>
+<script src="alien-survey/tex.js?v=70d85414"></script>
+<script src="alien-survey/data.js?v=672c5f2d"></script>
+<script src="alien-survey/kit.js?v=c708bd38"></script>
+<script src="alien-survey/flesh.js?v=6ef1a874"></script>
+<script src="alien-survey/life.js?v=1fbecf61"></script>
+<script src="alien-survey/world.js?v=5f12007f"></script>
+<script src="alien-survey/beasts.js?v=99383482"></script>
+<script>window.MAIN_JS='alien-survey/main.js?v=9464b132';</script>
+<script src="alien-survey/site.js?v=c82f7412"></script>
+</body>
+</html>

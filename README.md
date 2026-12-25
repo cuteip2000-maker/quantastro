@@ -9,7 +9,7 @@
 | `index.html` | 首頁 | 平常不用改 |
 | `data/catalog.js` | **首頁內容清單** | **新增內容主要改這裡** |
 | `island/` | 星星糖好奇島 | 由建置程式產生 |
-| `game-island/` | 遊戲島（闖關、對戰、建造） | 遊戲清單在 `game-island/data.js`，首頁和學習歷程也讀這一份 |
+| `game-island/` | 遊戲島（闖關、對戰、建造、探險） | 遊戲清單在 `game-island/data.js`，首頁和學習歷程也讀這一份 |
 | `games/` | 互動遊戲 HTML | 放入檔案 |
 | `resources/` | PDF、學習單、簡報 | 放入檔案 |
 | `images/` | 封面圖片 | 放入檔案 |

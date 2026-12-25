@@ -333,6 +333,32 @@ function build(){
       anim.push(t=>{q.rotation.y=Math.sin(t*.16)*1.1;mo.rotation.y=t*.5;});
       buddy(p,-2.2,3,'#4aa8dc','cat',1.05).rotation.y=.4;buddy(p,2.2,3,'#ff7043','rabbit',1.05).rotation.y=-.4;tree(p,-3.5,-.9,1.1);tree(p,3.5,-.7,1);crystal(p,-2.75,.2,.9,.7);crystal(p,2.75,.2,.9,.7);
       return 6.3;},
+    /* 外星探險：紅色沙地上，六輪探測車繞著長腳生物拍照，旁邊有發光蘑菇和扁扁的甲殼獸 */
+    explore(p,z){
+      const a0=z.deg*Math.PI/180+Math.PI;rock(p,z.r,6.4,{skip:a=>true});
+      const sand=M('#c8604f',{roughness:.95}),sand2=M('#a84a4c',{roughness:.95}),sk=M('#f0a07a'),sk2=M('#8a4a86'),teal2=M('#2f8f9a'),blk=M('#3a3040',{roughness:.9});
+      const d=add(p,new T.CylinderGeometry(z.r-.35,z.r-.1,.26,44),sand,0,.1,0);d.castShadow=false;const tr=add(p,new T.TorusGeometry(2.75,.2,6,56),sand2,0,.17,0);tr.rotation.x=Math.PI/2;tr.scale.z=.35;tr.castShadow=false;
+      [[-3.1,-1.9,.7],[3.2,-1.6,.55],[.4,-3.5,.75],[-3.3,1.6,.42]].forEach(([x,q,s])=>clay(p,s,sand2,x,.25,q,1.2,.8,1));
+      // 長腳生物
+      const c=dyn(grp(p,0,.2,0)),b=grp(c,0,2.75,0);ball(b,.62,sk,0,0,0).scale.set(1.05,.8,1.35);ball(b,.5,sk2,0,.2,-.12).scale.set(1.08,.72,1.4);[[.25,.5,.2],[-.22,.52,-.1],[.12,.55,-.42]].forEach(q=>ball(b,.1,G('#ffd36a',.8),...q));
+      const nk=grp(b,0,.15,.72);nk.rotation.x=.35;cap(nk,.15,.8,sk,0,.45,0);const hd=grp(nk,0,1,.05);ball(hd,.3,sk,0,0,.05).scale.z=1.25;[-1,1].forEach(s=>{ball(hd,.12,cream,s*.17,.13,.26);ball(hd,.065,M('#22343a',{roughness:.2}),s*.19,.14,.355);cap(hd,.03,.3,sk2,s*.13,.42,-.05).rotation.z=-s*.3;ball(hd,.075,G('#7fe8d8',1),s*.19,.62,-.05);});
+      const legs=[[-1,1],[1,1],[-1,-1],[1,-1]].map(([x,q])=>{const l=grp(c,x*.36,2.6,q*.5);l.rotation.set(-q*.1,0,x*.1);cap(l,.1,1.1,sk,0,-.6,0);ball(l,.15,sk2,0,-1.25,0);cap(l,.085,1.05,sk,0,-1.85,0);ball(l,.17,sk2,0,-2.45,.04).scale.y=.6;return l;});
+      anim.push(t=>{b.position.y=2.75+Math.sin(t*1.3)*.06;hd.rotation.z=Math.sin(t*.9)*.12;});
+      // 六輪探測車：繞著生物開，相機對著牠
+      const v=dyn(grp(p)),W=[];v.scale.setScalar(1.12);box(v,.95,.26,1.5,cream,0,.62,0,.1);box(v,1,.1,1.56,org,0,.51,0,.04);box(v,.55,.3,.36,teal2,0,.88,-.5,.07);box(v,.7,.16,.16,char,0,.62,.8,.05);[-.24,.24].forEach(x=>ball(v,.1,G('#ffe08a',1.1),x,.68,.8));
+      const dr=buddy(v,0,.12,'#fff0d6','cat',.85);dr.position.y=.5;const gl=ball(v,.33,new T.MeshStandardMaterial({color:'#d8f4ff',roughness:.1,transparent:true,opacity:.28}),0,1.3,.12);gl.castShadow=false;
+      cyl(v,.03,.03,.7,char,.32,1.2,-.5,8);const ds=add(v,new T.SphereGeometry(.24,18,8,0,TAU,0,1.15),cream,.32,1.58,-.5);ds.rotation.x=2.4;
+      const cm=grp(v,-.36,1.12,.5);cyl(cm,.03,.03,.4,char,0,-.2,0,8);box(cm,.2,.2,.3,char,0,.08,0,.04);const le=cyl(cm,.085,.085,.12,G('#7fe8ff',.7),-.13,.08,0,16);le.rotation.z=Math.PI/2;
+      [-1,1].forEach(s=>{const ar=box(v,.07,.08,1.3,char,s*.54,.42,0,.03);[-.62,0,.62].forEach(q=>{const w=dyn(grp(v,s*.68,.25,q)),o=cyl(w,.25,.25,.2,blk,0,0,0,18);o.rotation.z=Math.PI/2;const h=cyl(w,.1,.1,.22,org,0,0,0,10);h.rotation.z=Math.PI/2;for(let i=0;i<8;i++){const k=i/8*TAU;box(w,.21,.05,.09,char,0,Math.cos(k)*.25,Math.sin(k)*.25,.015).rotation.x=k;}W.push(w);});});
+      const fl=add(v,star(.2,.04),G('#ffffff',1.6),-.62,1.2,.5);fl.rotation.y=Math.PI/2;dyn(fl);
+      // 車往 -角度 方向開，生物在車子左右其中一側，脖子跟著轉過去看
+      anim.push(t=>{const a=a0+t*.16,s=t%5;v.position.set(Math.cos(a)*2.75,.2,Math.sin(a)*2.75);v.rotation.y=-a;W.forEach((w,i)=>{w.rotation.x=t*.16*2.75/.28;w.position.y=.25+Math.max(0,Math.sin(a*9+(i%3)*1.4))*.05;});c.rotation.y=Math.PI/2-a+Math.sin(t*.5)*.2;const k=s<.25?1-Math.abs(s-.12)/.13:0;fl.scale.setScalar(Math.max(.001,k*1.6));});
+      // 甲殼獸
+      const f=dyn(grp(p,-1.75,.24,.1));const sh=ball(f,.42,M('#d8503a'),0,.2,0);sh.scale.set(1.25,.5,1);[[.2,.36,.12],[-.22,.36,-.05],[0,.4,-.2]].forEach(q=>ball(f,.07,cream,...q));[-1,1].forEach(s=>{ball(f,.08,cream,s*.14,.33,.4);ball(f,.045,blk,s*.14,.34,.465);[-.2,.05,.28].forEach(q=>cap(f,.05,.16,sk,s*.5,.08,q).rotation.z=s*.8);});f.rotation.y=.4;anim.push(t=>{f.position.x=-1.6+Math.sin(t*.5)*.18;f.rotation.z=Math.sin(t*4)*.03;});
+      // 發光蘑菇
+      [[1.55,.3,1.15],[1.95,-.35,.8],[1.2,-.95,.65],[-.9,-1.6,.95],[-1.5,-1.25,.6],[3.45,.9,.7],[-3.55,-.3,.75],[2,3.1,.55],[-2.1,3,.6]].forEach(([x,q,s],i)=>{const g=grp(p,x,.2,q);g.scale.setScalar(s);cap(g,.1,.7,cream,0,.4,0);const h=add(g,new T.SphereGeometry(.5,20,8,0,TAU,0,1.6),i%2?M('#3fb8ac'):M('#e8628e'),0,.72,0);h.scale.y=.7;add(g,new T.CylinderGeometry(.48,.3,.08,20),G('#ffd98a',.7),0,.71,0);[[0,1.05,.1],[.26,.95,.1],[-.24,.96,.14],[.02,.95,-.28]].forEach(e=>ball(g,.07,G('#fff0b8',.9),...e));});
+      [[.7,.35,1.5],[-.6,.35,1.7],[-3.3,.3,.7]].forEach(q=>{const s=add(p,star(.15,.07),G('#ffd23c',1),...q);hal(s,.9);});flag(p,3.35,.1,-.4,org);
+      return 5.3;},
     /* 空地：圍欄、木吊車、木箱、營火 */
     soon(p,z){
       const a0=z.deg*Math.PI/180+Math.PI;rock(p,z.r,5.2,{cry:6,den:7,skip:a=>near(a,a0,.45)});

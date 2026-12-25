@@ -14,7 +14,9 @@ const ISLES=[
  {id:'versus',name:'多人對戰',deg:22,y:.6,r:4.7,games:[
   {t:'太空派對闖關',k:'最多 40 人同場',f:'star-party',u:'CEkcHVdfGF5y3UwEz7ecnm',
    d:'扮成太空小動物，躲開掃把、隕石和鐘擺，穿過正確答案的門，搶先跳上火箭。'}]},
- {id:'s1',soon:true,deg:213,y:1.7,r:3.1},
+ {id:'explore',name:'外星探險',deg:213,y:1.7,r:4.2,games:[
+  {t:'外星生物調查隊',k:'開車找生物、拍照',f:'alien-survey',u:'XDecK37ZRm1q4MHNwvsYAc',
+   d:'開著六輪探測車降落在兩顆陌生星球，找出 10 種外星生物，拍下照片、想一想牠們為什麼長這樣，完成一本圖鑑。'}]},
  {id:'s2',soon:true,deg:270,y:2.6,r:3.3},
  {id:'s3',soon:true,deg:327,y:1.5,r:3.1},
 ];
@@ -22,6 +24,6 @@ const ISLES=[
 const ROOT=/(^|\.)quantastro\.org$|^localhost$/.test(location.hostname)?'../':'https://quantastro.org/';
 window.GAME_ISLE={ISLES,ROOT,href:g=>ROOT+'games/'+g.f+'.html'};
 // 首頁和學習歷程：把遊戲島當成一個主題區
-if(window.ISLAND_ZONES)window.ISLAND_ZONES.push({id:'gameisle',name:'遊戲島',tag:'闖關・對戰・建造',color:'#ffa67a',x:0,z:-.1,
+if(window.ISLAND_ZONES)window.ISLAND_ZONES.push({id:'gameisle',name:'遊戲島',tag:'闖關・對戰・建造・探險',color:'#ffa67a',x:0,z:-.1,
   games:ISLES.flatMap(z=>z.games||[]).map(g=>({title:g.t,desc:g.d,url:'games/'+g.f+'.html',isNew:true}))});
 })();
