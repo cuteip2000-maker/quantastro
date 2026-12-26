@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=998d01a9"></script>
+<title>重力賽車</title>
+<meta name="description" content="瀏覽器就能玩的 3D 賽車遊戲。選一款車，在地球、月球、火星和木衛二比賽，重力越小跳得越遠、煞車越慢，答對科學題就能噴射加速。用好奇島的暱稱和接續碼登入。">
+<meta property="og:title" content="重力賽車">
+<meta property="og:image" content="https://quantastro.org/images/gravity-race.jpg">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="gravity-race/style.css?v=c8c722e0">
+<link rel="stylesheet" href="gravity-race/site.css?v=66236ec8">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="遊戲畫面"></canvas>
+
+<main id="title">
+  <h1>重力賽車</h1>
+  <a class="home" href="../game-island/">回遊戲島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="tabs"><button type="button" id="tabNew" aria-pressed="true">第一次來</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="gCode">接續碼</label><input id="gCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <span class="lb" id="l3">在哪裡比賽</span><div id="tracks" role="group" aria-labelledby="l3"></div>
+    <span class="lb" id="l6">車子</span><div class="seg" id="cars" role="group" aria-labelledby="l6"></div><div id="carI"><div id="carB"></div><span id="carD"></span></div>
+    <div class="pair"><div><span class="lb" id="l1">車手</span><div class="seg" id="animals" role="group" aria-labelledby="l1"></div></div>
+    <div><span class="lb" id="l2">顏色</span><div id="cols" role="group" aria-labelledby="l2"></div></div></div>
+    <div class="pair"><div><span class="lb" id="l4">玩法</span><div class="seg" id="modes" role="group" aria-labelledby="l4"></div></div>
+    <div id="lvBox"><span class="lb" id="l5">對手</span><div class="seg" id="lvs" role="group" aria-labelledby="l5"></div></div>
+    <div id="nmBox"><label class="lb" for="nm">暱稱</label><input id="nm" maxlength="8" autocomplete="off" placeholder="排行榜上的名字"></div></div>
+    <div class="row"><button class="go" type="submit" id="play">開始比賽</button><button class="link" type="button" id="qs" hidden></button><button class="link" type="button" id="bd">排行榜</button></div>
+  </form>
+</main>
+
+<div id="hud" hidden>
+  <div id="pos"><b id="rk"></b><div><span id="lap"></span><span id="tm"></span></div></div>
+  <div id="tools"><button type="button" id="qt" hidden></button><button type="button" id="mute">靜音</button><button type="button" id="quit">離開</button></div>
+  <canvas id="map" width="300" height="300" aria-hidden="true"></canvas>
+  <section id="ask" hidden aria-live="polite"><b id="askQ"></b><div id="askA"><span></span><span></span><span></span></div></section>
+  <div id="big" aria-live="polite"></div>
+  <div id="pops" aria-live="polite"></div>
+  <div id="fly" hidden><b></b><span></span></div>
+  <div id="focus" hidden>點一下畫面，就能用鍵盤開車</div>
+  <div id="dash"><div id="sp"><b id="spd">0</b><small>公里／小時</small></div><div id="fuel" aria-label="噴射瓶"><i></i><i></i><i></i></div><span id="gv"></span></div>
+  <div id="keys"><kbd>W</kbd> <kbd>S</kbd> 油門、煞車　<kbd>A</kbd> <kbd>D</kbd> 轉彎<br><kbd>空白鍵</kbd> 轉彎時甩尾，放開會噴射<br><kbd>E</kbd> 用噴射瓶　<kbd>R</kbd> 回到路中間</div>
+  <div id="tl"><button type="button" id="bl" aria-label="左轉">◀</button><button type="button" id="br" aria-label="右轉">▶</button></div>
+  <div id="tr"><button type="button" id="bb">煞車</button><button type="button" id="bd2">甩尾</button><button type="button" id="bf">噴射</button></div>
+</div>
+
+<section class="sheet" id="brief" hidden role="dialog" aria-modal="true" aria-labelledby="brT"><div class="card"><h2 id="brT"></h2><div id="brG"></div><p id="brP"></p><button class="go" type="button" id="brX">上場</button></div></section>
+<section class="sheet" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="rsT"><div class="card wide"><header><h2 id="rsT"></h2><div id="rsS"></div></header>
+  <div class="two"><div class="col"><div id="rsN"></div><div id="rsJ"></div></div><div class="col"><h3 id="rsH"></h3><ol id="rsB"></ol></div></div><div id="rsQ"></div>
+  <div class="row foot"><button class="go" type="button" id="rsA">再比一次</button><button class="x" type="button" id="rsX">換地方</button></div></div></section>
+<section class="sheet" id="brd" hidden role="dialog" aria-modal="true" aria-labelledby="bdT"><div class="card wide"><header><h2 id="bdT">排行榜</h2><button class="x" type="button" id="bdX">關閉</button></header><div id="bdL"></div><small>這是這台裝置上的紀錄。大家輪流玩、換暱稱，就能互相比。</small></div></section>
+<div id="fade"></div>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="../assets/avatars.js?v=9eec43ed"></script>
+<script src="gravity-race/three.min.js?v=170c6789"></script>
+<script src="gravity-race/tex.js?v=bd895073"></script>
+<script src="gravity-race/data.js?v=b849506d"></script>
+<script src="gravity-race/kit.js?v=7fa40955"></script>
+<script src="gravity-race/track.js?v=15fa1d23"></script>
+<script src="gravity-race/hdtex.js?v=4f9493e6"></script>
+<script src="gravity-race/hd.js?v=42e74ca7"></script>
+<script src="gravity-race/body.js?v=83343ffb"></script>
+<script src="gravity-race/car.js?v=87255e2c"></script>
+<script>window.MAIN_JS='gravity-race/main.js?v=6a21b27b';</script>
+<script src="gravity-race/site.js?v=a2f8741b"></script>
+</body>
+</html>
