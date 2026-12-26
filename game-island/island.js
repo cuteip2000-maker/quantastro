@@ -340,6 +340,20 @@ function build(){
       const ri=grp(w);ri.rotation.set(-.12,0,.3);const o1=add(ri,new T.TorusGeometry(2.95,.13,14,72),org,0,0,0);o1.rotation.x=Math.PI/2;o1.scale.z=1.25;const mo=grp(ri);ball(mo,.42,cream,2.95,.05,0);const mb=add(mo,new T.TorusGeometry(.42,.05,8,28),org,2.95,.05,0);mb.rotation.x=Math.PI/2;
       anim.push(t=>{q.rotation.y=Math.sin(t*.16)*1.1;mo.rotation.y=t*.5;});
       buddy(p,-2.2,3,'#4aa8dc','cat',1.05).rotation.y=.4;buddy(p,2.2,3,'#ff7043','rabbit',1.05).rotation.y=-.4;tree(p,-3.5,-.9,1.1);tree(p,3.5,-.7,1);crystal(p,-2.75,.2,.9,.7);crystal(p,2.75,.2,.9,.7);
+      /* 旁邊的小浮台：火星小鎮 */
+      const mt=grp(p,-5.5,.1,.7);rock(mt,2.35,3.6,{cry:3,den:4,skip:a=>true});const soil=M('#d2693c',{roughness:.95}),sand=M('#b5502c',{roughness:.95}),pane=M('#2c5fa8',{roughness:.3,metalness:.3});
+      cyl(mt,2.2,2.32,.24,soil,0,.08,0,40);[[1.55,-1.2,.34],[-1.75,-.85,.4],[-.2,-1.85,.36]].forEach(([x,z,s])=>{ball(mt,s,sand,x,.2,z).scale.y=.7;});[[.35,1.75,.2],[-1.75,.75,.17]].forEach(([x,z,s])=>{const o=add(mt,new T.TorusGeometry(s,s*.3,8,20),sand,x,.2,z);o.rotation.x=Math.PI/2;});
+      // 溫室：玻璃圓頂裡種菜
+      cyl(mt,.92,1,.26,cream,-.45,.32,-.35,36);cyl(mt,.8,.8,.05,M('#7a4a2c'),-.45,.46,-.35,30);[-.4,0,.4].forEach((x,i)=>[-.4,0,.4].forEach((z,k)=>{ball(mt,.15,M((i+k)%2?'#4f9d34':'#8fcf5a'),-.45+x,.58,-.35+z);}));cyl(mt,.05,.07,.5,wood2,-.45,.7,-.35,8);ball(mt,.26,M('#5fae3c'),-.45,1.02,-.35);
+      const gd=add(mt,new T.SphereGeometry(.88,32,14,0,TAU,0,Math.PI/2),new T.MeshStandardMaterial({color:'#cfeeff',transparent:true,opacity:.26,roughness:.08,depthWrite:false}),-.45,.45,-.35);gd.castShadow=false;[0,1,2].forEach(i=>{const o=add(mt,new T.TorusGeometry(.885,.025,6,30,Math.PI),cream,-.45,.45,-.35);o.rotation.y=i*Math.PI/3;});
+      // 居住艙和走道
+      const hb=add(mt,new T.CapsuleGeometry(.36,.72,8,20),cream,.95,.55,.2);hb.rotation.set(Math.PI/2,0,.5);[-.3,.3].forEach(k=>{const o=add(mt,new T.TorusGeometry(.365,.045,8,26),org,.95-Math.sin(.5)*k,.55,.2+Math.cos(.5)*k);o.rotation.y=-.5;});ball(mt,.17,winM,.68,.62,.72);
+      const tu=cap(mt,.15,.5,M('#e8dcc8'),.4,.42,-.05);tu.rotation.z=Math.PI/2;
+      // 太陽能板慢慢轉
+      [[-1.45,1.05],[-.62,1.45]].forEach(([x,z],i)=>{cyl(mt,.04,.06,.6,char,x,.5,z,8);const o=dyn(grp(mt,x,.84,z));box(o,.76,.05,.5,cream,0,0,0,.02);box(o,.7,.05,.44,pane,0,.012,0,.01);[-.12,.12].forEach(k=>{box(o,.02,.055,.44,cream,k,.014,0,.004);});anim.push(t=>{o.rotation.set(.55,Math.sin(t*.35+i*.3)*.35,0);});});
+      // 火箭載著新居民起降
+      cyl(mt,.5,.56,.12,char,1.1,.24,-1.0,28);const pr=add(mt,new T.TorusGeometry(.4,.035,8,30),org,1.1,.31,-1.0);pr.rotation.x=Math.PI/2;const mr=dyn(rocket(mt,1.1,.32,-1.0,.62));anim.push(t=>{mr.position.y=.34+Math.max(0,Math.sin(t*.5))*.55;});
+      buddy(mt,.45,1.15,'#ffc53d','bear',.7).rotation.y=-.1;const fl=dyn(grp(mt,1.45,.2,1.05));cyl(fl,.025,.025,1,wood2,0,.5,0,8);box(fl,.4,.26,.03,teal,.22,.86,0,.01);anim.push(t=>{fl.rotation.y=Math.sin(t*2)*.3;});
       return 6.3;},
     /* 外星探險：紅色沙地上，六輪探測車繞著長腳生物拍照，旁邊有發光蘑菇和扁扁的甲殼獸 */
     explore(p,z){
@@ -490,7 +504,7 @@ function build(){
     const k=Math.max(1,1.62/cam.aspect),d=47*Math.min(k,2.8);S.fog.near=d+8;S.fog.far=d+115;home.t.set(0,w<700?2.5:1.2,1.5);home.p.set(0,(w<700?.46:.37)*d,(w<700?.89:.93)*d).add(home.t);if(!touched){cam.position.copy(home.p);ctl.target.copy(home.t);}}
   const go=(p,t)=>{touched=true;mv={s:performance.now(),p0:cam.position.clone(),t0:ctl.target.clone(),p,t};if(reduce)mv.s=-1e9;};
   fly=id=>{const z=ISLES.find(i=>i.id===id);if(!z)return;const d=z.p.clone().setY(0).normalize(),nar=cam.aspect<1?1.75:1;d.x*=.45;d.z=Math.abs(d.z)+.9;d.normalize();if(id==='race')d.set(.8,0,.6);/* 中央的塔會擋住，從旁邊看 */
-    const t=z.p.clone();t.y+=nar>1?.4:1.3;if(id==='versus'){t.x+=1.6;t.z+=2;t.y-=nar>1?.6:2.4;}/* 連旁邊的擂台一起看到 */go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
+    const t=z.p.clone();t.y+=nar>1?.4:1.3;if(id==='versus'){t.x+=1.6;t.z+=2;t.y-=nar>1?.6:2.4;}/* 連旁邊的擂台一起看到 */if(id==='make'){t.x-=nar>1?1.9:1;t.y+=nar>1?1.3:0;}/* 連旁邊的火星小鎮一起看到 */go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
   $('#home').onclick=()=>{mark(null);go(home.p.clone(),home.t.clone());};
   R.domElement.addEventListener('wheel',()=>{touched=true;mv=null;},{passive:true});
 
