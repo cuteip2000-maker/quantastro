@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=f4759519"></script>
+<title>怪獸機器人擂台</title>
+<meta name="description" content="瀏覽器就能玩的 3D 組裝對戰遊戲。挑身體、腳、武器和背包，組出自己的怪獸機器人，看懂重心和支撐面積，到太空擂台把對手推倒或推出場外。用好奇島的暱稱和接續碼登入。">
+<meta property="og:title" content="怪獸機器人擂台">
+<meta property="og:image" content="https://quantastro.org/images/robot-arena.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="robot-arena/style.css?v=77a5e695">
+<link rel="stylesheet" href="robot-arena/site.css?v=f9bf89a2">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="遊戲畫面"></canvas>
+
+<main id="title">
+  <h1>怪獸機器人<br>擂台</h1>
+  <a class="home" href="../game-island/">回遊戲島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="gTabs"><button type="button" id="tabNew" aria-pressed="true">第一次來</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="gCode">接續碼</label><input id="gCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <!--nick--><label for="nick">機器人的名字</label><input id="nick" maxlength="8" autocomplete="off">
+    <small id="nickMsg" aria-live="polite">2 到 8 個字，同學會看到，請不要用真實姓名。</small><!--/nick-->
+    <span class="lb" id="l4">題目難度</span><div class="seg" id="levels" role="group" aria-labelledby="l4"></div>
+    <button class="go" type="submit" id="play">進工房</button>
+    <small id="star"></small>
+  </form>
+</main>
+
+<section id="shop" hidden>
+  <header><button type="button" class="chip" id="toTitle">離開</button><b id="myName"></b><button type="button" class="chip" id="mute">靜音</button></header>
+  <div id="gauge"><p id="verdict" aria-live="polite"></p><dl id="nums"></dl><button type="button" id="push">用大鎚推推看</button></div>
+  <div id="panel">
+    <div id="tabs" role="group" aria-label="零件種類"></div>
+    <div id="cards"></div>
+    <p id="desc" aria-live="polite"></p>
+    <div id="gos"><button class="go alt" type="button" id="goPal">找人對打</button><button class="go" type="button" id="goLeague">挑戰聯賽</button></div>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div class="who" id="w0"><b></b><div class="bar hp"><i></i></div><div class="bar en"><i></i></div><span class="pips"></span></div>
+  <div id="clock"><b></b><small></small></div>
+  <div class="who r" id="w1"><b></b><div class="bar hp"><i></i></div><div class="bar en"><i></i></div><span class="pips"></span></div>
+  <button type="button" class="chip" id="pause">暫停</button>
+  <div class="lean" id="n0"><span></span><div><i></i></div></div><div class="lean" id="n1"><span></span><div><i></i></div></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="focus" hidden>點一下畫面，就能用鍵盤操控</div>
+  <div id="stick"><i></i></div>
+  <div id="acts"><button type="button" id="aL"></button><button type="button" id="aR"></button><button type="button" id="aD">蹲穩</button></div>
+  <div id="keys"></div>
+</div>
+
+<section class="sheet" id="league" hidden role="dialog" aria-modal="true" aria-labelledby="lgT"><div class="card wide"><header><h2 id="lgT">太空聯賽</h2><button class="x" type="button">關閉</button></header><div id="rivals"></div></div></section>
+<section class="sheet" id="pal" hidden role="dialog" aria-modal="true" aria-labelledby="palT"><div class="card wide"><header><h2 id="palT">找人對打</h2><button class="x" type="button">關閉</button></header>
+  <div class="cols"><div>
+    <span class="lb" id="p1">對手</span><div id="pals" role="group" aria-labelledby="p1"></div>
+    <form id="codeF"><label for="code">貼上同學的機器人代碼</label><div class="row"><input id="code" autocomplete="off" spellcheck="false"><button class="go alt" type="submit">加入</button></div><small id="codeM" aria-live="polite"></small></form>
+  </div><div>
+    <span class="lb" id="p2">誰來操控對手</span><div class="seg two" id="ctrl" role="group" aria-labelledby="p2"></div>
+    <span class="lb" id="p3">場地</span><div class="seg two" id="arenas" role="group" aria-labelledby="p3"></div><small id="arT"></small>
+    <label for="mine">我的機器人代碼，傳給同學就能對打</label><div class="row"><input id="mine" readonly><button class="go alt" type="button" id="copy">複製</button></div>
+    <button class="go" type="button" id="palGo">開打</button>
+  </div></div></div></section>
+<section class="sheet" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="resT"><div class="card"><h2 id="resT"></h2><p id="resD"></p><div id="prize" hidden></div><p id="resA"></p><div class="btns"><button class="go" type="button" id="res1"></button><button class="go alt" type="button" id="res2"></button></div></div></section>
+<section class="sheet" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="quizQ"><div class="card"><small id="quizP"></small><h2 id="quizQ"></h2><div id="quizA"></div><p id="quizE" aria-live="polite"></p><button class="go" type="button" id="quizX" hidden></button></div></section>
+<section class="sheet" id="stop" hidden role="dialog" aria-modal="true" aria-labelledby="stopT"><div class="card"><h2 id="stopT">暫停</h2><div id="help"></div><div class="btns"><button class="go" type="button" id="stop1">繼續</button><button class="go alt" type="button" id="stop2">回工房</button></div></div></section>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="../assets/avatars.js?v=9eec43ed"></script>
+<script src="robot-arena/three.min.js?v=170c6789"></script>
+<script src="robot-arena/questions.js?v=4d21543f"></script>
+<script src="robot-arena/data.js?v=e1c98aa5"></script>
+<script src="robot-arena/sim.js?v=2c87c598"></script>
+<script src="robot-arena/kit.js?v=26c68e4f"></script>
+<script src="robot-arena/tex.js?v=ff71bb4d"></script>
+<script src="robot-arena/models.js?v=9481977e"></script>
+<script src="robot-arena/view.js?v=0b8ca248"></script>
+<script>window.MAIN_JS='robot-arena/main.js?v=487d9930';</script>
+<script src="robot-arena/site.js?v=e292e2b6"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+/* 好奇島登入版多出來的部分 */
+.card2{width:min(390px,100%);background:#fff;border-radius:26px;padding:16px 20px;box-shadow:0 8px 0 var(--teal)}.card2 form{display:grid;gap:4px}.card2 label{font-weight:800;font-size:15px;margin-top:2px}
+#load{font-weight:800;text-align:center}#gTabs{margin-bottom:8px}
+.card2 input{width:100%;height:44px;border:2px solid #c9cbdb;border-radius:14px;padding:0 12px;background:#fff;font-size:17px;font-weight:800;user-select:text;-webkit-user-select:text}
+#acct{display:flex;align-items:center;gap:10px;margin:-4px 0}#acct b{flex:1;font-size:18px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct a,#acct button{min-height:44px;display:inline-flex;align-items:center;border:0;background:none;font-weight:800;color:#1758a8;text-decoration:underline;padding:0 4px;white-space:nowrap}
+#note{line-height:1.45}#note strong{color:var(--ink);font-size:16px;letter-spacing:.06em}#note:empty{display:none}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.avs button{border:3px solid transparent;background:var(--pale);border-radius:12px;padding:3px 0;font-size:13px;font-weight:800;min-height:44px}.avs svg,.avs img{display:block;width:32px;height:32px;border-radius:50%;margin:0 auto}.avs button[aria-pressed=true]{border-color:var(--ink);background:#fff}
+.g10{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.g10 button{min-height:44px;padding:0;border:0;background:var(--pale);border-radius:12px;font-size:15px;font-weight:800;line-height:1.15}.g10 button[aria-pressed=true]{background:var(--ink);color:#fff}
+.msg{margin:2px 0 0;color:#b3134f;font-weight:800;font-size:15px}.msg:empty{display:none}#found{margin:4px 0;font-weight:900;font-size:18px}
+#more{display:flex;gap:8px;margin-top:6px}#more>*{flex:1;display:grid;place-items:center;text-decoration:none;font-size:15px;padding:0 6px;color:inherit}.sub{border:0;border-radius:14px;background:var(--pale);min-height:44px;font-weight:800}
+.home{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;margin:-14px 0 -10px;color:#fff;font-weight:800;text-shadow:0 2px 0 var(--ink),0 0 8px var(--ink)}
+@media(max-height:800px) and (min-width:761px){#title{gap:12px}.card2{padding:12px 18px}}
+@media(max-width:760px){#acc,#load{margin-top:auto}.card2{width:100%}#title{gap:10px}#title h1{margin-bottom:auto}}
+@media(max-height:480px) and (min-width:761px){.home{position:fixed;left:calc(6vw + var(--sl));top:12px;margin:0}.card2{width:min(440px,54vw);margin-left:auto}#title{align-items:safe center}.avs svg,.avs img{width:24px;height:24px}#form{width:min(380px,50vw)}#form #acct{margin:-6px 0}}

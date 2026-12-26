@@ -312,6 +312,14 @@ function build(){
       cyl(p,1.1,1.25,.3,org,-1.9,1.72,-2.2);cyl(p,.8,1.05,1.6,cream,-1.9,.8,-2.2);const rk=dyn(rocket(p,-1.9,1.95,-2.2,1.25));anim.push(t=>{rk.position.y=1.98+Math.abs(Math.sin(t*1.1))*.1;});
       [['cat','#4aa8dc'],['rabbit','#ff7043'],['bear','#2bb3a6'],['frog','#ffc53d']].forEach(([k,c],i)=>{const o=dyn(buddy(p,0,0,c,k,.95)),off=(i%2?.32:-.32);anim.push(t=>{const u=.03+((t*.04+i*.13+.12)%1)*.9,q=cv.getPoint(u),d=cv.getTangent(u),l=Math.hypot(d.x,d.z);o.position.set(q.x-d.z/l*off,q.y+Math.abs(Math.sin(t*7+i))*.16,q.z+d.x/l*off);o.rotation.y=Math.atan2(d.x,d.z);});});
       tree(p,.3,.5,.9);tree(p,-2.9,-.6,1);tree(p,1.2,-3.3,.85);flag(p,3.6,0,-1.9,org);flag(p,2.6,0,-2.9,teal);crystal(p,.9,0,.9,.55);
+      /* 旁邊的小浮台：怪獸機器人擂台 */
+      const ra=grp(p,4.2,-.3,4.1);rock(ra,2.35,3.6,{cry:3,den:4});cyl(ra,1.9,2.02,.42,M('#3f86b8'),0,.21,0,8);cyl(ra,1.72,1.72,.06,cream,0,.45,0,8);add(ra,new T.TorusGeometry(.95,.05,6,40),org,0,.49,0).rotation.x=Math.PI/2;
+      const co=[0,1,2,3,4,5,6,7].map(i=>[Math.cos(i*TAU/8)*1.78,Math.sin(i*TAU/8)*1.78]);co.forEach(([x,z],i)=>{cyl(ra,.09,.11,.72,i%2?cream:org,x,.76,z,12);ball(ra,.13,i%2?org:teal,x,1.16,z);const n=co[(i+1)%8];[.76,1].forEach((y,j)=>{const o=cap(ra,.035,1.3,M(j?'#e2492f':'#fff6e6'),(x+n[0])/2,y,(z+n[1])/2);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(n[0]-x,0,n[1]-z).normalize());});});
+      [[-1,'#f08a45','#fff0d6'],[1,'#3f86b8','#f3bd3e']].forEach(([s,c,e],i)=>{const o=dyn(grp(ra,s*.78,.48,0));o.rotation.y=-s*1.0;const m=M(c),l=M(e);
+        [-1,1].forEach(k=>{cyl(o,.11,.13,.3,char,k*.2,.22,0,12);box(o,.27,.16,.4,l,k*.2,.08,.05,.06);});const b=ball(o,.42,m,0,.72,0);b.scale.set(1.05,1,.9);const tm=ball(o,.27,l,0,.62,.2);tm.scale.z=.7;
+        [-1,1].forEach(k=>{ball(o,.12,cream,k*.17,.98,.27);ball(o,.06,char,k*.17,.98,.37);if(i)cyl(o,0,.09,.24,l,k*.22,1.2,0,10);else ball(o,.12,m,k*.28,1.12,0);});
+        const f=[-1,1].map(k=>{const a=grp(o,k*.45,.72,.12);cap(a,.08,.2,char,0,0,.1).rotation.x=Math.PI/2;ball(a,.19,l,0,0,.34);return dyn(a);});
+        anim.push(t=>{f.forEach((a,k)=>{a.position.z=.12+Math.max(0,Math.sin(t*4+i*1.6+k*Math.PI))*.3;});o.position.x=s*(.78+Math.sin(t*2+i)*.07);o.position.y=.48+Math.abs(Math.sin(t*4+i))*.05;});});
       return 5.4;},
     /* 蓋東西：圓形基地托著迷你星球，半邊荒涼、半邊草地 */
     make(p){
@@ -482,7 +490,7 @@ function build(){
     const k=Math.max(1,1.62/cam.aspect),d=47*Math.min(k,2.8);S.fog.near=d+8;S.fog.far=d+115;home.t.set(0,w<700?2.5:1.2,1.5);home.p.set(0,(w<700?.46:.37)*d,(w<700?.89:.93)*d).add(home.t);if(!touched){cam.position.copy(home.p);ctl.target.copy(home.t);}}
   const go=(p,t)=>{touched=true;mv={s:performance.now(),p0:cam.position.clone(),t0:ctl.target.clone(),p,t};if(reduce)mv.s=-1e9;};
   fly=id=>{const z=ISLES.find(i=>i.id===id);if(!z)return;const d=z.p.clone().setY(0).normalize(),nar=cam.aspect<1?1.75:1;d.x*=.45;d.z=Math.abs(d.z)+.9;d.normalize();if(id==='race')d.set(.8,0,.6);/* 中央的塔會擋住，從旁邊看 */
-    const t=z.p.clone();t.y+=nar>1?.4:1.3;go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
+    const t=z.p.clone();t.y+=nar>1?.4:1.3;if(id==='versus'){t.x+=1.6;t.z+=2;t.y-=nar>1?.6:2.4;}/* 連旁邊的擂台一起看到 */go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
   $('#home').onclick=()=>{mark(null);go(home.p.clone(),home.t.clone());};
   R.domElement.addEventListener('wheel',()=>{touched=true;mv=null;},{passive:true});
 
