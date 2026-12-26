@@ -260,6 +260,7 @@ function build(){
     for(let i=0;i<v.count;i++){const n=N[key(i)].clone().normalize();nn.set([n.x,n.y,n.z],i*3);}g.setAttribute('normal',new T.BufferAttribute(nn,3));return g;}
   const flag=(p,x,y,z,m)=>{cyl(p,.03,.03,1.3,wood2,x,y+.65,z,8);const f=dyn(grp(p,x,y+1.12,z));box(f,.5,.32,.04,m,.27,0,0,.015);anim.push(t=>{f.rotation.y=Math.sin(t*2+x)*.35;});};
 
+  const DIVE_AT=[-6.1,-.2,1.1];
   const BUILD={
     /* 合作冒險：發光大拱門，門後坐著紅岩巨像，前面是三個職業 */
     coop(p,z){
@@ -375,12 +376,29 @@ function build(){
       const fl=add(v,star(.2,.04),G('#ffffff',1.6),-.62,1.2,.5);fl.rotation.y=Math.PI/2;dyn(fl);
       // 車往 -角度 方向開，生物在車子左右其中一側，脖子跟著轉過去看
       anim.push(t=>{const a=a0+t*.16,s=t%5;v.position.set(Math.cos(a)*2.75,.2,Math.sin(a)*2.75);v.rotation.y=-a;W.forEach((w,i)=>{w.rotation.x=t*.16*2.75/.28;w.position.y=.25+Math.max(0,Math.sin(a*9+(i%3)*1.4))*.05;});c.rotation.y=Math.PI/2-a+Math.sin(t*.5)*.2;const k=s<.25?1-Math.abs(s-.12)/.13:0;fl.scale.setScalar(Math.max(.001,k*1.6));});
+      BUILD.dive(p);
       // 甲殼獸
       const f=dyn(grp(p,-1.75,.24,.1));const sh=ball(f,.42,M('#d8503a'),0,.2,0);sh.scale.set(1.25,.5,1);[[.2,.36,.12],[-.22,.36,-.05],[0,.4,-.2]].forEach(q=>ball(f,.07,cream,...q));[-1,1].forEach(s=>{ball(f,.08,cream,s*.14,.33,.4);ball(f,.045,blk,s*.14,.34,.465);[-.2,.05,.28].forEach(q=>cap(f,.05,.16,sk,s*.5,.08,q).rotation.z=s*.8);});f.rotation.y=.4;anim.push(t=>{f.position.x=-1.6+Math.sin(t*.5)*.18;f.rotation.z=Math.sin(t*4)*.03;});
       // 發光蘑菇
       [[1.55,.3,1.15],[1.95,-.35,.8],[1.2,-.95,.65],[-.9,-1.6,.95],[-1.5,-1.25,.6],[3.45,.9,.7],[-3.55,-.3,.75],[2,3.1,.55],[-2.1,3,.6]].forEach(([x,q,s],i)=>{const g=grp(p,x,.2,q);g.scale.setScalar(s);cap(g,.1,.7,cream,0,.4,0);const h=add(g,new T.SphereGeometry(.5,20,8,0,TAU,0,1.6),i%2?M('#3fb8ac'):M('#e8628e'),0,.72,0);h.scale.y=.7;add(g,new T.CylinderGeometry(.48,.3,.08,20),G('#ffd98a',.7),0,.71,0);[[0,1.05,.1],[.26,.95,.1],[-.24,.96,.14],[.02,.95,-.28]].forEach(e=>ball(g,.07,G('#fff0b8',.9),...e));});
       [[.7,.35,1.5],[-.6,.35,1.7],[-3.3,.3,.7]].forEach(q=>{const s=add(p,star(.15,.07),G('#ffd23c',1),...q);hal(s,.9);});flag(p,3.35,.1,-.4,org);
       return 5.3;},
+    /* 木衛二深潛：外星探險旁邊的小冰山，中間是冰洞，潛艇浮上來再潛下去 */
+    dive(p){const q=grp(p,DIVE_AT[0],DIVE_AT[1],DIVE_AT[2]),ice=M('#d9f1f6',{roughness:.5}),ice2=M('#8fd0e2',{roughness:.45}),sea=M('#1d86a8',{roughness:.15,emissive:'#0f5f86',emissiveIntensity:.5}),ye=M('#ffc928',{roughness:.45}),red=M('#e2492f');
+      // 冰山：上面平、下面收尖，外圍一圈冰塊
+      const pr=[[1.18,.02],[1.3,.2],[2,.2],[2.12,.02],[1.95,-.6],[1.45,-1.5],[.8,-2.4],[.02,-3]].map(a=>new T.Vector2(...a)),b=add(q,new T.LatheGeometry(pr,11),ice);b.material.flatShading=true;
+      const w=cyl(q,1.24,1.24,.05,sea,0,.06,0,36);w.castShadow=false;
+      [[-1.55,.35,-.75,.42],[-1.1,.5,-1.35,.55],[-.3,.4,-1.72,.4],[1.65,.3,-.5,.32],[.8,.32,-1.5,.36],[-1.75,.26,.35,.26]].forEach(([x,y,z,s],i)=>clay(q,s,i%2?ice2:ice,x,y,z,.85,1.35,.85));
+      // 潛艇
+      const s=dyn(grp(q,0,.5,0));s.scale.setScalar(.92);const h=ball(s,.5,ye,0,0,-.18);h.scale.set(1,.95,1.35);const g=ball(s,.44,new T.MeshStandardMaterial({color:'#d8f4ff',roughness:.08,transparent:true,opacity:.3}),0,.08,.34);g.castShadow=false;
+      const dr=buddy(s,0,.36,'#fff0d6','cat',.5);dr.position.y=-.3;const rg=add(s,new T.TorusGeometry(.45,.05,8,32),char,0,.08,.3);rg.castShadow=false;
+      cyl(s,.17,.2,.2,ye,0,.52,-.2,18);cyl(s,.2,.2,.06,red,0,.64,-.2,18);cap(s,.025,.35,char,.05,.84,-.28);
+      [-1,1].forEach(k=>{cap(s,.15,.62,ye,k*.6,-.2,-.05).rotation.x=Math.PI/2;ball(s,.09,G('#ffe9a0',1.2),k*.3,.5,.42);});
+      [0,1].forEach(k=>{box(s,k?.05:.62,k?.5:.05,.24,red,0,.05,-.86,.02);});
+      const pp=dyn(grp(s,0,.02,-1));[0,1,2].forEach(k=>{const l=grp(pp);l.rotation.z=k*TAU/3;box(l,.1,.26,.03,char,0,.15,0,.01);});
+      // 水波
+      const rs=[0,1].map(()=>{const r=dyn(add(q,new T.TorusGeometry(1,.022,5,40),M('#e6fbff'),0,.1,0));r.rotation.x=Math.PI/2;r.castShadow=false;return r;});
+      anim.push(t=>{const c=t%16,k=c<9?0:c<11?(c-9)/2:c<13?1:c<15?1-(c-13)/2:0,e=k*k*(3-2*k);s.position.y=.42+Math.sin(t*1.6)*.05*(1-e)-e*1.75;s.rotation.set(Math.sin(t*1.1)*.05+Math.sin(k*Math.PI)*.18,.75+Math.sin(t*.3)*.3,0);s.visible=e<.98;pp.rotation.z=t*6;rs.forEach((r,i)=>{const u=(t*.45+i*.5)%1;r.scale.set(.55+u*.62,.55+u*.62,1-u*.9);});});},
     /* 重力賽車：有上下坡的小賽道，兩台車一直繞，中間是頒獎台和金獎盃 */
     race(p,z){
       rock(p,z.r,6.2,{skip:a=>true});
