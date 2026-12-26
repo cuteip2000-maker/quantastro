@@ -285,7 +285,13 @@ function build(){
       const A=buddy(p,-.95,2.6,'#ff8a4c','visor',1.15),B=buddy(p,0,3,'#4aa8dc','visor',1.15),C=buddy(p,.95,2.6,'#26948d','visor',1.15);[A,B,C].forEach(dyn);
       box(A,.07,.85,.05,G('#ffd35c',1),-.42,.85,.1,.02).rotation.z=.5;box(B,.12,.14,.6,char,.26,.5,.28,.04);cyl(C,.03,.03,1.1,cream,.36,.6,.08,8);ball(C,.13,G('#5fe6d6',1),.36,1.22,.08);
       [A,B,C].forEach((o,i)=>anim.push(t=>{o.position.y=.17+Math.abs(Math.sin(t*2+i))*.06;}));
-      return 5.5;},
+      // 太空站密室逃脫 space-escape：飄在拱門上面的小太空站
+      const ss=dyn(grp(p,1.5,5,-1.5)),sp=M('#2a74c9',{roughness:.45}),win=G('#ffd35c',.9);ss.scale.setScalar(.92);
+      const hu=cap(ss,.52,2.1,cream,0,0,0);hu.rotation.z=Math.PI/2;[-.75,.75].forEach(x=>{const o=add(ss,new T.TorusGeometry(.55,.09,10,30),org,x,0,0);o.rotation.y=Math.PI/2;});[-.36,0,.36].forEach(x=>ball(ss,.12,win,x,.1,.47));
+      const ht=cyl(ss,.36,.42,.34,teal,1.75,0,0,24);ht.rotation.z=Math.PI/2;add(ss,star(.2,.06),G('#ffb55e',.7),0,-.26,.5);
+      const bm=cyl(ss,.07,.07,4.4,char,0,.5,0);bm.rotation.x=Math.PI/2;[-1,1].forEach(s=>[-.62,.62].forEach(x=>{box(ss,1.1,.06,1.2,sp,x,.5,s*1.6,.02);box(ss,1.16,.04,.06,cream,x,.52,s*1.6,.01);}));cyl(ss,.03,.03,.7,char,-.9,.75,0);const al=ball(ss,.1,G('#ff5a36',1.4),-.9,1.15,0);
+      anim.push(t=>{ss.position.y=5+Math.sin(t*.8)*.12;ss.rotation.set(.22,-.35+Math.sin(t*.25)*.25,.1);al.material.emissiveIntensity=.7+Math.sin(t*3)*.7;});
+      return 7;},
     /* 多人對戰：胖胖的充氣拱門、棋盤跑道、掃把、鐘擺球、火箭 */
     versus(p){
       rock(p,4.7,7.5,{skip:a=>near(a,3.27,.35)||near(a,1.35,1.25)});
