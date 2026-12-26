@@ -20,12 +20,14 @@ const ISLES=[
  {id:'race',name:'星際賽車',deg:270,y:2.6,r:4.4,games:[
   {t:'重力賽車',k:'在四種重力下比賽',f:'gravity-race',u:'UMRMPamDL3ysJyCYRmuvL6',
    d:'選一款車，到地球、月球、火星和木衛二比賽。重力越小跳得越遠，煞車也越慢，答對科學題就能噴射加速。'}]},
- {id:'s3',soon:true,deg:327,y:1.5,r:3.1},
+ {id:'easy',name:'輕鬆玩',deg:327,y:1.5,r:4.2,games:[
+  {t:'小小星際郵差',k:'瞄準、丟包裹',f:'star-postman',u:'5zKq4pjFR4v8bEZJvTY7Hg',
+   d:'站在小星球上，借星球的重力把包裹彎彎地丟給外星朋友。沒有時間限制，丟幾次都可以，低年級也能玩。'}]},
 ];
 // claude.ai 版連到網站，任何人點了都能玩，也能登入存進度
 const ROOT=/(^|\.)quantastro\.org$|^localhost$/.test(location.hostname)?'../':'https://quantastro.org/';
 window.GAME_ISLE={ISLES,ROOT,href:g=>ROOT+'games/'+g.f+'.html'};
 // 首頁和學習歷程：把遊戲島當成一個主題區
-if(window.ISLAND_ZONES)window.ISLAND_ZONES.push({id:'gameisle',name:'遊戲島',tag:'闖關・對戰・建造・探險・賽車',color:'#ffa67a',x:0,z:-.1,
+if(window.ISLAND_ZONES)window.ISLAND_ZONES.push({id:'gameisle',name:'遊戲島',tag:'闖關・對戰・建造・探險・賽車・輕鬆玩',color:'#ffa67a',x:0,z:-.1,
   games:ISLES.flatMap(z=>z.games||[]).map(g=>({title:g.t,desc:g.d,url:'games/'+g.f+'.html',isNew:true}))});
 })();

@@ -27,7 +27,7 @@
   var OTHER = { 'gx-missions': '', 'zg-water': '', 'starship-best': 'flight', 'dzh-best': 'quiz' };
   function tracked(k) { return /-stars$/.test(k) || k in ONE || k in OTHER; }
   /* 整份的 RPG 存檔（文字）：只同步，不算星星和成就；兩份不同時留比較新的 */
-  var WHOLE = { 'star-core-stars': 1, 'star-build-stars': 1, 'alien-survey-stars': 1, 'alien-heavy-stars': 1, 'alien-light-stars': 1, 'gravity-race-stars': 1, 'gravity-earth-stars': 1, 'gravity-moon-stars': 1, 'gravity-mars-stars': 1, 'gravity-europa-stars': 1 };
+  var WHOLE = { 'star-core-stars': 1, 'star-build-stars': 1, 'alien-survey-stars': 1, 'alien-heavy-stars': 1, 'alien-light-stars': 1, 'gravity-race-stars': 1, 'gravity-earth-stars': 1, 'gravity-moon-stars': 1, 'gravity-mars-stars': 1, 'gravity-europa-stars': 1, 'postman-trip-stars': 1 };
   function saveTime(raw) { try { var v = JSON.parse(raw); if (typeof v === 'string') v = JSON.parse(v); return Number(v.t) || 0; } catch (e) { return 0; } }
   function flat(key, raw) {
     if (key in WHOLE) return {};

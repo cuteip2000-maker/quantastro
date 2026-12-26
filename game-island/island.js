@@ -393,6 +393,33 @@ function build(){
       kart('#ff7a2e','cat',.1,.055,.27);kart('#2f8fe0','bear',.02,.055,-.27);kart('#e8487e','rabbit',.55,.055,.05);
       flag(p,-3.75,.1,2.1,red);flag(p,3.8,.1,2,org);[[-2,.3,.6],[2,.3,.5],[1.5,.3,-1.4]].forEach(q=>{const s=add(p,star(.14,.07),G('#ffd23c',1),...q);hal(s,.8);});tree(p,-1.5,-1.35,.7);tree(p,1.9,-.35,.55);
       return 4.7;},
+    /* 輕鬆玩：兩顆小星球，貓郵差站在大的上面，把包裹拋給小的那顆 */
+    easy(p,z){
+      rock(p,z.r,5.8,{skip:a=>true});
+      const lawn=add(p,new T.CylinderGeometry(z.r-.3,z.r-.1,.2,44),M('#8fcf5a',{roughness:.95}),0,.05,0);lawn.castShadow=false;
+      const red=M('#e2402f',{roughness:.5}),gold=M('#ffc23a',{roughness:.3,metalness:.3}),blue=M('#2355a8'),kraft=M('#d9a066'),pink=M('#ff9fc4'),wht=M('#fff6e6'),blk=M('#22343a');
+      const parcel=(q,s)=>{const g=grp(q);g.scale.setScalar(s);box(g,.6,.5,.6,kraft,0,0,0,.05);box(g,.63,.53,.12,red,0,0,0,.02);box(g,.12,.53,.63,red,0,0,0,.02);[-1,1].forEach(k=>{const t=add(g,new T.TorusGeometry(.1,.04,8,16),red,k*.1,.33,0);t.rotation.z=-k*.4;});return g;};
+      // 有草、有花的大星球
+      const A=new T.Vector3(-1.05,2.05,-.35),B=new T.Vector3(1.95,3.15,-.2),wa=dyn(grp(p,A.x,A.y,A.z)),wb=dyn(grp(p,B.x,B.y,B.z)),up=new T.Vector3(0,1,0);
+      cyl(p,.55,.95,.5,cream,A.x,.35,A.z,30);const cr=add(p,new T.TorusGeometry(.72,.12,10,36),org,A.x,.62,A.z);cr.rotation.x=Math.PI/2;
+      ball(wa,1.4,M('#6cc04a',{roughness:.9}),0,0,0);const ga=dyn(grp(wa)),on=(g,r,a,b)=>{const u=new T.Vector3(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)),q=grp(g);q.position.copy(u).multiplyScalar(r);q.quaternion.setFromUnitVectors(up,u);return q;};
+      [[.4,.25],[2.4,.15],[4.2,.35],[5.4,-.1]].forEach(([a,b],i)=>{const q=on(ga,1.36,a,b);cyl(q,.05,.07,.3,wood2,0,.14,0,8);ball(q,.24,M('#4f9d34'),0,.46,0);ball(q,.17,M('#86c044'),.15,.38,.05);});
+      [[1.2,.5],[1.8,.05],[.9,-.2],[3.3,.55],[1.5,-.45],[4.9,.5],[2.9,-.2]].forEach(([a,b],i)=>{const q=on(ga,1.39,a,b),c=M(['#ff6f9f','#ffd23c','#fff6e6','#8a6bd8'][i%4]);for(let k=0;k<5;k++)ball(q,.055,c,Math.cos(k*1.257)*.08,.05,Math.sin(k*1.257)*.08);ball(q,.05,gold,0,.08,0);});
+      // 郵差：戴帽子、背郵包
+      const man=buddy(wa,0,0,'#3fb0e8','cat',1.15);dyn(man);man.position.y=1.38;man.rotation.y=.55;cyl(man,.2,.24,.13,blue,0,1.13,0,20);const br=cyl(man,.2,.2,.03,blue,0,1.07,.12,20);br.scale.x=.9;ball(man,.045,gold,0,1.14,.23);box(man,.12,.26,.3,M('#b8733a'),.3,.4,.05,.04);
+      // 粉紅小星球和等包裹的朋友
+      ball(wb,.8,pink,0,0,0);[[.8,.2],[2.2,-.3],[1.4,-.1],[4,.3]].forEach(([a,b])=>{const q=on(wb,.74,a,b);ball(q,.17,M('#ffc6dc'),0,0,0).scale.y=.5;});const rg=add(wb,new T.TorusGeometry(1.18,.07,8,48),G('#ffe08a',.5),0,0,0);rg.rotation.set(1.35,.25,0);
+      const oc=dyn(grp(wb,0,.76,0));ball(oc,.32,M('#a878e8'),0,.42,0);for(let i=0;i<6;i++){const a=i*1.047;const l=cap(oc,.07,.16,M('#a878e8'),Math.cos(a)*.24,.1,Math.sin(a)*.24);l.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);}[-1,1].forEach(s=>{ball(oc,.07,wht,s*.12,.47,.27);ball(oc,.042,blk,s*.12,.47,.325);ball(oc,.045,M('#ff9db5'),s*.22,.36,.22);});
+      cyl(p,.05,.09,B.y-.9,cream,B.x,(B.y-.8)/2,B.z,10);cyl(p,.3,.4,.16,org,B.x,.2,B.z,20);
+      // 包裹沿著弧線飛過去，路上有星星
+      const cv=new T.QuadraticBezierCurve3(new T.Vector3(A.x+.25,A.y+2.95,A.z),new T.Vector3(.95,6.7,-.3),new T.Vector3(B.x-.05,B.y+1.45,B.z));
+      const bx=dyn(grp(p));parcel(bx,.85);const ST=[.3,.52,.74].map(k=>{const s=dyn(add(p,star(.19,.08),G('#ffd23c',1),0,0,0));s.position.copy(cv.getPoint(k));hal(s,1);return[s,k];});[.15,.22,.38,.45,.6,.67,.82,.89].forEach(k=>{const q=cv.getPoint(k);ball(p,.045,G('#ffffff',1),q.x,q.y,q.z).castShadow=false;});
+      anim.push(t=>{const c=(t*.24)%1,k=cl(c/.72),fl=c<.72;cv.getPoint(k,bx.position);bx.rotation.set(k*5,k*4,0);bx.scale.setScalar(fl?1:Math.max(.001,1-(c-.72)*14));ST.forEach(([s,q],i)=>{s.rotation.y=t*1.5+i;s.scale.setScalar(fl&&k>q?.001:1);});oc.position.y=.76+(fl?Math.sin(t*2)*.02:Math.abs(Math.sin(t*9))*.2);man.rotation.z=c<.1?-.18*(1-c/.1):0;ga.rotation.y=Math.sin(t*.2)*.25;});
+      // 郵筒、包裹堆、小信封
+      const mb=grp(p,.65,.15,2.45);cyl(mb,.36,.38,1.05,red,0,.62,0,28);ball(mb,.37,red,0,1.14,0).scale.y=.6;cyl(mb,.42,.42,.12,blk,0,.06,0,28);cyl(mb,.4,.4,.07,wht,0,1.1,0,28);box(mb,.42,.09,.08,blk,0,.92,.34,.03);const en=box(mb,.3,.22,.04,wht,0,.62,.37,.015);ball(mb,.035,red,0,.62,.395);
+      const pile=[[-1.5,.42,2.35,1.05,.2],[-.85,.36,2.75,.8,-.35],[-1.3,.87,2.4,.75,.7],[2.55,.36,1.75,.8,.4]];pile.forEach(([x,y,q,s,a])=>{const b=parcel(p,s);b.position.set(x,y,q);b.rotation.y=a;});
+      tree(p,-3,.9,.75);tree(p,3.05,-1.5,.8);tree(p,-2.5,-2.4,.9);flag(p,3.1,.1,.9,blue);flag(p,-3.45,.1,-.7,org);
+      return 5.6;},
     /* 空地：圍欄、木吊車、木箱、營火 */
     soon(p,z){
       const a0=z.deg*Math.PI/180+Math.PI;rock(p,z.r,5.2,{cry:6,den:7,skip:a=>near(a,a0,.45)});

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=4318092c"></script>
+<title>小小星際郵差</title>
+<meta name="description" content="瀏覽器就能玩的 3D 太空送包裹遊戲，適合低年級。扮成太空小動物郵差，借星球的重力把包裹彎彎地丟給外星朋友，撿星星、集郵票，共 15 站。用好奇島的暱稱和接續碼登入。">
+<meta property="og:title" content="小小星際郵差">
+<meta property="og:image" content="https://quantastro.org/images/star-postman.jpg">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
+<link rel="stylesheet" href="star-postman/style.css?v=3bb89b0e">
+<link rel="stylesheet" href="star-postman/site.css?v=bc25f621">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="遊戲畫面"></canvas>
+<main id="title">
+  <h1><span>小小</span><span>星際郵差</span></h1>
+  <a class="home" href="../game-island/">回遊戲島</a>
+  <div class="card2" id="load">正在讀取你的存檔…</div>
+  <div class="card2" id="acc" hidden>
+    <div class="seg" id="tabs"><button type="button" id="tabNew" aria-pressed="true">第一次來</button><button type="button" id="tabCode" aria-pressed="false">我有接續碼</button></div>
+    <form id="newForm"><label for="gNick">暱稱</label><input id="gNick" maxlength="16" autocomplete="off" placeholder="2 到 8 個字"><small>請不要用真實姓名。</small>
+      <span class="lb">好奇島角色</span><div id="avPick" class="avs"></div><span class="lb">年級</span><div id="sgPick" class="g10"></div>
+      <p class="msg" id="newMsg" role="alert"></p><button class="go" id="newBtn" type="submit">建立存檔</button></form>
+    <form id="codeForm" hidden><label for="gCode">接續碼</label><input id="gCode" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="ABC-234"><small>就是你在好奇島拿到的那一組。</small><p id="found" hidden></p><p class="msg" id="codeMsg" role="alert"></p><button class="go" id="codeBtn" type="submit">找出我的存檔</button></form>
+    <div id="more"><button class="sub" id="skipBtn" type="button">先不用，直接玩</button><a class="sub" href="../account/?tab=class">班級登入</a></div>
+  </div>
+  <form id="form" hidden>
+    <div id="acct"></div><small id="note"></small>
+    <span class="lb" id="l1">選一位郵差</span><div class="seg" id="animals" role="group" aria-labelledby="l1"></div>
+    <span class="lb" id="l2">太空衣</span><div class="dots" id="suits" role="group" aria-labelledby="l2"></div>
+    <button class="go" type="submit" id="play">出發送信</button>
+    <button class="go alt" type="button" id="albumT">集郵冊</button>
+  </form>
+</main>
+<div id="hud" hidden>
+  <div id="top"><b id="name"></b><span id="got" role="img"></span></div>
+  <div id="tools"><button type="button" id="mute">靜音</button><button type="button" id="album">集郵冊</button></div>
+  <div id="big" aria-live="polite"></div>
+  <div id="tip"><span></span><button type="button" id="say" hidden>唸出來</button></div>
+  <div id="walk"><button type="button" id="wl" aria-label="往左繞"><svg viewBox="0 0 48 48"><path d="M38 34A17 17 0 0 0 12 20"/><path d="M10 10v12h12"/></svg></button><span>走路</span><button type="button" id="wr" aria-label="往右繞"><svg viewBox="0 0 48 48"><path d="M10 34A17 17 0 0 1 36 20"/><path d="M38 10v12H26"/></svg></button></div>
+  <button type="button" id="throw">丟！</button>
+</div>
+<section class="sheet" id="end" hidden role="dialog" aria-modal="true" aria-labelledby="endT"><div class="card"><div id="stampBox"></div><div id="endR"><h2 id="endT"></h2><p id="endS"></p><p id="endF"></p><button class="link" type="button" id="sayF" hidden>唸出來</button><div class="row"><button class="go alt" type="button" id="again">再玩一次</button><button class="go" type="button" id="next">下一站</button></div></div></div></section>
+<section class="sheet" id="book" hidden role="dialog" aria-modal="true" aria-labelledby="bookT"><div class="card wide"><header><h2 id="bookT">集郵冊</h2><span id="bookN"></span><button class="x" type="button" id="bookT2">換郵差</button><button class="x" type="button" id="bookX">關閉</button></header><div id="pages"></div></div></section>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+<script src="../assets/avatars.js?v=9eec43ed"></script>
+<script src="star-postman/three.min.js?v=170c6789"></script>
+<script src="star-postman/chars.js?v=e6cdd5c7"></script>
+<script src="star-postman/kit.js?v=e34114ef"></script>
+<script src="star-postman/tex.js?v=b94d35f1"></script>
+<script src="star-postman/physics.js?v=8fa64d71"></script>
+<script src="star-postman/levels.js?v=f718e4d8"></script>
+<script src="star-postman/stars.js?v=f1301755"></script>
+<script src="star-postman/folk.js?v=c9d97efc"></script>
+<script src="star-postman/world.js?v=7926d36e"></script>
+<script>window.MAIN_JS='star-postman/main.js?v=a6e224e7';</script>
+<script src="star-postman/site.js?v=9430d6df"></script>
+</body>
+</html>
