@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=69c27830">
+<link rel="stylesheet" href="style.css?v=3ca1e465">
 </head>
 <body class="title">
 <canvas id="c" tabindex="-1" aria-label="火星畫面"></canvas>
@@ -28,10 +28,13 @@
 
 <div id="hud" hidden>
   <section id="log"><b id="lgN"></b><small id="lgC"></small><ol id="lgP"></ol></section>
-  <div id="tools"><button type="button" id="bG"></button><button type="button" id="bV"></button><button type="button" id="bT"></button><button type="button" id="bC">鏡頭</button><button type="button" id="bQ"></button><button type="button" id="bS"></button><button type="button" id="bX">離開</button></div>
+  <div id="tools"><button type="button" id="bG"></button><button type="button" id="bV"></button><button type="button" id="bT"></button><button type="button" id="bC">視角</button><button type="button" id="bQ"></button><button type="button" id="bS"></button><button type="button" id="bX">離開</button></div>
   <button type="button" id="mapB" aria-label="打開大地圖"><canvas id="map" width="320" height="320"></canvas></button>
   <div id="pop" aria-live="polite"></div>
-  <section id="card" hidden aria-live="polite"><b></b><p></p></section>
+  <section id="card" hidden aria-live="polite"><b></b><p></p><canvas id="spec" width="960" height="280" hidden aria-label="光譜圖"></canvas></section>
+  <div id="sci"><button type="button" id="sC" aria-pressed="false">相機</button><button type="button" id="sP">拍照</button><button type="button" id="sL">雷射</button><button type="button" id="sX">鑽孔</button></div>
+  <div id="aim" hidden></div>
+  <div id="cams" hidden><p><b id="cN"></b><span id="cD"></span></p><div><button type="button" id="c0" data-c="0">導航</button><button type="button" id="c1" data-c="1">桅杆</button><button type="button" id="c2" data-c="2">車前</button><button type="button" id="c3" data-c="3">車後</button><i></i><button type="button" id="zO" aria-label="縮小">−</button><button type="button" id="zI" aria-label="放大">＋</button></div></div>
   <div id="dash"><div><b id="dS">0</b><small>公里／小時</small></div><div><b id="dA">0</b><small id="dAl">坡度</small></div><div><b id="dH">0</b><small>海拔（公尺）</small></div></div>
   <div id="keys"></div>
   <div id="focus" hidden>點一下畫面，就能用鍵盤</div>
@@ -40,14 +43,16 @@
 </div>
 
 <section id="big" hidden role="dialog" aria-modal="true" aria-label="大地圖"><div><header><h2 id="bgT"></h2><button type="button" id="bgX" class="pri">關閉</button></header><div id="bgW"><canvas id="bgC" width="1100" height="1100"></canvas><div id="bgP"></div></div><p id="bgI"></p></div></section>
+<section id="shot" hidden role="dialog" aria-modal="true" aria-label="照片"><div><img id="shI" alt=""><footer><a id="shS" class="pri">存到裝置</a><button type="button" id="shX" class="pri">關閉</button></footer><p>按「存到裝置」沒反應的話，在照片上按右鍵或長按，也能存下來。</p></div></section>
 <div id="load" role="status"><b>正在讀取火星地形</b><i><u></u></i><button type="button" id="again" class="pri" hidden>再試一次</button></div>
 <div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
 <script src="js/three.min.js?v=bc138621"></script>
 <script src="js/tex.js?v=9b114a37"></script>
 <script src="js/sites.js?v=209fff08"></script>
-<script src="js/terrain.js?v=89bbd27e"></script>
-<script src="js/model.js?v=2d85d217"></script>
-<script src="js/rover.js?v=a01a0f54"></script>
-<script src="js/main.js?v=cd31cd73"></script>
+<script src="js/terrain.js?v=7b998390"></script>
+<script src="js/model.js?v=cb5bed44"></script>
+<script src="js/rover.js?v=95fd5a42"></script>
+<script src="js/sci.js?v=4b12ac2f"></script>
+<script src="js/main.js?v=f80479e5"></script>
 </body>
 </html>

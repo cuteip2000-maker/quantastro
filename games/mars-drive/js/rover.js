@@ -25,10 +25,11 @@ function makeDroneModel(){const g=new T.Group(),b=grp(g),rot=[grp(b),grp(b)];par
   g.userData={b,rot,disc,sp:0};return g;}
 /* 搖臂懸吊：前輪連在主搖臂，中輪和後輪連在後搖臂，兩邊的主搖臂由車頂的差速桿牽著，一邊抬高、另一邊就壓低 */
 const PV=[.9,.2],BG=[.67,-.54];// 主搖臂接車身的軸、後搖臂的軸（高、前後）
-function makeRover(scene){const g=new T.Group();scene.add(g);const m=grp(g,0,-Y0,0),body=grp(m);part('body',body);const mast=grp(body);part('head',mast);const diff=grp(body,0,0,-.14);part('diff',diff,0,0,-.14);
+function makeRover(scene){const g=new T.Group();scene.add(g);const m=grp(g,0,-Y0,0),body=grp(m);part('body',body);const mast=grp(body,-.557,1.922,.713);part('head',mast,-.557,1.922,.713);
+  /* 機械手臂：肩、肘、腕三個轉軸，照模型裡的關節位置 */const aU=grp(body,0,.823,1.342),aF=grp(aU,0,0,.819),aT=grp(aF,0,.753,0);part('armU',aU,0,.823,1.342);part('armF',aF,0,.823,2.161);part('armT',aT,0,1.576,2.161);const diff=grp(body,0,0,-.14);part('diff',diff,0,0,-.14);
   const side=['L','R'].map((s,i)=>{const X=(i?-1:1)*WX,rk=grp(m),bo=grp(m);part('rocker'+s,rk);part('bogie'+s,bo);const sf=grp(rk,X,0,WZ),sb=grp(bo,X,0,-1.165);part('steerF'+s,sf,X,0,WZ);part('steerB'+s,sb,X,0,-1.165);return{rk,bo,sf,sb,md:grp(bo,(i?-1:1)*1.185,0,-.09),a:0,px:0};});
   const W=WH.map(([x,z,s],i)=>{const S=side[i%2],k=i<2?S.sf:i<4?S.md:S.sb,h=grp(k,0,WR,0);h.scale.x=x<0?-1:1;const w=grp(h);part('wheel',w,WX,WR,WZ);return{k,w,x,z,s,L:L0-.12,v:0,on:false,ws:0,n:0,rot:0,slip:0,sa:0,pa:Math.atan(-z/x),pr:-Math.sign(x)*Math.hypot(x,z)};});
-  const R={g,W,body,head:mast,mast,p:V3(),q:new T.Quaternion(),v:V3(),w:V3(),steer:0,piv:0,air:0,on:0,imp:0,slip:0};
+  const R={g,W,body,mast,arm:[aU,aF,aT],p:V3(),q:new T.Quaternion(),v:V3(),w:V3(),steer:0,piv:0,air:0,on:0,imp:0,slip:0};
   /* 把一根搖臂擺到兩個點都對上的位置：ro 是轉軸物件，點用（高、前後）表示 */
   const fit=(o,a,b,A,B)=>{const t=Math.atan2(B[1]-A[1],B[0]-A[0])-Math.atan2(b[1]-a[1],b[0]-a[0]),c=Math.cos(t),s=Math.sin(t),my=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;o.rotation.x=t;o.position.y=(A[0]+B[0])/2-(my*c-mz*s);o.position.z=(A[1]+B[1])/2-(my*s+mz*c);return[t,c,s];},at=(o,r,p)=>[p[0]*r[1]-p[1]*r[2]+o.position.y,p[0]*r[2]+p[1]*r[1]+o.position.z];
   R.pose=()=>{g.position.copy(R.p);g.quaternion.copy(R.q);const h=i=>Y0-W[i].L;
@@ -52,7 +53,7 @@ function stepRover(R,c,g,dt){ // c: th 油門 -1~1, st 轉向 -1~1, br 煞車
       let N=kN*(L0-L)-(vn<0?1500:900)*vn;if(raw<L1)N+=52000*(L1-raw)-3200*Math.min(0,vn);N=cl(N,0,MASS*g*6);w.n=N;
       const st=w.sa;_d.set(Math.sin(st),0,Math.cos(st)).applyQuaternion(R.q);_d.addScaledVector(_N,-_d.dot(_N)).normalize();_r.crossVectors(_N,_d);const vf=_c.dot(_d),vs=_c.dot(_r);
       const al=albedo(hx,hz),sand=G.S.dark&&al<.35?1:0,mu=sand?.8:.98;let D=0;const roll=(sand?.05:.022)*N;
-      if(c.br||c.real&&!c.th&&!c.st){D=-cl(vf*MASS/6/dt*.35,-N*mu,N*mu);}else if(c.th){const top=c.th>0?top0:Math.min(6,top0),want=c.th*top;D=c.real?cl((want-vf)*9000+MASS*g*_d.y/6,-1200,1200):cl((want-vf)*1000,-1200,1200)*(Math.sign(c.th)===Math.sign(want-vf)?1:.4);}else if(R.piv>.02){D=cl((wr*w.pr-vf)*(c.real?9000:2600)+MASS*g*_d.y/6,-1200,1200);}else D=-cl(vf*160,-120,120);
+      if(c.br||!c.th&&!c.st&&(c.real||sp<.9)){/* 快停下來又沒踩油門，就自動拉住 */D=-cl(vf*MASS/6/dt*.35,-N*mu,N*mu);}else if(c.th){const top=c.th>0?top0:Math.min(6,top0),want=c.th*top;D=c.real?cl((want-vf)*9000+MASS*g*_d.y/6,-1200,1200):cl((want-vf)*1000,-1200,1200)*(Math.sign(c.th)===Math.sign(want-vf)?1:.4);}else if(R.piv>.02){D=cl((wr*w.pr-vf)*(c.real?9000:2600)+MASS*g*_d.y/6,-1200,1200);}else D=-cl(vf*160,-120,120);
       D-=cl(vf*MASS/6/dt*.2,-roll,roll);let Sd=-vs*MASS/6/dt*.32;const M=N*mu,l=Math.hypot(D,Sd),spin=l>M&&N>30;if(l>M){const k=M/l;D*=k;Sd*=k;slip=Math.max(slip,Math.min(1,(l-M)/(M+200)));}w.slip=spin?1:0;
       w.ws=lerp(w.ws,(spin&&c.th&&!c.br?vf+Math.sign(c.th)*3:c.br&&spin?vf*.2:vf)/WR,.25);
       _t.copy(_N).multiplyScalar(N);F.add(_t);Q.add(_u2.copy(_b).cross(_t));/* 抓地力的力臂縮短一半，重心等於比較低，過彎才不容易翻 */_t.set(0,0,0).addScaledVector(_d,D).addScaledVector(_r,Sd);F.add(_t);_b.addScaledVector(_u,(L+WR)*.55);Q.add(_b.cross(_t));}else L=L0;}
