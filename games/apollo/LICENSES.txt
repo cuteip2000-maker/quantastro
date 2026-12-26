@@ -1,0 +1,21 @@
+Apollo flight simulation: sources and licences
+
+three.js r186 (lib/) - MIT License, Copyright three.js authors, https://threejs.org
+Fonts: Noto Sans TC, Barlow Semi Condensed - SIL Open Font License, served by Google Fonts
+
+Flight data: NASA SP-4029, Apollo by the Numbers (Orloff), and NASA mission reports - public domain
+Moon and Sun positions: JPL Horizons
+Moon globe: NASA CGI Moon Kit (LRO LROC WAC, LOLA) - NASA/GSFC Scientific Visualization Studio
+Landing site terrain: LOLA/Kaguya merged DEM (SLDEM2015) - NASA/GSFC, JAXA
+Landing site pictures: LROC WAC and NAC - NASA/GSFC/Arizona State University; Kaguya Terrain Camera - JAXA; served by USGS
+Launch site pictures: USGS National Map (public domain); contains modified Copernicus Sentinel data 2022
+Earth: NASA Blue Marble and Black Marble
+Milky Way background: same picture as in the Starship and Voyager simulations of this series
+Lunar module shape: NASA 3D Resources, Apollo Lunar Module (public domain), with new materials and details
+Lunar module and suit surfaces: from NASA photographs AS11-40-5872, AS11-40-5927, AS17-137-20979 (public domain)
+Space suits: modelled for this series from NASA photographs
+Other vehicle models, effects, sound effects and music: made for this series
+
+three.js, MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright notice and permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+Broadcast presenters (fictional): pictures made with AI; voices synthesised with Fish Drama 3, non-commercial use only.
