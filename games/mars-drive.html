@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=e53cae91"></script>
+<base href="mars-drive/">
+<title>火星越野</title>
+<meta name="description" content="開著 NASA 公開模型做成的毅力號，在六個真實的火星地點探勘，還能放出機智號空拍機。地形高度來自 NASA 火星衛星的公開資料，可以比較火星和地球的重力，也能切換成真實車速。">
+<meta property="og:title" content="火星越野">
+<meta property="og:image" content="https://quantastro.org/images/mars-drive.jpg">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=69c27830">
+</head>
+<body class="title">
+<canvas id="c" tabindex="-1" aria-label="火星畫面"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="title">
+  <div id="head"><h1>火星越野</h1><p>六個真實的火星地點，地形和車子都用 NASA 的公開資料做成。</p></div>
+  <div id="pick">
+    <div id="sites" role="group" aria-label="選擇地點"></div>
+    <div id="go"><div id="when" class="seg" role="group" aria-label="時間"><button type="button" data-t="0">下午</button><button type="button" data-t="1">日落</button></div><button type="button" id="play" class="pri">開始探勘</button></div>
+  </div>
+</main>
+
+<div id="hud" hidden>
+  <section id="log"><b id="lgN"></b><small id="lgC"></small><ol id="lgP"></ol></section>
+  <div id="tools"><button type="button" id="bG"></button><button type="button" id="bV"></button><button type="button" id="bT"></button><button type="button" id="bC">鏡頭</button><button type="button" id="bQ"></button><button type="button" id="bS"></button><button type="button" id="bX">離開</button></div>
+  <button type="button" id="mapB" aria-label="打開大地圖"><canvas id="map" width="320" height="320"></canvas></button>
+  <div id="pop" aria-live="polite"></div>
+  <section id="card" hidden aria-live="polite"><b></b><p></p></section>
+  <div id="dash"><div><b id="dS">0</b><small>公里／小時</small></div><div><b id="dA">0</b><small id="dAl">坡度</small></div><div><b id="dH">0</b><small>海拔（公尺）</small></div></div>
+  <div id="keys"></div>
+  <div id="focus" hidden>點一下畫面，就能用鍵盤</div>
+  <div id="pad"><i></i></div>
+  <div id="btns"><button type="button" id="tU">上升</button><button type="button" id="tD">下降</button><button type="button" id="tB">煞車</button><button type="button" id="tR">扶正</button><button type="button" id="tF">空拍機</button></div>
+</div>
+
+<section id="big" hidden role="dialog" aria-modal="true" aria-label="大地圖"><div><header><h2 id="bgT"></h2><button type="button" id="bgX" class="pri">關閉</button></header><div id="bgW"><canvas id="bgC" width="1100" height="1100"></canvas><div id="bgP"></div></div><p id="bgI"></p></div></section>
+<div id="load" role="status"><b>正在讀取火星地形</b><i><u></u></i><button type="button" id="again" class="pri" hidden>再試一次</button></div>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+<script src="js/three.min.js?v=bc138621"></script>
+<script src="js/tex.js?v=9b114a37"></script>
+<script src="js/sites.js?v=209fff08"></script>
+<script src="js/terrain.js?v=89bbd27e"></script>
+<script src="js/model.js?v=2d85d217"></script>
+<script src="js/rover.js?v=a01a0f54"></script>
+<script src="js/main.js?v=cd31cd73"></script>
+</body>
+</html>
