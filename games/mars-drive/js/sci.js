@@ -24,7 +24,7 @@ function sciFov(){const c=CAMS[SCI.cam];return camFov(c.min?2*Math.atan(Math.tan
 const maxZoom=()=>Math.tan(25.5*Math.PI/360)/Math.tan(6.2*Math.PI/360);
 function setCam(i){SCI.cam=i;SCI.zoom=1;view=1;camOK=false;if(!CAMS[i].mast)orb.y=orb.p=0;camUI();}
 function zoomBy(k){if(!camOn())return;if(!CAMS[SCI.cam].min){if(k<1||!CAMS[SCI.cam].mast)return;SCI.cam=1;SCI.zoom=1;}else{const z=SCI.zoom*k;if(z<.95&&SCI.zoom===1)SCI.cam=0;SCI.zoom=cl(z,1,maxZoom());}camUI();}
-function camUI(){const on=camOn();document.body.classList.toggle('cam',on);$('#cams').hidden=!on;$('#aim').hidden=!mastOn();$('#sC').setAttribute('aria-pressed',on);for(const b of $('#cams').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',+b.dataset.c===SCI.cam);$('#zO').disabled=!on||!CAMS[SCI.cam].min;$('#zI').disabled=!on||!CAMS[SCI.cam].mast||SCI.zoom>=maxZoom()-.01;sciHud();}
+function camUI(){const on=camOn();document.body.classList.toggle('cam',on);$('#cams').hidden=!on;$('#aim').hidden=!mastOn();for(const b of $('#cams').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',+b.dataset.c===SCI.cam);$('#zO').disabled=!on||!CAMS[SCI.cam].min;$('#zI').disabled=!on||!CAMS[SCI.cam].mast||SCI.zoom>=maxZoom()-.01;sciHud();}
 const _cq=new T.Quaternion(),_cx=V3(1,0,0),_cy=V3(0,1,0);
 function sciCamera(){const c=CAMS[SCI.cam],y=SCI.cam===3?0:Math.PI,b=c.mast?.1:.3;CAM.position.set(...(c.mast?[-.557,1.98-Y0,.86]:SCI.cam===2?[-.25,.82-Y0,1.1]:[0,.86-Y0,-1.27])).applyQuaternion(R.q).add(R.p);
   if(!c.mast){orb.y=cl(orb.y,-.6,.6);orb.p=cl(orb.p,-.4,.4);}CAM.quaternion.copy(R.q).multiply(_cq.setFromAxisAngle(_cy,y+orb.y)).multiply(_cq.setFromAxisAngle(_cx,-b-orb.p));}
@@ -76,9 +76,9 @@ function setArm(a){R.arm.forEach((o,i)=>o.rotation.x=ang[i]=a[i]);}
 /* 鑽頭正下方的地面，換算成車身座標的高度 */
 function drillAt(){R.g.updateMatrixWorld(true);let y=0;for(let i=0;i<4;i++){_v.set(DX,y,DZ);R.body.localToWorld(_v);_v.y=roadH(_v.x,_v.z);const w=_o.copy(_v);R.body.worldToLocal(w);y=w.y;}_v.set(DX,y,DZ);R.body.localToWorld(_v);return{y,x:_v.x,h:roadH(_v.x,_v.z),z:_v.z};}
 function drill(){if(DR.on||SCI.zap)return;if(SCI.drill){drillStop();return;}if(R.v.length()>.4){pop('先把車停下來，再鑽孔');return;}_p.set(0,1,0).applyQuaternion(R.q);if(R.on<4||_p.y<.88){pop('這裡太斜了，找平一點的地方再鑽');return;}const a=drillAt();if(Math.abs(a.y)>.34){pop('前面的地面高低差太大，換個地方鑽');return;}
-  SCI.drill=.001;SCI.at=a;SCI.view=view;if(view===1){view=0;camUI();}camOK=false;$('#card').hidden=true;document.body.classList.add('drill');$('#sX').textContent='收手臂';}
+  SCI.drill=.001;SCI.at=a;SCI.view=view;if(view===1){view=0;camUI();}camOK=false;$('#card').hidden=true;document.body.classList.add('drill');}
 function drillStop(){if(SCI.drill<7.6){SCI.drill=7.6;SCI.stop=!SCI.got;SCI.from=[...ang];}}
-function drillEnd(){SCI.drill=0;setArm([0,0,0]);view=SCI.view||0;camOK=false;document.body.classList.remove('drill');sciLabels();camUI();if(!SCI.stop&&SCI.got){sv.tube=(sv.tube||0)+1;save();const sand=G.S.dark&&albedo(SCI.at.x,SCI.at.z)<.35;card(`第 ${sv.tube} 支樣本`,(sand?'這裡是沙地，裝到的是一管深色的沙。':'鑽到一根粗 1.3 公分、長 6 公分的石芯。')+ROCKS[S.id].c+(sv.tube===1?'洞口的粉是灰色的，因為火星只有表面那層灰塵是紅的。':sv.tube===43?'真的毅力號一共帶了 43 支管子，你也裝滿了！':'真的毅力號一共帶了 43 支管子。'),20);beep();}SCI.got=SCI.stop=false;}
+function drillEnd(){SCI.drill=0;setArm([0,0,0]);view=SCI.view||0;camOK=false;document.body.classList.remove('drill');camUI();if(!SCI.stop&&SCI.got){sv.tube=(sv.tube||0)+1;save();const sand=G.S.dark&&albedo(SCI.at.x,SCI.at.z)<.35;card(`第 ${sv.tube} 支樣本`,(sand?'這裡是沙地，裝到的是一管深色的沙。':'鑽到一根粗 1.3 公分、長 6 公分的石芯。')+ROCKS[S.id].c+(sv.tube===1?'洞口的粉是灰色的，因為火星只有表面那層灰塵是紅的。':sv.tube===43?'真的毅力號一共帶了 43 支管子，你也裝滿了！':'真的毅力號一共帶了 43 支管子。'),20);beep();}SCI.got=SCI.stop=false;}
 const mix3=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*smooth(0,1,k));
 /* 0～2.4 秒伸過去，～3.4 放下，～6.6 鑽，～7.6 抬起來，～9.8 收回 */
 function drillStep(dt){const t0=SCI.drill,t=SCI.drill+=dt;const a=SCI.at=t<3.4||!SCI.got?Object.assign(SCI.at,drillAt()):SCI.at,up=.26,at=h=>armIK(a.y+h,DZ);
@@ -89,6 +89,5 @@ function hole(a){a.id=(a.id||0)+Math.random();const g=new T.Group(),n=landN(a.x,
 function drillCamera(){const a=SCI.at,s=innerWidth<innerHeight?1.35:1;_v.set(DX-1.75*s,0,DZ+1.55*s);R.body.localToWorld(_v);CAM.position.set(_v.x,Math.max(landH(_v.x,_v.z)+.45,a.h+.95*s),_v.z);CAM.lookAt(a.x+(R.p.x-a.x)*.16,a.h+.42,a.z+(R.p.z-a.z)*.16);}
 
 /* ---------- 共用 ---------- */
-function sciLabels(){for(const[q,t,k]of[['#sC','相機','E'],['#sP','拍照','P'],['#sL','雷射','L'],['#sX','鑽孔','X']]){const b=$(q);b.replaceChildren(t);if(!touch)b.append(' ',el('kbd','',k));}}
 function sciStep(dt){if(SCI.zap)zapStep(dt);if(SCI.drill)drillStep(dt);else{const k=R.v.length()<.3&&!DR.on?Math.sin(time*.3)*.4:0,h=R.mast.rotation;h.y+=(k-h.y)*Math.min(1,dt*1.5);}}
 function sciReset(){SCI.zap=0;if(FLA)FLA.visible=false;if(SCI.drill){SCI.stop=true;drillEnd();}for(const h of HOLE.l)HOLE.s.remove(h.g);HOLE.l=[];pitN=0;if(PIT)PIT.count=0;}

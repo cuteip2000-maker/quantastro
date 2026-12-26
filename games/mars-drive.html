@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=3ca1e465">
+<link rel="stylesheet" href="style.css?v=7afbeb6d">
 </head>
 <body class="title">
 <canvas id="c" tabindex="-1" aria-label="火星畫面"></canvas>
@@ -27,19 +27,29 @@
 </main>
 
 <div id="hud" hidden>
-  <section id="log"><b id="lgN"></b><small id="lgC"></small><ol id="lgP"></ol></section>
-  <div id="tools"><button type="button" id="bG"></button><button type="button" id="bV"></button><button type="button" id="bT"></button><button type="button" id="bC">視角</button><button type="button" id="bQ"></button><button type="button" id="bS"></button><button type="button" id="bX">離開</button></div>
+  <div id="left">
+    <section id="log"><button type="button" id="lgB" aria-expanded="false"><b id="lgN"></b><span id="lgK"></span></button><div id="lgD" hidden><small id="lgC"></small><ol id="lgP"></ol></div></section>
+    <section id="tool" hidden><header><b id="tN"></b><button type="button" id="tX" aria-label="關閉儀器">✕</button></header>
+      <div id="t-met" hidden><dl><div><dt>氣溫</dt><dd id="mT"></dd></div><div><dt>氣壓</dt><dd id="mP"></dd></div><div><dt>風速</dt><dd id="mW"></dd></div></dl><p id="mI"></p><small id="mS"></small></div>
+      <div id="t-rad" hidden><canvas id="rC" width="600" height="260" aria-label="地底剖面圖"></canvas><p id="rI"></p></div>
+      <div id="t-oxy" hidden><canvas id="oC" width="600" height="220" aria-label="製氧過程"></canvas><p id="oI"></p><button type="button" id="oB" class="pri"></button></div>
+    </section>
+  </div>
+  <button type="button" id="mB" aria-expanded="false">選單</button>
   <button type="button" id="mapB" aria-label="打開大地圖"><canvas id="map" width="320" height="320"></canvas></button>
+  <section id="menu" hidden aria-label="選單"><div id="tools"><button type="button" id="bC"></button><button type="button" id="bG"></button><button type="button" id="bV"></button><button type="button" id="bT"></button><button type="button" id="bQ"></button><button type="button" id="bS"></button><button type="button" id="bR">扶正車子</button><button type="button" id="bX">離開</button></div><div id="keys"></div></section>
   <div id="pop" aria-live="polite"></div>
   <section id="card" hidden aria-live="polite"><b></b><p></p><canvas id="spec" width="960" height="280" hidden aria-label="光譜圖"></canvas></section>
-  <div id="sci"><button type="button" id="sC" aria-pressed="false">相機</button><button type="button" id="sP">拍照</button><button type="button" id="sL">雷射</button><button type="button" id="sX">鑽孔</button></div>
   <div id="aim" hidden></div>
-  <div id="cams" hidden><p><b id="cN"></b><span id="cD"></span></p><div><button type="button" id="c0" data-c="0">導航</button><button type="button" id="c1" data-c="1">桅杆</button><button type="button" id="c2" data-c="2">車前</button><button type="button" id="c3" data-c="3">車後</button><i></i><button type="button" id="zO" aria-label="縮小">−</button><button type="button" id="zI" aria-label="放大">＋</button></div></div>
-  <div id="dash"><div><b id="dS">0</b><small>公里／小時</small></div><div><b id="dA">0</b><small id="dAl">坡度</small></div><div><b id="dH">0</b><small>海拔（公尺）</small></div></div>
-  <div id="keys"></div>
+  <div id="mid">
+    <div id="now" hidden><b></b><button type="button" id="nX"></button></div>
+    <div id="cams" hidden><p><b id="cN"></b><span id="cD"></span></p><div><button type="button" id="c0" data-c="0">導航</button><button type="button" id="c1" data-c="1">桅杆</button><button type="button" id="c2" data-c="2">車前</button><button type="button" id="c3" data-c="3">車後</button><i></i><button type="button" id="zO" aria-label="縮小">−</button><button type="button" id="zI" aria-label="放大">＋</button><i></i><button type="button" id="cX" aria-label="關閉相機">✕</button></div></div>
+    <div id="dash"><div><b id="dS">0</b><small>公里／小時</small></div><div><b id="dA">0</b><small id="dAl">坡度</small></div><div><b id="dH">0</b><small>海拔（公尺）</small></div></div>
+  </div>
   <div id="focus" hidden>點一下畫面，就能用鍵盤</div>
   <div id="pad"><i></i></div>
-  <div id="btns"><button type="button" id="tU">上升</button><button type="button" id="tD">下降</button><button type="button" id="tB">煞車</button><button type="button" id="tR">扶正</button><button type="button" id="tF">空拍機</button></div>
+  <section id="inst" hidden aria-label="儀器"></section>
+  <div id="btns"><button type="button" id="tU">上升</button><button type="button" id="tD">下降</button><button type="button" id="tB">煞車</button><button type="button" id="tR">扶正</button><button type="button" id="tF">返航</button><button type="button" id="iB" aria-expanded="false">儀器</button></div>
 </div>
 
 <section id="big" hidden role="dialog" aria-modal="true" aria-label="大地圖"><div><header><h2 id="bgT"></h2><button type="button" id="bgX" class="pri">關閉</button></header><div id="bgW"><canvas id="bgC" width="1100" height="1100"></canvas><div id="bgP"></div></div><p id="bgI"></p></div></section>
@@ -52,7 +62,8 @@
 <script src="js/terrain.js?v=7b998390"></script>
 <script src="js/model.js?v=cb5bed44"></script>
 <script src="js/rover.js?v=95fd5a42"></script>
-<script src="js/sci.js?v=90b684d7"></script>
-<script src="js/main.js?v=f80479e5"></script>
+<script src="js/sci.js?v=dd34cfe5"></script>
+<script src="js/lab.js?v=f2f3b773"></script>
+<script src="js/main.js?v=ff1182b7"></script>
 </body>
 </html>
