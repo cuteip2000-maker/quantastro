@@ -4,6 +4,20 @@
 <meta name="description" content="看不到北極星也能對極軸：手機固定在鏡筒上拍星空，認出星星，算出赤道儀的方位和仰角要往哪邊調、調幾度。還有找星指示和手控器按鍵時間。">
 <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 星表與星座連線整理自 d3-celestial
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
 <style>
 :root{color-scheme:dark;--bg:#090102;--pan:#260506;--ink:#ff7a68;--dim:#d25a4c;--line:#6b1a16;--hot:#ffb3a4;--btn:#8e1a14}
 *{box-sizing:border-box;min-width:0}
@@ -34,6 +48,10 @@ section{padding:14px 0 40px}[hidden]{display:none!important}
 .mv+.mv{border-top:1px solid var(--line)}
 .mv svg{width:46px;height:46px}.mv b{font-size:24px;line-height:1.2;color:var(--hot)}.mv span{display:block;font-size:14px;color:var(--dim)}
 .mv strong{font-size:28px;color:var(--hot);font-variant-numeric:tabular-nums;white-space:nowrap}
+.map{position:relative;margin:0 -16px 6px}#sky{display:block;width:100%;touch-action:pan-y;cursor:pointer}
+.map .zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:8px}.map .zoom button{width:46px;padding:0;font-size:24px;line-height:1}
+.face{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:8px;align-items:center;font-size:14px;color:var(--dim)}.face button{padding:4px}.face [aria-pressed=true],.map [aria-pressed=true]{background:var(--btn);color:#ffe3dd}
+.time{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:8px 0 12px}.time input{padding:0;border:0;accent-color:var(--ink)}.time span{grid-column:1/-1;font-size:14px;color:var(--dim)}
 .mv.wait{opacity:.6}.mv .left{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.mv .left i{display:block;height:100%;background:var(--hot)}
 .now{font-size:26px!important;line-height:1.25}
 .step{border-top:1px solid var(--line);padding:16px 0}
@@ -63,8 +81,11 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
  <div class="step"><h2>調螺絲,再拍一張確認</h2><p>先調方位,再調仰角。每調一次就再拍一張,看還差幾度,重複到兩項都顯示「好了」。</p><label class="pick" id="b3">選調整後的照片<input type="file" accept="image/*" id="f3"></label><div id="r3"></div></div>
  <div class="row"><button id="demo1">用模擬照片看示範</button><button id="reset1">重新開始</button></div>
 </section>
-<section id="find" hidden>
- <label class="f">目標<select id="target"></select></label><p id="tinfo" class="dim" style="margin-top:6px"></p>
+<section id="find" hidden style="padding-top:8px">
+ <div class="map"><canvas id="sky" role="img" aria-label="當下的星圖,點一下選目標"></canvas><div class="zoom"><button id="zin" aria-label="放大星圖">+</button><button id="zout" aria-label="縮小星圖">−</button></div></div>
+ <div class="face"><span>面向</span><button data-f="90">東</button><button data-f="180">南</button><button data-f="270">西</button><button data-f="0">北</button></div>
+ <div class="time"><span id="tlab"></span><input type="range" id="toff" min="0" max="14" step="0.5" value="0" aria-label="往後看幾小時的星空"><button id="tnow">現在</button></div>
+ <label class="f">目標(點星圖或從這裡選)<select id="target"></select></label><p id="tinfo" class="dim" style="margin-top:6px"></p>
  <div class="out" id="fout" aria-live="polite"></div>
  <div class="step"><h2>校正手機和鏡筒</h2><p>把一顆認得的亮星放到目鏡正中央,拍一張。之後別動手機夾,就不用再校正。</p><label class="f" style="margin-bottom:10px">目鏡中央的星<select id="cal"></select></label><label class="pick" id="b4">選校正照片<input type="file" accept="image/*" id="f4"></label><div id="r4"></div></div>
  <div class="step"><h2>拍目前指向</h2><p>移動後再拍一張,指示會更新。</p><label class="pick" id="b5">選目前指向的照片<input type="file" accept="image/*" id="f5"></label><div id="r5"></div></div>
@@ -120,6 +141,14 @@ function helio(p,T){const o=ORB[p],[a,e,i,L,w,O]=o.slice(0,6).map((x,k)=>x+o[k+6
 function planet(p,ms){const T=(jd(ms)-2451545)/36525,e=helio('earth',T);let g=helio(p,T).map((x,k)=>x-e[k]);
   const lt=Math.hypot(...g)*.0057755/36525;g=helio(p,T-lt).map((x,k)=>x-e[k]);
   const s=Math.sin(23.43928*D2R),c=Math.cos(23.43928*D2R);return unit([g[0],c*g[1]-s*g[2],s*g[1]+c*g[2]])}
+// 月亮(低精度級數,含觀測地視差),回傳 J2000 方向
+function moon(ms,lat,lon){const T=(jd(ms)-2451545+69/86400)/36525,s=d=>Math.sin(d*D2R),c=d=>Math.cos(d*D2R);
+  const L=218.3164+481267.8812*T,D=297.8502+445267.1115*T,M=357.5291+35999.0503*T,m=134.9634+477198.8676*T,F=93.2721+483202.0175*T;
+  const l=L+6.2888*s(m)+1.274*s(2*D-m)+.6583*s(2*D)+.2136*s(2*m)-.1851*s(M)-.1143*s(2*F)+.0588*s(2*D-2*m)+.0572*s(2*D-M-m)+.0533*s(2*D+m)+.0459*s(2*D-M)-.041*s(M-m)-.0347*s(D)-.0304*s(M+m);
+  const b=5.1281*s(F)+.2806*s(m+F)+.2777*s(m-F)+.1732*s(2*D-F)+.0554*s(2*D-m+F)+.0463*s(2*D-m-F)+.0326*s(2*D+F);
+  const r=385001-20905*c(m)-3699*c(2*D-m)-2956*c(2*D)-570*c(2*m)+246*c(2*D-2*m)-205*c(2*D-M)-171*c(2*D+m)-152*c(2*D-M-m);
+  const q=sph(l,b).map(x=>x*r),e=23.4393-.013*T,g=[q[0],q[1]*c(e)-q[2]*s(e),q[1]*s(e)+q[2]*c(e)],o=sph(lst(ms,lon),lat);
+  return unit(mv(tr(precession(ms)),g.map((x,k)=>x-6371*o[k])))}
 // J2000 赤道向量 → 當下地平座標(可含大氣折射)
 function skyMatrix(ms,lat,lon){const t=lst(ms,lon)*D2R,s=Math.sin(lat*D2R),c=Math.cos(lat*D2R);
   const Q=[[-Math.sin(t),Math.cos(t),0],[-s*Math.cos(t),-s*Math.sin(t),c],[c*Math.cos(t),c*Math.sin(t),s]];
@@ -239,13 +268,13 @@ const STARS=[10129,-1672,-14,9599,-5270,-6,21392,1918,0,21990,-6083,0,27923,3878
 const PLACES=[['基隆',25.13,121.74],['台北',25.04,121.56],['桃園',24.99,121.30],['新竹',24.81,120.97],['苗栗',24.56,120.82],['台中',24.15,120.67],['彰化',24.08,120.54],['南投',23.91,120.69],['雲林',23.71,120.54],['嘉義',23.48,120.45],['台南',23.00,120.21],['高雄',22.63,120.30],['屏東',22.67,120.49],['宜蘭',24.75,121.75],['花蓮',23.98,121.60],['台東',22.76,121.14],['合歡山',24.14,121.27],['阿里山',23.51,120.80],['墾丁',21.95,120.80],['澎湖',23.57,119.58],['金門',24.43,118.32],['馬祖',26.16,119.95]];
 const BRIGHT=[['天狼星',101.287,-16.716],['老人星',95.988,-52.696],['大角星',213.915,19.182],['織女星',279.235,38.784],['五車二',79.172,45.998],['參宿七',78.635,-8.202],['南河三',114.826,5.225],['參宿四',88.793,7.407],['牛郎星',297.696,8.868],['畢宿五',68.98,16.509],['角宿一',201.298,-11.161],['心宿二',247.352,-26.432],['北河三',116.329,28.026],['北落師門',344.413,-29.622],['天津四',310.358,45.28],['軒轅十四',152.093,11.967],['北河二',113.649,31.888],['參宿二(腰帶中央)',84.053,-1.202],['天船三',51.081,49.861],['玉衡',193.507,55.96],['天樞',165.932,61.751],['搖光',206.885,49.313],['婁宿三',31.793,23.462],['壁宿二',2.097,29.09],['土司空',10.897,-17.987],['五帝座一',177.265,14.572],['星宿一',141.897,-8.659],['候(蛇夫座 α)',263.734,12.56],['危宿三',326.046,9.875],['室宿一',346.19,15.205]];
 const DEEP=[['M42 獵戶座大星雲',83.85,-5.45],['M45 昴宿星團',56.75,24.117],['M31 仙女座星系',10.675,41.267],['M44 蜂巢星團',130.025,19.983],['M13 武仙座球狀星團',250.425,36.467],['M35 雙子座疏散星團',92.225,24.333],['M36 御夫座疏散星團',84.025,34.133],['M37 御夫座疏散星團',88.1,32.55],['M38 御夫座疏散星團',82.175,35.833],['M41 大犬座疏散星團',101.75,-20.733],['M47 船尾座疏散星團',114.15,-14.5],['M46 船尾座疏散星團',115.45,-14.817],['M93 船尾座疏散星團',116.15,-23.867],['M48 長蛇座疏散星團',123.45,-5.8],['M50 麒麟座疏散星團',105.8,-8.333],['M67 巨蟹座疏散星團',132.6,11.817],['M34 英仙座疏散星團',40.5,42.783],['M1 蟹狀星雲',83.625,22.017],['M33 三角座星系',23.475,30.65],['M81 波德星系',148.9,69.067],['M51 渦狀星系',202.475,47.2],['M104 草帽星系',190,-11.617],['M3 獵犬座球狀星團',205.55,28.383],['M5 巨蛇座球狀星團',229.65,2.083],['M4 天蠍座球狀星團',245.9,-26.533],['M92 武仙座球狀星團',259.275,43.133],['M57 環狀星雲',283.4,33.033],['M27 啞鈴星雲',299.9,22.717],['M11 野鴨星團',282.775,-6.267],['M6 蝴蝶星團',265.025,-32.217],['M7 托勒密星團',268.475,-34.817],['M8 礁湖星雲',270.95,-24.383],['M20 三裂星雲',270.65,-23.033],['M17 奧米加星雲',275.2,-16.183],['M16 鷹星雲',274.7,-13.783],['M22 人馬座球狀星團',279.1,-23.9],['M15 飛馬座球狀星團',322.5,12.167],['M2 寶瓶座球狀星團',323.375,-.817]];
-const PLAN=[['木星','jupiter'],['土星','saturn'],['火星','mars'],['金星','venus']];
+const PLAN=[['月亮','moon'],['木星','jupiter'],['土星','saturn'],['火星','mars'],['金星','venus']];
 const $=i=>document.getElementById(i),KEY='polar-ap-v1';
 let S={place:'台中',lat:24.15,lon:120.67,tab:'polar',p:{},flipR:false,flipD:false,target:'',cal:'天狼星'};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const north=()=>S.lat;
-const objVec=(n,ms)=>{const p=PLAN.find(x=>x[0]===n);if(p)return planet(p[1],ms);const o=[...BRIGHT,...DEEP].find(x=>x[0]===n);return o&&sph(o[1],o[2])};
+const objVec=(n,ms)=>{if(n==='月亮')return moon(ms,S.lat,S.lon);const p=PLAN.find(x=>x[0]===n);if(p)return planet(p[1],ms);const o=[...BRIGHT,...DEEP].find(x=>x[0]===n);return o&&sph(o[1],o[2])};
 const where=(n,ms)=>refract(mv(skyMatrix(ms,S.lat,S.lon),objVec(n,ms)));
 const deg=x=>x<10?x.toFixed(1)+'°':Math.round(x)+'°';
 const dirName=az=>['北','東北','東','東南','南','西南','西','西北'][Math.round(az/45)%8];
@@ -338,7 +367,7 @@ function coach(e,p){p.from||={az:e.az,alt:e.alt};p.ok||={};
   const cur=rows.find(x=>!x.ok);if(cur===rows[0]&&!rows[1].ok)rows[1].wait=true;
   return{rows,cur,title:cur?`${cur.go},還差 ${cur.v.toFixed(1)}°`:`調好了,總偏差 ${e.total.toFixed(1)}°`,
     say:cur?`${cur.over?'轉過頭了。':''}${cur.go},還差 ${cur.v.toFixed(1)} 度`:'方位和仰角都調好了。鎖緊螺絲後,再聽一次有沒有跑掉'}}
-function renderFind(){const now=S.p.h5?.demo?S.p.h5.ms:Date.now(),ti=S.target&&azalt(where(S.target,now));
+function renderFind(){const now=S.p.h5?.demo?S.p.h5.ms:chartTime(),ti=S.target&&azalt(where(S.target,now));
   $('tinfo').textContent=ti?`${hm(now)} 在${dirName(ti.az)}方(方位 ${Math.round(ti.az)}°),高度 ${Math.round(ti.alt)}°`:'';
   const r=S.p.h5,t=S.p.tube;let h;
   if(!t)h='<h2>先拍一張校正照片</h2><p class="dim" style="margin:0">讓程式知道鏡筒對著照片的哪個位置。</p>';
@@ -353,7 +382,7 @@ function renderFind(){const now=S.p.h5?.demo?S.p.h5.ms:Date.now(),ti=S.target&&a
       h+=`<p class="dim" style="margin:8px 0 0">${far?'距離較遠,先鬆開兩軸用手推到附近、鎖緊,再拍一張。':'第一次先按幾秒再拍一張,確認左右、上下鍵的方向。'}</p>`;
       if(g.cross)h+='<p class="dim" style="margin:8px 0 0">目標在子午線的另一側,鏡筒可能要翻到赤道儀另一邊,小心不要撞到腳架。</p>';
       if(g.alt<10)h+='<p class="warn" style="margin:8px 0 0">目標太低或還沒升起。</p>'}}
-  $('fout').innerHTML=h}
+  $('fout').innerHTML=h;drawSky()}
 function guide(r){const a=S.p.axis||fromAzAlt(0,S.lat),T=mv(r.R,S.p.tube),v=where(S.target,r.ms),A=mountCoords(T,a),B=mountCoords(v,a);
   return{ra:wrap(B.ha-A.ha),dec:B.dec-A.dec,tot:sep(T,v),alt:azalt(v).alt,cross:Math.sign(A.ha)!==Math.sign(B.ha)&&Math.abs(B.ha)>5}}
 function renderDrift(){const m=parseFloat($('dmin').value),d=parseFloat($('dfov').value)*parseFloat($('dpct').value)/100,pos=$('dpos').value,n=$('ddir').value==='n';
@@ -362,6 +391,58 @@ function renderDrift(){const m=parseFloat($('dmin').value),d=parseFloat($('dfov'
   if(pos==='s'){const a=e/Math.cos(S.lat*D2R);h=move(n?'right':'left',n?'方位往東轉':'方位往西轉',n?'極軸目前偏西':'極軸目前偏東',deg(a))}
   else{const high=(pos==='e')===n;h=move(high?'down':'up',high?'仰角調低':'仰角調高',high?'極軸目前偏高':'極軸目前偏低',deg(e))}
   $('dout').innerHTML=(e<.5?'<h2>這個方向目視夠用了</h2>':'<h2>照下面調,再觀察一次</h2>')+h}
+
+// ---------- 星圖 ----------
+const LINES=[[310,423,174,356,98,309,21,291],[143,234,118,243,96,293,98,309,92,337,3545,433,3455,423],[3545,433,3551,443,3544,465],[174,356,142,385,125,411,174,472,245,486],[3551,443,3565,464],[1423,-360,1568,-311,1642,-371],[2220,-790,2451,-787,2508,-775,2484,-789],[3119,-95,3132,-90,3229,-56,3314,-3,3354,-14,3372,0,3388,-1,3432,-76,3495,-92,3474,-212],[3229,-56,3316,-139],[3314,-3,3342,-78],[3372,0,3363,14],[3507,-201,3495,-92,3554,-178],[2966,106,2977,89,2988,64,3028,-8,2981,10,2914,31,2864,139,2977,89,2914,31,2866,-49],[2613,-564,2628,-607,2524,-590,2547,-560,2549,-532,2630,-499,2613,-555],[425,273,318,235,287,208,284,193],[899,449,792,460,766,412,742,332,816,286,899,372,899,449,899,543,792,460,755,438,756,411],[2068,175,2087,184,2139,192,2180,304,2180,383,2255,404,2289,333,2212,271,2139,192,2203,137],[2180,383,2141,461,2134,518,2163,519,2141,461],[677,-450,701,-419,705,-371,761,-355],[743,538,759,604,735,663,576,713,574,655,523,599],[735,663,947,693,1050,770],[1346,119,1312,182,1308,215,1317,288],[1312,182,1241,92],[1940,383,1884,414],[957,-180,1013,-167,1058,-238,1071,-264,1054,-279,1047,-290,951,-301],[1110,-293,1071,-264],[1013,-167,1040,-171,1059,-156,1035,-120,1040,-171],[1148,52,1118,83],[3044,-125,3053,-148,3072,-178,3115,-253,3130,-269,3217,-224,3268,-161,3250,-167,3206,-168,3165,-172,3044,-125],[994,-432,960,-527,1383,-697,1534,-700,1607,-644,1580,-617,1543,-613,1393,-593,1256,-595,1192,-530,1224,-473,1312,-547,1393,-593],[1607,-644,1666,-624,1671,-619,1682,-603,1671,-590,1634,-589,1580,-617],[286,637,215,602,142,607,101,565,23,591],[1703,-545,1821,-507,1870,-502,1904,-490,2050,-535,2089,-473,2074,-425,2074,-417,2117,-364,2189,-422,2248,-421],[2074,-417,2001,-367],[2199,-608,2050,-535,2110,-604],[1870,-502,1829,-524,1729,-594],[3074,630,3113,618,3196,626,3259,588,3338,570,3327,582,3373,584,3424,662,3548,776,3222,706,3196,626],[3222,706,3424,662],[408,32,390,56,370,85,412,101,449,89,456,41,408,32,399,3,348,-30,279,-103,260,-159,109,-180,49,-88,171,-102,210,-82,279,-103],[1246,-769,1589,-786,1613,-805,1846,-793,1799,-782,1589,-786],[2294,-588,2206,-650,2308,-593],[955,-334,877,-358,849,-341,828,-355],[877,-358,898,-428],[1975,175,1980,279,1867,283],[2847,-371,2866,-371,2874,-379,2875,-393,2871,-405,2858,-421,2824,-434,2784,-423],[2332,314,2320,291,2337,267,2357,263,2374,261,2394,269,2404,299],[1821,-247,1825,-226,1840,-175,1875,-165,1886,-234,1825,-226],[1742,-98,1712,-109,1698,-148,1649,-183,1679,-228,1708,-188,1712,-177,1762,-184,1790,-172],[1698,-148,1712,-177],[1919,-597,1838,-587],[1866,-631,1878,-571],[3182,302,3116,340,3056,403,2962,451,2924,517,2893,534],[3104,453,3056,403,2991,351,2927,280],[3083,113,3094,146,3099,159,3117,161,3109,151,3094,146],[640,-515,685,-550,834,-625,862,-657,885,-631,834,-625,764,-575,685,-550],[2684,569,2692,515,2626,523,2631,552,2684,569,2881,677,2752,713,2572,657,2460,615,2405,586,2312,590,2111,644,1884,698,1729,693],[2752,713,2753,727],[2881,677,2970,703],[3190,52,3186,100,3176,101],[770,-51,714,-33,691,-34,630,-68,595,-135,565,-121,558,-98,532,-95,441,-89,410,-139,413,-186,456,-236,499,-218,534,-216,567,-232,689,-306,660,-340,645,-338,574,-362,543,-403,500,-431,446,-403,402,-399,367,-477,341,-515,290,-516,244,-572],[480,-290,423,-324,311,-293],[937,225,957,225,1010,251,1078,302,1136,319,1163,280,1140,269,1100,220,1060,206,994,164,1013,129],[1100,220,1095,165],[3452,-528,3421,-513,3407,-469,3374,-437,3321,-470,3407,-469],[3373,-435,3339,-413,3315,-395,3285,-374],[2455,192,2476,215,2503,316,2507,389,2485,424,2449,463,2422,449,2382,425],[2503,316,2551,309],[2507,389,2588,368],[2691,373,2609,371,2588,368,2551,309,2588,248,2666,277,2694,292,2719,288],[2587,144,2476,215],[635,-423,406,-508,394,-525,402,-545,459,-597,447,-641],[1317,64,1321,58,1308,34,1297,33,1294,57,1317,64,1338,59,1386,23,1450,-11,1419,-87,1479,-148,1526,-124,1565,-168,1624,-162,1733,-319,1782,-339,1997,-232,2116,-267,2226,-280],[64,-773,568,-742,399,-683,354,-687,287,-676,297,-616],[3094,-473,3110,-519,3137,-585,3295,-550,3200,-534,3094,-473],[3359,522,3378,503,3374,477,3353,465,3376,431,3401,443,3374,477,3361,495,3359,522],[3376,431,3335,397,3340,377],[1521,120,1518,168,1550,198,1685,205,1773,146,1686,154,1521,120],[1550,198,1542,234,1482,260,1465,238],[1519,352,1565,338,1633,342,1570,367,1519,352,1436,364],[915,-149,891,-142,867,-148,832,-178,782,-162,764,-224,821,-208,861,-224,878,-209],[783,-129,782,-162,799,-132],[2260,-253,2227,-160,2293,-94,2339,-148,2343,-281,2347,-298],[2227,-160,2339,-148],[2377,-336,2349,-344,2305,-363,2303,-406,2246,-431,2205,-474,2281,-521,2296,-479,2307,-447,2338,-412,2400,-384,2416,-368],[2303,-406,2338,-412],[949,590,1043,584,1117,492,1257,432,1352,418,1397,368,1403,344],[2812,376,2811,396,2792,388,2812,376,2836,369,2847,327,2825,334,2812,376],[926,-748,830,-763,738,-749,757,-713],[3125,-338,3121,-440,3202,-408,3195,-322,3153,-323,3125,-338],[1153,-96,1221,-30,1080,-5,972,-70,937,-63],[1080,-5,1020,24,959,46,982,73,1002,99],[1764,-667,1844,-680,1893,-691,1916,-681,1956,-715,1881,-721,1893,-691],[2416,-452,2468,-476,2450,-502,2408,-492,2416,-452],[2167,-837,3415,-814,3254,-774,2167,-837],[2698,-98,2670,27,2659,46,2637,126,2544,94,2477,20,2436,-37,2446,-47,2493,-106,2576,-157],[2544,94,2493,-106,2478,-166,2468,-185,2460,-200,2464,-234],[2659,46,2576,-157,2605,-250,2618,-299],[919,148,886,203,910,201,930,142,906,96,888,74,813,63,737,102],[746,17,736,24,728,56,725,70,727,89,737,102,741,135,761,154,774,156],[786,-82,811,-24,830,-3,813,63,838,99,888,74,852,-19,869,-97],[852,-19,841,-12,830,-3],[3064,-567,3112,-662,3022,-662,2831,-622,2758,-615,2721,-637,2664,-647,2808,-714,3001,-729,3112,-662,3216,-654],[3325,332,3408,302,3459,281,21,291,33,152,3462,152,3417,122,3404,108,3325,62,3260,99],[3462,152,3459,281,3425,246,3416,236,3318,253,3262,256],[561,323,585,319,597,358,595,400,563,426,557,478,541,482,511,499,462,535,427,559,436,528,473,496,474,449,470,410,478,396,463,388,447,397,449,410,470,410],[616,504,637,484,622,477,557,478],[473,496,410,492,259,507],[66,-423,165,-467,221,-433,228,-491,171,-552,165,-467,24,-457,66,-423],[1020,-619,875,-562,868,-511],[184,246,179,301,199,273,184,246,179,210,229,153,263,92,305,28,284,32,254,55,225,61,184,76,157,79,122,76,3598,69,3550,56,3520,64,3501,54,3493,33,3517,13,3555,18,3566,35,3550,56],[3493,33,3460,38],[3402,-270,3444,-296,3440,-325,3431,-329,3379,-323,3321,-330,3262,-330,3269,-309,3321,-330,3402,-270],[994,-432,1093,-371,1138,-284,1147,-268,1173,-249,1192,-229,1219,-243,1209,-400,1224,-473],[1173,-249,1170,-259,1160,-290,1138,-284],[1209,-400,1300,-353,1309,-332,1326,-277],[636,-625,641,-593,597,-614,560,-648,636,-625],[2950,180,2968,185,2997,195],[2953,175,2968,185],[2744,-368,2760,-344,2752,-298,2770,-254,2734,-211],[2907,-445,2910,-406,2857,-299,2814,-270,2770,-254],[2988,-419,2999,-353,2990,-263,2942,-249,2913,-245,2889,-253,2838,-263,2814,-270,2752,-298,2715,-304,2760,-344,2857,-299,2867,-277,2838,-263,2862,-217,2874,-210,2894,-190,2904,-178,2904,-160],[2862,-217,2844,-211,2835,-227,2838,-263],[2397,-261,2401,-226,2414,-198],[2401,-226,2453,-256,2474,-264,2490,-282,2525,-343,2530,-380,2536,-424,2580,-432,2643,-430,2669,-401,2656,-390,2634,-371],[147,-294,3572,-281,3497,-325,3532,-378],[2788,-82,2818,-47,2806,-91,2773,-146,2788,-82],[2365,154,2354,197,2372,181,2391,157,2365,154,2337,105,2361,64,2377,45,2436,-37],[2576,-157,2644,-154,2698,-98,2708,-82,2753,-29,2841,42],[1520,-4,1481,-81,1574,-27,1576,-6],[844,211,690,165,672,159,649,156,657,175,672,192,816,286],[649,156,602,125,518,97,608,60],[518,97,512,90,542,4],[2728,-460,2767,-460,2772,-491],[283,296,324,350,343,338,283,296],[2522,-690,2388,-634,2297,-687,2522,-690],[3346,-603,3494,-582,79,-630,50,-649,3600,-656,3368,-650,3346,-603],[1839,570,1659,618,1655,564,1785,537,1839,570,1935,560,2010,549,2069,493],[1785,537,1765,478,1696,331,1695,315],[1765,478,1674,445,1556,415],[1674,445,1543,429],[1659,618,1429,631,1276,607,1477,590,1655,564],[1655,564,1480,541,1432,517,1348,480],[1359,472,1432,517],[2360,778,2444,758,2302,718,2227,742,2360,778,2515,820,2631,866,380,893],[1312,-547,1405,-550,1492,-546,1617,-494,1537,-421,1427,-405,1370,-434,1224,-473],[1765,65,1777,18,1850,-7,1904,-14,1975,-55,2013,-112,2140,-60,2208,-57],[1955,110,1939,34,1904,-14],[1975,-55,2037,-6,2104,15,2216,19],[1356,-664,1264,-661,1220,-686,1092,-680,1072,-705,1220,-686,1356,-664],[2891,214,2922,247,2984,241,3003,278,3039,278]],CONS=[["仙女座",1,43,1],["唧筒座",156,-36,3],["天燕座",240,-74,3],["寶瓶座",338,-5,2],["天鷹座",291,8,1],["天壇座",258,-56,3],["牡羊座",42,22,1],["御夫座",82,37,1],["牧夫座",224,35,1],["雕具座",74,-42,3],["鹿豹座",84,72,2],["巨蟹座",128,27,2],["獵犬座",192,43,2],["大犬座",98,-26,1],["小犬座",110,5,2],["摩羯座",315,-22,2],["船底座",144,-66,1],["仙后座",354,56,1],["半人馬座",200,-40,1],["仙王座",338,71,2],["鯨魚座",28,-5,1],["蝘蜒座",189,-81,3],["圓規座",218,-67,3],["天鴿座",86,-39,3],["后髮座",194,24,3],["南冕座",282,-40,3],["北冕座",238,32,2],["烏鴉座",186,-20,3],["巨爵座",175,-15,3],["南十字座",194,-62,2],["天鵝座",308,50,1],["海豚座",309,6,3],["劍魚座",76,-64,3],["天龍座",268,64,2],["小馬座",320,12,3],["波江座",52,-18,1],["天爐座",40,-28,3],["雙子座",107,24,1],["天鶴座",342,-42,3],["武仙座",254,35,2],["時鐘座",51,-52,3],["長蛇座",150,-22,2],["水蛇座",34,-72,3],["印第安座",318,-56,3],["蠍虎座",342,47,3],["獅子座",159,15,1],["小獅座",158,30,3],["天兔座",88,-25,3],["天秤座",231,-26,2],["豺狼座",229,-35,3],["天貓座",122,49,3],["天琴座",279,30,2],["山案座",82,-80,3],["顯微鏡座",316,-37,3],["麒麟座",115,-6,2],["蒼蠅座",195,-73,3],["矩尺座",243,-52,3],["南極座",300,-80,3],["蛇夫座",258,3,2],["獵戶座",84,13,1],["孔雀座",297,-62,2],["飛馬座",334,16,1],["英仙座",66,45,1],["鳳凰座",16,-43,2],["繪架座",82,-50,3],["雙魚座",20,15,2],["南魚座",333,-29,2],["船尾座",111,-46,2],["羅盤座",132,-24,3],["網罟座",56,-61,3],["天箭座",291,18,3],["人馬座",292,-34,1],["天蠍座",249,-38,1],["玉夫座",2,-33,3],["盾牌座",282,-12,3],["巨蛇座",232,5,3],["巨蛇座",280,3,3],["六分儀座",158,-7,3],["金牛座",54,15,1],["望遠鏡座",278,-54,3],["三角座",27,34,3],["南三角座",240,-68,2],["杜鵑座",348,-64,3],["大熊座",165,48,1],["小熊座",226,68,2],["船帆座",143,-46,2],["處女座",200,-4,1],["飛魚座",111,-73,3],["狐狸座",296,21,3]];
+let hrs=0,Z=1,PX=0,PY=0,hits=[],skyKey='',skyData=null;
+const chartTime=()=>Date.now()+hrs*36e5;
+const wide=t=>t.replace(/ .*/,'');
+function skyAt(ms){const k=[Math.round(ms/2e4),S.lat,S.lon].join();if(k===skyKey)return skyData;skyKey=k;
+  const M=skyMatrix(ms,S.lat,S.lon),h=(ra,de)=>refract(mv(M,sph(ra,de)));const st=[];
+  for(let i=0;i<STARS.length;i+=3){const v=h(STARS[i]/100,STARS[i+1]/100);if(v[2]>-.02)st.push([v,STARS[i+2]/10])}
+  const T=(jd(ms)-2451545)/36525,sun=helio('earth',T).map(x=>-x),e=23.43928*D2R;
+  return skyData={st,ln:LINES.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(h(l[i]/10,l[i+1]/10));return o}),cn:CONS.map(c=>[c[0],h(c[1],c[2]),c[3]]),
+    ob:[...PLAN.map(o=>[o[0],where(o[0],ms),0]),...BRIGHT.map(o=>[o[0],h(o[1],o[2]),1]),...DEEP.map(o=>[o[0],h(o[1],o[2]),2])],
+    sun:azalt(mv(M,unit([sun[0],sun[1]*Math.cos(e)-sun[2]*Math.sin(e),sun[1]*Math.sin(e)+sun[2]*Math.cos(e)]))).alt}}
+function drawSky(){const c=$('sky');if(S.tab!=='find'||!c.clientWidth)return;
+  const W=c.clientWidth,H=Math.min(W,520),D=Math.min(3,devicePixelRatio||1);if(c.width!==Math.round(W*D)||c.height!==Math.round(H*D)){c.width=Math.round(W*D);c.height=Math.round(H*D);c.style.height=H+'px'}
+  const x=c.getContext('2d');x.setTransform(D,0,0,D,0,0);x.fillStyle='#090102';x.fillRect(0,0,W,H);
+  const ms=S.p.h5?.demo?S.p.h5.ms:chartTime(),K=skyAt(ms),R0=H/2-22,R=R0*Z,cl=R0*(Z-1);PX=Math.max(-cl,Math.min(cl,PX));PY=Math.max(-cl,Math.min(cl,PY));
+  const cx=W/2+PX,cy=H/2+PY,F=(S.face??180)*D2R,cf=Math.cos(F),sf=Math.sin(F);
+  // 天頂在中央的立體投影;選定的方向在下方
+  const P=v=>{const q=R/(1+Math.max(-.2,v[2]));return[cx+(v[0]*cf-v[1]*sf)*q,cy+(v[1]*cf+v[0]*sf)*q]};
+  x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle='#1a0304';x.fill();x.save();x.clip();
+  x.strokeStyle='#3f100d';x.lineWidth=1;for(const a of[30,60]){x.beginPath();x.arc(cx,cy,R*Math.tan((90-a)/2*D2R),0,7);x.stroke()}
+  x.strokeStyle='#7a2119';x.beginPath();for(const l of K.ln)for(let i=1;i<l.length;i++){if(l[i][2]<-.1||l[i-1][2]<-.1)continue;const a=P(l[i-1]),b=P(l[i]);x.moveTo(...a);x.lineTo(...b)}x.stroke();
+  x.fillStyle='#ffb3a4';const lim=3.9+Math.log2(Z)*.8;for(const [v,m] of K.st){if(m>lim)break;const a=P(v);x.beginPath();x.arc(a[0],a[1],Math.max(.6,(lim+.6-m)*.55)*(Z>1.5?1.15:1),0,7);x.fill()}
+  const box=[],put=(t,X,Y,col,sz,al='left',must)=>{x.font=`${must?700:400} ${sz}px -apple-system,"PingFang TC","Noto Sans TC",sans-serif`;const w=x.measureText(t).width,b=[al==='center'?X-w/2:X,Y-sz*.6,w,sz*1.2];
+    if(!must&&(b[0]<2||b[0]+w>W-2||box.some(q=>b[0]<q[0]+q[2]&&q[0]<b[0]+b[2]&&b[1]<q[1]+q[3]&&q[1]<b[1]+b[3])))return;if(must)b[0]=Math.max(3,Math.min(W-w-3,b[0]));box.push(b);x.textAlign='left';x.textBaseline='middle';x.lineWidth=3;x.strokeStyle='#1a0304';x.strokeText(t,b[0],Y);x.fillStyle=col;x.fillText(t,b[0],Y)};
+  hits=[];const L=[];for(const [n,v,k] of K.ob){if(v[2]<.05)continue;const a=P(v);if(a[0]<-9||a[1]<-9||a[0]>W+9||a[1]>H+9)continue;hits.push([n,a[0],a[1],k]);const on=n===S.target;
+    x.strokeStyle='#ff7a68';x.lineWidth=1.5;if(k===2){x.beginPath();x.arc(a[0],a[1],Z>2?6:4,0,7);x.stroke()}
+    if(k===0){x.fillStyle='#ffe3dd';x.beginPath();x.arc(a[0],a[1],n==='月亮'?8:5,0,7);x.fill()}
+    if(on)L.unshift([n,a,k,1]);else L.push([n,a,k,0])}
+  const tube=S.p.h5&&S.p.tube&&(S.p.h5.demo||hrs===0)?mv(S.p.h5.R,S.p.tube):null;
+  if(tube&&tube[2]>0){const a=P(tube),t=L[0]?.[3]&&L[0][1];x.strokeStyle='#ffb3a4';x.lineWidth=2;if(t){x.setLineDash([6,5]);x.beginPath();x.moveTo(...a);x.lineTo(...t);x.stroke();x.setLineDash([])}
+    x.beginPath();x.arc(a[0],a[1],9,0,7);x.moveTo(a[0]-15,a[1]);x.lineTo(a[0]+15,a[1]);x.moveTo(a[0],a[1]-15);x.lineTo(a[0],a[1]+15);x.stroke();put('望遠鏡',a[0]+14,a[1]+14,'#ffb3a4',13,'left',1)}
+  for(const [n,a,k,on] of L)if(on){x.strokeStyle='#ffe3dd';x.lineWidth=2.5;x.beginPath();x.arc(a[0],a[1],13,0,7);x.stroke();put(k===2?wide(n):n,a[0]+18,a[1],'#ffe3dd',15,'left',1)}
+  for(const q of[0,1,2])for(const [n,a,k,on] of L)if(!on&&k===q)put(k===2?wide(n):n.replace(/[(（].*/,''),a[0]+(k===2?8:9),a[1]+(k===2?0:-1),k===0?'#ffe3dd':k===1?'#ff7a68':'#e0685a',13);
+  for(const [n,v,k] of K.cn)if(v[2]>.15&&k<=(Z>1.6?3:2))put(n,...P(v),'#a8433a',13,'center');
+  x.restore();for(const [t,a] of[['北',0],['東北',45],['東',90],['東南',135],['南',180],['西南',225],['西',270],['西北',315]]){const g=a*D2R-F,rr=R+11;put(t,cx+Math.sin(g)*rr,cy+Math.cos(g)*rr,'#ffb3a4',a%90?13:15,'center')}
+  $('tlab').textContent=S.p.h5?.demo?`示範星空 ${hm(ms)}`:(hrs?`${hm(ms)}(${hrs} 小時後)`:`現在 ${hm(ms)}`)+(K.sun>-6?',天還亮,把時間往右拉可看晚上的星空':K.sun>-18?',天還沒全黑':'')+'。圓圈是星團和星雲';
+  document.querySelectorAll('.face button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===(S.face??180)));$('zout').disabled=Z<=1;c.style.touchAction=Z>1?'none':'pan-y'}
+function zoom(k,X,Y){const c=$('sky'),W=c.clientWidth,H=c.clientHeight,n=Math.max(1,Math.min(8,Z*k)),q=n/Z;X??=W/2;Y??=H/2;PX=X-W/2-(X-W/2-PX)*q;PY=Y-H/2-(Y-H/2-PY)*q;Z=n;drawSky()}
+{const c=$('sky'),pt=new Map();let mvd=0,gap=0;const at=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},dist=()=>{const [a,b]=[...pt.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+  c.addEventListener('pointerdown',e=>{if(!pt.size)mvd=0;pt.set(e.pointerId,at(e));if(pt.size===2){gap=dist();mvd=99}try{c.setPointerCapture(e.pointerId)}catch{}});
+  c.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const p=at(e);pt.set(e.pointerId,p);mvd+=Math.hypot(p[0]-o[0],p[1]-o[1]);
+    if(pt.size===2){const g=dist(),[a,b]=[...pt.values()];if(gap)zoom(g/gap,(a[0]+b[0])/2,(a[1]+b[1])/2);gap=g}else if(Z>1&&mvd>8){PX+=p[0]-o[0];PY+=p[1]-o[1];drawSky()}});
+  const up=e=>{const p=pt.get(e.pointerId);pt.delete(e.pointerId);if(!p||e.type!=='pointerup'||mvd>8)return;
+    const h=hits.map(q=>[q[0],Math.hypot(q[1]-p[0],q[2]-p[1])+(q[3]===2?3:0)]).sort((a,b)=>a[1]-b[1])[0];if(h&&h[1]<30){S.target=h[0];lists();render()}};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  c.addEventListener('wheel',e=>{if(!e.ctrlKey&&Z===1&&e.deltaY>0)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.002),...at(e))},{passive:false});
+  $('zin').addEventListener('click',()=>zoom(1.7));$('zout').addEventListener('click',()=>zoom(1/1.7));
+  document.querySelectorAll('.face button').forEach(b=>b.addEventListener('click',()=>{S.face=+b.dataset.f;PX=PY=0;save();drawSky()}));
+  const setT=()=>{if(S.p.h5?.demo||S.p.h4?.demo)for(const k of['h4','h5','tube'])delete S.p[k];hrs=+$('toff').value;lists();render()};$('toff').addEventListener('input',setT);$('tnow').addEventListener('click',()=>{$('toff').value=0;setT()});
+  addEventListener('resize',()=>drawSky());setInterval(()=>{if(S.tab==='find'&&!document.hidden)renderFind()},2e4)}
 
 // ---------- 流程 ----------
 function apply(slot,r){const p=S.p;
@@ -390,8 +471,8 @@ $('demo2').addEventListener('click',async()=>{camStop();const ms=demoTime(),up=B
   if(near)S.target=near[0];lists(ms);if(await take('h4','r4',sim(off,ms)))await take('h5','r5',sim(off,ms+6e4));$('fout').scrollIntoView({block:'center'})});
 $('reset1').addEventListener('click',()=>{if(A)A.prev=null;for(const k of['h1','h2','h3','axis','axis0','unsure','last','from','ok'])delete S.p[k];for(const k in shown)delete shown[k];render();autoText();scrollTo(0,0)});
 $('flipR').addEventListener('click',()=>{S.flipR=!S.flipR;render()});$('flipD').addEventListener('click',()=>{S.flipD=!S.flipD;render()});
-function lists(ms=Date.now()){const row=(n,min)=>{const a=azalt(where(n,ms));return a.alt>min?{n,a}:null},opt=x=>`<option value="${x.n}">${x.n},${dirName(x.a.az)} ${Math.round(x.a.alt)}°</option>`;
-  const G=[['行星',PLAN],['星團、星雲、星系',DEEP],['亮星',BRIGHT]].map(([g,L])=>[g,L.map(o=>row(o[0],10)).filter(Boolean).sort((a,b)=>b.a.alt-a.a.alt)]);
+function lists(ms=chartTime()){const row=(n,min)=>{const a=azalt(where(n,ms));return a.alt>min||n===S.target&&a.alt>2?{n,a}:null},opt=x=>`<option value="${x.n}">${x.n},${dirName(x.a.az)} ${Math.round(x.a.alt)}°</option>`;
+  const G=[['月亮和行星',PLAN],['星團、星雲、星系',DEEP],['亮星',BRIGHT]].map(([g,L])=>[g,L.map(o=>row(o[0],10)).filter(Boolean).sort((a,b)=>b.a.alt-a.a.alt)]);
   $('target').innerHTML=G.filter(g=>g[1].length).map(g=>`<optgroup label="${g[0]}">${g[1].map(opt).join('')}</optgroup>`).join('');
   const C=BRIGHT.map(o=>row(o[0],15)).filter(Boolean).sort((a,b)=>b.a.alt-a.a.alt);$('cal').innerHTML=C.map(opt).join('');
   const all=G.flatMap(g=>g[1]);if(!all.some(x=>x.n===S.target))S.target=all[0]?.n||'';if(!C.some(x=>x.n===S.cal))S.cal=C[0]?.n||'';
@@ -402,7 +483,7 @@ const place=()=>{$('place').value=S.place;$('custom').hidden=S.place!=='x';$('la
 $('place').addEventListener('change',e=>{S.place=e.target.value;const p=PLACES.find(p=>p[0]===S.place);if(p)[,S.lat,S.lon]=p;place();lists();render()});
 for(const k of['lat','lon'])$(k).addEventListener('change',e=>{const x=parseFloat(e.target.value);if(k==='lat'?x>=5&&x<=65:x>=-180&&x<=180)S[k]=x;e.target.value=S[k];lists();render()});
 for(const k of['dpos','ddir','dmin','dfov','dpct'])$(k).addEventListener('input',renderDrift);
-const tabs=[...document.querySelectorAll('nav button')],go=t=>{S.tab=t;tabs.forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t});$('camgo').textContent=t==='find'?'開相機自動更新指向':'開相機自動對極軸';$('autobox').hidden=t==='drift'&&!A;render();autoText()};
+const tabs=[...document.querySelectorAll('nav button')],go=t=>{S.tab=t;tabs.forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===t);$(b.dataset.t).hidden=b.dataset.t!==t});$('camgo').textContent=t==='find'?'開相機自動更新指向':'開相機自動對極軸';if(!A)$('cammsg').textContent=t==='find'?'相機每隔幾秒看一次星空,把望遠鏡的位置標在星圖上。':'按一次就好:自動拍攝、認星、等你轉赤經,再即時顯示調整量。';$('autobox').hidden=t==='drift'&&!A;render();autoText()};
 tabs.forEach(b=>b.addEventListener('click',()=>{go(b.dataset.t);if(b.dataset.t==='find')lists(),render()}));
 
 // ---------- 相機自動模式 ----------
@@ -418,7 +499,7 @@ const voiceBtn=()=>{$('voice').textContent=S.mute?'語音:關':'語音:開';$('v
 const FCAM=[26,27.3,28.7,30.2,31.7,33.3,24.7,23.5,35,13,13.7,14.4,15.2,16,17];
 async function camStart(){if(A)return;const me=A={dur:3000,fail:0,f:FCAM};
   try{const X=self.AudioContext||self.webkitAudioContext;me.audio=X&&new X();me.audio?.resume?.()}catch{}
-  $('camgo').disabled=true;speak('開始找星星',true);
+  $('camgo').disabled=true;hrs=0;$('toff').value=0;speak('開始找星星',true);
   try{if(!navigator.mediaDevices?.getUserMedia)throw{name:'NotAllowedError'};
     me.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440},frameRate:{ideal:10}}})}
   catch(e){A=null;me.audio?.close?.();$('camgo').disabled=false;
