@@ -13,13 +13,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="style.css?v=7afbeb6d">
+<style>.home{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px));z-index:2;pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:#2b1712e0;color:#fff6ec;font-weight:700;text-decoration:none}@media(max-width:700px){#title{padding-top:calc(66px + env(safe-area-inset-top,0px))!important}}</style>
 </head>
 <body class="title">
 <canvas id="c" tabindex="-1" aria-label="火星畫面"></canvas>
 <div id="labels" aria-hidden="true"></div>
 
 <main id="title">
-  <div id="head"><h1>火星越野</h1><p>六個真實的火星地點，地形和車子都用 NASA 的公開資料做成。</p></div>
+  <a class="home" href="../../game-island/">回遊戲島</a><div id="head"><h1>火星越野</h1><p>六個真實的火星地點，地形和車子都用 NASA 的公開資料做成。</p></div>
   <div id="pick">
     <div id="sites" role="group" aria-label="選擇地點"></div>
     <div id="go"><div id="when" class="seg" role="group" aria-label="時間"><button type="button" data-t="0">下午</button><button type="button" data-t="1">日落</button></div><button type="button" id="play" class="pri">開始探勘</button></div>
