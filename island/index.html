@@ -42,7 +42,6 @@ h1 .sugar{color:var(--star)}
 .lbl i{font-style:normal;font-family:var(--f-num);font-size:12px;color:#d9467a}
 .lbl:hover{background:#fff3c8}
 .lbl.on{background:var(--star)}
-.lbl.soon{background:#ffffffcc;border-style:dashed;box-shadow:none;font-size:13px;cursor:default}
 .mapbar{position:absolute;right:12px;top:12px;display:flex;gap:6px}
 .mbtn{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13.5px;box-shadow:0 3px 0 var(--ink)}
 .mbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
@@ -78,7 +77,7 @@ h1 .sugar{color:var(--star)}
   <header>
     <div>
       <a href="../" style="display:inline-block;margin-bottom:6px;font:700 13px/1.4 Lexend,sans-serif;color:#2f4a6d;text-decoration:none">← 回 Quantastro</a><h1>星星糖<span class="sugar">好奇島</span></h1>
-      <p class="sub">八個小地區、五座主題小島，還有一座施工中的小島。拖曳可以轉動小島，點建築或招牌就能出發。</p>
+      <p class="sub">八個小地區、六座主題小島。拖曳可以轉動小島，點建築或招牌就能出發。</p>
     </div>
     <div class="pass" aria-live="polite">🍬 探索護照 <span><b id="seenN">0</b> / <span id="allN">0</span></span></div>
   </header>
@@ -104,8 +103,8 @@ h1 .sugar{color:var(--star)}
    新增遊戲：在對應地區的 games 加一行 {t:'名稱',u:'網址',d:'一句話介紹'}
    新增地區：在 ZONES 加一個物件（x、z 是島上的位置，島的範圍大約 x:-9~9、z:-7~7），並在 build3D 的 LANDMARK 加一個造型 */
 const ZONES=[
- {id:'rocket',name:'火箭碼頭',tag:'太空任務',color:'#ffb4c8',x:7.2,z:0.6,
-  intro:'火箭從這裡出發。算軌道、看太空垃圾、在失重的太空站玩水，最後向最遠的旅行者號打招呼。',
+ {id:'rocket',name:'火箭碼頭',tag:'火箭與軌道',color:'#ffb4c8',x:7.2,z:0.6,
+  intro:'火箭從這裡出發。算軌道、看太空垃圾、在失重的太空站玩水，最後向最遠的旅行者號打招呼。想看真實任務的飛行模擬，請到旁邊的太空任務島。',
   games:[
    {t:'三種陀螺儀',u:'L6bHfDaan5Vfhg2NDGmogZ',d:'轉子、雷射、會唱歌的碗：飛機和衛星怎麼知道自己轉了多少'},
    {t:'猛禽引擎的鑽石',u:'8p8nFHpDCpNAi1PeJvTpPE',d:'看引擎 8 毫秒點火，火焰裡的震波鑽石怎麼長出來'},
@@ -116,6 +115,10 @@ const ZONES=[
    {t:'凱斯勒效應',u:'1MsCsSV5qy4WGbMTZB7v8p',d:'太空垃圾連環相撞，軌道會不會塞爆'},
    {t:'失重水球實驗室',u:'4pF7caMEVHPUY28N2UtEiQ',d:'太空站裡的水為什麼變成一顆球'},
    {t:'為旅行者閃一道光',u:'X5n3B9sBY1LNLg2v3S3rA9',d:'用摩斯密碼向一光日外的旅行者 1 號致敬'},
+  ]},
+ {id:'missions',name:'太空任務島',tag:'真實任務模擬・實況轉播',color:'#aab6ff',x:12.5,z:7.5,mx:8.4,mz:-2.6,isle:true,
+  intro:'人類真的飛過的任務，都在這座島上重演一次：登上月球、降落火星、追上彗星、飛出太陽系。照公開的任務資料重建，可以換視角、快轉，還有兩位主播帶你看實況轉播。',
+  games:[
    {t:'航海家一號飛行模擬',u:'TphBgcriaUTP8FAKZJ3gjV',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況',isNew:true},
    {t:'航海家二號飛行模擬',u:'4XPDVoQPcEuEJeSTbKHrza',d:'從 1977 年的發射台起飛，用 NASA 真實軌跡一路飛掠木星、土星、天王星和海王星，看引力彈弓怎麼加速，也對照它當年拍的照片；可以切換視角、加快時間，還有兩位主播帶你看的 7 分半鐘模擬實況',isNew:true},
    {t:'星艦歷次試飛模擬',u:'Ls3hqyomKHZHL4Ke3hSTqa',d:'第 1 到第 16 次試飛都能看：從倒數、噴水、升空、熱分離，到發射塔用手臂接住火箭。用公開飛行資料重建，可以切換視角、快轉、看速度和高度曲線，還有兩位主播帶你看的 6 分半鐘模擬實況',isNew:true},
@@ -351,7 +354,6 @@ const ZONES=[
    {t:'資優自然14 天文：太陽、月亮與星星',u:'7yExCQC8bYo6hpFu6zum8b',d:'太陽和月亮、月相轉盤、太陽系八大行星、正午太陽高度計：16 題例題，無限練習題',isNew:true},
   ]},
 ];
-const SOON={x:12.5,z:7.5};
 const GAME_ISLE_URL='../game-island/'; // 遊戲島：闖關、對戰、建造類遊戲都放在那邊
 
 /* ============ 探索護照（只存在這台裝置） ============ */
@@ -384,7 +386,7 @@ function show(id,opts={}){
     <span class="tag">${z.tag}</span>
     <h2>${z.name}</h2>
     <p class="intro">${z.intro}</p>
-    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+(z.id==='rocket'?`<a class="soonbox" style="display:block;color:var(--ink)" href="${GAME_ISLE_URL}" target="_blank" rel="noopener">太空派對闖關、星球建造和星核遠征隊都在<b>遊戲島</b>，搭飛船過去 →</a>`:'')+'<div class="soonbox">還有新主題的話，會蓋在這裡或海上那座「施工中」的小島。</div>'}</div>`;
+    <div class="list">${z.plan?z.plan.map(([bk,sh,cs])=>`<h3 class="bk">${bk}</h3>`+cs.map((c,i)=>{const g=z.games.find(g=>g.t===`${sh}${i+1} ${c}`);return g?card(g):`<div class="soonbox">第 ${i+1} ${z.unit||'章'}　${c}（準備中）</div>`}).join('')).join(''):z.games.map(card).join('')+(z.id==='rocket'?`<a class="soonbox" style="display:block;color:var(--ink)" href="${GAME_ISLE_URL}" target="_blank" rel="noopener">太空派對闖關、星球建造和星核遠征隊都在<b>遊戲島</b>，搭飛船過去 →</a>`:'')+'<div class="soonbox">還有新主題的話，會蓋在這裡。</div>'}</div>`;
   fixLinks(guide);
   guide.querySelectorAll('.chip').forEach(b=>b.onclick=()=>show(b.dataset.z,{fly:true}));
   guide.querySelectorAll('.game').forEach(a=>a.addEventListener('click',()=>{seen.add(a.dataset.u);saveSeen();updPass();
@@ -400,7 +402,7 @@ function build3D(){
   THREE.ColorManagement.legacyMode=false; // 顏色照 sRGB 換算，畫面才不會泛白
   const T=THREE,IMG='img/', box=document.getElementById('map');
   const S=1.35; // 島的放大倍率：各區位置一起放大，建築大小不變，所以區與區之間變寬
-  ZONES.forEach(z=>{z.x*=S;z.z*=S;});SOON.x*=S;SOON.z*=S;
+  ZONES.forEach(z=>{z.x*=S;z.z*=S;});
   const RX=14,RZ=11.1,GX=12.15,GZ=9.3; // 沙灘、草地的半徑
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let renderer;
@@ -425,7 +427,7 @@ function build3D(){
      c=mix(c,mix(dc,vec3(1.,.72,.42),1.-h)*(.55+k*.6),dk*.85);c=mix(c,mix(nf,nc*.55,h)*(.8+k*.45),n);gl_FragColor=vec4(c,1.);
      #include <encodings_fragment>
     }`}));q.frustumCulled=false;q.renderOrder=-10;q.name='sky';scene.add(q);}
-  const HOME={pos:new T.Vector3(0,23,32.5),tgt:new T.Vector3(0,0.5,3.2)};
+  const HOME={pos:new T.Vector3(14,27,35.8),tgt:new T.Vector3(2.2,0.5,3.4)}; // 稍微轉向右前方，太空任務島才會一起入鏡
   camera.position.copy(HOME.pos);
   const controls=new T.OrbitControls(camera,renderer.domElement);
   controls.target.copy(HOME.tgt);controls.enableDamping=true;controls.dampingFactor=.08;
@@ -448,8 +450,8 @@ function build3D(){
   const sea=new T.Mesh(seaGeo,seaMat);sea.receiveShadow=true;scene.add(sea);
   const seaBase=seaGeo.attributes.position.array.slice();
   // 海面：離岸越近越淺綠、越遠越深藍；岸邊有往沙灘推的浪花；白天有陽光碎光。沿用原本的材質，所以陰影、霧、晚上的顏色都照舊。
-  const IR={math:3.3,gifted:3.1,gnature:3.0,earth:3.1,life:3.0},onIsle=z=>z.plan||z.isle; // isle:true＝自己一座小島，但不是章節式的地區
-  const ISL=ZONES.filter(onIsle).map(z=>new T.Vector3(z.x,z.z,IR[z.id]||3.1)).concat([new T.Vector3(SOON.x,SOON.z,2.1)]).slice(0,6);
+  const IR={missions:3.3,math:3.3,gifted:3.1,gnature:3.0,earth:3.1,life:3.0},onIsle=z=>z.plan||z.isle; // isle:true＝自己一座小島，但不是章節式的地區
+  const ISL=ZONES.filter(onIsle).map(z=>new T.Vector3(z.x,z.z,IR[z.id]||3.1)).slice(0,6);
   while(ISL.length<6)ISL.push(new T.Vector3(999,999,0));
   const seaU={uT:{value:0},uNight:{value:0},uIsl:{value:ISL},uR:{value:new T.Vector2(RX,RZ)}};
   seaMat.onBeforeCompile=sd=>{Object.assign(sd.uniforms,seaU);
@@ -557,9 +559,6 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     for(let i=0;i<3;i++)ball(g,.13,M('#7a4522'),hx+Math.cos(i*2.1)*.17,hy-.1,Math.sin(i*2.1)*.17,10,8);return g;}
   function star5(r1,r2,d){const s=new T.Shape();for(let i=0;i<10;i++){const r=i%2?r2:r1,a=i/10*Math.PI*2+Math.PI/2;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
     return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:1});}
-  function textTex(txt,bg='#ffffff',fg='#27384d'){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');
-    x.fillStyle=bg;x.fillRect(0,0,256,128);x.fillStyle=fg;x.font='bold 54px "Noto Sans TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,128,66);
-    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t;}
 
   const anim=[]; // per-frame callbacks
   const picks=[]; // meshes for raycast
@@ -587,6 +586,43 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
       anim.push(t=>{d.rotation.y=reduce?0:t*.6;});
       bush(g,-1.75,G,-.6,.3);flower(g,-1.2,G,1.75);flower(g,.6,G,1.85,'#ffd34d');
       return 4.7;
+    },
+    missions(g){
+      g.rotation.y=.8;islet(g,2.75,4.1); // 土星和繞著它飛的探測器、登月艇、火星車，後面是等著升空的長火箭
+      // 土星：立在圓座上，探測器繞圈飛
+      puck(g,.62,.2,GY,-.75,G,-.75,28);cyl(g,.07,.1,1.1,GY,-.75,G+.7,-.75,12);
+      const sa=sub(g,-.75,G+2.1,-.75);sa.rotation.set(.3,0,-.28);
+      const sp=sub(sa),SY=M('#f3cf8e',{emissive:'#000000',roughness:.5});glow.push([SY,'#c98a3a']);ball(sp,.8,SY,0,0,0,32,22).scale.y=.93;
+      [[.3,'#e0a765',.07],[-.02,'#fbe6bd',.06],[-.32,'#d99a5c',.07]].forEach(([y,c,r])=>{const t=tor(sp,Math.sqrt(.64-(y/.93)**2)-r*.72,r,M(c),0,y,0);t.rotation.x=Math.PI/2;});
+      [[1.02,1.24,'#e8c999'],[1.29,1.52,'#c99a68']].forEach(([a,b,c])=>lathe(sa,[[a,-.02],[b,-.02],[b+.02,0],[b,.02],[a,.02],[a-.02,0],[a,-.02]],M(c,{roughness:.6}),0,0,0,56));
+      const ob=sub(sa),pb=sub(ob,1.72,.32,0);mesh(RB(.24,.2,.24,.05),GD,0,0,0,pb);
+      const ds=lathe(pb,[[0,0],[.12,.03],[.21,.1],[.24,.17],[.21,.17],[.1,.07],[0,.05]],M('#fbf3e6',{side:T.DoubleSide}),0,.1,0,20);ds.castShadow=false;
+      const bo=cyl(pb,.018,.018,.62,GY,.3,.02,0,6);bo.rotation.z=Math.PI/2;ball(pb,.055,PK,.62,.02,0,8,6);
+      anim.push(t=>{ob.rotation.y=reduce?.7:t*(g.userData.hot?1.3:.5);});
+      // 長火箭和紅色發射塔
+      const rk=sub(g,1.35,G,-.95);puck(rk,.78,.16,GY,.12,0,0,24);const BK=M('#2f3644');
+      lathe(rk,[[0,.3],[.27,.3],[.27,1.42],[.21,1.56],[.21,2.16],[.14,2.32],[.14,2.52],[.05,2.76],[0,2.78]],CR,0,0,0,24);
+      [[.275,.98],[.275,1.36],[.215,1.98]].forEach(([r,y])=>cyl(rk,r,r,.12,BK,0,y,0,24));cyl(rk,.022,.022,.32,PK,0,2.9,0,6);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;mesh(new T.ConeGeometry(.1,.2,10),BK,Math.cos(a)*.16,.27,Math.sin(a)*.16,rk);const f=mesh(RB(.2,.3,.05,.02),PK,Math.cos(a)*.33,.46,Math.sin(a)*.33,rk);f.rotation.y=-a;}
+      const TR=M('#d9483b');[[.5,-.13],[.5,.13],[.76,-.13],[.76,.13]].forEach(([x,z])=>cyl(rk,.028,.028,2.5,TR,x,1.4,z,6));for(let i=0;i<6;i++)mesh(RB(.34,.05,.34,.02),TR,.63,.45+i*.43,0,rk);[1.12,2.05].forEach(y=>mesh(RB(.32,.06,.1,.02),GY,.36,y,0,rk));
+      ball(rk,.06,lampY,.63,2.72,0,8,6);
+      // 月面：環形坑、登月艇、旗子
+      const mo=sub(g,-1.15,G,1.05),MG=M('#c9c7c4',{roughness:.95}),MD=M('#a5a3a2',{roughness:.95});puck(mo,.98,.12,MG,0,0,0,32);
+      [[-.62,.3,.15],[.5,.55,.12],[-.3,-.66,.11],[.7,-.1,.08]].forEach(([x,z,r])=>{tor(mo,r,.035,MD,x,.12,z).rotation.x=Math.PI/2;});
+      const lm=sub(mo,-.05,.12,-.02,.3),FO=M('#e0a32c',{roughness:.35,metalness:.3});cyl(lm,.32,.32,.22,FO,0,.36,0,8);
+      mesh(RB(.4,.34,.36,.1),CR,0,.65,0,lm);ball(lm,.17,CR,0,.68,.16,14,10);mesh(RB(.1,.09,.03,.01),BK,-.08,.74,.32,lm);mesh(RB(.1,.09,.03,.01),BK,.08,.74,.32,lm);mesh(new T.ConeGeometry(.11,.14,12),BK,0,.2,0,lm);cyl(lm,.015,.015,.24,GY,.12,.92,0,5);ball(lm,.045,PK,.12,1.05,0,8,6);
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,x=Math.cos(a),z=Math.sin(a);tube(lm,[[x*.28,.42,z*.28],[x*.42,.22,z*.42],[x*.5,.03,z*.5]],.028,FO,6);cyl(lm,.09,.1,.035,GD,x*.5,.02,z*.5,12);}
+      cyl(mo,.016,.016,.72,CR,.62,.46,.28,6);mesh(RB(.34,.21,.03),PK,.79,.7,.28,mo);
+      // 火星：六輪火星車繞著石頭走，小直升機在上面飛
+      const ma=sub(g,1.05,G,1.12),MR=M('#d9713f',{roughness:.95});puck(ma,.86,.12,MR,0,0,0,32);[[0,0,.17],[.2,.1,.1],[-.12,.16,.08]].forEach(([x,z,r])=>mesh(new T.DodecahedronGeometry(r,1),M('#a94f2a',{flatShading:true}),x,.12+r*.4,z,ma));
+      const rp=sub(ma),rv=sub(rp,0,.12,.55);mesh(RB(.36,.11,.24,.04),CR,0,.2,0,rv);mesh(RB(.14,.1,.14,.03),GY,-.2,.27,0,rv);cyl(rv,.018,.018,.24,GY,.12,.36,.05,6);mesh(RB(.13,.08,.1,.03),CR,.13,.5,.05,rv);ball(rv,.026,winM(),.2,.5,.05,8,6);
+      [-.16,0,.16].forEach(x=>[-.15,.15].forEach(z=>{const w=cyl(rv,.065,.065,.06,BK,x,.065,z,12);w.rotation.x=Math.PI/2;}));
+      anim.push(t=>{rp.rotation.y=reduce?.4:t*.35;});
+      const he=sub(ma,-.25,1,-.2);mesh(RB(.13,.11,.13,.03),GD,0,0,0,he);cyl(he,.012,.012,.2,GY,0,.13,0,5);[[-.1,-.1],[.1,-.1],[-.1,.1],[.1,.1]].forEach(([x,z])=>{const l=cyl(he,.009,.009,.2,GY,x,-.1,z,4);l.rotation.set(z*4,0,-x*4);});
+      const bl=[.15,.21].map((y,i)=>{const b=sub(he,0,y,0);mesh(RB(.62,.05,.06),BK,0,0,0,b).scale.y=.35;return b;});
+      anim.push(t=>{he.position.y=.98+(reduce?0:Math.sin(t*1.3)*.1);bl.forEach((b,i)=>b.rotation.y=(reduce?.6:t*16)*(i?-1:1));});
+      bush(g,.2,G,-1.75,.32);bush(g,-2.05,G,-.35,.26,1);flower(g,0,G,1.95,'#ffd34d');flower(g,.05,G,.35,'#fff');flower(g,2.1,G,.1);stone(g,2.05,G,-.3,.15);
+      return 5.1;
     },
     stars(g){
       const hg=new T.SphereGeometry(3,40,20,0,TAU,0,1.7);hg.scale(1.18,.62,1.03);flat(hg,.16);mesh(hg,grassM,0,G-.6,0,g);
@@ -779,13 +815,6 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   anim.push(t=>{jet.position.y=G+.85+(reduce?0:Math.abs(Math.sin(t*2))*.35);});
   // candy signpost at plaza
   const post=mesh(new T.CylinderGeometry(.06,.06,1.6,8),M('#f0697f'),-1.4,G+.8,.6);
-  // soon islet
-  const soon=new T.Group();soon.position.set(SOON.x,0,SOON.z);scene.add(soon);
-  {const q=new T.SphereGeometry(1.8,32,16);q.scale(1.35,.62,1.05);flat(q,.13);mesh(q,sandM,0,-.72,0,soon);}
-  mesh(new T.CylinderGeometry(.07,.07,1.6,6),M('#b8692f'),0,.5,0,soon);
-  const sign=mesh(new T.BoxGeometry(1.5,.75,.08),new T.MeshStandardMaterial({map:textTex('施工中')}),0,1.15,.05,soon);
-  [[.6,.0,.5],[-.7,0,-.3]].forEach(([x,y,z],i)=>{const c=mesh(new T.ConeGeometry(.16,.4,8),M(i?'#f0697f':'#ffa24d'),x,.15,z,soon);});
-  soon.rotation.y=-.6;
   // sailboat
   const boat=new T.Group();scene.add(boat);
   mesh(RB(1.4,.35,.6),M('#f0697f'),0,.15,0,boat);
@@ -894,7 +923,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
    anim.push(t=>{pv.rotation.y=reduce?.6:t*.7;bm.opacity=night*.2;});}
 
   // 通往外島的浮木踏板
-  {const wd=M('#b8692f');[...ZONES.filter(onIsle),SOON].forEach((z,j)=>{const d=Math.hypot(z.x,z.z),ux=z.x/d,uz=z.z/d,d0=1/Math.hypot(ux/(RX+.9),uz/(RZ+.9))+.7,d1=d-(z===SOON?2.6:3.5);
+  {const wd=M('#b8692f');ZONES.filter(onIsle).forEach((z,j)=>{const d=Math.hypot(z.x,z.z),ux=z.x/d,uz=z.z/d,d0=1/Math.hypot(ux/(RX+.9),uz/(RZ+.9))+.7,d1=d-3.5;
      for(let q=d0,i=0;q<d1;q+=1.15,i++){const m=quiet(mesh(new T.CylinderGeometry(.34,.3,.14,8),wd,ux*q+Math.sin(i*2.1+j)*.15,.2,uz*q+Math.cos(i*1.7+j)*.15));const ph=i*.9+j;anim.push(t=>{m.position.y=.2+(reduce?0:Math.sin(t*1.2+ph)*.04);});}});}
 
   // 遠方的海蝕柱
@@ -945,8 +974,6 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   const labels=ZONES.map(z=>{const b=document.createElement('button');b.className='lbl';b.dataset.z=z.id;
     b.innerHTML=`${z.name}<i>${z.games.length}</i>`;b.setAttribute('aria-label',`${z.name}，${z.games.length} 個遊戲`);
     b.onclick=()=>show(z.id,{fly:true,scroll:true});box.appendChild(b);return{el:b,p:new T.Vector3(z.x,z.h+.3,z.z)};});
-  const sl=document.createElement('div');sl.className='lbl soon';sl.textContent='下一座小島';box.appendChild(sl);
-  labels.push({el:sl,p:new T.Vector3(SOON.x,2.4,SOON.z)});
   const gl=document.createElement('a');gl.className='lbl';gl.href=GAME_ISLE_URL;gl.target='_blank';gl.rel='noopener';gl.style.cssText='background:#ff8a5c;color:#fff;text-decoration:none';gl.textContent='去遊戲島';box.appendChild(gl);
   labels.push({el:gl,p:new T.Vector3(6.2,4.7,-16)});
 
@@ -963,7 +990,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
   /* camera fly */
   let fly=null;
   function flyTo(tgt,pos){fly={t0:performance.now(),ft:controls.target.clone(),fp:camera.position.clone(),tt:tgt,tp:pos};}
-  onZone=z=>{stopAuto();const tgt=new T.Vector3(z.x*.8,1.5,z.z*.8);
+  onZone=z=>{stopAuto();const q=z.id==='missions'?.92:.8,tgt=new T.Vector3(z.x*q,1.5,z.z*q);
     const dir=new T.Vector3(z.x,0,z.z).normalize();if(!isFinite(dir.x))dir.set(0,0,1);if(z.id==='stars')dir.set(.12,0,1).normalize(); // 天文台從正面看，門和望遠鏡都在這一側
    
     const side=new T.Vector3(-dir.z,0,dir.x).multiplyScalar(2.5);

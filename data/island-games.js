@@ -3,7 +3,7 @@ window.ISLAND_ZONES=[
  {
   "id": "rocket",
   "name": "火箭碼頭",
-  "tag": "太空任務",
+  "tag": "火箭與軌道",
   "color": "#ffb4c8",
   "x": 7.2,
   "z": 0.6,
@@ -61,7 +61,17 @@ window.ISLAND_ZONES=[
     "desc": "用摩斯密碼向一光日外的旅行者 1 號致敬",
     "url": "games/voyager-light-day.html",
     "isNew": false
-   },
+   }
+  ]
+ },
+ {
+  "id": "missions",
+  "name": "太空任務島",
+  "tag": "真實任務模擬・實況轉播",
+  "color": "#aab6ff",
+  "x": 8.4,
+  "z": -2.6,
+  "games": [
    {
     "title": "航海家一號飛行模擬",
     "desc": "從 1977 年的發射台起飛，用 NASA 真實軌跡飛掠木星和土星，看引力彈弓怎麼加速；可以切換視角、加快時間，還有兩位主播帶你看的 9 分半鐘模擬實況",
