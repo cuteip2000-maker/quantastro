@@ -42,7 +42,7 @@ h1 .sugar{color:var(--star)}
 .lbl i{font-style:normal;font-family:var(--f-num);font-size:12px;color:#d9467a}
 .lbl:hover{background:#fff3c8}
 .lbl.on{background:var(--star)}
-.mapbar{position:absolute;right:12px;top:12px;display:flex;gap:6px}
+.mapbar{position:absolute;z-index:1;right:12px;top:12px;display:flex;gap:6px}
 .mbtn{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;font-weight:700;font-size:13.5px;box-shadow:0 3px 0 var(--ink)}
 .mbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .hint{position:absolute;left:12px;bottom:10px;background:#ffffffd0;border-radius:999px;padding:2px 12px;font-size:12.5px;color:var(--dim);pointer-events:none}
@@ -622,7 +622,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
       const bl=[.15,.21].map((y,i)=>{const b=sub(he,0,y,0);mesh(RB(.62,.05,.06),BK,0,0,0,b).scale.y=.35;return b;});
       anim.push(t=>{he.position.y=.98+(reduce?0:Math.sin(t*1.3)*.1);bl.forEach((b,i)=>b.rotation.y=(reduce?.6:t*16)*(i?-1:1));});
       bush(g,.2,G,-1.75,.32);bush(g,-2.05,G,-.35,.26,1);flower(g,0,G,1.95,'#ffd34d');flower(g,.05,G,.35,'#fff');flower(g,2.1,G,.1);stone(g,2.05,G,-.3,.15);
-      return 5.1;
+      return 4.5;
     },
     stars(g){
       const hg=new T.SphereGeometry(3,40,20,0,TAU,0,1.7);hg.scale(1.18,.62,1.03);flat(hg,.16);mesh(hg,grassM,0,G-.6,0,g);
@@ -802,6 +802,7 @@ float sN(vec2 p){return sin(p.x*1.7+uT*.6)*sin(p.y*1.3-uT*.45)*.5+sin((p.x+p.y)*
     const g=new T.Group();g.position.set(z.x,0,z.z);g.userData.zone=z.id;scene.add(g);
     const fn=LANDMARK[z.id]||(gg=>{mesh(RB(1.2,1.2,1.2),M(z.color),0,G+.6,0,gg);return 2;});
     z.h=fn(g);groups[z.id]=g;
+    if(onIsle(z)){const r=(IR[z.id]||3.1)*.95,m=mesh(new T.CylinderGeometry(r*.8,r,3.4,20),INK,0,G+1.3,0,g);m.visible=false;} // 看不見的點擊範圍：點到造型之間的空隙也算點到這座島
     g.traverse(o=>{if(o.isMesh){o.userData.zone=z.id;picks.push(o);}});
   });
   // dock: the rocket zone's pier should point to sea (rotate whole group outward)
