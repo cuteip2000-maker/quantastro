@@ -1,0 +1,16 @@
+羅塞塔號與菲萊：資料與素材來源
+
+軌道、姿態、自轉：ESA SPICE Service，ROSETTA SPICE kernels
+67P 彗星形狀：ESA/Rosetta/MPS for OSIRIS Team MPS/UPD/LAM/IAA/SSO/INTA/UPM/DASP/IDA（SPICE DSK）
+Steins、Lutetia 形狀：ESA/Rosetta/OSIRIS（SPICE DSK）
+羅塞塔號、菲萊外形：ESA SPICE Service（SPICE DSK）
+任務照片：ESA/Rosetta/NAVCAM，CC BY-SA IGO 3.0；ESA/Rosetta/MPS for OSIRIS Team；ESA/Rosetta/Philae/CIVA；ESA/Rosetta/Philae/ROLIS/DLR
+庫魯地面：Landsat 7（USGS/NASA，2001 到 2003 年）；含經修改的 Copernicus Sentinel-2 資料（發射台 1 公里內）
+庫魯發射場配置：© OpenStreetMap contributors，ODbL
+發射台外形參考：ESA Bulletin 79；Wikimedia Commons 上的亞利安五號照片（NASA/Bill Ingalls、NASA/Chris Gunn 等），只用來對照，沒有放進作品
+菲萊著陸過程參考：Biele 等 2015（Science）、O’Rourke 等 2020（Nature）、Acta Astronautica 2025 著陸分析
+地球、月球、火星、金星、銀河：NASA
+three.js：MIT License（lib/）
+字型：Noto Sans TC、Barlow Semi Condensed，SIL Open Font License
+
+實況轉播：主播若星和子航是虛構人物，圖片由 AI 產生；語音由 Fish Drama 3 合成（僅限非商業使用），沒有模仿真人。對嘴型使用 Montreal Forced Aligner。
