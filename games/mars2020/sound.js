@@ -1,0 +1,22 @@
+// Wind of the entry, thrusters, rotor hum and score. Everything follows the simulated flight.
+const LEN={rumble:12,crackle:12,launch:76.8,cruise:96,flyby:80};
+export class Sound{
+  constructor(){this.on={fx:true,mu:true};this.vol=.7;this.buf={};this.cur=null;this.lastT=null;this.hum=1}
+  start(ctx=null){if(this.ctx)return;const C=this.ctx=ctx||new(window.AudioContext||window.webkitAudioContext)(),g=v=>{const n=C.createGain();n.gain.value=v;return n},bq=(t,f,q=.7)=>{const n=C.createBiquadFilter();n.type=t;n.frequency.value=f;n.Q.value=q;return n};
+    const lim=C.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.25;this.master=g(this.vol);this.master.connect(lim);lim.connect(C.destination);this.fx=g(this.on.fx?1:0);this.mu=g(this.on.mu?1:0);this.duck=g(1);this.bfx=g(1);this.bmu=g(1);this.fx.connect(this.bfx);this.bfx.connect(this.master);this.mu.connect(this.bmu);this.bmu.connect(this.duck);this.duck.connect(this.master);this.voice=g(1.25);this.voice.connect(this.master);
+    this.wind=g(0);this.wf=bq('lowpass',300);this.wind.connect(this.wf);this.wf.connect(this.fx);this.jet=g(0);const j=bq('highpass',160),jl=bq('lowpass',2600);this.jet.connect(j);j.connect(jl);jl.connect(this.fx);
+    // rotor: two pairs of blades; the microphone on the rover heard a hum at 84 Hz
+    this.rot=g(0);const rl=bq('lowpass',420);this.rot.connect(rl);rl.connect(this.fx);this.os=[1,2,3,4.02].map((k,i)=>{const o=C.createOscillator(),a=g([.55,.30,.14,.08][i]);o.type=i?'triangle':'sine';o.frequency.value=84*k;o.connect(a);a.connect(this.rot);o.start();return[o,k]});const am=C.createOscillator(),ag=g(.18);am.frequency.value=6.3;am.connect(ag);ag.connect(this.rot.gain);this.am=ag;ag.gain.value=0;am.start();
+    Promise.all(['rumble','crackle'].map(n=>this.load(n))).then(()=>{for(const[n,o]of[['rumble',[this.wind,this.jet]],['crackle',[this.jet]]]){if(!this.buf[n])continue;const s=this.loop(n);for(const x of o)s.connect(x);s.start(C.currentTime,1+Math.random()*8)}});
+    document.addEventListener('visibilitychange',()=>document.hidden?C.suspend&&C.suspend():C.resume())}
+  async load(n){if(this.buf[n]!==undefined)return this.buf[n];this.buf[n]=null;try{const r=await fetch(`snd/${n}.mp3`);this.buf[n]=await this.ctx.decodeAudioData(await r.arrayBuffer())}catch(e){console.error(e)}return this.buf[n]}
+  loop(n){const s=this.ctx.createBufferSource();s.buffer=this.buf[n];s.loop=true;s.loopStart=1;s.loopEnd=1+LEN[n];return s}
+  set(k,v){if(k==='vol')this.vol=v;else this.on[k]=v;if(!this.ctx)return;const t=this.ctx.currentTime;this.master.gain.setTargetAtTime(this.vol,t,.05);this.fx.gain.setTargetAtTime(this.on.fx?1:0,t,.05);this.mu.gain.setTargetAtTime(this.on.mu?1:0,t,.25)}
+  // sound effects and music step back while the presenters talk
+  talk(on){if(!this.ctx)return;const t=this.ctx.currentTime;this.bfx.gain.setTargetAtTime(on?.42:1,t,.4);this.bmu.gain.setTargetAtTime(on?.5:1,t,.4)}
+  bang(a){if(!this.ctx)return;const C=this.ctx,t=C.currentTime,o=C.createOscillator(),g=C.createGain();o.frequency.setValueAtTime(92,t);o.frequency.exponentialRampToValueAtTime(30,t+.4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5*a,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(this.fx);o.start(t);o.stop(t+1)}
+  async score(n){if(n===this.cur||!this.ctx)return;this.cur=n;const old=this.play,C=this.ctx;await this.load(n);if(this.cur!==n||!this.buf[n])return;const s=this.loop(n),g=C.createGain(),t=C.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+3);s.connect(g);g.connect(this.mu);s.start(t,1);this.play={s,g};if(old){old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,1.4);old.s.stop(t+8)}}
+  update({on,t,wind,jet,rotor,hz=84,phase,ease}){const n=this.ctx.currentTime,s=(p,v,q=.09)=>p.setTargetAtTime(v,n,q),k=on?1:0;s(this.wind.gain,k*wind*1.5,.2);s(this.wf.frequency,140+1100*wind,.2);s(this.jet.gain,k*jet*1.1);s(this.rot.gain,k*rotor*this.hum*.9);s(this.am.gain,k*rotor*.10);for(const[o,m]of this.os)s(o.frequency,hz*m*Math.min(1,.15+rotor*3),.2);s(this.duck.gain,1-.5*Math.min(1,k*(wind*.8+jet)),.6);
+    if(on&&this.lastT!==null&&t>this.lastT&&t-this.lastT<3)for(const[x,a]of BANG)if(this.lastT<x&&t>=x)this.bang(a);this.lastT=t;this.score(phase)}
+}
+const BANG=[[-600,.9],[223.6,.5],[223.9,.5],[224.2,.5],[240.0,1.3],[241.2,1],[263.2,1],[357.5,1],[402.4,.6],[418.8,.7],[419.8,.7],[442.8,.8]];

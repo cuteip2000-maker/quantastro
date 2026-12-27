@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script><meta charset="utf-8">
+<base href="mars2020/">
+<title>毅力號與機智號火星模擬</title>
+<meta name="description" content="毅力號衝進火星大氣層的恐怖七分鐘，還有機智號的全部 72 次飛行。用 NASA 公開的飛行資料和火星真實地形重建，可以切換視角、快轉、看高度和速度曲線，也能自己開機智號，還有兩位主播帶你看的 7 分鐘模擬實況。">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body class="intro">
+<canvas id="gl" aria-label="火星 3D 畫面"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="top">
+  <div id="clock"><h1><span id="ttl"></span><button id="other">回選單</button></h1><p id="veh"></p><p id="date"></p><p id="phase"></p></div>
+  <nav id="views" aria-label="視角"></nav>
+</header>
+<section id="tele" aria-label="飛行數據"><dl></dl></section>
+<p id="cap" role="status"></p>
+<section id="fly" hidden aria-label="飛行操縱">
+  <div class="stick" id="sl" aria-label="左搖桿：上下升降，左右轉向"><i></i><span>升降／轉向</span></div>
+  <div class="stick" id="sr" aria-label="右搖桿：往哪邊推就往哪邊飛"><i></i><span>前後左右</span></div>
+</section>
+<section id="res" hidden><h2></h2><dl></dl><p></p><div><button id="again">再飛一次</button><button id="real">看機智號怎麼飛</button></div></section>
+<section id="cast" aria-label="實況轉播"><div id="castbar"><b>模擬實況</b><select id="shch" aria-label="轉播段落"></select><button id="shx">離開轉播</button></div>
+<canvas id="stage" aria-hidden="true"></canvas></section>
+<p id="sub" aria-live="off"></p>
+<svg id="hand" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l14 11-6.4.8L9.500 20z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<footer id="deck">
+  <div id="jump" class="scroll" aria-label="跳到事件"></div>
+  <div id="chartbox"><canvas id="chart" tabindex="0" role="slider" aria-label="時間軸，可拖曳"></canvas>
+    <div id="range"><button data-q="h" aria-pressed="true">高度</button><button data-q="v" aria-pressed="false">速度</button></div></div>
+  <div id="ctl">
+    <button id="play" aria-label="播放或暫停"></button>
+    <label id="rl" for="rate"><span id="rateT"></span><input id="rate" type="range" min="0" max="1000" value="0"></label>
+    <button id="live">實況轉播</button>
+    <button id="mine">自己飛這一趟</button>
+    <label class="sw" id="autoL"><input type="checkbox" id="auto" checked><span>自動運鏡</span></label>
+    <label class="sw"><input type="checkbox" id="sfx" checked><span>音效</span></label>
+    <label class="sw"><input type="checkbox" id="mus" checked><span>音樂</span></label>
+    <details id="set"><summary>設定</summary><div>
+      <label class="vol" for="vol"><span>音量</span><input id="vol" type="range" min="0" max="100" value="70"></label>
+      <label class="sw"><input type="checkbox" id="slow" checked><span>平淡時段自動快轉</span></label>
+      <label class="sel">畫質<select id="q"><option value=".75">低</option><option value="1.25" selected>中</option><option value="2">高</option></select></label>
+    </div></details>
+    <button id="about">資料來源</button>
+  </div>
+</footer>
+<div id="start"><div>
+<h2>毅力號與機智號</h2>
+<p>2021 年 2 月，毅力號衝進火星大氣層，七分鐘內從時速 1 萬 9 千公里減到靜止。兩個月後，它帶去的機智號完成人類第一次在別的行星上的動力飛行。地形和飛行路線都是真實資料。</p>
+<div id="act"><button id="go0" disabled>看實況轉播</button><button id="go" disabled>看恐怖七分鐘</button><button id="go1" disabled>看機智號首飛</button><button id="go2" disabled>自己開機智號</button><button id="back" hidden>回到剛才</button><button id="about2">資料來源</button></div>
+<p id="load" role="status">載入中</p>
+<h3>機智號的 72 次飛行</h3>
+<div id="pick" inert></div>
+<label id="allL">全部飛行<select id="all"></select></label>
+<p class="hint">拖曳轉動畫面，滾輪或雙指縮放。空白鍵暫停，數字鍵 1 到 5 切換視角，左右鍵調整速度。這個模擬有聲音。</p></div></div>
+<dialog id="src"><h2>哪些是真實資料，哪些是模擬</h2><h3>真實資料</h3><ul id="realL"></ul><h3>重建、推算或簡化的部分</h3><ul id="simL"></ul><h3>來源</h3><ul id="srcL"></ul><button id="close">關閉</button></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

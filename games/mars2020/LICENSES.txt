@@ -1,0 +1,16 @@
+Perseverance and Ingenuity simulation: sources and licences
+
+three.js r186 (lib/) - MIT License, Copyright three.js authors, https://threejs.org
+Fonts: Noto Sans TC, Barlow Semi Condensed - SIL Open Font License, served by Google Fonts
+
+Landing trajectory and attitude, rover traverse, Sun position: NASA/JPL NAIF SPICE kernels, Mars 2020
+Helicopter flight paths and waypoints: NASA/JPL MMGIS (Mars 2020 location service) and the Ingenuity flight log (NASA/JPL-Caltech)
+Perseverance and Ingenuity 3D models: NASA/JPL-Caltech, NASA 3D Resources
+Landing area pictures and heights: HiRISE - NASA/JPL-Caltech/University of Arizona, Mars 2020 terrain relative navigation maps - USGS Astrogeology
+Crater pictures and heights: CTX - NASA/JPL-Caltech/MSSS; wider region: Viking and MOLA - NASA/USGS
+Resting places of the landing hardware: measured from NASA/JPL-Caltech/University of Arizona picture PIA24333
+Capsule, parachute, descent stage and effects: modelled for this series from NASA pictures
+Sound effects and music: made for this series
+Broadcast presenters (fictional): pictures made with AI; voices synthesised with Fish Drama 3, non-commercial use only.
+
+three.js, MIT License. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to including this copyright notice and permission notice in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
