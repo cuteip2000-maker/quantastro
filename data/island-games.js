@@ -176,6 +176,12 @@ window.ISLAND_ZONES=[
     "isNew": false
    },
    {
+    "title": "星空照對極軸",
+    "desc": "看不到北極星也能對極軸：手機固定在鏡筒上拍星空，認出星星，算出赤道儀的方位和仰角要往哪邊調、調幾度。還有找星指示和手控器按鍵時間",
+    "url": "games/polar-align.html",
+    "isNew": true
+   },
+   {
     "title": "台中火木相會",
     "desc": "在台中的夜空找火星和木星靠在一起",
     "url": "games/mars-jupiter-taichung.html",
