@@ -1,0 +1,9 @@
+three.js r186: MIT License, (c) three.js authors.
+Ground pictures: contains modified Copernicus Sentinel data 2023-2024.
+Positions of the launch pad, flame pit, buildings and railways: (c) OpenStreetMap contributors, ODbL 1.0.
+Earth day and night pictures: NASA Blue Marble / Black Marble. Milky Way: NASA Scientific Visualization Studio, Deep Star Maps.
+Models, flight path, sound and program: made for this page.
+
+Broadcast presenters (fictional): pictures made with AI; voices synthesised with Fish Drama 3, non-commercial use only.
+
+Yuri Gagarin's face: made from "Yuri Gagarin (1961) - Restoration.jpg", photograph by Arto Jousi, 1961, Wikimedia Commons, public domain in Finland. Colour added and relief estimated for this page.
