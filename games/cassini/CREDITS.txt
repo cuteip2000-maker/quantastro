@@ -1,0 +1,15 @@
+卡西尼號與惠更斯號：資料與素材來源
+
+軌跡：NASA NAIF（卡西尼號 SPICE 重建軌道）、JPL Horizons
+土星雲帶：卡西尼號照片 PIA06193、PIA11141、PIA21046（NASA/JPL/Space Science Institute）
+土星環：Björn Jónsson 公開的環透光資料；顏色取自 PIA11142、PIA08389（NASA/JPL/Space Science Institute）
+土衛二噴口：PIA17188（NASA/JPL-Caltech/Space Science Institute）
+衛星與木星表面：NASA/JPL/Space Science Institute、NASA/JPL/University of Arizona
+土衛六降落地點：PIA06438、PIA06439（ESA/NASA/JPL/University of Arizona）
+太空船外形：NASA 3D Resources；參考照片 PIA04603 與 1997 年的組裝照片（NASA/JPL-Caltech）
+發射台：依 1997 年 NASA 發射照片重建；地面為 USGS NAIP 空拍圖
+銀河：NASA Goddard，Deep Star Maps 2020
+three.js：MIT License（lib/）
+字型：Noto Sans TC、Barlow Semi Condensed，SIL Open Font License
+
+實況轉播：主播若星和子航是虛構人物，圖片由 AI 產生；語音由 Fish Drama 3 合成（僅限非商業使用），沒有模仿真人。對嘴型使用 Montreal Forced Aligner。
