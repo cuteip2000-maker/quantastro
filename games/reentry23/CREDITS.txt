@@ -1,0 +1,16 @@
+23 艘飛船重返大氣層：資料與素材來源
+
+- 每艘的尺寸、重量、返回日期和飛行紀錄，來源列在頁面的「完整數據」裡，共用來源在「依據」裡。
+- 進入艙資料：NASA，Planetary Mission Entry Vehicles Quick Reference Guide（https://www.nasa.gov/wp-content/uploads/2023/08/final-planetary-mission-entry-vehicles-quick-reference-guide-v4.1-.pdf）
+- 太空梭外型：NASA 3D Resources（https://science.nasa.gov/3d-resources/），暴風雪號由它縮放改成。其他飛船照公開尺寸和照片重新製作。
+- 地球和銀河影像：NASA
+- three.js：MIT License（lib/）
+- 字型：Noto Sans TC、Barlow Semi Condensed，SIL Open Font License
+- 對嘴型使用 Montreal Forced Aligner
+
+模擬與推估的部分
+
+- 飛行過程、加熱量、溫度和火光亮度由本模擬計算，不是量測值。計算方法和簡化的地方寫在頁面的「依據」裡。
+- 23 艘的大小比例是真的，彼此的距離是為了比較而拉近的。
+- 音效是合成的。
+- 實況轉播的主播若星和子航是虛構人物，圖片由 AI 產生，語音由 Fish Drama 3 合成（僅限非商業使用），沒有模仿真人。

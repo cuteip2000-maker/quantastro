@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><script src="../qa.js"></script><meta charset="utf-8">
+<base href="reentry23/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>23 艘飛船重返大氣層</title>
+<meta name="description" content="23 艘返回地球的太空船照真實大小排成一列，一起衝進大氣層，從 1960 年的發現者 13 號到 2026 年的獵戶座。每一艘的高度、速度、G 力、加熱量和溫度都由自己的軌跡算出來，還能比一比誰最快、誰最熱。可以看編隊滑行、單艘全程或同時出發，還有兩位主播帶你看的 8 分鐘模擬實況。">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"><link rel="stylesheet" href="style.css"></head>
+<body class="intro">
+<canvas id="gl" aria-label="飛船進入大氣層的立體畫面，可拖曳旋轉、滾輪縮放"></canvas><div id="labels" aria-hidden="true"></div>
+<header id="top"><h1>23 艘飛船重返大氣層</h1>
+<nav id="views" aria-label="看法"><button data-v="glide">編隊滑行</button><button data-v="one">單艘全程</button><button data-v="all">同時出發</button><button id="onair">實況轉播</button></nav></header>
+<section id="tele" aria-live="off"><p id="when"></p><h2 id="name"></h2><p id="dim"></p><dl id="live"></dl><p id="peak"></p><button id="more">完整數據</button></section>
+<p id="cap"></p>
+<section id="cast" aria-label="實況轉播"><div id="castbar"><b>模擬實況</b><select id="shch" aria-label="轉播段落"></select><button id="shx">離開轉播</button></div><canvas id="stage" aria-hidden="true"></canvas></section>
+<p id="sub" aria-live="off"></p>
+<svg id="hand" hidden viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l14 11-6.4.8L9.500 20z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<footer id="deck"><div id="chips" class="scroll" role="group" aria-label="選飛船"></div><canvas id="chart" height="90" aria-label="這艘飛船的高度、加熱量和 G 力變化"></canvas>
+<div id="ctl"><button id="play" aria-label="播放或暫停"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path id="pp" d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button><label id="rl"><span id="rt"></span><input id="bar" type="range" min="0" max="1000" value="0" step="1"></label>
+<label class="sel">速度 <select id="rate"><option value=".25">1/4</option><option value=".5">1/2</option><option value="1" selected>一般</option><option value="2">2 倍</option><option value="4">4 倍</option></select></label>
+<label class="sel">排列 <select id="order"><option value="date">年代</option><option value="size">大小</option></select></label>
+<button id="cmp">比一比</button><button id="src">依據</button><button id="snd" aria-pressed="false">聲音</button></div></footer>
+<div id="start"><div><h2>23 艘飛船<br>重返大氣層</h2><p>從 1960 年的發現者 13 號到 2026 年的獵戶座，11 艘載人、12 艘不載人，排成一列衝進大氣層。大小照真實比例，速度、高度、G 力和火光亮度由每艘自己的軌跡算出。</p><div id="gos"><button id="go2" disabled>載入中</button><button id="go" disabled hidden>自己操作</button></div><p class="hint">拖曳可以旋轉，滾輪或兩指可以縮放。</p></div></div>
+<dialog id="dlg"><button class="x" aria-label="關閉">關閉</button><div id="dbody"></div></dialog>
+<script type="module" src="app.js"></script></body></html>
