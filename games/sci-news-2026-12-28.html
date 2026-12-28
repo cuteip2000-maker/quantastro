@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>科學新聞星星站：2026/12/28 這一週</title>
+<meta name="claude:search" content="給國中生讀的本週太空新聞摘要，2026 年 12 月底的三則新聞（好奇號打破火星工作紀錄、星艦整艘回收、航海家 1 號恢復傳資料）加上一則象限儀座流星雨觀星提醒，每則附資料來源、先備知識、延伸加廣和想一想。讀完回答選擇題，答對就能得到星星，星星會裝進頁首的星星罐。像是科學版的閱讀測驗或新聞學習單。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 親切的科學老師，清楚、不幼稚，像學校的科學週報
+   IDEA: 一張「觀測學習單」：每則新聞是一張觀測卡，答對就把星星投進罐子
+   PICTURE: 頁首夜空裡的星星罐，答對的星星會一顆顆裝進去
+   COLOUR and TYPE: 夜空藍 #10223b 為主、紙白為輔、星星金 #f2b705 為點綴；Noto Sans TC
+   LAYOUT: 夜空頁首(標題＋星星罐) → 新聞目錄 → 三張新聞卡＋一張觀星卡 → 成績 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ee,#0c1422);--card:light-dark(#ffffff,#152033);--ink:light-dark(#1b2230,#e9edf3);--mute:light-dark(#5a6372,#a3adbd);--line:light-dark(#e1dfd6,#26344c);--night:#10223b;--gold:#f2b705;--goldInk:light-dark(#8a6500,#f2c94c);--ok:light-dark(#1d7a4f,#5fd39b);--bad:light-dark(#c2412d,#ff8a75);--soft:light-dark(#f1efe6,#1b2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:inherit}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--night);color:#f3f6fb;position:relative;overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;font-weight:900;margin:6px 0 14px;text-wrap:balance}
+.date{color:#c9d4e6;font-size:15px}
+.lead{color:#dbe3ef;max-width:34em;margin:0 0 18px}
+.how{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.how li{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 14px;font-size:15px}
+.jarbox{text-align:center}
+.jarbox svg{width:100%;max-width:300px;height:auto}
+.score{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--gold);line-height:1.1}
+.rank{color:#dbe3ef;font-size:15px}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:8px;padding:10px max(5vw,16px);max-width:1200px;margin:0 auto}
+.scroll a{flex:none;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px;background:var(--soft);display:flex;gap:6px;align-items:center}
+.scroll a b{color:var(--goldInk);font-weight:700}
+@media(max-width:900px){nav.toc{position:static}}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3.5vw,40px);margin:0 auto 28px;max-width:1100px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mute);font-size:15px}
+.tag{background:var(--night);color:#fff;border-radius:6px;padding:1px 10px;font-weight:700}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.25;margin:8px 0 16px;text-wrap:balance}
+h3{font-size:19px;margin:26px 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.key{background:var(--soft);border-radius:12px;padding:14px 18px;margin:16px 0}
+.key ul{margin:4px 0 0;padding-left:1.2em}
+.box{border-left:4px solid var(--gold);padding:4px 0 4px 16px;margin:0 0 18px}
+.box h3{margin-top:0}
+.box p,.box ul{margin:6px 0}
+.box ul{padding-left:1.2em}
+.think{background:var(--soft);border-radius:12px;padding:12px 18px}
+sup a{color:var(--goldInk);text-decoration:none;font-weight:700;padding:0 1px}
+.quiz{margin-top:26px;border-top:2px dashed var(--line);padding-top:6px}
+.q{margin:18px 0}
+.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{font:inherit;font-size:16px;text-align:left;min-height:48px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;line-height:1.45}
+.opts button:hover:not(:disabled){border-color:var(--gold)}
+.opts button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opts button:disabled{cursor:default}
+.opts button.right{border-color:var(--ok);background:light-dark(#e8f6ee,#173829)}
+.opts button.wrong{border-color:var(--bad);background:light-dark(#fdecea,#3a1f1b)}
+.fb{margin:8px 0 0;font-size:16px}
+.fb.ok b{color:var(--ok)}.fb.no b{color:var(--bad)}
+.src{margin-top:24px;font-size:15px;color:var(--mute)}
+.src ol{padding-left:1.4em;margin:6px 0}
+.src a{overflow-wrap:anywhere}
+footer.band{background:var(--night);color:#e6ecf5;text-align:center}
+footer .btn{font:inherit;font-size:16px;min-height:44px;padding:8px 22px;border-radius:999px;border:2px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;margin-top:10px}
+footer .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.small{font-size:14px;color:#b8c3d6}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}to{transform:none;opacity:1}}
+.newstar{animation:drop .7s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){.newstar{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){.hero,.grid{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.jarbox svg{max-width:220px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <svg class="sky" id="sky" aria-hidden="true"></svg>
+  <div class="wrap hero">
+    <div>
+      <a href="../" style="color:#c9d4e6;font-size:15px;text-decoration:none">← 回 Quantastro 首頁</a>
+      <div class="date">2026 年 12 月 28 日 整理</div>
+      <h1>科學新聞星星站</h1>
+      <p class="lead">今年最後一期，主角是三台很厲害的機器：在火星工作最久的探測車、第一次整艘收回來的巨型火箭，還有 49 歲又重新開始回報的太空船。用國中生讀得懂的話整理好了，讀完回答問題：第一次就答對得 3 顆星，第二次答對得 2 顆，之後答對得 1 顆。</p>
+      <ul class="how"><li>1. 讀新聞速讀</li><li>2. 看先備與延伸</li><li>3. 回答問題拿星星</li></ul>
+    </div>
+    <div class="jarbox">
+      <svg id="jar" viewBox="0 0 240 280" role="img" aria-label="星星罐"></svg>
+      <div class="score" id="score">0 / 0</div>
+      <div class="rank" id="rank">星星見習生</div>
+    </div>
+  </div>
+</header>
+<nav class="toc"><div class="scroll" id="toc"></div></nav>
+<main class="band" id="main"></main>
+<footer class="band">
+  <div class="wrap">
+    <div class="score" id="score2">0 / 0</div>
+    <p id="rank2" style="margin:4px 0 0">星星見習生</p>
+    <button class="btn" id="reset" type="button">全部重新挑戰</button>
+    <p class="small">星星數是你每題的最佳紀錄，登入好奇島時會記進你的成就；重新挑戰只會清掉作答，不會扣掉已經拿到的星星。新聞內容依各篇附的資料來源整理，數字如有不同報導，以括號說明。</p>
+  </div>
+</footer>
+<script>
+{
+const NEWS=[
+{id:"cur",tag:"太空任務",date:"2026/12/23",title:"好奇號破紀錄：在火星表面工作最久的探測車",
+sum:[
+"12 月 23 日，NASA 的火星探測車「好奇號」工作滿 5,112 個火星日，比前輩「機會號」多了一天，成為在火星表面工作最久的任務<sup><a href='#cur-s1'>[1]</a></sup><sup><a href='#cur-s2'>[2]</a></sup>。火星的一天是 24 小時 39 分鐘，比地球長一點，所以 5,112 個火星日大約等於地球上的 14 年又 4 個多月。",
+"為了慶祝，好奇號拍了一張自拍，這是它五年來的第一張。它把相機裝在 2 公尺多長的機械手臂上，像拿自拍棒一樣，12 月 11 日換了 57 個位置、拍了 57 張，再傳回地球拼起來；12 月 17 日又用桅杆上的相機補拍上方的風景<sup><a href='#cur-s1'>[1]</a></sup>。",
+"好奇號 2012 年降落在蓋爾隕石坑，2014 年開始爬坑裡的夏普山。這座山高約 5 公里，今年 8 月 26 日，它爬升的高度達到 1 公里<sup><a href='#cur-s1'>[1]</a></sup>。它最近還在自拍的地方鑽了一塊岩石樣本，因為科學家在那裡發現像米粒一樣大的結晶薄片。"],
+key:["好奇號工作 5,112 個火星日，比機會號多一天","自拍照由 57 張照片加上補拍的風景拼成","它正在爬夏普山，已經爬升 1 公里"],
+pre:["<b>火星日</b>：火星自轉一圈的時間，約 24 小時 39 分鐘，英文叫 sol。","<b>探測車</b>：有輪子、可以在星球表面移動做實驗的機器人。","<b>隕石坑</b>：太空岩石撞擊地面留下的大坑。"],
+ext:["<b>自拍照裡為什麼看不到手臂？</b>每張照片裡手臂的位置都不同，拼接時選用沒有拍到手臂的部分，手臂就幾乎「消失」了。","<b>為什麼五年才拍一次？</b>手臂的煞車會磨損，工程師要省著用。這次改良了動作，磨損和平常工作一天差不多。","<b>為什麼要爬山？</b>山的岩石一層一層堆起來，像一本書。越往上走，讀到的是越晚的火星歷史，可以知道火星怎麼從有水變成乾燥。"],
+think:"好奇號原本的主要任務只有大約兩年，卻工作了 14 年。如果你是工程師，要讓一台沒有人能去修的機器用這麼久，你會注意哪些事？",
+qs:[
+{q:"好奇號這次打破的是什麼紀錄？",o:["在火星上跑得最快","在火星表面工作最久","第一個降落火星","在火星上跑得最遠"],a:1,e:"它工作了 5,112 個火星日，比機會號多一天。這是「最久」，不是「最遠」。"},
+{q:"好奇號的自拍照是怎麼拍出來的？",o:["請太空人幫忙拍","用地球上的望遠鏡拍","旁邊的外星人幫忙按快門","用手臂上的相機拍很多張，再拼成一張"],a:3,e:"手臂換了 57 個位置拍照，傳回地球後拼接起來，再補上風景。"},
+{q:"同樣是過 100 天，火星日和地球日相比，哪一個花的時間比較長？",o:["100 個火星日，因為火星的一天比較長","100 個地球日，因為地球比較大","完全一樣長","火星沒有白天和晚上，不能比"],a:0,e:"火星一天約 24 小時 39 分鐘，100 個火星日會比 100 個地球日多出大約 66 小時。"}],
+src:[["NASA：NASA's Curiosity Mars Rover Becomes Longest-Operating Surface Mission","https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"],["Phys.org：NASA's Curiosity Mars rover sets record for longest-operating surface mission","https://phys.org/news/2026-12-nasa-curiosity-mars-rover-longest.html"],["首頁照片：好奇號在火星的自拍（NASA/JPL-Caltech/MSSS；本站裁切）","https://www.nasa.gov/missions/mars-science-laboratory/curiosity-rover/nasas-curiosity-mars-rover-becomes-longest-operating-surface-mission/"]]},
+
+{id:"ship",tag:"太空任務",date:"2026/12/22",title:"星艦兩節都被「筷子」夾住：整艘軌道火箭第一次完整回收",
+sum:[
+"美國時間 12 月 21 日下午，SpaceX 的巨型火箭「星艦」從德州出發，進行第 16 次試飛。它高約 124 公尺，差不多是 40 層樓。起飛約 6 分半鐘後，下面的助推器飛回發射場，被發射塔上兩支像筷子的巨大手臂接住<sup><a href='#ship-s1'>[1]</a></sup>。",
+"上面那一節太空船繼續進入軌道，放出 24 顆星鏈衛星，隔天 12 月 22 日也飛回來，同樣被發射塔接住，全程大約 22 個半小時<sup><a href='#ship-s1'>[1]</a></sup><sup><a href='#ship-s2'>[2]</a></sup>。媒體報導，這是史上第一次把一整艘飛上軌道的火箭完整收回來<sup><a href='#ship-s2'>[2]</a></sup><sup><a href='#ship-s3'>[3]</a></sup>。",
+"不過「收回來」還不等於「能再飛」：這艘火箭接下來要檢查、整理，真的再飛一次才算重複使用。NASA 也選了星艦當登月小艇，計畫明年先在地球軌道測試它和獵戶座太空船對接（各報導的時間不同，有的寫夏天，有的寫年底），2028 年再載人登月<sup><a href='#ship-s1'>[1]</a></sup><sup><a href='#ship-s3'>[3]</a></sup>。"],
+key:["星艦第 16 次試飛，兩節都被發射塔接住","這是整艘軌道火箭第一次完整回收","收回來之後能不能再飛，還要等以後證明"],
+pre:["<b>軌道</b>：物體繞著地球轉的路線。要進入低軌道，速度大約要每秒 7.8 公里。","<b>多節火箭</b>：火箭分成好幾節，燃料用完的那一節會先分離，讓剩下的部分變輕。","<b>助推器</b>：最下面、推力最大的一節，負責把火箭推離地面。"],
+ext:["<b>以前的火箭怎麼辦？</b>大部分火箭用一次就丟，像搭一趟飛機就把飛機丟掉。獵鷹 9 號能回收下面那一節，但上面那一節不會回收；太空梭每次也要丟掉一個大燃料箱。","<b>上面那節為什麼更難回收？</b>它從軌道回來時速度非常快，前方的空氣被壓縮，溫度變得很高，所以外面貼了約兩萬片隔熱磚。這次只掉了兩片。","<b>前一次失敗了</b>：11 月第 15 次試飛，助推器沒有接成，最後在海上爆炸。工程就是從失敗中找原因、再改進。"],
+think:"火箭能重複使用，上太空會變便宜，發射次數也會變多。這會帶來哪些好處？又可能有哪些問題（例如太空垃圾、噪音、天文觀測）？",
+qs:[
+{q:"這次星艦試飛，為什麼被稱為「第一次」？",o:["第一次有火箭飛上太空","第一次有火箭登陸月球","第一次把整艘飛上軌道的火箭都收回來","第一次有火箭載人"],a:2,e:"助推器和太空船兩節都被發射塔接住，整艘都收回來了。"},
+{q:"為什麼上面那一節（太空船）比助推器更難回收？",o:["它從軌道回來速度非常快，會產生很高的溫度","它比較漂亮，怕刮傷","它沒有名字","它上面坐滿了乘客"],a:0,e:"高速衝進大氣層時，前方空氣被壓縮而變得很熱，所以需要隔熱磚保護。"},
+{q:"下面哪一句話最準確？",o:["這艘火箭已經證明可以飛一百次","火箭成功收回來了，但能不能再飛還需要證明","星艦這次已經載太空人登月","所有火箭從以前就都能完整回收"],a:1,e:"「回收」和「重複使用」是兩件事，收回來之後還要檢查，再飛一次才算數。"}],
+src:[["Space.com：SpaceX launches Starship Flight 16 megarocket, catches booster","https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-super-heavy-catch-starlink-satellites"],["Space.com：SpaceX achieves 'holy grail of rocketry' with back-to-back Starship landings","https://www.space.com/space-exploration/launches-spacecraft/spacex-starship-flight-16-ship-landing-holy-grail-of-rocketry-success"],["UPI：SpaceX Starship successfully lands at launch site for first time","https://www.upi.com/Top_News/US/2026/12/22/starship-successfully-lands/1831797970417"]]},
+
+{id:"voy",tag:"太空任務",date:"2026/12/22",title:"失聯資料一個多月，49 歲的航海家 1 號又開始回報了",
+sum:[
+"離地球最遠的太空船「航海家 1 號」又能傳科學資料回來了。11 月 14 日起，它只傳回一個空的無線電訊號，像電話接通了卻沒有人說話，裡面沒有任何資料<sup><a href='#voy-s2'>[2]</a></sup>。",
+"工程師判斷，問題出在負責整理資料的電腦。他們找出 45 年前一次類似狀況的紀錄，參考當時的做法，把電腦恢復成正常設定。12 月 8 日，太空船的「健康報告」先回來了；12 月 17 日下令傳科學資料，12 月 19 日地球就收到了<sup><a href='#voy-s1'>[1]</a></sup><sup><a href='#voy-s3'>[3]</a></sup>。",
+"為什麼要等兩天？因為它太遠了。11 月 19 日，航海家 1 號離地球大約「一光日」，也就是 259 億公里，無線電波用光速跑也要一整天<sup><a href='#voy-s2'>[2]</a></sup>。命令過去一天，回答回來又一天。工程師明年初還要再幫它校正電腦的時鐘<sup><a href='#voy-s1'>[1]</a></sup>。"],
+key:["航海家 1 號一個多月沒有資料，現在恢復了","工程師靠 45 年前的紀錄找到修理方法","它離地球約一光日，一問一答要兩天"],
+pre:["<b>無線電波</b>：一種眼睛看不見的光，和光跑得一樣快，每秒約 30 萬公里。","<b>光日</b>：光走一天的距離，約 259 億公里。它是距離，不是時間。","<b>星際空間</b>：太陽風影響範圍以外、恆星和恆星之間的空間。"],
+ext:["<b>航海家 1 號去了哪裡？</b>它在 1977 年發射，1979 年飛過木星、1980 年飛過土星，2012 年進入星際空間。","<b>它靠什麼發電？</b>離太陽太遠，太陽能板沒有用。它帶了一顆「核電池」，用放射性物質放出的熱來發電，每年電力都會少一點，所以要陸續關掉儀器。","<b>給外星人的唱片</b>：船上有一張鍍金唱片，錄了地球上的聲音、音樂和 55 種語言的問候。"],
+think:"這次能修好，是因為 45 年前有人把狀況仔細寫下來。你有沒有什麼事情，值得現在記錄下來，留給以後的自己或別人？",
+qs:[
+{q:"11 月到 12 月初，航海家 1 號出了什麼狀況？",o:["撞上小行星","掉回地球","被外星人帶走","還有訊號，但裡面沒有資料"],a:3,e:"無線電訊號還在，但沒有帶任何資料，像電話接通了卻沒有聲音。"},
+{q:"如果地球現在對航海家 1 號說「你好」，它收到後馬上回答，我們大約多久後會聽到？",o:["一秒鐘","兩天","一年","一萬年"],a:1,e:"去程約一天、回程約一天，一來一回大約要兩天。"},
+{q:"這次工程師能找到修理方法，重要的幫手是什麼？",o:["一艘載著維修員的太空船","全新的太空望遠鏡","45 年前留下來的紀錄","一顆新的電池"],a:2,e:"舊文件記錄了一次類似的狀況，幫助工程師找到做法。做紀錄真的很重要！"}],
+src:[["NASA：NASA's Voyager 1 Returns Science Data to Earth Again","https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/"],["NASA：Voyager 1 Engineers Analyze Data Issue, Ready to Confirm Light-day","https://science.nasa.gov/blogs/voyager/2026/11/18/voyager-1-engineers-analyze-data-issue-ready-to-confirm-light-day/"],["Astrobiology：Voyager 1 Interstellar Probe Returns Science Data To Earth Again","https://astrobiology.com/2026/12/23/voyager-1-interstellar-probe-returns-science-data-to-earth-again/"]]},
+
+{id:"sky",tag:"本週抬頭看",date:"2027/1/4 清晨",title:"象限儀座流星雨：新年第一場流星雨",
+sum:[
+"新年的第一場流星雨來了！象限儀座流星雨最多的時候，在世界時 1 月 4 日凌晨 3 點半左右<sup><a href='#sky-s1'>[1]</a></sup><sup><a href='#sky-s2'>[2]</a></sup>，換成台灣時間是 1 月 4 日早上 11 點半，那時天已經亮了。所以台灣最適合看的時間，是 1 月 4 日（星期一）清晨 4 點到 5 點半。",
+"在非常理想的狀況下，它每小時可以有 80 顆以上（各報導估計不同，約 80～120 顆）<sup><a href='#sky-s2'>[2]</a></sup><sup><a href='#sky-s3'>[3]</a></sup>。但這場流星雨很「短」，熱鬧的時間只有大約 6 小時，台灣看到的是高峰前的階段，實際數量會少很多，在沒有光害的地方才比較有機會。",
+"好消息是今年月亮幫忙：1 月 4 日只剩細細的殘月，凌晨 3 點半左右才從東邊升起，月光不太會影響。流星從北斗七星斗柄附近的方向射出來，清晨時在東北方的天空。"],
+key:["台灣最適合看的時間：1 月 4 日清晨 4 點到 5 點半","高峰在台灣的白天，所以看到的數量會比較少","今年只有細細的殘月，月光影響小"],
+pre:["<b>流星雨</b>：地球每年經過太空中的碎屑帶，短時間內出現很多流星。","<b>世界時</b>：全世界共用的標準時間。台灣時間 = 世界時 + 8 小時。","<b>輻射點</b>：流星看起來像從那裡射出來的一點。"],
+ext:["<b>天上找不到「象限儀座」</b>：這個星座以前真的有，名字來自古代量星星高度的儀器，後來國際上統一成 88 個星座，它沒有被選進去。它的位置現在屬於牧夫座附近。","<b>碎屑從哪裡來？</b>大多數流星雨來自彗星，象限儀座的來源是編號 2003 EH1 的小天體，很多天文學家認為它是一顆已經不活躍的彗星。","<b>出門前注意</b>：清晨很冷，要穿暖，也要有大人陪同，並選安全的地方。"],
+think:"同一場流星雨，為什麼有的國家看得到最熱鬧的時候，有的國家卻剛好是白天？試著用地球自轉來解釋。",
+qs:[
+{q:"高峰在世界時 1 月 4 日凌晨 3 點半，換成台灣時間大約是幾點？",o:["1 月 3 日晚上 7 點半","1 月 4 日凌晨 3 點半","1 月 4 日早上 11 點半","1 月 5 日半夜 12 點"],a:2,e:"台灣時間比世界時快 8 小時，3 點半加 8 小時就是 11 點半。"},
+{q:"為什麼今年月光不太會影響這場流星雨？",o:["月亮只剩細細的殘月，快天亮前才升起","那天剛好是滿月","月亮被太陽擋住了一整年","流星比月亮還要亮"],a:0,e:"1 月 4 日接近新月，月亮只剩細細一彎，月光很弱。"},
+{q:"「象限儀座」為什麼在現在的星座圖上找不到？",o:["它的星星都爆炸了","它只有南極看得到","它是一顆行星","它是以前的星座，沒有被選進現在的 88 個星座"],a:3,e:"它是舊的星座名稱，後來沒有列入國際統一的 88 個星座，只留在流星雨的名字裡。"}],
+src:[["美國流星學會（AMS）：Meteor Shower Calendar","https://www.amsmeteors.org/calendar/"],["Outer Space Trip：Quadrantids 2027","https://outerspacetrip.com/guides/quadrantid-meteor-shower/"],["Aurora Hour：Meteor Showers in January 2027","https://aurorahour.com/meteor-showers/january/"]]}
+];
+const KEY="sci-news-20261228-stars",SKEY="sci-news-20261228-state";
+const ORDER=[];NEWS.forEach(n=>n.qs.forEach((q,i)=>ORDER.push(n.id+"-"+i)));
+const TOTAL=ORDER.length,MAX=TOTAL*3;
+let st={},stars=new Array(TOTAL).fill(0);
+try{st=JSON.parse(localStorage.getItem(SKEY)||"{}")||{}}catch(e){st={}}
+try{const s=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(s))s.forEach((v,i)=>{if(i<TOTAL)stars[i]=+v||0})}catch(e){}
+const ent=k=>st[k]||(st[k]={w:[],ok:false});
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(st));localStorage.setItem(KEY,JSON.stringify(stars))}catch(e){}};
+const solved=k=>!!(st[k]&&st[k].ok);
+const sumOf=n=>n.qs.reduce((a,q,i)=>a+stars[ORDER.indexOf(n.id+"-"+i)],0);
+const L="ABCD";
+const art=n=>`<article id="${n.id}">
+<div class="meta"><span class="tag">${n.tag}</span><span>${n.date}</span><span id="${n.id}-got"></span></div>
+<h2>${n.title}</h2>
+<div class="grid"><div>
+<h3>新聞速讀</h3>${n.sum.map(p=>`<p>${p}</p>`).join("")}
+<div class="key"><b>三句話記重點</b><ul>${n.key.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+</div><div>
+<div class="box"><h3>先備知識</h3><ul>${n.pre.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="box"><h3>延伸加廣</h3><ul>${n.ext.map(k=>`<li>${k}</li>`).join("")}</ul></div>
+<div class="think"><b>想一想（沒有標準答案）</b><br>${n.think}</div>
+</div></div>
+<div class="quiz"><h3>小測驗：一次答對得 3 顆星</h3>
+${n.qs.map((q,i)=>`<div class="q" data-k="${n.id}-${i}"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button type="button" data-j="${j}">${L[j]}. ${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("")}
+</div>
+<div class="src"><b>資料來源</b><ol>${n.src.map((s,i)=>`<li id="${n.id}-s${i+1}"><a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a></li>`).join("")}</ol></div>
+</article>`;
+document.getElementById("main").innerHTML=NEWS.map(art).join("");
+const Q={};NEWS.forEach(n=>n.qs.forEach((q,i)=>Q[n.id+"-"+i]=q));
+const starPath=(cx,cy,r)=>{let d="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?r*.45:r;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(1)+" "+(cy+rr*Math.sin(a)).toFixed(1)}return d+"Z"};
+const slots=[];for(let row=0;slots.length<TOTAL;row++){const n=row%2?3:4,x0=row%2?84:66;for(let c=0;c<n&&slots.length<TOTAL;c++)slots.push([x0+c*36,232-row*34])}
+let lastCount=-1;
+function drawJar(){
+  const got=ORDER.filter(solved).length,pts=stars.reduce((a,b)=>a+b,0);
+  const s=document.getElementById("jar");
+  let h=`<defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".25" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+  <rect x="78" y="14" width="84" height="22" rx="6" fill="#c98f2a"/><rect x="78" y="14" width="84" height="7" rx="3" fill="#e6b450"/>
+  <path d="M84 36 h72 v14 q38 10 38 48 v138 q0 26 -26 26 h-96 q-26 0 -26 -26 v-138 q0 -38 38 -48 z" fill="url(#gl)" stroke="#cfe0f5" stroke-opacity=".7" stroke-width="3"/>`;
+  for(let i=0;i<TOTAL;i++){const [x,y]=slots[i];const on=i<got;
+    h+=`<path class="${on&&i>=lastCount&&lastCount>=0?"newstar":""}" d="${starPath(x,y,on?17:13)}" fill="${on?"#f2b705":"none"}" stroke="${on?"#ffe08a":"#cfe0f5"}" stroke-opacity="${on?1:.25}" stroke-width="2" stroke-linejoin="round"/>`}
+  h+=`<path d="M60 110 q-6 50 0 110" stroke="#fff" stroke-opacity=".35" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  s.innerHTML=h;lastCount=got;
+  const ranks=[[0,"星星見習生"],[10,"觀星小隊員"],[20,"太空研究員"],[30,"新聞達人"],[MAX,"宇宙小博士！全部一次答對"]];
+  let r="";for(const [m,t] of ranks)if(pts>=m)r=t;
+  for(const id of["score","score2"])document.getElementById(id).textContent=`★ ${pts} / ${MAX}`;
+  for(const id of["rank","rank2"])document.getElementById(id).textContent=`${r}（答對 ${got} / ${TOTAL} 題）`;
+  document.getElementById("toc").innerHTML=NEWS.map(n=>`<a href="#${n.id}">${n.tag}：${n.title.split(/[，：]/)[0]} <b>★${sumOf(n)}/${n.qs.length*3}</b></a>`).join("");
+  NEWS.forEach(n=>{document.getElementById(n.id+"-got").textContent=`本篇星星 ★ ${sumOf(n)} / ${n.qs.length*3}`});
+}
+function paint(div){
+  const k=div.dataset.k,q=Q[k],s=st[k]||{w:[],ok:false},fb=div.querySelector(".fb");
+  div.querySelectorAll("button").forEach(b=>{const j=+b.dataset.j;b.disabled=s.ok||s.w.includes(j);b.classList.toggle("right",s.ok&&j===q.a);b.classList.toggle("wrong",s.w.includes(j))});
+  if(s.ok){const got=stars[ORDER.indexOf(k)];fb.className="fb ok";fb.innerHTML=`<b>答對了！這題得到 ${"★".repeat(got)}（${got} 顆星）。</b> ${q.e}`}
+  else if(s.w.length){fb.className="fb no";fb.innerHTML="<b>還不對喔！</b>回去看看上面的新聞速讀和先備知識，再選一次。"}
+  else{fb.className="fb";fb.innerHTML=""}
+}
+const all=()=>document.querySelectorAll(".q").forEach(paint);
+document.getElementById("main").addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".opts button");if(!b)return;
+  const div=b.closest(".q"),k=div.dataset.k,s=ent(k),j=+b.dataset.j;if(s.ok||s.w.includes(j))return;
+  if(j===Q[k].a){s.ok=true;const i=ORDER.indexOf(k),earn=Math.max(1,3-s.w.length);stars[i]=Math.max(stars[i],earn)}
+  else s.w.push(j);
+  save();paint(div);drawJar();
+});
+let armed=false;const rb=document.getElementById("reset");
+rb.addEventListener("click",()=>{
+  if(!armed){armed=true;rb.textContent="確定要清空星星？再按一次";setTimeout(()=>{armed=false;rb.textContent="全部重新挑戰"},4000);return}
+  armed=false;rb.textContent="全部重新挑戰";st={};lastCount=-1;save();
+  all();drawJar();window.scrollTo(0,0);
+});
+const sky=document.getElementById("sky");
+const drawSky=()=>{const W=sky.clientWidth,H=sky.clientHeight;let h="",seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<Math.round(W*H/2600);i++){const r=rnd()*1.4+.3;h+=`<circle cx="${(rnd()*W).toFixed(0)}" cy="${(rnd()*H).toFixed(0)}" r="${r.toFixed(1)}" fill="#fff" opacity="${(rnd()*.6+.2).toFixed(2)}"/>`}
+  sky.setAttribute("viewBox",`0 0 ${W} ${H}`);sky.innerHTML=h};
+const ro=new ResizeObserver(drawSky);ro.observe(sky);
+all();drawJar();
+}
+</script>
+</body>
+</html>
