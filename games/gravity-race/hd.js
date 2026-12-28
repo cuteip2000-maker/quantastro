@@ -1,15 +1,33 @@
-/* 高畫質：岩石裂紋、粗糙度、縫隙變暗、輪廓光、火焰發光、電影感色調。目前只有火星賽道有。
+/* 高畫質：岩石裂紋、粗糙度、縫隙變暗、輪廓光、火焰發光、電影感色調。目前火星和木衛二賽道有。
    「順暢」就是原來的畫面，兩邊用同一份場景，只換材質和最後的處理，所以比賽中也能切換。 */
-const HD={on:false,time:{value:0}},HDOK=()=>W&&W.def.id==='mars';
+const HD={on:false,time:{value:0}},HDL={
+ mars:{hemi:['#ffc9a8','#6a2c16',1.45],li:3.5,light:'#fff0e0',sun:[.6,.3,.55],sky:['#93573f','#c98260','#e6ab86'],sc:1.7,fog:['#d8906a',70,620],rim:'#ffd2a0',dust:[.45,.19,.08],ct:0},
+ europa:{hemi:['#7fa6dc','#2c4766',.62],li:4.1,light:'#f4f8ff',sun:[.62,.33,-.42],sky:['#020309','#040712','#081022'],sc:1.6,rim:'#8fc4ff',dust:[.62,.75,.86],ct:1}},HDOK=()=>!!(W&&HDL[W.def.id]);
 const hdTex={};function hdT(k){if(!hdTex[k]){const t=hdTex[k]=new T.TextureLoader().load(HDTEX[k]);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;}return hdTex[k];}
-const RIM={value:new T.Color('#ffd2a0')},SUNV={value:new T.Vector3(0,1,0)};
+const RIM={value:new T.Color('#ffd2a0')},DUST={value:new T.Vector3()},SUNV={value:new T.Vector3(0,1,0)};
 
 /* 共用的片段程式：從三個方向貼凹凸圖（形狀再複雜也不會拉長） */
-const TRI=`uniform sampler2D tK,tS;uniform vec3 uRim,uSun;varying vec3 vW,vO;
+const TRI=`uniform sampler2D tK,tS,tI;uniform vec3 uRim,uSun,uDust;varying vec3 vW,vO;
 vec4 tri(sampler2D t,vec3 p,vec3 w,out vec3 d){vec3 a=texture2D(t,p.zy).xyz,b=texture2D(t,p.xz).xyz,c=texture2D(t,p.xy).xyz;vec2 x=a.xy*2.-1.,y=b.xy*2.-1.,z=c.xy*2.-1.;d=vec3(0.,x.y,x.x)*w.x+vec3(y.x,0.,y.y)*w.y+vec3(z.x,z.y,0.)*w.z;return vec4(a.z*w.x+b.z*w.y+c.z*w.z);}
 float lum(vec3 c){return dot(c,vec3(.3,.6,.1));}
 `;
 const KIND={
+ /* 木衛二的冰原：光滑的裸冰會反光，蓋著霜的地方是霧的；裸冰看得到冰裡面的裂紋 */
+ iceGround:`float D=length(vViewPosition),nr=1.-smoothstep(16.,70.,D),fr=1.-smoothstep(45.,190.,D),st=smoothstep(.1,.38,1.-wn.y);float a1=tri(tI,vW*.03,w,d1).x,a2=tri(tK,vW*.05,w,d2).x,a3=tri(tS,vW.zyx*.33,w,d3).x;
+  float big=texture2D(tK,vW.xz*.0052).z,frost=clamp(smoothstep(.5,.74,big+(a2-.6)*.35)+st*.55,0.,1.);wn=normalize(wn+(d1*mix(.8,.5,frost)*(1.-st*.8)+d2*mix(.05,.95,st))*fr+d3*.32*nr*frost);
+  vec3 V=normalize(cameraPosition-vW);vec2 po=V.xz/max(V.y,.22);float deep=texture2D(tI,(vW.xz-po*1.5)*.055+.37).z;deep=mix(.72,deep,fr);vec3 v0=diffuseColor.rgb;float red=smoothstep(-.18,.16,v0.r-v0.b);
+  vec3 ice=mix(vec3(.4,.62,.74),vec3(.035,.15,.27),smoothstep(.3,.85,deep))*mix(.75,1.15,big),k=mix(ice,vec3(.62,.74,.85),frost);k=mix(k,vec3(.3,.1,.05)*mix(.7,1.3,a2),red*mix(.75,.5,frost));
+  diffuseColor.rgb=k*mix(mix(.42,.95,max(st,1.-fr)),1.12,smoothstep(.1,.85,a1))*mix(mix(.85,.32,st),1.16,smoothstep(.25,.8,a2))*mix(1.,mix(.8,1.1,a3),nr*frost);roughnessFactor=mix(mix(.17,.3,1.-deep),.94,max(frost,red*.8));`,
+ /* 冰做的賽道：車輪壓過的地方磨得很亮，兩邊積霜 */
+ iceRoad:`float D=length(vViewPosition),nr=1.-smoothstep(18.,75.,D),lt=abs(vMapUv.x-.5)*24.,on=1.-smoothstep(7.2,8.6,lt);float a1=tri(tI,vW*.07,w,d1).x,a2=tri(tS,vW.zyx*.4,w,d2).x,pat=texture2D(tK,vW.xz*.017).z;
+  float frost=clamp(smoothstep(4.4,8.,lt)*.8+smoothstep(.62,.8,pat)*.55,0.,1.),tr=(exp(-pow((lt-1.35)*1.5,2.))+exp(-pow((lt-4.2)*1.4,2.))*.8)*on;frost*=1.-tr*.75;wn=normalize(wn+d1*.16*(1.-tr*.6)*nr+d2*.24*nr*frost);
+  vec3 V=normalize(cameraPosition-vW);vec2 po=V.xz/max(V.y,.2);float deep=texture2D(tI,(vW.xz-po*.7)*.09).z;vec3 k=diffuseColor.rgb*mix(1.,.62,on*(1.-frost));k+=vec3(.2,.36,.44)*(1.-smoothstep(.25,.8,deep))*(1.-frost)*on*.55;
+  k=mix(k,vec3(.58,.72,.83),frost*mix(.8,.42,on)*mix(1.,.45,smoothstep(6.9,7.1,lt)*(1.-smoothstep(7.95,8.1,lt))))*mix(1.,.72,tr);diffuseColor.rgb=k*mix(.7,1.06,smoothstep(.1,.8,a1))*mix(1.,.5,smoothstep(10.4,12.1,lt)*(1.-step(12.25,lt)));roughnessFactor=mix(mix(.26,.13,tr),.9,frost);`,
+ /* 冰柱和冰塊：背光的時候會透出藍光，底部靠近地面的地方變暗 */
+ ice:`float a1=tri(tI,vO*.23,w,d1).x,a2=tri(tK,vO*.31,w,d2).x;wn=normalize(wn+d1*.22+d2*.12);float hi=smoothstep(-.2,3.6,vO.y),frost=smoothstep(.35,.95,wn.y+(a2-.6)*.8)*.8;vec3 V=normalize(cameraPosition-vW);
+  diffuseColor.rgb=mix(mix(vec3(.05,.2,.33),vec3(.3,.56,.72),hi*.6+(1.-a1)*.5),vec3(.72,.83,.92),frost)*mix(.35,1.,smoothstep(-.1,.9,vO.y))*mix(.75,1.08,a2);roughnessFactor=mix(.14,.8,frost);
+  float bk=pow(clamp(dot(-V,uSun)*.5+.5,0.,1.),2.);glow=vec3(.05,.22,.36)*(.18+1.25*bk)*(1.-frost*.7)*mix(.5,1.25,hi)*mix(.7,1.2,a1);`,
+ berg:`float a1=tri(tK,vW*.17,w,d1).x,a2=tri(tI,vW*.12,w,d2).x;wn=normalize(wn+d1*.8+d2*.3);float frost=smoothstep(.15,.7,wn.y+(a1-.6)*.7);diffuseColor.rgb=mix(vec3(.12,.3,.42),vec3(.68,.8,.9),frost)*mix(.45,1.15,a1)*mix(.4,1.,smoothstep(-.3,.4,vO.y));roughnessFactor=mix(.32,.92,frost);vec3 V=normalize(cameraPosition-vW);glow=vec3(.03,.12,.2)*(1.-frost)*pow(clamp(dot(-V,uSun)*.5+.5,0.,1.),2.);`,
  /* 平的地方是沙，陡的地方是岩石 */
  ground:`float st=smoothstep(.1,.32,1.-wn.y);float a1=tri(tS,vW*.07,w,d1).x,a2=tri(tK,vW*.045,w,d2).x,a3=tri(tS,vW.zyx*.31,w,d3).x;float nr=1.-smoothstep(25.,90.,length(vViewPosition));
   float fr=1.-smoothstep(50.,190.,length(vViewPosition));a1=mix(.62,a1,fr);
@@ -23,20 +41,20 @@ const KIND={
  /* 路面：壓實的泥土，中間有輪胎痕 */
  road:`float a1=tri(tK,vW*.13,w,d1).x,a2=tri(tS,vW.zyx*.4,w,d2).x;float nr=1.-smoothstep(18.,70.,length(vViewPosition));wn=normalize(wn+d1*.2+d2*.34*nr);float lt=abs(vMapUv.x-.5)*24.,on=1.-smoothstep(7.2,8.6,lt),dust=smoothstep(3.6,7.4,lt)*texture2D(tK,vW.xz*.021).z,tr=exp(-pow((lt-1.35)*1.7,2.))+exp(-pow((lt-4.2)*1.6,2.))*.7;
   vec3 k=diffuseColor.rgb;k=mix(k,vec3(.5,.18,.08),mix(.75,dust*.85,on));k*=mix(1.,.62,tr*on*(.6+.4*texture2D(tS,vec2(vMapUv.x*9.,vMapUv.y*.4)).z));diffuseColor.rgb=k*mix(.62,1.22,a1)*mix(1.,mix(.8,1.12,a2),nr)*mix(1.,.55,smoothstep(10.6,12.1,lt)*(1.-step(12.25,lt)));roughnessFactor=mix(.93,.66,tr*on);`,
- rail:`float a1=tri(tK,vW*.35,w,d1).x;wn=normalize(wn+d1*.3);float g=smoothstep(.55,.2,a1);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.17,.07),g*.7+.25*texture2D(tS,vW.xy*.1+vW.z*.1).z)*mix(.75,1.1,a1);roughnessFactor=mix(.45,.9,g);`,
+ rail:`float a1=tri(tK,vW*.35,w,d1).x;wn=normalize(wn+d1*.3);float g=smoothstep(.55,.2,a1);diffuseColor.rgb=mix(diffuseColor.rgb,uDust*.92,g*.7+.25*texture2D(tS,vW.xy*.1+vW.z*.1).z)*mix(.75,1.1,a1);roughnessFactor=mix(.45,.9,g);`,
  /* 車子：灰色的零件是金屬，深色的是橡膠，其他是烤漆；底部和縫隙變暗，邊緣沾一點沙 */
  car:`vec3 v0=diffuseColor.rgb;float mx=max(v0.r,max(v0.g,v0.b)),mn=min(v0.r,min(v0.g,v0.b)),sa=(mx-mn)/max(mx,.001),me=(1.-smoothstep(.36,.46,sa))*smoothstep(.13,.2,mx)*(1.-smoothstep(.5,.6,mx)),rb=1.-smoothstep(.1,.15,mx);
-  vec3 q=vO;float a1=tri(tK,q*.42+.2,w,d1).x;wn=normalize(wn+d1*mix(mix(.05,.16,me),.02,rb));float dirt=smoothstep(.62,.25,a1)*smoothstep(1.3,.2,vO.y)*.6*(1.-rb*.8);diffuseColor.rgb=mix(v0,vec3(.45,.19,.08),dirt)*mix(.42,1.,smoothstep(-.6,.55,normalize(wn).y+.35))*mix(.8,1.08,a1);
+  vec3 q=vO;float a1=tri(tK,q*.42+.2,w,d1).x;wn=normalize(wn+d1*mix(mix(.05,.16,me),.02,rb));float dirt=smoothstep(.62,.25,a1)*smoothstep(1.3,.2,vO.y)*.6*(1.-rb*.8);diffuseColor.rgb=mix(v0,uDust,dirt)*mix(.42,1.,smoothstep(-.6,.55,normalize(wn).y+.35))*mix(.8,1.08,a1);
   metalnessFactor=me*(1.-dirt)*.92;roughnessFactor=clamp(mix(mix(mix(mix(.36,.6,smoothstep(.3,.6,mn)),.42,me),.92,rb),.95,dirt)+(.62-a1)*.2,.3,1.);rimK=1.-rb*.85;`,
  fur:`diffuseColor.rgb*=mix(.55,1.05,smoothstep(-.8,.4,wn.y));roughnessFactor=.72;`,
  plain:`float a1=tri(tK,vW*.3,w,d1).x;wn=normalize(wn+d1*.14);diffuseColor.rgb*=mix(.7,1.08,a1)*mix(.6,1.,smoothstep(-.7,.3,wn.y));roughnessFactor=.6;`};
-const hdMats={};let envT=null;
-function hdMat(kind,o={}){if(hdMats[kind]&&!o.map)return hdMats[kind];const rim=kind==='car'||kind==='fur'?.62:kind==='cliff'||kind==='rock'?.16:.1,m=new T.MeshStandardMaterial({vertexColors:!o.map,roughness:.9,metalness:0,envMapIntensity:0,...o});
-  if(kind==='car'||kind==='rail'||kind==='plain'){m.envMap=envT;m.envMapIntensity=kind==='car'?.55:.3;}
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tK:{value:hdT('rock')},tS:{value:hdT('sand')},uRim:RIM,uSun:SUNV});
+const hdMats={};let envT=null;const envs={};
+function hdMat(kind,o={}){if(hdMats[kind]&&!o.map)return hdMats[kind];const ic=/^ice|berg/.test(kind),rim=kind==='car'||kind==='fur'?.62:kind==='cliff'||kind==='rock'?.16:.1,m=new T.MeshStandardMaterial({vertexColors:!o.map,roughness:.9,metalness:0,envMapIntensity:0,...o});
+  if(kind==='car'||kind==='rail'||kind==='plain'||ic){m.envMap=envT;m.envMapIntensity=kind==='car'?.55:ic?1:.3;m.userData.env=1;}
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tK:{value:hdT('rock')},tS:{value:hdT('sand')},tI:{value:hdT('ice')},uRim:RIM,uSun:SUNV,uDust:DUST});
     s.vertexShader='varying vec3 vW,vO;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 w4=vec4(transformed,1.);vO=transformed;\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;\n#endif\nvW=(modelMatrix*w4).xyz;');
-    s.fragmentShader=TRI+s.fragmentShader.replace('#include <normal_fragment_maps>',`float rimK=1.;vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix)),vN2=wn,d1=vec3(0.),d2=d1,d3=d1;vec3 w=pow(abs(wn),vec3(5.));w/=w.x+w.y+w.z;{${KIND[kind]}}normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`)
-     .replace('#include <emissivemap_fragment>',`{float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2);totalEmissiveRadiance+=uRim*f*rimK*${rim.toFixed(2)}*(.35+.65*smoothstep(-.3,.6,dot(vN2,uSun)))*.75;}`).replace('#include <opaque_fragment>','outgoingLight*=min(1.,1.3/max(.001,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));\n#include <opaque_fragment>');};
+    s.fragmentShader=TRI+s.fragmentShader.replace('#include <normal_fragment_maps>',`float rimK=1.;vec3 glow=vec3(0.);vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix)),vN2=wn,d1=vec3(0.),d2=d1,d3=d1;vec3 w=pow(abs(wn),vec3(5.));w/=w.x+w.y+w.z;{${KIND[kind]}}normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`)
+     .replace('#include <emissivemap_fragment>',`{totalEmissiveRadiance+=glow;float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2);totalEmissiveRadiance+=uRim*f*rimK*${rim.toFixed(2)}*(.35+.65*smoothstep(-.3,.6,dot(vN2,uSun)))*.75;}`).replace('#include <opaque_fragment>','outgoingLight*=min(1.,1.3/max(.001,max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))));\n#include <opaque_fragment>');};
   m.customProgramCacheKey=()=>'hd-'+kind;if(!o.map)hdMats[kind]=m;return m;}
 
 /* 有層次的岩壁：一層凸、一層凹，柱狀的大裂縫，底下是碎石坡 */
@@ -55,14 +73,37 @@ function boulderGeo(seed){const r=rng(seed),g=new T.IcosahedronGeometry(1,3),p=g
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let q=1.15;for(const[n,h]of pl){const d=v.dot(n);if(d>.05)q=Math.min(q,h/d);}p.setXYZ(i,v.x*q*1.35,Math.max(-.4,v.y*q),v.z*q*1.1);}g.computeVertexNormals();return merge([[g,'#ffffff']]);}
 
 /* 蓋好火星之後呼叫：放進高畫質專用的岩壁和石頭，和原本的互相切換 */
-function hdWorld(w){w.hd=null;if(w.def.id!=='mars')return;if(!envT)envMake();const A=[],B=[],tag=w.tag;
+function hdWorld(w){w.hd=null;const id=w.def.id;if(!HDL[id])return;envT=envs[id]=envs[id]||envMake(id);for(const k in hdMats)if(hdMats[k].userData.env)hdMats[k].envMap=envT;RIM.value.set(HDL[id].rim);DUST.value.set(...HDL[id].dust);const A=[],B=[],tag=w.tag;
+  if(id==='europa')return hdEuropa(w,A,B,tag);
   tag.ground.userData.hi=hdMat('ground');tag.road.userData.hi=hdMat('road',{map:tag.road.material.map,side:T.DoubleSide});tag.rail.userData.hi=hdMat('rail',{map:tag.rail.material.map,side:T.DoubleSide});
   const split=(L,n,f,mat)=>{for(let k=0;k<n;k++){const m=many(w.g,geoc(f.name+k,()=>[[f(k*7+3),'#ffffff']]),L.filter((_,i)=>i%n===k),mat);if(m){m.visible=false;B.push(m);}}};
   split(tag.mesaL.map(([x,y,z,s,r0,sy])=>[x,y,z,s*.98,r0,sy*1.02]),4,cliffGeo,hdMat('cliff'));split(tag.rockL,4,boulderGeo,hdMat('rock'));A.push(tag.mesa,tag.rock);
   for(const m of tag.wall)m.userData.hi=hdMat('rock');
   w.g.traverse(o=>{if(o.material===CLAY&&!A.includes(o))o.userData.hi=hdMat('plain');});w.hd={A,B};}
-function envMake(){const s=new T.Scene(),t=canvasTex(64,128,(c,a,b)=>{const g=c.createLinearGradient(0,0,0,b);for(const[k,v]of[[0,'#b98a66'],[.38,'#f3cfa0'],[.49,'#ffe9c8'],[.51,'#8a4a2c'],[1,'#4a2012']])g.addColorStop(k,v);c.fillStyle=g;c.fillRect(0,0,a,b);});s.add(new T.Mesh(new T.SphereGeometry(10,24,16),new T.MeshBasicMaterial({map:t,side:T.BackSide})));
-  const sun=new T.Mesh(new T.SphereGeometry(1.1,12,10),new T.MeshBasicMaterial({color:new T.Color(9,8,6.5)}));sun.position.set(5,4,5);s.add(sun);const pm=new T.PMREMGenerator(R3);envT=pm.fromScene(s,.03).texture;pm.dispose();}
+/* 一叢冰柱：六角形的柱子，頂端削尖，每一面都是平的才會閃 */
+function shardGeo(seed){const r=rng(seed+50),L=[],n=5+Math.floor(r()*3);for(let i=0;i<n;i++){const a=i/n*6.283+r()*.8,big=i===0,h=big?4.6+r()*1.2:1.3+r()*2,q=big?.8:.32+r()*.3,g=new T.CylinderGeometry(q*.82,q,h,6,1,true),t=new T.ConeGeometry(q*.82,q*(1.5+r()),6,1,true);t.translate((r()-.5)*q*.5,h/2+t.parameters.height/2,0);
+  /* 尖端歪一點，底邊仍要接在柱子上 */{const p=t.attributes.position,c=g.attributes.position;for(let k=0;k<p.count;k++)if(p.getY(k)<h/2+.01){const j=k%7;p.setXYZ(k,c.getX(j),h/2,c.getZ(j));}}
+  const lean=big?.08:.3+r()*.35,d=big?0:.75+r()*.35,m=at(Math.sin(a)*d,h*.42-.5,Math.cos(a)*d,1,1,1,Math.cos(a)*lean,0,-Math.sin(a)*lean);for(const x of[g,t]){const f=x.toNonIndexed();f.computeVertexNormals();L.push([f,'#ffffff',m]);}}return merge(L);}
+/* 貼地的暗影：石頭、冰柱和房子碰到地面的地方比較暗，看起來才不會浮著 */
+const SHADE=new T.MeshBasicMaterial({map:canvasTex(64,64,(c,a)=>{const g=c.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(4,14,30,.8)');g.addColorStop(.5,'rgba(4,14,30,.45)');g.addColorStop(1,'rgba(4,14,30,0)');c.fillStyle=g;c.fillRect(0,0,a,a);}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),BQ=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+function blobs(w,L){const im=new T.InstancedMesh(BQ,SHADE,L.length),o=new T.Object3D(),n=new T.Vector3(),up=new T.Vector3(0,1,0),h=w.hgt;L.forEach(([x,z,q],i)=>{const e=Math.max(1,q*.6);n.set(h(x-e,z)-h(x+e,z),2*e,h(x,z-e)-h(x,z+e)).normalize();o.position.set(x,h(x,z),z).addScaledVector(n,.14);o.quaternion.setFromUnitVectors(up,n);o.scale.setScalar(q);o.updateMatrix();im.setMatrixAt(i,o.matrix);});im.frustumCulled=false;im.renderOrder=1;im.visible=false;w.g.add(im);return im;}
+/* 有亂流的木星：條紋被雜訊攪動，太陽照不到的那一側是暗的 */
+const JUP=new T.ShaderMaterial({fog:false,uniforms:{tK:{value:null},uSun:SUNV},vertexShader:'varying vec3 o,n;void main(){o=normalize(position);n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 o,n;uniform sampler2D tK;uniform vec3 uSun;void main(){float lo=atan(o.x,o.z),la=o.y;vec2 u=vec2(lo*.62,la*1.1);float a=textureLod(tK,u*vec2(.35,1.3),3.).z-.62,b=textureLod(tK,u*vec2(1.1,3.6)+a*.25,1.5).z-.62,y=la+a*.05+b*.022;
+ float s=sin(y*19.)+.6*sin(y*37.+1.3)+.35*sin(y*71.+.4)+b*1.5;vec3 c=mix(vec3(.4,.17,.075),vec3(.8,.62,.42),smoothstep(-1.1,.9,s));c=mix(c,vec3(.92,.84,.7),smoothstep(.75,1.7,s));c=mix(c,vec3(.5,.36,.27),smoothstep(.55,.95,abs(la))*.8);
+ vec2 g=vec2(mod(lo-PH+3.14159,6.28318)-3.14159,(la+.36)*2.1);float e=length(g*vec2(1.,1.35));c=mix(c,vec3(.88,.74,.56),smoothstep(.36,.27,e));c=mix(c,vec3(.62,.19,.08)*(1.+.25*sin(e*46.)),smoothstep(.245,.2,e));
+ float l=smoothstep(-.12,.75,dot(n,uSun));gl_FragColor=vec4(c*(.012+1.05*l),1.);
+#include <colorspace_fragment>
+}`.replace('PH','(PHA)').replace('PHA','-2.75')});
+function hdEuropa(w,A,B,tag){JUP.uniforms.tK.value=hdT('rock');
+  tag.ground.userData.hi=hdMat('iceGround');tag.road.userData.hi=hdMat('iceRoad',{map:tag.road.material.map,side:T.DoubleSide});tag.rail.userData.hi=hdMat('rail',{map:tag.rail.material.map,side:T.DoubleSide});for(const m of tag.wall)m.userData.hi=hdMat('berg');
+  const split=(L,n,f,mat)=>{for(let k=0;k<n;k++){const m=many(w.g,geoc(f.name+k,()=>[[f(k*7+3),'#ffffff']]),L.filter((_,i)=>i%n===k),mat);if(m){m.visible=false;B.push(m);}}};
+  split(tag.iceL,4,shardGeo,hdMat('ice'));split(tag.rockL,4,boulderGeo,hdMat('berg'));A.push(tag.ice,tag.rock);
+  B.push(blobs(w,[...tag.iceL.map(e=>[e[0],e[2],e[3]*2.5]),...tag.rockL.map(e=>[e[0],e[2],e[3]*2.1]),...tag.base]));tag.planet.userData.hi=JUP;
+  w.g.traverse(o=>{if(o.material===CLAY&&!A.includes(o))o.userData.hi=hdMat('plain');});w.hd={A,B};}
+const ENV={mars:[[0,'#b98a66'],[.38,'#f3cfa0'],[.49,'#ffe9c8'],[.51,'#8a4a2c'],[1,'#4a2012']],europa:[[0,'#05070f'],[.36,'#0b1426'],[.46,'#5d7da0'],[.5,'#c4dcf0'],[.53,'#7f9fbd'],[1,'#274460']]};
+function envMake(id){const s=new T.Scene(),t=canvasTex(64,128,(c,a,b)=>{const g=c.createLinearGradient(0,0,0,b);for(const[k,v]of ENV[id])g.addColorStop(k,v);c.fillStyle=g;c.fillRect(0,0,a,b);});s.add(new T.Mesh(new T.SphereGeometry(10,24,16),new T.MeshBasicMaterial({map:t,side:T.BackSide})));
+  const sun=new T.Mesh(new T.SphereGeometry(1.1,12,10),new T.MeshBasicMaterial({color:new T.Color(9,8,6.5)}));sun.position.set(...HDL[id].sun).multiplyScalar(8);s.add(sun);if(id==='europa'){const j=new T.Mesh(new T.SphereGeometry(2.2,20,14),new T.MeshBasicMaterial({color:'#c99a70'}));j.position.set(1.4,2.7,8.3);s.add(j);}const pm=new T.PMREMGenerator(R3);const e=pm.fromScene(s,.03).texture;pm.dispose();return e;}
 
 /* 噴射火焰：中間白、外面橘，會抖動。亮度超過 1，後面的發光處理才抓得到 */
 const FIRE=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{t:HD.time},vertexShader:'uniform float t;varying float v;varying vec3 n,e;void main(){v=uv.y;vec3 p=position;p.xz*=1.+.22*sin(v*13.+t*42.)*v;vec4 m=modelViewMatrix*vec4(p,1.);n=normalMatrix*normal;e=-m.xyz;gl_Position=projectionMatrix*m;}',
@@ -70,15 +111,15 @@ const FIRE=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.Double
 const GLOWHD=new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(2.1,2,1.8)});
 const GLASSHD=new T.MeshPhongMaterial({color:'#e8f4ff',transparent:true,opacity:.16,shininess:260,specular:'#4a4640',depthWrite:false});
 /* 車底的影子，讓車子看起來踩在地上 */
-const CONT=new T.MeshBasicMaterial({map:canvasTex(64,64,(c,a)=>{const g=c.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(30,8,2,.85)');g.addColorStop(.55,'rgba(30,8,2,.5)');g.addColorStop(1,'rgba(30,8,2,0)');c.fillStyle=g;c.fillRect(0,0,a,a);}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),CQ=new T.PlaneGeometry(4.2,5.6);
+const CONT=new T.MeshBasicMaterial({map:canvasTex(64,64,(c,a)=>{const g=c.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(30,8,2,.85)');g.addColorStop(.55,'rgba(30,8,2,.5)');g.addColorStop(1,'rgba(30,8,2,0)');c.fillStyle=g;c.fillRect(0,0,a,a);}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),CONTM=CONT.map,CQ=new T.PlaneGeometry(4.2,5.6);
 
 /* 換材質。車子和風景都走這裡 */
 function hdApply(root,on){root.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(u.hi){if(!u.lo)u.lo=o.material;o.material=on?u.hi:u.lo;}});}
 function hdCar(k){if(k.hdDone)return;k.hdDone=1;const chars=new Set();k.d.traverse(o=>chars.add(o));k.o.traverse(o=>{if(!o.isMesh)return;if(o.material===CLAY)o.userData.hi=hdMat(chars.has(o)?'fur':'car');else if(o.material===GLOW)o.userData.hi=GLOWHD;else if(o.material===GLASS)o.userData.hi=GLASSHD;});for(const f of k.fl)for(const m of f.children)m.userData.hi=FIRE;
   k.ct=new T.Mesh(CQ,CONT);k.ct.rotation.x=-Math.PI/2;k.ct.position.y=.07;k.ct.renderOrder=1;k.o.add(k.ct);}
 function setHD(want){const on=!!want&&HDOK(),L=W.L0;HD.on=on;if(W.hd){hdApply(W.g,on);for(const m of W.hd.A)m.visible=!on;for(const m of W.hd.B)m.visible=on;}
-  if(HDOK()){hemi.intensity=on?1.45:L.hemi[2];hemi.color.set(on?'#ffc9a8':L.hemi[0]);hemi.groundColor.set(on?'#6a2c16':L.hemi[1]);sunL.intensity=on?3.5:L.li;sunL.color.set(on?'#fff0e0':L.light);W.sunV.set(...(on?[.6,.3,.55]:L.sun)).normalize();SUNV.value.copy(W.sunV);
-    const u=skyM.material.uniforms;u.s.value.copy(W.sunV);u.sc.value.set(L.sunC);['a','b','c'].forEach((k,i)=>u[k].value.set((on?['#93573f','#c98260','#e6ab86']:L.sky)[i]));if(on)u.sc.value.multiplyScalar(1.7);scene.fog.color.set(on?'#d8906a':L.fog[0]);scene.fog.near=on?70:L.fog[1];scene.fog.far=on?620:L.fog[2];}
+  const P=HDL[W.def.id];if(P){hemi.intensity=on?P.hemi[2]:L.hemi[2];hemi.color.set(on?P.hemi[0]:L.hemi[0]);hemi.groundColor.set(on?P.hemi[1]:L.hemi[1]);sunL.intensity=on?P.li:L.li;sunL.color.set(on?P.light:L.light);W.sunV.set(...(on?P.sun:L.sun)).normalize();SUNV.value.copy(W.sunV);
+    const u=skyM.material.uniforms;u.s.value.copy(W.sunV);u.sc.value.set(L.sunC);['a','b','c'].forEach((k,i)=>u[k].value.set((on?P.sky:L.sky)[i]));if(on)u.sc.value.multiplyScalar(P.sc);const f=on?P.fog:L.fog;if(f&&scene.fog){scene.fog.color.set(f[0]);scene.fog.near=f[1];scene.fog.far=f[2];}CONT.map=P.ct?SHADE.map:CONTM;}
   hdCars();}
 function hdCars(){for(const c of typeof cars==='undefined'?[]:cars){if(HD.on||c.k.hdDone){hdCar(c.k);hdApply(c.k.o,HD.on);c.k.ct.visible=HD.on;}}}
 

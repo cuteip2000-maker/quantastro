@@ -30,7 +30,7 @@ seg('#cars',CARS.map(c=>c.n),'v',()=>stage());seg('#animals',ANIMALS.map(a=>a.na
 SUITS.forEach((c,i)=>{if(i>5&&i!==6&&i!==7)return;const b=el('button');b.type='button';b.style.setProperty('--k',c);b.setAttribute('aria-label',['粉紅','橘','黃','綠','藍','紫','白','深藍'][i]);b.onclick=()=>{sv.c=i;save();titleUI();stage();};$('#cols').append(b);});
 $('#nm').value=sv.n;$('#nm').oninput=()=>{sv.n=$('#nm').value.trim().slice(0,8);save();};
 function carUI(){const c=CARS[sv.v];put('#carD',c.d);$('#carB').replaceChildren(...['速度','起步','抓地'].map((n,i)=>{const e=el('span',n),b=el('i');b.style.setProperty('--w',c.bars[i]*20+'%');e.setAttribute('aria-label',`${n} ${c.bars[i]} 格，滿分 5 格`);e.append(b);return e;}));}
-function titleUI(){const on=(q,k)=>[...$(q).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sv[k]));on('#tracks','k');on('#cars','v');carUI();on('#animals','a');on('#cols','c');on('#modes','mode');on('#lvs','lv');put('#qs','畫質：'+(sv.q?'高畫質':'順暢'));show('#qs',TRACKS[sv.k].id==='mars');show('#lvBox',!sv.mode);show('#nmBox',!!sv.mode);
+function titleUI(){const on=(q,k)=>[...$(q).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sv[k]));on('#tracks','k');on('#cars','v');carUI();on('#animals','a');on('#cols','c');on('#modes','mode');on('#lvs','lv');put('#qs','畫質：'+(sv.q?'高畫質':'順暢'));show('#qs',!!HDL[TRACKS[sv.k].id]);show('#lvBox',!sv.mode);show('#nmBox',!!sv.mode);
   [...$('#tracks').children].forEach((b,i)=>{const r=sv.rec[TRACKS[i].id];b.querySelector('em').textContent=TRACKS[i].gt+(r&&r.st?' '+'★'.repeat(r.st):'');});}
 $('#form').onsubmit=e=>{e.preventDefault();document.activeElement.blur();sound();const t=TRACKS[sv.k];if(sv.seen[t.id])return start();brief();};
 /* 第一次到這個地方：先看重力有多大 */
@@ -169,4 +169,4 @@ let slow=0;function loop(t){if(!run)return;requestAnimationFrame(loop);const d=(
   /* 跑不動就降低解析度 */
   if(d<.3){slow=slow*.96+d*.04;if(slow>.028&&pr>.75){pr=Math.max(.75,pr-.25);slow=.017;size();}else if(slow>.036&&HD.on&&!loop.w){loop.w=1;pop('畫面有點卡？按右上角的「高畫質」改成順暢');}}
   try{step(Math.min(d,.1));draw();}catch(e){if(!loop.e){loop.e=1;console.error(e);}}}
-try{initView($('#c'));pr=Math.min(devicePixelRatio||1,1.75);dustInit();hdT('rock');hdT('sand');size();buildWorld(sv.k);stage();addEventListener('resize',size);muteT();titleUI();setPhase('title');requestAnimationFrame(t=>{last=t;loop(t);});}catch(e){show('#nogl',true);show('#title',false);console.error(e);}
+try{initView($('#c'));pr=Math.min(devicePixelRatio||1,1.75);dustInit();hdT('rock');hdT('sand');hdT('ice');size();buildWorld(sv.k);stage();addEventListener('resize',size);muteT();titleUI();setPhase('title');requestAnimationFrame(t=>{last=t;loop(t);});}catch(e){show('#nogl',true);show('#title',false);console.error(e);}
