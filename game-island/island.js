@@ -260,7 +260,7 @@ function build(){
     for(let i=0;i<v.count;i++){const n=N[key(i)].clone().normalize();nn.set([n.x,n.y,n.z],i*3);}g.setAttribute('normal',new T.BufferAttribute(nn,3));return g;}
   const flag=(p,x,y,z,m)=>{cyl(p,.03,.03,1.3,wood2,x,y+.65,z,8);const f=dyn(grp(p,x,y+1.12,z));box(f,.5,.32,.04,m,.27,0,0,.015);anim.push(t=>{f.rotation.y=Math.sin(t*2+x)*.35;});};
 
-  const DIVE_AT=[-6.1,-.2,1.1],MARS_AT=[-5.3,1.5,-3.9];
+  const DIVE_AT=[-6.1,-.2,1.1],MARS_AT=[-5.3,1.5,-3.9],MINI_AT=[5.2,-.5,1.9];
   const BUILD={
     /* 合作冒險：發光大拱門，門後坐著紅岩巨像，前面是三個職業 */
     coop(p,z){
@@ -480,7 +480,25 @@ function build(){
       const mb=grp(p,.65,.15,2.45);cyl(mb,.36,.38,1.05,red,0,.62,0,28);ball(mb,.37,red,0,1.14,0).scale.y=.6;cyl(mb,.42,.42,.12,blk,0,.06,0,28);cyl(mb,.4,.4,.07,wht,0,1.1,0,28);box(mb,.42,.09,.08,blk,0,.92,.34,.03);const en=box(mb,.3,.22,.04,wht,0,.62,.37,.015);ball(mb,.035,red,0,.62,.395);
       const pile=[[-1.5,.42,2.35,1.05,.2],[-.85,.36,2.75,.8,-.35],[-1.3,.87,2.4,.75,.7],[2.55,.36,1.75,.8,.4]];pile.forEach(([x,y,q,s,a])=>{const b=parcel(p,s);b.position.set(x,y,q);b.rotation.y=a;});
       tree(p,-3,.9,.75);tree(p,3.05,-1.5,.8);tree(p,-2.5,-2.4,.9);flag(p,3.1,.1,.9,blue);flag(p,-3.45,.1,-.7,org);
+      BUILD.mini(p);
       return 5.6;},
+    /* 迷你火星送貨：輕鬆玩旁邊的一小片火星，玩具車載著番茄繞一圈，停到頭盔小屋門口時窗戶會亮 */
+    mini(p){const q=grp(p,...MINI_AT),soil=M('#c9683c',{roughness:.95}),dark=M('#9a4527',{roughness:.95}),wht=M('#f4ecde',{roughness:.5}),teal=M('#1d9a90',{roughness:.45}),red=M('#e2402f',{roughness:.5}),gold=M('#ffc23a',{roughness:.3,metalness:.3}),blk=M('#22343a');
+      rock(q,2.35,3.4,{cry:2,den:3,skip:a=>true});cyl(q,2.2,2.32,.24,soil,0,.08,0,40);
+      const path=add(q,new T.TorusGeometry(1.5,.2,6,48),dark,0,.17,0);path.rotation.x=Math.PI/2;path.scale.z=.25;path.castShadow=false;
+      [[-1.95,.2,.35,.22],[1.9,.2,-.75,.26],[.95,.2,1.98,.16],[-.8,.2,-2,.2],[2.02,.2,.6,.15]].forEach(([x,y,z,s])=>clay(q,s,dark,x,y,z,1,.85,1));
+      // 頭盔小屋
+      const h=grp(q,0,.2,-.15);h.rotation.y=.35;ball(h,.95,wht,0,.62,0);const rm=add(h,new T.TorusGeometry(.9,.08,8,40),M('#b9b4ae',{roughness:.4,metalness:.4}),0,.06,0);rm.rotation.x=Math.PI/2;
+      const vm=new T.MeshStandardMaterial({color:'#7a4312',roughness:.2,metalness:.3,emissive:'#ffb648',emissiveIntensity:0}),v=ball(h,.72,vm,0,.86,.36);v.scale.set(1.08,.66,.95);const vr=add(h,new T.TorusGeometry(.7,.06,8,40),org,0,.83,.62);vr.scale.set(1.06,.62,1);vr.rotation.x=-.22;vr.castShadow=false;
+      [-1,1].forEach(s=>{const e=cyl(h,.26,.3,.16,org,s*.95,.72,0,20);e.rotation.z=Math.PI/2;});cyl(h,.02,.03,.5,char,-.4,1.68,-.1,6);ball(h,.06,red,-.4,1.95,-.1);
+      const dg=new T.MeshStandardMaterial({color:'#5a2a14',emissive:'#ffb04a',emissiveIntensity:0});box(h,.42,.5,.1,wht,0,.22,.92,.06);box(h,.3,.4,.04,dg,0,.2,.975,.02);const dr=dyn(grp(h,-.15,.2,1));box(dr,.3,.4,.04,red,.15,0,0,.03);ball(dr,.025,gold,.25,0,.04);
+      // 玩具車
+      const c=dyn(grp(q));c.scale.setScalar(.62);const b=grp(c);box(b,.72,.3,1.2,teal,0,.4,0,.1);box(b,.64,.32,.92,wht,0,.68,-.04,.1);[-1,1].forEach(s=>box(b,.03,.17,.66,blk,s*.32,.7,-.04,.01));box(b,.5,.18,.03,blk,0,.7,.43,.01);[-1,1].forEach(s=>ball(b,.07,G('#ffe9a0',1.1),s*.22,.42,.6).castShadow=false);
+      [[-.12,.98,.18],[.12,.98,-.08],[-.08,.98,-.32]].forEach(([x,y,z])=>{ball(b,.16,red,x,y,z);ball(b,.05,M('#4f9d34'),x,y+.15,z);});
+      const key=dyn(grp(b,0,.5,-.66));[-1,1].forEach(s=>add(key,new T.TorusGeometry(.1,.03,6,18),gold,s*.11,0,0));
+      const wh=[];[-.42,0,.42].forEach(z=>[-1,1].forEach(s=>{const w=dyn(grp(c,s*.4,.2,z)),k=cyl(w,.2,.2,.16,char,0,0,0,16);k.rotation.z=Math.PI/2;const u=cyl(w,.1,.1,.18,gold,0,0,0,12);u.rotation.z=Math.PI/2;box(w,.17,.07,.42,char,0,0,0,.02);wh.push(w);}));
+      // 繞一圈 12 秒，門口停 4 秒
+      const A0=1.22;anim.push(t=>{const u=t%16,m=cl(u/12),e=m*m*(3-2*m),a=A0+e*TAU,on=u>12?Math.sin((u-12)/4*Math.PI):0,r=1.5,sp=u<12?6*m*(1-m):0;c.position.set(Math.cos(a)*r,.24+Math.abs(Math.sin(t*9))*.015*sp,Math.sin(a)*r);c.rotation.y=-a;wh.forEach(w=>w.rotation.x=e*46);key.rotation.z=t*(1+sp*3);vm.emissiveIntensity=on*1.3;dg.emissiveIntensity=on*1.4;dr.rotation.y=-on*1.7;});},
     /* 空地：圍欄、木吊車、木箱、營火 */
     soon(p,z){
       const a0=z.deg*Math.PI/180+Math.PI;rock(p,z.r,5.2,{cry:6,den:7,skip:a=>near(a,a0,.45)});
@@ -543,7 +561,7 @@ function build(){
     const k=Math.max(1,1.62/cam.aspect),d=47*Math.min(k,2.8);S.fog.near=d+8;S.fog.far=d+115;home.t.set(0,w<700?2.5:1.2,1.5);home.p.set(0,(w<700?.46:.37)*d,(w<700?.89:.93)*d).add(home.t);if(!touched){cam.position.copy(home.p);ctl.target.copy(home.t);}}
   const go=(p,t)=>{touched=true;mv={s:performance.now(),p0:cam.position.clone(),t0:ctl.target.clone(),p,t};if(reduce)mv.s=-1e9;};
   fly=id=>{const z=ISLES.find(i=>i.id===id);if(!z)return;const d=z.p.clone().setY(0).normalize(),nar=cam.aspect<1?1.75:1;d.x*=.45;d.z=Math.abs(d.z)+.9;d.normalize();if(id==='race')d.set(.8,0,.6);/* 中央的塔會擋住，從旁邊看 */
-    const t=z.p.clone();t.y+=nar>1?.4:1.3;if(id==='versus'){t.x+=1.6;t.z+=2;t.y-=nar>1?.6:2.4;}/* 連旁邊的擂台一起看到 */if(id==='make'){t.x-=nar>1?1.9:1;t.y+=nar>1?1.3:0;}/* 連旁邊的火星小鎮一起看到 */if(id==='explore')t.x-=nar>1?1.6:1.8;/* 連旁邊的火星和冰山一起看到 */go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
+    const t=z.p.clone();t.y+=nar>1?.4:1.3;if(id==='versus'){t.x+=1.6;t.z+=2;t.y-=nar>1?.6:2.4;}/* 連旁邊的擂台一起看到 */if(id==='make'){t.x-=nar>1?1.9:1;t.y+=nar>1?1.3:0;}/* 連旁邊的火星小鎮一起看到 */if(id==='explore')t.x-=nar>1?1.6:1.8;/* 連旁邊的火星和冰山一起看到 */if(id==='easy'){t.x+=nar>1?1.5:1.6;t.z+=.6;t.y-=.5;}/* 連旁邊的送貨車一起看到 */go(t.clone().add(d.multiplyScalar(19*nar)).setY(t.y+7.5*nar),t);};
   $('#home').onclick=()=>{mark(null);go(home.p.clone(),home.t.clone());};
   R.domElement.addEventListener('wheel',()=>{touched=true;mv=null;},{passive:true});
 

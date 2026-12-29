@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<script src="../qa.js?v=d708a7b8"></script>
+<base href="mini-delivery/">
+<title>迷你火星送貨</title>
+<meta name="description" content="開一台玩具大小的發條火星車跑五趟送貨：番茄、冰塊、零件、小夜燈和生日蛋糕。穿過比車還高的石頭、薄冰、沙塵暴和黑夜，送到頭盔、罐頭、工具箱、靴子和火箭改成的小屋。每趟約 30 秒，低年級也能玩。">
+<meta property="og:title" content="迷你火星送貨">
+<meta property="og:image" content="https://quantastro.org/images/mini-delivery.jpg">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=260a5265">
+<style>.home{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#2b130c66;font-size:15px;color:inherit;text-decoration:none}.home:focus-visible{outline:3px solid var(--sun)}#menuB:not([hidden])~.home{display:none}</style>
+</head>
+<body>
+<canvas id="c" aria-label="玩具火星車開在火星基地的小路上"></canvas>
+<div id="fade"></div>
+
+<main id="title">
+  <h1>迷你火星送貨</h1>
+  <p id="sub"></p>
+  <ul id="routes" aria-label="選路線"></ul>
+  <div class="row"><button id="go" class="go" type="button" disabled>準備中</button><p class="how" id="how"></p></div>
+</main>
+
+<div id="hud" hidden>
+  <div id="dist" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V10a6 6 0 0 1 12 0v11zM14.500 14.500v.1"/></svg><b id="m"></b><span>公尺</span></div>
+  <div id="nuts" aria-hidden="true"></div>
+  <p id="tip" aria-live="polite"></p>
+  <button id="boost" type="button" aria-label="發條加速"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="43"/><circle class="g" id="ring" cx="50" cy="50" r="43" pathLength="100"/><g id="key"><circle cx="35" cy="50" r="9"/><circle cx="65" cy="50" r="9"/><path d="M44 50h12"/></g></svg></button>
+</div>
+<div id="tools"><button type="button" id="menuB" hidden>選路線</button><a class="home" href="../../game-island/">回遊戲島</a><button type="button" id="q"></button><button type="button" id="mute">靜音</button></div>
+
+<section id="end" hidden aria-labelledby="endT">
+  <h2 id="endT"></h2>
+  <p id="endS"></p>
+  <ul id="stars"></ul>
+  <button id="next" class="go" type="button"></button>
+  <div class="row"><button id="again" class="sub" type="button">再送一次</button><button id="endM" class="sub" type="button">選路線</button></div>
+</section>
+<div id="nogl" hidden>這台裝置沒辦法顯示 3D 畫面。請換一個瀏覽器，或打開瀏覽器設定裡的硬體加速。</div>
+
+<script src="js/three.min.js?v=bc138621"></script>
+<script src="js/tex.js?v=3231d09d"></script>
+<script src="js/levels.js?v=2eccaccb"></script>
+<script src="js/kit.js?v=92917d37"></script>
+<script src="js/world.js?v=c1b7d4b8"></script>
+<script src="js/props.js?v=4d208c03"></script>
+<script src="js/rover.js?v=8a2aab62"></script>
+<script src="js/post.js?v=8ab8ed4b"></script>
+<script src="js/main.js?v=c3e1dbb4"></script>
+</body>
+</html>
