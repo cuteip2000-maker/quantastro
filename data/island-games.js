@@ -281,6 +281,12 @@ window.ISLAND_ZONES=[
     "isNew": true
    },
    {
+    "title": "星空裡的一家人",
+    "desc": "一部 3 分半的星空故事影片：從地球飛出銀河系，換個地方看，真實的星星和星系就排出微笑、飛鳥、彗星、恐龍等圖案。先猜猜像什麼，再點圖案跳到那一段，最後看看哪些是真的、哪些是想像",
+    "url": "games/star-family.html",
+    "isNew": true
+   },
+   {
     "title": "觀星語",
     "desc": "用中文寫腳本指揮真實星空：找星座、放大 110 個梅西爾天體的照片、拆開 82 對雙星，闖過 10 關，做出自己的星象館節目",
     "url": "games/stargazing-lang.html",
