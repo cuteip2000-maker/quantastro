@@ -7,14 +7,14 @@ function makeKart(a,ci,v=0){
   const o=new T.Group(),q=new T.Group(),col=SUITS[ci%8],dk=mix(col,'#101a3a',.42),B=BODY[v](col,dk);o.add(q);
   add(q,geoc('kart'+v+'-'+ci,()=>B.body()));add(q,geoc('kartG'+v,()=>[-1,1].flatMap(B.glow)),GLOW);
   const d=makeChar(a,ci);d.scale.setScalar(.82);d.position.set(0,B.seat[0],B.seat[1]);d.userData.bl.visible=false;d.userData.lL.rotation.x=d.userData.lR.rotation.x=-1.4;d.userData.aL.rotation.x=d.userData.aR.rotation.x=-1.1;q.add(d);
-  add(q,geoc('kwheelS'+v,()=>[[tor(.23,.045,6.2832,8,20),'#1f2830',at(0,B.seat[0]+.6,B.seat[1]+.62,1,1,1,-.7)]]));
+  const sw=add(q,geoc('kwheelS'+v,()=>[[tor(.23,.045,6.2832,8,20),'#1f2830',at(0,B.seat[0]+.6,B.seat[1]+.62,1,1,1,-.7)]]));
   const wg=(r,b)=>geoc('kw'+v+'-'+r,()=>wheelL(r,b,B.ty,B.rim));
   const wh=[];for(const[x0,z,r,b,st]of B.wh)for(const x of[x0,-x0]){const s=new T.Group();s.position.set(x,r,z);o.add(s);wh.push({s,w:add(s,wg(r,b)),r,z,st:st||0});}
   /* 噴射火焰：後面兩支，往上噴的兩支 */
   const fl=[-1,1].map(k=>{const f=new T.Group();f.position.set(k*B.fl[0],B.fl[1],B.fl[2]);for(const[r,l,c]of[[.3,2.4,'#ff8a2a'],[.18,1.6,'#fff0a8']]){const m=new T.Mesh(new T.ConeGeometry(r,l,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.85,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.z=-l/2;f.add(m);}q.add(f);return f;});
   const up=[-1,1].map(k=>{const m=new T.Mesh(new T.ConeGeometry(.24,1.9,12,1,true),new T.MeshBasicMaterial({color:'#7fe6ff',transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));m.position.set(k*B.up[0],B.up[1]+.98,B.up[2]);q.add(m);return m;});
   const sh=new T.Mesh(new T.CircleGeometry(1.7,22),BLOBM);sh.rotation.x=-Math.PI/2;sh.renderOrder=2;o.add(sh);
-  return{o,q,wh,fl,up,d,sh,hv:B.hover||0,pitch:0,roll:0,sq:0,lean:0};}
+  return{o,q,wh,fl,up,d,sh,sw,hv:B.hover||0,pitch:0,roll:0,sq:0,lean:0};}
 function ghostKart(a,ci,v){const k=makeKart(a,ci,v),m=new T.MeshBasicMaterial({color:'#9fe8ff',transparent:true,opacity:.3,depthWrite:false});k.o.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false;}});for(const f of[...k.fl,...k.up,k.sh])f.visible=false;return k;}
 
 const newCar=(o)=>Object.assign({x:0,z:0,y:0,yaw:0,vx:0,vz:0,vy:0,on:true,s:0,lat:0,prog:0,f:0,boost:0,fuel:1,drift:0,charge:0,air:0,jump:null,best:0,steer:0,in:{t:0,b:0,s:0,d:0},fin:0,out:0,name:'',k:null},o);

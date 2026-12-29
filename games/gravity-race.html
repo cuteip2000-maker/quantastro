@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800;900&display=swap">
-<link rel="stylesheet" href="gravity-race/style.css?v=c8c722e0">
+<link rel="stylesheet" href="gravity-race/style.css?v=4961ded5">
 <link rel="stylesheet" href="gravity-race/site.css?v=66236ec8">
 </head>
 <body class="title">
@@ -44,7 +44,8 @@
 
 <div id="hud" hidden>
   <div id="pos"><b id="rk"></b><div><span id="lap"></span><span id="tm"></span></div></div>
-  <div id="tools"><button type="button" id="qt" hidden></button><button type="button" id="mute">靜音</button><button type="button" id="quit">離開</button></div>
+  <div id="bend" hidden><i id="bnI"></i><b id="bnA"></b><span id="bnD"></span><small id="bnC"></small></div>
+  <div id="tools"><button type="button" id="vw"></button><button type="button" id="qt" hidden></button><button type="button" id="mute">靜音</button><button type="button" id="quit">離開</button></div>
   <canvas id="map" width="300" height="300" aria-hidden="true"></canvas>
   <section id="ask" hidden aria-live="polite"><b id="askQ"></b><div id="askA"><span></span><span></span><span></span></div></section>
   <div id="big" aria-live="polite"></div>
@@ -52,7 +53,7 @@
   <div id="fly" hidden><b></b><span></span></div>
   <div id="focus" hidden>點一下畫面，就能用鍵盤開車</div>
   <div id="dash"><div id="sp"><b id="spd">0</b><small>公里／小時</small></div><div id="fuel" aria-label="噴射瓶"><i></i><i></i><i></i></div><span id="gv"></span></div>
-  <div id="keys"><kbd>W</kbd> <kbd>S</kbd> 油門、煞車　<kbd>A</kbd> <kbd>D</kbd> 轉彎<br><kbd>空白鍵</kbd> 轉彎時甩尾，放開會噴射<br><kbd>E</kbd> 用噴射瓶　<kbd>R</kbd> 回到路中間</div>
+  <div id="keys"><kbd>W</kbd> <kbd>S</kbd> 油門、煞車　<kbd>A</kbd> <kbd>D</kbd> 轉彎<br><kbd>空白鍵</kbd> 轉彎時甩尾，放開會噴射<br><kbd>E</kbd> 用噴射瓶　<kbd>R</kbd> 回到路中間　<kbd>C</kbd> 換視角</div>
   <div id="tl"><button type="button" id="bl" aria-label="左轉">◀</button><button type="button" id="br" aria-label="右轉">▶</button></div>
   <div id="tr"><button type="button" id="bb">煞車</button><button type="button" id="bd2">甩尾</button><button type="button" id="bf">噴射</button></div>
 </div>
@@ -72,10 +73,11 @@
 <script src="gravity-race/kit.js?v=7fa40955"></script>
 <script src="gravity-race/track.js?v=ab769aba"></script>
 <script src="gravity-race/hdtex.js?v=d73f5a34"></script>
-<script src="gravity-race/hd.js?v=f01d7f8c"></script>
+<script src="gravity-race/hd.js?v=8c39eb38"></script>
 <script src="gravity-race/body.js?v=83343ffb"></script>
-<script src="gravity-race/car.js?v=87255e2c"></script>
-<script>window.MAIN_JS='gravity-race/main.js?v=b0668c72';</script>
-<script src="gravity-race/site.js?v=a2f8741b"></script>
+<script src="gravity-race/car.js?v=f21c4e8e"></script>
+<script src="gravity-race/cockpit.js?v=abccab3f"></script>
+<script>window.MAIN_JS='gravity-race/main.js?v=437436c5';</script>
+<script src="gravity-race/site.js?v=27474ed6"></script>
 </body>
 </html>

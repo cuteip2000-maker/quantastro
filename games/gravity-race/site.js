@@ -7,7 +7,7 @@
    換裝置時把兩邊合起來：星星和跳遠取多的，排行榜一起排，路線留比較快的那條。
    知道是誰、存檔也接回來之後，才載入 main.js 開始遊戲。 */
 (()=>{
-const $=s=>document.querySelector(s),show=(q,v)=>$(q).hidden=!v,FULL='gravity-race-save',META='gravity-race-stars',STAR='gravity-stars',GH=id=>'gravity-'+id+'-stars',PREF=['a','c','k','mode','lv','n','v'];
+const $=s=>document.querySelector(s),show=(q,v)=>$(q).hidden=!v,FULL='gravity-race-save',META='gravity-race-stars',STAR='gravity-stars',GH=id=>'gravity-'+id+'-stars',PREF=['a','c','k','mode','lv','n','v','f'];
 const ss={get(k){try{const v=sessionStorage.getItem(k);sessionStorage.removeItem(k);return v;}catch(e){return null;}},set(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}};
 const late=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const fmtC=c=>c.slice(0,3)+'-'+c.slice(3),el=(t,s)=>{const e=document.createElement(t);if(s)e.textContent=s;return e;};

@@ -115,7 +115,7 @@ const CONT=new T.MeshBasicMaterial({map:canvasTex(64,64,(c,a)=>{const g=c.create
 
 /* 換材質。車子和風景都走這裡 */
 function hdApply(root,on){root.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(u.hi){if(!u.lo)u.lo=o.material;o.material=on?u.hi:u.lo;}});}
-function hdCar(k){if(k.hdDone)return;k.hdDone=1;const chars=new Set();k.d.traverse(o=>chars.add(o));k.o.traverse(o=>{if(!o.isMesh)return;if(o.material===CLAY)o.userData.hi=hdMat(chars.has(o)?'fur':'car');else if(o.material===GLOW)o.userData.hi=GLOWHD;else if(o.material===GLASS)o.userData.hi=GLASSHD;});for(const f of k.fl)for(const m of f.children)m.userData.hi=FIRE;
+function hdCar(k){if(k.hdDone)return;k.hdDone=1;const chars=new Set();k.d.traverse(o=>chars.add(o));if(k.ck)k.ck.g.traverse(o=>chars.add(o));k.o.traverse(o=>{if(!o.isMesh)return;if(o.material===CLAY)o.userData.hi=hdMat(chars.has(o)?'fur':'car');else if(o.material===GLOW)o.userData.hi=GLOWHD;else if(o.material===GLASS)o.userData.hi=GLASSHD;});for(const f of k.fl)for(const m of f.children)m.userData.hi=FIRE;
   k.ct=new T.Mesh(CQ,CONT);k.ct.rotation.x=-Math.PI/2;k.ct.position.y=.07;k.ct.renderOrder=1;k.o.add(k.ct);}
 function setHD(want){const on=!!want&&HDOK(),L=W.L0;HD.on=on;if(W.hd){hdApply(W.g,on);for(const m of W.hd.A)m.visible=!on;for(const m of W.hd.B)m.visible=on;}
   const P=HDL[W.def.id];if(P){hemi.intensity=on?P.hemi[2]:L.hemi[2];hemi.color.set(on?P.hemi[0]:L.hemi[0]);hemi.groundColor.set(on?P.hemi[1]:L.hemi[1]);sunL.intensity=on?P.li:L.li;sunL.color.set(on?P.light:L.light);W.sunV.set(...(on?P.sun:L.sun)).normalize();SUNV.value.copy(W.sunV);
