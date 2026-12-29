@@ -205,7 +205,9 @@ function features(){const byDate=(a,b)=>String(b.date||'').localeCompare(String(
   const body=`<div class="fart">${art}</div><div class="fbody"><span class="kind">${esc(TYPE_NAME[i.type])}</span><h3>${esc(i.title)}</h3><p>${esc(i.desc)}</p><span class="go">${v?'播放影片':'開始探索'} →</span></div>`;
   return v?`<button class="feature" style="width:100%;padding:0;text-align:left;cursor:pointer" data-v="${v}" data-t="${esc(i.title)}">${body}</button>`:`<a class="feature" href="${esc(safe(i.url))}" target="_blank" rel="noopener">${body}</a>`;}).join('');}
 
-function match(i){if(state.type!=='all'&&i.type!==state.type)return false;if(state.zone&&i.zone!==state.zone)return false;if(state.series&&i.series!==state.series)return false;
+// 分類按鈕：系列名稱相同，或主題相同（例如「天文」會列出所有天文主題的影片）
+const inSeries=(i,x)=>i.series===x||i.topic===x;
+function match(i){if(state.type!=='all'&&i.type!==state.type)return false;if(state.zone&&i.zone!==state.zone)return false;if(state.series&&!inSeries(i,state.series))return false;
  const q=state.q.trim().toLowerCase();return !q||[i.title,i.desc,i.topic,i.series].join(' ').toLowerCase().includes(q);}
 
 function card(i){const v=ytId(i.youtube),style=i.color?` style="--c:${esc(i.color)}"`:'',thumb=v?`<div class="thumb"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="" loading="lazy" onload="if(this.naturalWidth<=120)this.remove()"><span class="play"><svg viewBox="0 0 16 16"><path d="M2 1l13 7-13 7z"/></svg></span></div>`:i.image?`<div class="thumb"><img src="${esc(safe(i.image))}" alt="" loading="lazy"></div>`:'';
@@ -216,7 +218,7 @@ function render(){
  $('types').innerHTML=TYPES.map(([k,l])=>{const n=k==='all'?ITEMS.length:ITEMS.filter(i=>i.type===k).length;return `<button class="chip" data-type="${k}" aria-pressed="${state.type===k}">${l}<small>${n}</small></button>`;}).join('');
  const seriesList=state.type==='all'||state.type==='game'?[]:[...new Set(ITEMS.filter(i=>i.type===state.type&&i.series).map(i=>i.series))];
  const showZ=state.type==='game'||seriesList.length>0;$('zones').hidden=!showZ;
- if(seriesList.length)$('zones').innerHTML=`<button class="chip" data-series="" aria-pressed="${!state.series}">全部${esc(TYPE_NAME[state.type])}</button>`+seriesList.map(x=>`<button class="chip" data-series="${esc(x)}" aria-pressed="${state.series===x}">${esc(x)}<small>${ITEMS.filter(i=>i.series===x).length}</small></button>`).join('');
+ if(seriesList.length)$('zones').innerHTML=`<button class="chip" data-series="" aria-pressed="${!state.series}">全部${esc(TYPE_NAME[state.type])}</button>`+seriesList.map(x=>`<button class="chip" data-series="${esc(x)}" aria-pressed="${state.series===x}">${esc(x)}<small>${ITEMS.filter(i=>i.type===state.type&&inSeries(i,x)).length}</small></button>`).join('');
  if(state.type==='game')$('zones').innerHTML=`<button class="chip" data-zone="" aria-pressed="${!state.zone}">全部主題</button>`+ZONES.map(z=>`<button class="chip" style="--c:${esc(z.color)}" data-zone="${z.id}" aria-pressed="${state.zone===z.id}">${esc(z.name)}</button>`).join('');
  const list=ITEMS.filter(match).map((x,n)=>[x,n]).sort((a,b)=>ORDER(a[0])-ORDER(b[0])||a[1]-b[1]).map(a=>a[0]);
  $('grid').innerHTML=list.slice(0,state.shown).map(card).join('');
