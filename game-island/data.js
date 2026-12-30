@@ -21,6 +21,7 @@ const ISLES=[
   {t:'怪獸機器人擂台',k:'自己組、自己打',f:'robot-arena',u:'BJ2PLzYhX37vceRNgXzDhX',
    d:'挑身體、手臂和腳，組一台怪獸機器人，到不同重力的星球打擂台，也能挑戰同學的機器人，或兩人同一台裝置對打。'}]},
  {id:'explore',name:'外星探險',deg:213,y:1.7,r:4.2,games:[
+  {"t":"星際探索者","k":"四大太空任務","d":"選擇三款戰機，飛往土星環採礦、木星護航、小行星帶救援及黑洞觀測站防衛。","f":"nova-flight","u":"CiS0Nk6oNTNopb3VkBwt40"},
   {t:'外星生物調查隊',k:'開車找生物、拍照',f:'alien-survey',u:'XDecK37ZRm1q4MHNwvsYAc',
    d:'開著六輪探測車降落在兩顆陌生星球，找出 10 種外星生物，拍下照片、想一想牠們為什麼長這樣，完成一本圖鑑。'},
   {t:'木衛二深潛',k:'用聲納找生物',f:'europa-dive',u:'63XH5FK7brmn1wZiJzzccQ',
