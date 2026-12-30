@@ -1,0 +1,1 @@
+Jump timing data from Carnegie Mellon University Graphics Lab Motion Capture Database, trial 16_01 (https://mocap.cs.cmu.edu/). BVH conversion by B. Hahne, cgspeed.com. Source https://github.com/una-dinosauria/cmu-mocap/blob/master/data/016/16_01.bvh
